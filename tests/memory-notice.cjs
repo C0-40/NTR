@@ -36,6 +36,8 @@ const server=http.createServer((request,response)=>{
       return {sourceSize:getComputedStyle(element).fontSize,visibleSize:getComputedStyle(element,'::after').fontSize,label:element.dataset.uiLabel,sourceWidth:range.getBoundingClientRect().width};
     }),{sourceSize:'0px',visibleSize:'18px',label:'浮現一段塵封的回憶',sourceWidth:0});
     assert.equal(await page.locator('#mp').textContent(),'');
+    assert.equal(await page.locator('#memoryEventTitle').innerText(),await page.evaluate(()=>memByAff(20)[1]));
+    assert.equal(await page.locator('#mask').getAttribute('aria-describedby'),'memoryEventTitle');
     assert(await page.evaluate(()=>S.memoryReading.phase==='notice'&&!S.memSeen.includes(20)));
     await page.locator('#mask').dispatchEvent('click');
     assert(await page.evaluate(()=>S.memoryReading.phase==='notice'&&!S.memSeen.includes(20)));
@@ -47,6 +49,7 @@ const server=http.createServer((request,response)=>{
     assert(await page.locator('#mask.memory-opening').count());
     await page.clock.runFor(300);
     assert.equal(await page.locator('#mp').textContent(),await page.evaluate(()=>memBody(memByAff(20))));
+    assert.equal(await page.locator('#mask').getAttribute('aria-describedby'),'mp');
     assert(await page.evaluate(()=>S.memSeen.filter(id=>id===20).length===1));
     assert.equal(await page.locator('#mask.memory-notice').count(),0);
     await page.reload();
@@ -57,6 +60,8 @@ const server=http.createServer((request,response)=>{
     await page.emulateMedia({reducedMotion:'reduce'});
     await fixture(100,[95],true);
     assert(await page.evaluate(()=>S.memoryReading.phase==='notice'&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
+    await page.evaluate(()=>confirmFinalMemoryFromContinue());
+    assert(await page.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));
     await advance();
     assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
     await advance();
@@ -79,7 +84,8 @@ const server=http.createServer((request,response)=>{
     console.log('PASS replay opens original body directly and closes once');
     for(const [width,height] of [[320,568],[390,844],[844,390]]){
       await page.setViewportSize({width,height});await fixture();
-      assert(await page.locator('#mask .box').evaluate(element=>{const r=element.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}));
+      assert(await page.locator('#mask .box').evaluate(element=>{const r=element.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&r.height>=180&&r.height<=220;}));
+      assert(await page.locator('#mb').evaluate(element=>{const button=element.getBoundingClientRect(),box=element.closest('.box').getBoundingClientRect(),stamp=document.querySelector('.memoryNoticeEmblem').getBoundingClientRect(),title=document.querySelector('#mt').getBoundingClientRect();return button.height>=44&&button.width>=box.width-42&&title.left>stamp.right&&button.top>stamp.bottom;}));
     }
     assert.deepEqual(errors,[]);console.log('PASS compact mobile notice, reduced motion and no browser errors');
   }finally{await browser.close();server.close();}

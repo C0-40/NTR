@@ -3614,23 +3614,27 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 @keyframes privateThoughtReveal{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.privateThoughtChoices button{transition:none;transform:none!important}}
 /* A new memory first announces itself, then opens its original body on Continue. */
-#mask.memory-notice .box{width:min(88vw,340px)!important;min-height:0!important;border-color:#c7a18b!important;background:#fff2df!important}
-#mask.memory-notice .modalReading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210px;padding:26px 16px!important;overflow:hidden}
+#mask.mask.memory-notice .box{width:min(90vw,360px)!important;height:auto!important;min-height:180px!important;max-height:85svh!important;grid-template-rows:minmax(0,1fr) 44px!important;gap:14px;padding:18px!important;border-color:#c7a18b!important;background:#fff2df!important}
+#mask.mask.memory-notice .modalReading{display:grid;grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:14px;row-gap:4px;min-height:78px;padding:0!important;overflow:visible;background:none}
 #mask.memory-notice .face,#mask.memory-notice #mt::before{display:none!important}
-#mask.memory-notice #mt{justify-content:center;width:100%;font-size:0!important;line-height:1.7!important;text-align:center;margin:0 0 20px!important}
-#mask.memory-notice #mt.uiIconLabel::after{font-size:18px!important;text-align:center}
-#mask.memory-notice #mp{margin:0!important;padding:0!important;min-height:0!important}
-.memoryNoticeEmblem{display:grid;place-items:center;width:84px;height:84px;border:1px solid #cfb49a;border-radius:50%;background:#f4dfc4;color:#a3776c;box-shadow:0 0 0 8px #d8bb9f1a}
-.memoryNoticeEmblem svg{width:52px;height:52px}
+#mask.memory-notice #mt{grid-column:2;grid-row:1;align-self:end;justify-content:flex-start;min-width:0;width:100%;font-size:0!important;line-height:1.7!important;text-align:left;margin:0!important;padding:0!important}
+#mask.memory-notice #mt.uiIconLabel::after{font-size:18px!important;text-align:left;min-width:0}
+#mask.mask.memory-notice #memoryEventTitle{grid-column:2;grid-row:2;align-self:start;margin:0!important;font-size:13px!important;line-height:1.6!important;font-weight:500;color:#967367!important}
+#mask.memory-notice #mp{grid-column:1;grid-row:1 / 3;display:flex;align-items:center;justify-content:center;margin:0!important;padding:0!important;min-height:0!important;overflow:visible}
+#mask.mask.memory-notice .readingHint,#mask.mask.memory-notice .sqopts,#mask.mask.memory-notice .returnObsButton{display:none!important}
+#mask.mask.memory-notice .tl{grid-row:2;height:44px;min-height:44px;padding:0;margin:0!important}
+#mask.mask.memory-notice #mb{width:100%;min-width:0;font-size:14px!important;font-weight:600;background:#9b626a!important;color:#fff4e1!important;border-color:#7b5053!important;border-radius:11px!important;box-shadow:inset 0 1px 0 #fff1e329,0 2px 0 #744943!important}
+.memoryNoticeEmblem{display:grid;place-items:center;width:60px;height:60px;border:1px dashed #b58f78;border-radius:16px 19px 16px 20px;background:#f4dfc4;color:#a3776c;transform:rotate(-5deg)}
+.memoryNoticeEmblem svg{width:36px;height:36px}
 @media(prefers-reduced-motion:no-preference){
  #mask.memory-notice .box{animation:memoryGateIn .3s ease-out both}
  #mask.memory-opening .box{animation:memoryGateOut .18s ease-in both!important;pointer-events:none}
  #mask.memory-arrived .box{animation:memoryGateIn .28s ease-out both}
- .memoryNoticeEmblem{animation:memoryEmblemGlow 2.6s ease-in-out infinite}
+ .memoryNoticeEmblem{animation:memoryEmblemGlow .7s .1s ease-out both}
 }
 @keyframes memoryGateIn{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes memoryGateOut{from{opacity:1}to{opacity:0;transform:translateY(-3px)}}
-@keyframes memoryEmblemGlow{0%,100%{box-shadow:0 0 0 8px #d8bb9f1a}50%{box-shadow:0 0 0 12px #d8bb9f30}}
+@keyframes memoryEmblemGlow{0%,100%{box-shadow:0 0 0 0 #d8bb9f00}50%{box-shadow:0 0 0 7px #d8bb9f40}}
 @media(prefers-reduced-motion:reduce){#mask.memory-notice .box,#mask.memory-opening .box,#mask.memory-arrived .box,.memoryNoticeEmblem{animation:none!important;transform:none!important}}
 /* The provisional early ending reuses the existing window; the heroine has left. */
 #gameUI.ending-four #av{display:none!important}
@@ -5215,7 +5219,11 @@ function showMemoryReading(id,phase){
   $("mt").textContent=title;$("mp").textContent=notice?"":memBody(memory);
   paintMaskChrome(title);
   $("mask").classList.toggle("memory-notice",notice);
-  if(notice){$("mp").innerHTML='<span class="memoryNoticeEmblem" aria-hidden="true">'+homeUiIcon("memory")+'</span>';}
+  if(notice){
+    $("mp").innerHTML='<span class="memoryNoticeEmblem" aria-hidden="true">'+homeUiIcon("memory")+'</span>';
+    $("memoryEventTitle").hidden=false;$("memoryEventTitle").textContent=memory[1];
+    $("mask").setAttribute("aria-describedby","memoryEventTitle");
+  }
   else{
     if(S.memSeen.indexOf(id)<0)S.memSeen.push(id);
     S.memPending=S.memPending.filter(function(pending){return pending!==id});
@@ -5243,6 +5251,7 @@ function resumeMemoryReading(){
   return showMemoryReading(reading.id,reading.phase);
 }
 function confirmFinalMemoryFromContinue(ev){
+  if(S&&S.memoryReading&&S.memoryReading.phase==="notice")return;
   if(!S||S.finalMemoryConfirmed||!$("mask").classList.contains("on")||!$("mask").classList.contains("memory-window"))return;
   if(ev&&ev.currentTarget!==$("mb")&&!(ev.target&&$("mb").contains(ev.target)))return;
   var memory=memByAff(95);if(!memory||$("memoryEventTitle").textContent!==memory[1])return;
@@ -5928,7 +5937,7 @@ function isSecretCopy(tt){tt=String(tt||"");return /強叔|大叔|夜景|晚點�
 function isSecretSq(qi){var q=SQ[qi];if(!q)return false;if((q[3]|0)>0||!!q[4])return true;return isSecretCopy(q[1])}
 function isMoodChromeTitle(tt){tt=String(tt||"");if(/^🌙\s*當晚/.test(tt)||tt.indexOf("🚪 她出門了")===0)return false;if(moodPeekOn)return true;return /起疑|仔細觀察|發訊息|打電話|翻找|尻槍|去廁所|沒說出口|沒有說的|心聲|空白|已讀|輸入中|來電|震動|貼圖|定位|背景聲|靜音|收回|窺|痕跡|強叔|大叔|夜景|晚點回家|更懂我|一個人住|⏳|🔍|💔/.test(tt)||/^⏳|^🔍|^💔/.test(tt)}
 function isObsMaskTitle(tt){tt=String(tt||"");return /^🔍/.test(tt)||/起疑/.test(tt)}
-function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=returned||isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
+function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=returned||isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
 /* 起疑: older dark square window (mood-chrome), never thin strip / never light paper box */
 mask.classList.toggle("obs-dark",!!obs);mask.classList.toggle("mood-chrome",!!obs||(!soft&&isMoodChromeTitle(tt)));mask.classList.toggle("mem-soft",!obs&&!!soft);mask.classList.remove("obs-strip");
 var face=mask.querySelector(".face");if(face)face.style.display="";
