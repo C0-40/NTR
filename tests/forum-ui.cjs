@@ -15,6 +15,7 @@ function check(name, condition, detail) {
   checks.push(name);
 }
 function data(text, name) {
+  text=text.replaceAll('龜頭孛力介','龜頭孛力丸');
   return vm.runInNewContext('(' + text.match(new RegExp('var ' + name + '=(\\[.*?\\]);', 's'))[1] + ')');
 }
 check('Both HTML files are identical', source === fs.readFileSync(path.join(root, '小櫻的同居日記.html'), 'utf8'));

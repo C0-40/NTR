@@ -19,6 +19,7 @@ function daisyBody(title){
 const revisedStory={40:['窗邊的雛菊',daisyBody('窗邊的雛菊')],90:['停電',daisyBody('停電')],100:['替她整理頭髮',daisyBody('替她整理頭髮')]};
 expected[4]=['沒有回音的雨夜',daisyBody('NSTORY 5：沒有回音的雨夜')];
 function arrayData(text,name){
+  text=text.replaceAll('龜頭孛力介','龜頭孛力丸');
   const match=new RegExp('\\b'+name+'\\s*=\\s*\\[').exec(text);
   assert(match,'Missing data '+name);
   const start=text.indexOf('[',match.index);
@@ -37,6 +38,7 @@ function arrayData(text,name){
   }
   throw new Error('Unclosed data '+name);
 }
+assert(!source.includes('龜頭孛力介'),'Old forum alias remains in the game');
 const actual=arrayData(source,'NSTORY');
 const previous=require('node:child_process').execFileSync('git',['show','5a06d6b:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
 for(const name of ['CHAT_THREADS','STORY','MEMORIES','NEAR_SAY','NT','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','PLACES','PLACE_TH']){

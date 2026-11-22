@@ -34,9 +34,23 @@ const server=http.createServer((req,res)=>{
       assert(elapsed<=120000&&elapsed>119000);
     }
     console.log('PASS all five destinations use 120 seconds');
+    await fixture(100);await page.evaluate(()=>{tab='go';render()});
+    const menu=await page.locator('#pane').innerText();
+    for(const description of ['補些日用品，帶點喜歡的小點心','逛逛櫥窗，挑些日常小物','坐下歇歇，喝杯暖暖的飲品','沿著綠蔭散步，吹吹微風','聽聽海浪，看看遠方的天空'])assert(menu.includes(description));
+    assert(menu.includes('約 2 分鐘'));assert(!/低危|強叔溫床|隱蔽角落多/.test(menu));
+    assert.deepEqual(await page.evaluate(()=>PLACE_META.map(place=>[place.meet,place.mMul])),[[.32,.55],[.75,.95],[1.2,1.3],[.65,.85],[1.15,1.25]]);
+    await page.evaluate(()=>{S.uncleStarted=true;render()});
+    assert.equal(await page.locator('#mnum').innerText(),'不明');
+    console.log('PASS approved warm descriptions, hidden relationship label and unchanged outing probabilities');
+
     await fixture(54);
     await page.evaluate(()=>{S.trip={id:0,place:'超市',end:Date.now()+120000,acts:[],showDetails:true};render();thought()});
     assert.equal(await page.locator('#privateThoughts').isVisible(),true);
+    assert.equal(await page.locator('#privateThoughtTitle').innerText(),'她埋藏心底的想法');
+    assert(await page.locator('#privateThoughtHint').evaluate(element=>!!element.closest('.privateThoughtHeading')));
+    assert.equal(await page.locator('#privateThoughts').evaluate(element=>element.getBoundingClientRect().height),102);
+    assert.equal(await page.locator('#tripRoomBack').innerText(),'返回');
+    assert.equal(await page.locator('#thbox b').evaluate(element=>getComputedStyle(element).fontSize),'14px');
     for(const button of await page.locator('[data-thought-topic]').all())assert(await button.isDisabled());
     await page.evaluate(()=>selectThoughtTopic('alu'));
     assert.equal(await page.evaluate(()=>selectedThoughtTopic()),null);

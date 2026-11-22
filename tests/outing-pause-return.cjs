@@ -69,7 +69,9 @@ for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
 }
 assert(await p.evaluate(()=>daySummaryOpen()&&S.aff===35&&S.memPending.includes(35)&&!S.memSeen.includes(35)));
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(1600);
-assert(await p.evaluate(()=>S.day===3&&S.memSeen.includes(35)&&maskOpen()));
+assert(await p.evaluate(()=>S.day===3&&!S.memSeen.includes(35)&&S.memoryReading.phase==='notice'&&maskOpen()));
+await p.locator('#mb').click();await p.clock.runFor(300);
+assert(await p.evaluate(()=>S.memSeen.includes(35)&&S.memoryReading.phase==='body'));
 console.log('PASS memory unlocked by sleep bonus appears the next morning');
 assert.deepEqual(errors,[]);console.log('PASS no browser errors');
 }finally{await b.close();server.close()}
