@@ -3605,7 +3605,8 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #privateThoughts button:focus-visible{outline:2px solid #e7b6c2;outline-offset:2px}
 #privateThoughtHint{margin:0;color:#d0b79b;font-size:10px;line-height:1.5;white-space:nowrap}
 #privateThoughtView{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;white-space:pre-wrap;font-size:13px;line-height:1.65;color:#f5e3cb;scrollbar-color:#a78970 transparent}
-#gameUI.homeui.outing-shell #heartRow .thoughtHead b{font-size:14px!important}
+#gameUI.homeui.outing-shell #heartRow .thoughtHead b{font-size:0!important}
+#gameUI.homeui.outing-shell #heartRow .thoughtHead b.uiIconLabel::after{font-size:14px!important}
 #gameUI.homeui.outing-shell #heartRow .thoughtHead b::before{width:22px;height:22px}
 #privateThoughtView:focus-visible{outline:1px solid #e7b6c2;outline-offset:2px}
 #privateThoughts .privateThoughtChoices[hidden],#privateThoughtView[hidden],#privateThoughtHint[hidden]{display:none}
@@ -3616,7 +3617,8 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #mask.memory-notice .box{width:min(88vw,340px)!important;min-height:0!important;border-color:#c7a18b!important;background:#fff2df!important}
 #mask.memory-notice .modalReading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210px;padding:26px 16px!important;overflow:hidden}
 #mask.memory-notice .face,#mask.memory-notice #mt::before{display:none!important}
-#mask.memory-notice #mt{justify-content:center;width:100%;font-size:18px!important;line-height:1.7!important;text-align:center;margin:0 0 20px!important}
+#mask.memory-notice #mt{justify-content:center;width:100%;font-size:0!important;line-height:1.7!important;text-align:center;margin:0 0 20px!important}
+#mask.memory-notice #mt.uiIconLabel::after{font-size:18px!important;text-align:center}
 #mask.memory-notice #mp{margin:0!important;padding:0!important;min-height:0!important}
 .memoryNoticeEmblem{display:grid;place-items:center;width:84px;height:84px;border:1px solid #cfb49a;border-radius:50%;background:#f4dfc4;color:#a3776c;box-shadow:0 0 0 8px #d8bb9f1a}
 .memoryNoticeEmblem svg{width:52px;height:52px}

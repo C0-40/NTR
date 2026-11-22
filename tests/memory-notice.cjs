@@ -31,6 +31,10 @@ const server=http.createServer((request,response)=>{
     await fixture();
     assert.equal(await page.locator('#mt').innerText(),'浮現一段塵封的回憶');
     assert(await page.locator('#mask.memory-notice.on').isVisible());
+    assert.deepEqual(await page.locator('#mt').evaluate(element=>{
+      const range=document.createRange();range.selectNodeContents(element);
+      return {sourceSize:getComputedStyle(element).fontSize,visibleSize:getComputedStyle(element,'::after').fontSize,label:element.dataset.uiLabel,sourceWidth:range.getBoundingClientRect().width};
+    }),{sourceSize:'0px',visibleSize:'18px',label:'浮現一段塵封的回憶',sourceWidth:0});
     assert.equal(await page.locator('#mp').textContent(),'');
     assert(await page.evaluate(()=>S.memoryReading.phase==='notice'&&!S.memSeen.includes(20)));
     await page.locator('#mask').dispatchEvent('click');

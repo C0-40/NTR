@@ -50,7 +50,10 @@ const server=http.createServer((req,res)=>{
     assert(await page.locator('#privateThoughtHint').evaluate(element=>!!element.closest('.privateThoughtHeading')));
     assert.equal(await page.locator('#privateThoughts').evaluate(element=>element.getBoundingClientRect().height),102);
     assert.equal(await page.locator('#tripRoomBack').innerText(),'返回');
-    assert.equal(await page.locator('#thbox b').evaluate(element=>getComputedStyle(element).fontSize),'14px');
+    assert.deepEqual(await page.locator('#thbox b').evaluate(element=>{
+      const range=document.createRange();range.selectNodeContents(element);
+      return {sourceSize:getComputedStyle(element).fontSize,visibleSize:getComputedStyle(element,'::after').fontSize,label:element.dataset.uiLabel,sourceWidth:range.getBoundingClientRect().width};
+    }),{sourceSize:'0px',visibleSize:'14px',label:'心聲',sourceWidth:0});
     for(const button of await page.locator('[data-thought-topic]').all())assert(await button.isDisabled());
     await page.evaluate(()=>selectThoughtTopic('alu'));
     assert.equal(await page.evaluate(()=>selectedThoughtTopic()),null);
