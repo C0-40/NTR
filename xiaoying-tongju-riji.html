@@ -4926,7 +4926,8 @@ var ENDING_SCRIPT={
   "confessionOptions": [
     "我喜歡你，你可以留下來嗎？",
     "沒甚麼……這一個月，謝謝你。"
-  ]
+  ],
+  "confessNight": "你本應安穩入眠，卻隱約聽見有人在旁邊說話。\n\n聲音很近，亦很熟悉。\n\n你在矇矓中勉強睜開雙眼，房間裡的輪廓仍然模糊，無法分辨現實與夢境。\n\n「他真的睡了嗎？」\n\n「不是你給我安眠藥的嗎？我加在花茶裡了，他沒那麼快醒來的。」\n\n「我很感動呢，小紅竟然為了我做這麼多。」\n\n「如果不是你不斷求我，我才不會答應呀……」\n\n「騙人，你明明就在期待接下來的事。」\n\n「期待甚麼呀，你可不要誤會，我只是想邀請你來我家坐坐……」\n\n「這個藉口連自己也說服不了吧？」\n\n「……」\n\n「既然家已經看了，那我走了。」\n\n「慢住……」\n\n「你知道自己現在擺出甚麼樣子嗎？」\n\n「……笨蛋，要做就快做啊……」\n\n眼前發生的一切像隔著一層霧紗。\n\n明明是熟悉的聲音，卻說著陌生的話語。\n\n明明是熟悉的房間，卻發生著難以理解的事。\n\n你想看清楚一點，眼皮卻敵不過睡意，意識再次墮入黑暗。\n\n只盼下次睜眼時，能從這場惡夢中醒來——"
 };
 /* 同居事件：沿用解鎖事件彈窗／重看流程；門檻改為小紅親密度；一天最多一件 */
 var MEMORIES=[
@@ -6372,7 +6373,7 @@ try{save()}catch(e){}return true}
 
 
 var ENDING_TITLES={1:"結局一・出軌",2:"結局二・報恩的終點",3:"結局三・回不去的地方",4:"結局四・未能靠近"};
-var ENDING_SCENES={prelude:"發現線索",reveal:"揭露","truth-month":"一個月後","truth-final":"一起出門",denial:"關掉討論區","confession-choice":"照顧期將結束",accept:"接受告白",leave:"離別","gift-invite":"禮物・她的訊息","gift-arrive":"禮物・抵達","gift-door":"禮物・門前","early-proposal":"未能靠近","early-farewell":"未能靠近"};
+var ENDING_SCENES={prelude:"發現線索",reveal:"揭露","truth-month":"一個月後","truth-final":"一起出門",denial:"關掉討論區","confession-choice":"照顧期將結束",accept:"接受告白","confess-night":"第三夜",leave:"離別","gift-invite":"禮物・她的訊息","gift-arrive":"禮物・抵達","gift-door":"禮物・門前","early-proposal":"未能靠近","early-farewell":"未能靠近"};
 function endingMode(){return !!(S&&S.endingFlow&&S.endingFlow.version===1)}
 function endingDays(route){return !!(endingMode()&&S.endingFlow.stage==="days"&&(!route||S.endingFlow.route===route))}
 function endingSceneActive(){return !!(endingMode()&&ENDING_SCENES[S.endingFlow.stage])}
@@ -6391,6 +6392,7 @@ function migrateEndingFlow(){
 }
 function endingStageText(){
   var stage=S.endingFlow.stage;
+  if(stage==="confess-night")return ENDING_SCRIPT.confessNight;
   var texts={prelude:ENDING_SCRIPT.prelude,reveal:ENDING_SCRIPT.reveal,"truth-month":ENDING_SCRIPT.truthMonth,"truth-final":ENDING_SCRIPT.truthFinal,denial:ENDING_SCRIPT.denial,"confession-choice":ENDING_SCRIPT.confessionChoice,accept:ENDING_SCRIPT.accept,"gift-invite":ENDING_SCRIPT.giftInvite,"gift-arrive":ENDING_SCRIPT.giftArrive,"gift-door":ENDING_SCRIPT.giftDoor};
   if(stage==="leave")return ENDING_SCRIPT.leave.split("\n\n").slice(1).join("\n\n");
   if(stage==="early-proposal")return ENDING_SCRIPT.early.split("\n\n翌日，")[0];
@@ -6489,6 +6491,7 @@ function finishEndingStage(){
     clearEndingScene();flow.stage="await-confession";save();render(false);return;
   }
   if(stage==="accept"){scheduleEndingAdvance(S.day+1,"days",1);return;}
+  if(stage==="confess-night"){flow.confessNightRead=true;finishEnding(1);return;}
   if(stage==="leave"){scheduleEndingAdvance(S.day+30,"gift-invite",0);return;}
   if(stage==="early-proposal"){scheduleEndingAdvance(S.day+1,"early-farewell",0);return;}
   if(stage==="early-farewell"){finishEnding(4);return;}
@@ -6517,7 +6520,7 @@ function scheduleEndingAdvance(day,stage,dayIndex){
 }
 function advanceEndingDay(){
   var flow=S.endingFlow;
-  if(flow.route==="confess"&&flow.dayIndex===3){finishEnding(1);return;}
+  if(flow.route==="confess"&&flow.dayIndex===3){if(flow.confessNightRead)finishEnding(1);else setEndingStage("confess-night");return;}
   var finale=flow.route==="truth"&&flow.dayIndex===3;
   scheduleEndingAdvance(S.day+1,finale?"truth-final":"days",finale?0:flow.dayIndex+1);
 }

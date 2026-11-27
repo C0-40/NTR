@@ -28,6 +28,12 @@ try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.clock.install();await page.goto('http://127.0.0.1:'+server.address().port);
  const data=await page.evaluate(()=>ENDING_SCRIPT);
+ const night=fs.readFileSync(path.join(root,'docs/confession-third-night-approved-2026-11-27.md'),'utf8').match(/```text\n([\s\S]*?)\n```/)[1];
+ assert.equal(data.confessNight,night,'Latest third-night draft is verbatim');
+ const oldEndingSource=cp.execFileSync('git',['show','fdff635:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
+ const oldEndingData=JSON.parse(oldEndingSource.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1]);
+ const {confessNight,...unchangedEndings}=data;
+ assert.deepEqual(unchangedEndings,oldEndingData,'Other endings and three-day daily prose remain unchanged');
  const exact={prelude:['4.1',0],reveal:['4.2',0],truthMonth:['4.3',0],truthFinal:['4.4',0],truthForum:['4.5',0],denial:['4.6',0],confessionChoice:['4.7',0],accept:['4.8',0],confessCall:['4.9',1],confessBathroom:['4.9',2],leave:['4.10',0],giftInvite:['4.11',0],giftArrive:['4.11',1],giftDoor:['4.11',2],early:['4.12',0]};
  for(const [key,[section,index]] of Object.entries(exact))assert.equal(data[key],sections[section][index],key);
  for(const [key,section,index] of [['truthBefore','4.3',1],['truthAfter','4.3',2],['confessHome','4.9',0],['confessThoughts','4.9',3]])assert.deepEqual(data[key],sections[section][index].split('\n\n'),key);
@@ -47,7 +53,7 @@ try{
  async function deny(){await prelude();await choose('是我想多了');await scene('denial');assert.equal((await state()).stage,'await-confession');assert(!(await state()).held);assert.equal((await state()).day,30);await page.reload();assert.equal((await state()).stage,'await-confession');assert.equal(await page.locator('#cohabPlay').isVisible(),false);await page.locator('#sleepBtn').click();await scene('confession-choice');}
  async function drainDay(day){
   if(day==null)day=(await state()).day;await page.clock.runFor(350);for(let i=0;i<150;i++){
-   if((await state()).day!==day||(await state()).done||(await state()).stage==='early-proposal')return;
+   if((await state()).day!==day||(await state()).done||['early-proposal','confess-night'].includes((await state()).stage))return;
    await page.evaluate(()=>{
     busy=mbLock=0;if(daySummaryOpen()){continueDaySummary();return;}if(automaticReviewOpen()){continueAutomaticReview();return;}
     if($('cohabOffer').open){chooseCohabOffer(false);return;}if(S.cohabScene){finishCohabScene();return;}if(maskOpen()){dismissMask();return;}nextPop();
@@ -81,7 +87,31 @@ try{
  await page.evaluate(()=>{S.trip.showDetails=false;render(false);blankActNow('call')});assert.equal(await page.locator('#roomActionText').textContent(),data.confessCall);await page.evaluate(()=>{closeRoomActionDialogue();blankActNow('jack')});assert.equal(await page.locator('#roomActionText').textContent(),data.confessBathroom);
  await page.evaluate(()=>{closeRoomActionDialogue();S.trip.end=Date.now()-1;maybeReturnHome()});await page.clock.runFor(1200);await drainDayIfNoop();
  for(let i=1;i<=3;i++){assert.equal((await state()).dayIndex,i);const current=(await state()).day;await page.evaluate(()=>{dayLock=busy=mbLock=0;sleepDay()});await drainDay(current);}
+ assert.deepEqual(await page.evaluate(()=>[S.endingDone,S.day,S.endingFlow.stage,S.endingFlow.dayIndex]),[false,33,'confess-night',3]);
+ assert.equal(await page.evaluate(()=>endingStageText()),night);
+ assert.equal(await page.evaluate(()=>endingChoices().length),0);
+ assert.deepEqual(await page.evaluate(()=>endingTurns().map(turn=>({speaker:turn.speaker,text:turn.text}))),night.split('\n\n').map(text=>({speaker:'旁述',text})));
+ assert.equal(await page.locator('#cohabText').textContent(),night.split('\n\n')[0]);
+ const nightAccounting=await page.evaluate(()=>({day:S.day,aff:S.aff,m:S.m,trips:S.trips,daily:S.lastDailyAffinityGrantedDay}));
+ // Double activation cannot restart the event; every paragraph survives a reload at its exact index.
+ for(let index=0;index<night.split('\n\n').length;index++){
+  await page.evaluate(()=>{sleepDay();nextPop()});await page.reload();
+  assert.equal(await page.evaluate(()=>S.endingFlow.index),index);
+  assert.equal(await page.locator('#cohabText').textContent(),night.split('\n\n')[index]);
+  assert.deepEqual(await page.evaluate(()=>({day:S.day,aff:S.aff,m:S.m,trips:S.trips,daily:S.lastDailyAffinityGrantedDay})),nightAccounting);
+  assert.equal(await page.evaluate(()=>S.endingDone),false);
+  await page.locator('#cohabDialogue').click();
+ }
  assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day,S.endingFlow.route,S.endingFlow.stage]),[1,true,33,'confess','complete']);assert.equal(await page.locator('#av').evaluate(e=>e.classList.contains('away')),false);assert.equal(await page.evaluate(()=>chatThreadUnlocked(CHAT_THREADS[15])),false);
+ assert.equal(await page.evaluate(()=>S.endingFlow.confessNightRead),true);
+ await page.reload();await page.evaluate(()=>{sleepDay();nextPop()});
+ assert.deepEqual(await page.evaluate(()=>[S.endingDone,S.day,S.endingFlow.stage,S.endingFlow.confessNightRead,presentationHeld()]),[true,33,'complete',true,false]);
+ // A third-day save with an already completed manual outing uses the same sleep/completion path.
+ await fixture({day:33,endingFlow:{version:1,route:'confess',stage:'days',index:0,dayIndex:3}});
+ await page.locator('#sleepBtn').click();await drainDay(33);
+ assert.equal((await state()).stage,'confess-night');await scene('confess-night');
+ assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day,S.endingFlow.confessNightRead]),[1,true,33,true]);
+ console.log('PASS third-night exact draft, manual/automatic outing paths, every paragraph reloads in place, single completion and no fourth day');
  console.log('PASS independent denial/confession, no duplicate choice, three days with normal outing/automatic settlement, ordered/focus-paused thoughts and private panels without truth route changes');
  await deny();await choose('沒甚麼……這一個月，謝謝你。');assert(!await page.evaluate(()=>endingStageText().includes('沒甚麼……這一個月，謝謝你。')));await scene('leave');assert.equal((await state()).day,60);
  // Phone messages use their existing bubble presentation, never the hidden sender note.
