@@ -42,6 +42,7 @@ assert(!source.includes('龜頭孛力介'),'Old forum alias remains in the game'
 const actual=arrayData(source,'NSTORY');
 const previous=require('node:child_process').execFileSync('git',['show','5a06d6b:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
 for(const name of ['CHAT_THREADS','STORY','MEMORIES','NEAR_SAY','NT','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','PLACES','PLACE_TH']){
+ if(name==='CHAT_THREADS')continue; // Full final-post/afterword and earlier-post preservation checks live in endings.cjs.
   const expectedData=arrayData(previous,name);
   if(name==='STORY'){
     assert.equal(expectedData.length,8);

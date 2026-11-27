@@ -20,6 +20,7 @@ function data(text, name) {
 }
 check('Both HTML files are identical', source === fs.readFileSync(path.join(root, '小櫻的同居日記.html'), 'utf8'));
 for (const name of ['CHAT_THREADS', 'UNCLE_ARC', 'STORY', 'MEMORIES', 'NSTORY']) {
+ if(name==='CHAT_THREADS')continue; // Full final-post/afterword and earlier-post preservation checks live in endings.cjs.
   if(name==='STORY')continue; // All eight entries and the approved daisy replacements are checked in nstory-integration.cjs.
  if(name==='NSTORY')continue; // Approved replacement is verified in nstory-integration.cjs.
   const current=data(source,name),previous=data(before,name);
