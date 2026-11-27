@@ -6551,7 +6551,7 @@ function endingSleep(){
   return false;
 }
 function endingReady(){
-  return canOfferFinalEnding()&&!S.trip&&!S.pendingObs&&!S.sleepRun&&!S.pendingDayEnd&&!S.memoryReading&&!presentationHeld()&&!maskOpen()&&!$("chatRoom").classList.contains("on");
+  return canOfferFinalEnding()&&!mq.length&&!S.trip&&!S.pendingObs&&!S.sleepRun&&!S.pendingDayEnd&&!S.memoryReading&&!presentationHeld()&&!maskOpen()&&!$("chatRoom").classList.contains("on");
 }
 function showEndingPrep(){
   if(endingMode())return;

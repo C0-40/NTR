@@ -57,6 +57,7 @@ try{
  await fixture({day:29});assert.equal(await page.evaluate(()=>canOfferFinalEnding()),false);
  await fixture({uncleStep:10});assert.equal(await page.evaluate(()=>canOfferFinalEnding()),false);
  await fixture();await page.evaluate(()=>S.forumPublishDays[11]=31);assert.equal(await page.evaluate(()=>canOfferFinalEnding()),false);
+ await fixture();await page.evaluate(()=>{mq=[{endingPrep:1},['既有閱讀','原有待讀內容']];nextPop()});assert.equal((await state()).stage,null);assert.equal(await page.locator('#mp').textContent(),'原有待讀內容');await page.evaluate(()=>dismissMask());await page.clock.runFor(350);assert.equal((await state()).stage,'post');
  await prelude();await choose('向小紅問清楚');await scene('reveal');assert.equal((await state()).day,60);assert.equal((await state()).stage,'truth-month');await page.reload();assert.equal((await state()).day,60);await scene('truth-month');
  for(let dayIndex=1;dayIndex<=3;dayIndex++){
   assert.equal((await state()).dayIndex,dayIndex);assert.equal((await state()).day,59+dayIndex);
