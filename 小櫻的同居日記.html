@@ -6923,6 +6923,7 @@ if(!S.pendingDayEnd)S._dayAdvancing=false;
 ensureDailyBase();
 publishDueForumThreads();
 syncUpdatedEarlyThoughts();
+if(endingDays("confess")&&S.trip)thought();
 if(S.trip&&S.trip.forumRemaining!=null)resumeForumTrip();
 render();
 ex=base();applyEx();
