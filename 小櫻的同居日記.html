@@ -3957,10 +3957,10 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 @media(prefers-reduced-motion:reduce){#gameUI.fx-leave #av,#gameUI.fx-return #av,.roomTripCard,#mask.return-window .box,#daySummary *,#gameUI .dayCalendar{animation:none!important;translate:none!important}#gameUI.memory-framing .scene{filter:none!important;transition:none!important}#mask.memory-window{backdrop-filter:none!important}#transitionGhost{display:none!important}}
 
 
-#gameUI.return-reading #dlg{visibility:hidden!important;pointer-events:none!important}
+#gameUI.return-reading #dlg,#gameUI.departure-reading #dlg{visibility:hidden!important;pointer-events:none!important}
 #cohabSceneCurtain{display:none;position:absolute;inset:0;z-index:80;pointer-events:none;border-radius:inherit;background:#3c2a24}
-#gameUI[data-transition='cohab-exit'] #cohabSceneCurtain{display:block;animation:cohabTimeCut .28s ease-in both}
-#gameUI[data-transition='cohab-exit']:not(.cohab-playing) #cohabSceneCurtain{animation:cohabTimeCutOut .35s ease-out both}
+#gameUI[data-transition='cohab-exit'] #cohabSceneCurtain{display:block;animation:cohabTimeCut .45s ease-in both}
+#gameUI[data-transition='cohab-exit']:not(.cohab-playing) #cohabSceneCurtain{animation:cohabTimeCutOut .75s ease-out both}
 @keyframes cohabTimeCut{from{opacity:0}to{opacity:1}}
 @keyframes cohabTimeCutOut{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){#cohabSceneCurtain{display:none!important}}
@@ -4286,7 +4286,7 @@ function interactionFeedback(amount){pulsePresentation($("av"),"fx-affection",60
 function notifyContext(id,token,kind){var el=$(id);if(!el||el._cueToken===token)return;el._cueToken=token;pulsePresentation(el,"context-arrive",650);if(id==="qHomeBtn")pulsePresentation($("av"),"fx-attention",550);playUiSound(kind)}
 var scenePresentation={phase:"",timer:0,departurePending:false};
 function presentationHeld(){return !!(scenePresentation.phase)}
-function paintReturnDialogue(){var hold=scenePresentation.phase==="returning"||returnWindowOpen()||!!(S&&S.roomTransit&&S.roomTransit.kind==="return");$("gameUI").classList.toggle("return-reading",hold&&!isStormNight())}
+function paintReturnDialogue(){var hold=scenePresentation.phase==="returning"||returnWindowOpen()||!!(S&&S.roomTransit&&S.roomTransit.kind==="return");$("gameUI").classList.toggle("return-reading",hold&&!isStormNight());var leaving=scenePresentation.phase==="leaving"||scenePresentation.departurePending||!!(S&&S.roomTransit&&S.roomTransit.kind==="departure");$("gameUI").classList.toggle("departure-reading",leaving)}
 function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hint=$("presentationHint"),phase=scenePresentation.phase;if(!root)return;
 root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
@@ -6035,8 +6035,8 @@ function startCohabExit(){
   startUiTransition("cohab-exit",null,function(){$("cohabPlay").hidden=true;render(false);nextPop()},"cohab-exiting");
   uiTransit.midTimer=setTimeout(function(){
     if(uiTransit.name!=="cohab-exit")return;
-    $("cohabPlay").hidden=true;uiTransit.phase="cohab-returning";scenePresentation.phase="cohab-returning";updatePresentationState();render(false);uiTransit.timer=setTimeout(finishUiTransition,350);
-  },300);
+    $("cohabPlay").hidden=true;uiTransit.phase="cohab-returning";scenePresentation.phase="cohab-returning";updatePresentationState();render(false);uiTransit.timer=setTimeout(finishUiTransition,750);
+  },750);
 }
 function startDeparturePresentation(place){
   scenePresentation.phase="leaving";updatePresentationState();runSceneFx("fx-leave",700);
