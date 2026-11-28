@@ -3857,6 +3857,57 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 }
 #gameUI.ending-phone-active #cohabDialogue{visibility:hidden}
 
+/* Continuous opening: same room, portrait and dialogue; restrained phone and chapter chrome. */
+#openingChrome[hidden],#openingSkip[hidden],#openingGuide[hidden],#openingHint[hidden]{display:none!important}
+#momPhone .momNotice{position:relative;width:min(88vw,350px);padding:24px 22px 22px 76px;border:1.5px solid #b38c78;border-radius:23px 12px;background:linear-gradient(140deg,#fff4e5,#ead4be);box-shadow:0 12px 35px #0005,inset 0 1px #fff9ef;animation:openingNoticeIn .55s ease-out both}
+#momNoticeIcon{position:absolute;left:21px;top:27px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#b77e86;color:#fff4e1}
+#momNoticeIcon svg{width:23px;height:23px}
+#momPhone .momNotice strong{font-size:17px;color:#75484d;letter-spacing:.08em}
+#momPhone .momNotice .momNoticeText{font-size:14px;line-height:1.65;color:#604737}
+#momPhone .momNotice .momNoticeAction{font-size:12px;margin-top:14px;text-decoration:none;color:#915c63;display:flex;align-items:center;justify-content:space-between}
+#momPhone .momNotice .momNoticeAction::after{content:'›';font-size:24px;line-height:16px}
+#momPhone .chromeWin.phone{box-sizing:border-box;width:min(90vw,370px)!important;height:min(78dvh,580px)!important;max-height:calc(100dvh - 36px)!important;padding:18px 16px 14px!important;border:2px solid #886655!important;border-radius:27px!important;background:linear-gradient(155deg,#fff5e6,#f0dfc9)!important;box-shadow:0 16px 50px #251b1755,inset 0 1px #fffaf1!important;overflow:hidden}
+#momPhone .chromeWin.phone::before{content:'訊息';padding:3px 2px 12px;background:transparent;color:#9b7663;letter-spacing:.18em;font-size:11px}
+#momPhone .chromeTitle{justify-content:flex-start;border-bottom:1px solid #bfa28a66;padding:0 2px 14px!important;gap:12px}
+#momPhone .chromeTitle h3{font-size:20px;color:#70454b}
+#momPhone .chromeFace.av{width:40px;height:40px;min-width:40px;border-radius:15px;background:#b78387!important;color:#fff6e8;border:1px solid #9f7178}
+#momPhone #momBubbles{padding:18px 2px 12px;gap:15px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+#momPhone .msgBubble{flex:none;box-sizing:border-box;align-self:flex-start;max-width:95%;padding:13px 15px;border:1px solid #c4a58a;border-radius:4px 16px 16px;background:#fffaf0;box-shadow:0 2px 3px #76513c0b;font-size:15px;line-height:1.8}
+#momPhone .msgBubble .who{display:none}
+#momPhone .chromeFoot{display:flex;justify-content:space-between;gap:8px;padding:12px 2px 0;border-top:1px solid #bfa28a55;color:#926e5c;font-size:11px}
+#momPhone .mom-arrive{animation:momMessageArrive .28s ease-out}
+#momPhone.opening-exit{pointer-events:none!important;animation:openingPhoneExit .22s ease-in forwards}
+#openingChrome{position:absolute;inset:0;z-index:18;pointer-events:none}
+#openingChapter{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(85%,330px);padding:25px 20px 23px;text-align:center;border:1.5px solid #a77d64;border-radius:26px 10px;background:linear-gradient(135deg,#fff4dfef,#efddc9f5);box-shadow:0 8px 22px #573c2b29,inset 0 0 0 5px #fff5e86b;color:#704849;pointer-events:auto;cursor:pointer}
+#openingChapter small{display:block;font-size:11px;letter-spacing:.23em;color:#9b775e;margin:8px 0}
+#openingChapter strong{display:block;font-size:24px;font-weight:600;line-height:1.4}
+#openingFlower{display:inline-grid;place-items:center;color:#ac8b58;width:36px;height:36px}
+#openingFlower svg{width:36px;height:36px}
+#openingChapter.is-label{top:20px;left:14px;right:85px;transform:none;width:auto;padding:13px 16px;text-align:left;border-radius:17px 7px;box-shadow:0 3px 10px #573c2b15;pointer-events:none}
+#openingChapter.is-label #openingFlower{float:left;margin-right:11px}
+#openingChapter.is-label small{margin:0 0 3px;font-size:10px}
+#openingChapter.is-label strong{font-size:18px}
+#openingHint{position:absolute;right:22px;bottom:80px;font-size:11px;color:#f9eedf;padding:4px 10px;border-radius:10px;background:#644b3a99;text-shadow:0 1px #493325}
+#openingSkip{position:fixed;z-index:180;right:max(16px,calc((100vw - 460px)/2 + 16px));top:calc(env(safe-area-inset-top,0px) + 16px);min-height:44px;padding:8px 12px;border:1px solid #bc9684;border-radius:20px;background:#fff1dfed;color:#886068;font:inherit;font-size:12px;box-shadow:0 2px 5px #35241b18;cursor:pointer}
+#openingGuide{position:absolute;bottom:76px;left:20px;right:20px;z-index:18;text-align:center;padding:4px 8px;border:1px solid #b58a78;border-radius:12px;background:#fff0ddeb;color:#895965;font-size:11px;pointer-events:none}
+#gameUI.opening-active .topHud,#gameUI.opening-active .dock,#gameUI.opening-active .sideNav,#gameUI.opening-active .contextActions,#gameUI.opening-active #pane{visibility:hidden!important;pointer-events:none!important}
+#gameUI.homeui.opening-active.presentation-held #av,#gameUI.homeui.opening-active.presentation-held #dlg{pointer-events:auto!important}
+#gameUI[data-opening-phase='notice'] #av,#gameUI[data-opening-phase='messages'] #av,#gameUI[data-opening-phase='chapter'] #av,#gameUI[data-opening-phase='narration'] #av{visibility:hidden!important}
+#gameUI[data-opening-phase='notice'] .dialogueZone,#gameUI[data-opening-phase='messages'] .dialogueZone,#gameUI[data-opening-phase='chapter'] .dialogueZone{visibility:hidden!important}
+#gameUI[data-opening-phase='narration'] #dlgAv{visibility:hidden!important}
+#gameUI[data-opening-phase='entrance'] #say{visibility:hidden}
+#gameUI.homeui[data-opening-phase='entrance'] #av{animation:openingHeroEntrance .8s ease-out both!important}
+#gameUI[data-opening-phase='handoff'] .topHud,#gameUI[data-opening-phase='handoff'] .dock{visibility:visible!important}
+#gameUI[data-opening-phase='handoff'] .topHud{animation:openingControlsIn .4s ease-out both}
+#gameUI[data-opening-phase='handoff'] .dock{animation:openingControlsIn .4s .2s ease-out both}
+@keyframes openingNoticeIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes openingPhoneExit{to{opacity:0;scale:.98;translate:0 8px}}
+@keyframes openingHeroEntrance{from{opacity:0;translate:8px 0}to{opacity:1;translate:0 0}}
+@keyframes openingControlsIn{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){#gameUI[data-opening-phase='chapter'] .scene{animation:openingControlsIn .65s ease-out both}#gameUI[data-opening-phase='chapter'] #openingChapter{animation:openingNoticeIn .45s ease-out both}}
+@media(max-height:500px){#gameUI.homeui.opening-active{min-height:0!important}#gameUI.homeui.opening-active .scene{height:calc(100dvh - 20px)!important;min-height:0!important;max-height:none!important}#openingChapter{top:31%;padding:12px 16px}#openingFlower{width:25px;height:25px}#openingFlower svg{width:25px;height:25px}#openingChapter strong{font-size:21px}#openingChapter.is-label{top:12px}#momPhone .chromeWin.phone{height:calc(100dvh - 28px)!important;max-height:calc(100dvh - 28px)!important}}
+@media(prefers-reduced-motion:reduce){#momPhone *,#openingChrome *,#gameUI.opening-active #av,#gameUI.opening-active .topHud,#gameUI.opening-active .dock{animation:none!important;scroll-behavior:auto!important}}
+
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -4035,6 +4086,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <span class="roomTripFace"><svg class="roomTripFlower" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg><strong id="roomTripLabel"></strong><time id="roomTripClock"></time></span>
       <span class="roomTripLink">窺探小紅狀態</span>
     </button>
+    <div id="openingChrome" hidden><div id="openingChapter" role="button" tabindex="0" aria-label="不請自來的同居，輕觸繼續"><span id="openingFlower" aria-hidden="true"></span><small>第一章</small><strong>不請自來的同居</strong></div><span id="openingHint" hidden>輕觸對話繼續</span></div><div id="openingGuide" hidden>試試和小紅互動</div>
     <section id="cohabPlay" aria-label="同居事件" hidden>
       <div class="cohabHeading"><span class="cohabHeadingDaisy" aria-hidden="true"><svg class="cohabDaisy" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg></span><div class="cohabHeadingText"><small id="cohabKicker">同居事件</small><span id="cohabTitle"></span></div><button type="button" id="cohabSkip" onclick="finishCohabScene()">跳過<span aria-hidden="true"> »</span></button></div>
 
@@ -4123,8 +4175,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="chatFeed" id="chatFeed" tabindex="-1"></div>
   </div>
 </div>
+<button type="button" id="openingSkip" hidden>跳過開場</button>
 <div class="momPhone on mom-notice" id="momPhone" aria-hidden="false" role="dialog" aria-modal="true" aria-label="媽媽的訊息" tabindex="0">
-  <button type="button" class="momNotice" id="momOpen"><span>你收到了來自媽媽的訊息</span><span class="momNoticeAction">查看訊息</span></button>
+  <button type="button" class="momNotice" id="momOpen"><span id="momNoticeIcon" aria-hidden="true"></span><strong>媽媽</strong><span class="momNoticeText">你收到了來自媽媽的訊息</span><span class="momNoticeAction">查看訊息</span></button>
   <div class="chromeWin phone" role="document">
     <div class="chromeTitle"><span class="chromeFace av" aria-hidden="true">媽</span><h3>媽媽</h3></div>
 
@@ -4133,7 +4186,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="msgBubble"><span class="who">媽媽</span><span class="momText">你記得小紅嗎？就是那個青梅竹馬，多年沒見了吧。她最近從國外回來了，正在找地方住</span></div>
       <div class="msgBubble"><span class="who">媽媽</span><span class="momText">一聽到你要在家靜養，就說不介意暫住你家照顧你，直到找到地方住為止</span></div>
     </div>
-    <div class="chromeFoot"><span id="momReadHint" role="status">輕觸接收訊息</span></div>
+    <div class="chromeFoot"><span id="momReadHint" role="status">輕觸接收訊息</span><span id="momProgress" aria-label="訊息閱讀進度"></span></div>
   </div>
 </div>
 <div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><div class="box"><div class="modalReading" id="modalReading"><div class="face"></div><h3 id="mt"></h3><div class="returnMeta" id="returnMeta" hidden><button type="button" class="returnBack" id="returnBack" onclick="toggleReturnView()" hidden>返回敘述</button><span class="returnStatus" id="returnStatus" role="status" aria-live="polite"></span></div><p id="memoryEventTitle" hidden></p><p id="mp"></p></div><div class="readingHint" id="readingHint" aria-hidden="true">向下捲動閱讀 ↓</div><div class="sqopts" id="sqopts"></div><div class="tl"><button type="button" class="btn returnObsButton" id="obsBtn" aria-label="起疑，觀察本次回家的痕跡" onclick="observeTraces()">起疑</button><button type="button" class="btn" id="mb">繼續</button></div></div></div>
@@ -4145,7 +4198,7 @@ try{var savedPrefs=JSON.parse(localStorage.getItem("sakura_presentation_v1")||"{
 var soundRuntime={context:null,ambient:null,ambientGain:null,last:{},lastMusic:-1,musicFrame:0,voices:0};
 function ensureSound(){if(soundRuntime.context)return soundRuntime.context;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{soundRuntime.context=new C();return soundRuntime.context}catch(e){return null}}
 function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;var frequencies={click:[620],success:[520,690],unlock:[690,850],question:[560],suspicion:[230],unease:[112],message:[760,1140],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*.055,duration=kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
-function syncSceneAudio(){var outing=!!(typeof S!=="undefined"&&S&&S.trip&&!S.taken),ctx=soundRuntime.context;if(typeof bgm!=="undefined"&&bgm){var focused=typeof outingFocus!=="undefined"&&outingFocus.holding;var target=presentationPrefs.music*(outing?.55:1)*(focused?.4:1);if(target!==soundRuntime.lastMusic){soundRuntime.lastMusic=target;cancelAnimationFrame(soundRuntime.musicFrame);var start=performance.now(),from=bgm.volume;function fadeMusic(now){var t=Math.min(1,(now-start)/250);bgm.volume=Math.max(0,Math.min(1,from+(target-from)*t));if(t<1)soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}}if(!ctx)return;if(!presentationPrefs.ambient||document.hidden){if(soundRuntime.ambient){soundRuntime.ambient.stop();soundRuntime.ambient.disconnect();soundRuntime.ambientGain.disconnect();soundRuntime.ambient=null;soundRuntime.ambientGain=null}return}if(ctx.state!=="running")return;if(!soundRuntime.ambient){var buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1);var source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=outing?180:320;source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);gain.gain.value=0;source.start();source.onended=function(){filter.disconnect()};soundRuntime.ambient=source;soundRuntime.ambientFilter=filter;soundRuntime.ambientGain=gain}soundRuntime.ambientFilter.frequency.setTargetAtTime(outing?180:320,ctx.currentTime,.3);soundRuntime.ambientGain.gain.setTargetAtTime(presentationPrefs.ambient*(outing?.012:.02)*(focused?.35:1),ctx.currentTime,.3)}
+function syncSceneAudio(){var outing=!!(typeof S!=="undefined"&&S&&S.trip&&!S.taken),ctx=soundRuntime.context;if(typeof bgm!=="undefined"&&bgm){var focused=typeof outingFocus!=="undefined"&&outingFocus.holding;var intro=openingActive()?(S.opening.phase==="notice"||S.opening.phase==="messages"?0:S.opening.phase==="chapter"||S.opening.phase==="narration"?.25:.65):1;var target=presentationPrefs.music*(outing?.55:1)*(focused?.4:1)*intro;if(target!==soundRuntime.lastMusic){soundRuntime.lastMusic=target;cancelAnimationFrame(soundRuntime.musicFrame);var start=performance.now(),from=bgm.volume;function fadeMusic(now){var t=Math.min(1,(now-start)/(openingActive()?650:250));bgm.volume=Math.max(0,Math.min(1,from+(target-from)*t));if(t<1)soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}}if(!ctx)return;if(!presentationPrefs.ambient||document.hidden){if(soundRuntime.ambient){soundRuntime.ambient.stop();soundRuntime.ambient.disconnect();soundRuntime.ambientGain.disconnect();soundRuntime.ambient=null;soundRuntime.ambientGain=null}return}if(ctx.state!=="running")return;if(!soundRuntime.ambient){var buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1);var source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=outing?180:320;source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);gain.gain.value=0;source.start();source.onended=function(){filter.disconnect()};soundRuntime.ambient=source;soundRuntime.ambientFilter=filter;soundRuntime.ambientGain=gain}soundRuntime.ambientFilter.frequency.setTargetAtTime(outing?180:320,ctx.currentTime,.3);soundRuntime.ambientGain.gain.setTargetAtTime(presentationPrefs.ambient*(outing?.012:.02)*(focused?.35:1),ctx.currentTime,.3)}
 function unlockPresentationAudio(){var ctx=ensureSound();if(!ctx)return;if(ctx.state==="suspended")ctx.resume().then(syncSceneAudio).catch(function(){});else syncSceneAudio()}
 function syncPresentationControls(){var speed=$("textSpeed");if(speed)speed.value=String(presentationPrefs.textSpeed);var letters=$("letterSound");if(letters)letters.checked=presentationPrefs.letterSound;[["music","musicVolume","musicValue"],["sfx","sfxVolume","sfxValue"],["ambient","ambientVolume","ambientValue"]].forEach(function(row){var input=$(row[1]),output=$(row[2]);if(input)input.value=String(Math.round(presentationPrefs[row[0]]*100));if(output)output.textContent=Math.round(presentationPrefs[row[0]]*100)+"%"})}
 function setPresentationPref(key,value){if(["music","sfx","ambient"].indexOf(key)>=0)value=Math.max(0,Math.min(1,Number(value)||0));else if(key==="textSpeed"&&[0,15,30,50].indexOf(value)<0)return;else if(key==="letterSound")value=!!value;if(!(key in presentationPrefs))return;presentationPrefs[key]=value;try{localStorage.setItem("sakura_presentation_v1",JSON.stringify(presentationPrefs))}catch(e){}if(key==="textSpeed"&&value===0){stopTyping($("say"),true);stopTyping($("thb"),true);finishMemoryReveal()}syncPresentationControls();syncSceneAudio()}
@@ -4157,13 +4210,13 @@ var scenePresentation={phase:"",timer:0,departurePending:false};
 function presentationHeld(){return !!(scenePresentation.phase)}
 function updatePresentationState(){var root=$("gameUI"),hint=$("presentationHint"),phase=scenePresentation.phase;if(!root)return;
 root.classList.toggle("cohab-playing",phase==="cohab-reading");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane").forEach(function(el){el.inert=!!phase});
-if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!phase||phase==="cohab-reading";}
+if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!phase||phase==="cohab-reading"||openingActive();}
 }
-function cancelScenePresentation(){if($("endingActions"))$("endingActions").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();cancelOutingFocus();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();cancelOutingFocus();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiSound("click");if(stopTyping($("say"),true))return true;if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
-function guardPresentationInput(e){if(!presentationHeld())return;var target=e.target,reading=scenePresentation.phase==="reaction-reading",allowed=reading&&target&&target.closest&&target.closest("#dlg,#av");if(allowed||(scenePresentation.phase==="cohab-reading"&&target.closest&&target.closest("#cohabPlay,#cohabDialogue,#endingPhone")))return;if(e.type==="keydown"&&["Tab","Enter"," "].indexOf(e.key)<0)return;e.preventDefault();e.stopImmediatePropagation()}
+function guardPresentationInput(e){if(!presentationHeld())return;if(openingActive()&&e.type==="keydown"&&e.key==="Tab"){trapOpeningFocus(e);return;}if(openingActive()&&e.target.closest&&e.target.closest("#momPhone,#openingSkip,#openingChapter,#dlg,#av"))return;var target=e.target,reading=scenePresentation.phase==="reaction-reading",allowed=reading&&target&&target.closest&&target.closest("#dlg,#av");if(allowed||(scenePresentation.phase==="cohab-reading"&&target.closest&&target.closest("#cohabPlay,#cohabDialogue,#endingPhone")))return;if(e.type==="keydown"&&["Tab","Enter"," "].indexOf(e.key)<0)return;e.preventDefault();e.stopImmediatePropagation()}
 document.addEventListener("click",guardPresentationInput,true);document.addEventListener("keydown",guardPresentationInput,true);
 var navigationFeedback={};function refreshPresentationFeedback(){var unlocked=false;["navAsk","navStory","navMem","navChat"].forEach(function(id){var el=$(id);if(!el)return;var next=!el.disabled;if(navigationFeedback[id]===false&&next){pulsePresentation(el,"nav-unlock",700);unlocked=true}navigationFeedback[id]=next});if(unlocked)playUiSound("unlock");syncSceneAudio()}
 
@@ -5269,7 +5322,7 @@ advanceAfterSleep(!!force)}
 function sleepDay(){if(sleepFlowHeld()||presentationHeld()||busy||S.taken||S.endingDone||dayLock||maskOpen())return;if(S.trip){say("（她還在外面。等她回來，或先點「打瞌睡」再睡。）","pout");return}if(endingMode()&&endingSleep())return;withBusy(function(){startSleepRun(true);render(false)})}
 function releaseDayLock(){if(!maskOpen()&&!mq.length){dayLock=0;try{flushCohabQueue()}catch(e){}}}
 var S,tab="",mq=[],thT=0,busy=0,backLock=0,mbLock=0,dayLock=0;
-function def(){return {endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
+function def(){return {opening:null,endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
 function load(){try{var r=localStorage.getItem("sakura_v1");S=r?JSON.parse(r):def()}catch(e){S=def()}if(!S)S=def();
 if(!S.forumRead||typeof S.forumRead!=="object"||Array.isArray(S.forumRead))S.forumRead={};
 if(!S.forumLiked||typeof S.forumLiked!=="object"||Array.isArray(S.forumLiked))S.forumLiked={};
@@ -5315,7 +5368,7 @@ function ensureMemoryState(){if(S.memVersion!==3){S.memSeen=[];S.memPending=[];S
 function memoryUnlocked(m){return !!(m&&S&&(S.aff|0)>=m[0])}
 function memoryHasUnread(){ensureMemoryState();return MEMORIES.some(function(m){return memoryUnlocked(m)&&S.memSeen.indexOf(m[0])<0})}
 function paintMemoryNotice(){["navMem","navStory"].forEach(function(id){var el=$(id);if(el)el.querySelectorAll(".notice-dot").forEach(function(dot){dot.remove()})})}
-function checkMemories(){if(endingMode())return;if(isEndingFour())return;ensureMemoryState();MEMORIES.forEach(function(m){if(memoryUnlocked(m)&&S.memSeen.indexOf(m[0])<0&&S.memPending.indexOf(m[0])<0)S.memPending.push(m[0])});paintMemoryNotice();flushMemoryQueue()}
+function checkMemories(){if(openingActive())return;if(endingMode())return;if(isEndingFour())return;ensureMemoryState();MEMORIES.forEach(function(m){if(memoryUnlocked(m)&&S.memSeen.indexOf(m[0])<0&&S.memPending.indexOf(m[0])<0)S.memPending.push(m[0])});paintMemoryNotice();flushMemoryQueue()}
 function flushMemoryQueue(){if(deferSleepUnlocks())return;if(S.taken||S.trip||!S.momIntroSeen)return;var phone=$("momPhone");if(phone&&phone.classList.contains("on"))return;(S.memPending||[]).forEach(function(id){var m=memByAff(id);if(!memoryUnlocked(m)||S.memSeen.indexOf(id)>=0||(S.memoryReading&&S.memoryReading.id===id)||mq.some(function(entry){return entry.memoryId===id}))return;var entry=[m[1],memBody(m)];entry.memoryId=id;mq.push(entry)});if(!maskOpen()&&mq.length)nextPop()}
 function replayMem(k){ensureMemoryState();var m=MEMORIES[k];if(!memoryUnlocked(m))return;if(S.memSeen.indexOf(m[0])<0)S.memSeen.push(m[0]);S.memPending=S.memPending.filter(function(id){return id!==m[0]});save();paintMemoryNotice();if(tab==="mem")pane();mq.push([m[1],memBody(m)]);nextPop()}
 var memoryGateTimer=0;
@@ -5612,7 +5665,7 @@ var lines=sqLines(o).slice();sqReply={i:0,lines:lines};
 hideSqOpts();var mask=$("mask");if(mask)mask.classList.remove("on","obs-dark");clearMoodPeek();closePane();beginReactionReading(lines[0]);
 try{save()}catch(e){}}
 function ansNow(qi,oi){startSqReplies(qi,oi)}
-function talk(){if(endingMode()){if(endingSceneActive()||presentationHeld())return;if(endingDays()||(S.endingDone&&S.ending===1))endingHomeLine();else if(S.endingDone)openEndingReview();return;}if(isEndingFour()){openEndingFour();return}if(isStormNight())return;if(continueReactionReading())return;if(presentationHeld())return;if(stopTyping($("say"),true))return;if(busy)return;if(S.endingDone||S.taken){openEndingReview();return}if(S.trip){say("（她還在外面。等她回來再聊吧。）","pout");return}if(maskOpen()||dayLock)return;
+function talk(){if(openingActive()){continueOpening();return;}if(endingMode()){if(endingSceneActive()||presentationHeld())return;if(endingDays()||(S.endingDone&&S.ending===1))endingHomeLine();else if(S.endingDone)openEndingReview();return;}if(isEndingFour()){openEndingFour();return}if(isStormNight())return;if(continueReactionReading())return;if(presentationHeld())return;if(stopTyping($("say"),true))return;if(busy)return;if(S.endingDone||S.taken){openEndingReview();return}if(S.trip){say("（她還在外面。等她回來再聊吧。）","pout");return}if(maskOpen()||dayLock)return;
 var t=tier(),st=stage();
 if(S.pendingChat){var slip=S.pendingChat;S.pendingChat=null;say("「"+slip+"」",["shy","pout","cold","cold"][Math.min(st,3)]);addLog("💬 "+slip);try{localStorage.setItem("sakura_v1",JSON.stringify(S))}catch(e){}return}
 if(dissonanceOn()&&Math.random()<.72){var fx=pick(FLAT_TALK);say("「"+fx+"」",pick(["calm","pout","cold"]));try{localStorage.setItem("sakura_v1",JSON.stringify(S))}catch(e){}return}
@@ -6143,7 +6196,7 @@ function finishCohabScene(){
 $("cohabDialogue").addEventListener("keydown",function(event){
   if(event.key==="Enter"||event.key===" "){event.preventDefault();continueCohabScene()}
 });
-function nextPop(){if(maskOpen()||presentationHeld())return;
+function nextPop(){if(openingActive())return;if(maskOpen()||presentationHeld())return;
 if(resumeMemoryReading()||resumeNstoryPresentation())return;if(!mq.length){if(S.endingPreludePending&&endingReady()){showEndingPrep();return;}dayLock=0;hideSqOpts();if(moodPeekOn)clearMoodPeek();if(sleepFlowHeld()){rememberSleepQueue(null);resumeSleepRun()}return}var m=mq.shift();if(!m){releaseDayLock();hideSqOpts();if(moodPeekOn)clearMoodPeek();return}
 if(Array.isArray(m)&&m[0]==="🩺 石膏拆了"){nextPop();return;}
 if(Array.isArray(m)&&m[0]==="暴風雨之夜")m={stormNight:true};
@@ -6340,7 +6393,7 @@ function enqueueMorningCohab(){
     mq.push({morningCohab:item.id});
   });
 }
-function queueCohabUnlock(){if(endingMode())return;if(S.endingDone||S.taken||S.trip||(S.cohabToday&&!deferSleepUnlocks())||!S.momIntroSeen)return;if(!S.seen)S.seen=[];
+function queueCohabUnlock(){if(openingActive())return;if(endingMode())return;if(S.endingDone||S.taken||S.trip||(S.cohabToday&&!deferSleepUnlocks())||!S.momIntroSeen)return;if(!S.seen)S.seen=[];
 var due=[];STORY.forEach(function(s){var need=cohabRequiredAff(s);if((S.aff|0)<need)return;if(deferSleepUnlocks()&&need<=S.sleepRun.dailyBefore)return;if(s[0]===100&&!S.finalMemoryConfirmed)return;if(S.seen.indexOf(s[0])>=0)return;due.push(s)});
 if(!due.length)return;due.sort(function(a,b){return a[0]-b[0]});var s=due[0];S.seen.push(s[0]);
 if(deferSleepUnlocks()){
@@ -6806,7 +6859,7 @@ var box=$("mbox");if(box)box.classList.toggle("off",!showM);
 var mn=$("mnum");if(mn)mn.textContent="不明";
 var ot=$("outingTop");if(ot)ot.classList.toggle("off",!outing);if(outing)paintOutingHud();
 status();maybeUncleUneaseCue()}
-function render(doPane){paintStats();paintDock();if(doPane!==false)pane();paintAskTab();paintQBtn();paintSideBadges();markChatThreadsNotice();paintChatNotice();try{queueCohabUnlock();checkMemories()}catch(e){}var pn=$("pane");if(pn){var empty=!(pn.innerHTML&&pn.innerHTML.trim());pn.classList.toggle("is-empty",empty);pn.classList.toggle("is-open",!empty&&!!tab)}syncMoodDim();syncSilhouette();paintStormStay();refreshPresentationFeedback();updatePresentationState();syncSleepLock();paintEndingState();save()}
+function render(doPane){paintStats();paintDock();if(doPane!==false)pane();paintAskTab();paintQBtn();paintSideBadges();markChatThreadsNotice();paintChatNotice();try{queueCohabUnlock();checkMemories()}catch(e){}var pn=$("pane");if(pn){var empty=!(pn.innerHTML&&pn.innerHTML.trim());pn.classList.toggle("is-empty",empty);pn.classList.toggle("is-open",!empty&&!!tab)}syncMoodDim();syncSilhouette();paintStormStay();refreshPresentationFeedback();updatePresentationState();syncSleepLock();paintEndingState();paintOpeningPresentation();save()}
 
 var last=Date.now();
 setInterval(function(){var now=Date.now(),dt=(now-last)/1000;last=now;var paused=dayLock||maskOpen()||presentationHeld();
@@ -6839,55 +6892,157 @@ function skipTrip(){if(busy||tripDue()||maskOpen()||presentationHeld()||$("chatR
 
 var HERO_ARRIVAL_TEXT="玄關傳來拖行李箱的輪聲。多年沒見的青梅竹馬站在門口，給人一種不好相處的感覺。";
 var HERO_OPENING_LINE="哼！才不要多想，只是當初口快答應了而已！";
-function queueHeroArrival(){
-  $("gameUI").classList.add("intro-pending");
-  if(!mq.some(function(m){return Array.isArray(m)&&m[0]==="🚪 不請自來的同居"}))mq.push(["🚪 不請自來的同居",HERO_ARRIVAL_TEXT]);
-  nextPop();
+var OPENING_PHASES=["notice","messages","chapter","narration","entrance","first-line","handoff"];
+var MOM_OPENING_TEXTS=Array.from(document.querySelectorAll("#momBubbles .momText"),function(el){return el.textContent});
+var openingRuntime={timer:0,phoneTimer:0,guideTimer:0,phase:""};
+var momReading={texts:MOM_OPENING_TEXTS.slice(),index:-1,timer:0,active:false,readyAt:0};
+function openingActive(){return !!(typeof S!=="undefined"&&S&&S.opening&&S.opening.version===1&&OPENING_PHASES.indexOf(S.opening.phase)>=0)}
+function openingHistory(){try{return localStorage.getItem("ntr_opening_seen_v1")==="1"}catch(e){return false}}
+function rememberOpening(){try{localStorage.setItem("ntr_opening_seen_v1","1")}catch(e){}}
+function ensureOpeningState(){
+  if(!S.opening||S.opening.version!==1||OPENING_PHASES.concat("done").indexOf(S.opening.phase)<0){
+    if(S.momIntroSeen&&!S.heroIntroPending)return null;
+    S.opening={version:1,phase:S.momIntroSeen?"chapter":"notice",messageIndex:-1};save();
+  }
+  return S.opening;
 }
-function beginHeroArrival(){
-  if(!S.heroIntroPending)return;var root=$("gameUI");S.heroIntroPending=false;save();root.classList.remove("intro-pending");
-  scenePresentation.phase="hero-arriving";root.inert=true;root.classList.add("hero-arriving");updatePresentationState();say(HERO_OPENING_LINE,"pout");
-  function finish(){root.classList.remove("hero-arriving");root.inert=false;scenePresentation.phase="";updatePresentationState();nextPop();render(false)}
-  if(prefersReducedMotion())finish();else scenePresentation.timer=setTimeout(finish,800);
+function resetMomReading(){clearTimeout(momReading.timer);momReading.timer=0;momReading.active=false}
+function cancelOpeningPresentation(){
+  clearTimeout(openingRuntime.timer);clearTimeout(openingRuntime.phoneTimer);clearTimeout(openingRuntime.guideTimer);resetMomReading();openingRuntime.phase="";
+  var root=$("gameUI");if(root){root.classList.remove("opening-active");delete root.dataset.openingPhase;}
+  ["openingChrome","openingSkip","openingGuide"].forEach(function(id){var el=$(id);if(el)el.hidden=true});
+  if($("momPhone"))$("momPhone").classList.remove("on","opening-exit");
+  if($("nm"))$("nm").textContent="小紅";
 }
-var momReading={texts:[],index:-1,timer:0,active:false};
-function resetMomReading(){clearTimeout(momReading.timer);momReading.timer=0;document.querySelectorAll("#momBubbles .momText").forEach(function(el){stopTyping(el,false)});momReading.active=false}
-function momComplete(){return momReading.index===document.querySelectorAll("#momBubbles .momText").length-1}
-function paintMomHint(){$("momReadHint").textContent=momComplete()?"輕觸視窗繼續":"輕觸加快閱讀"}
+function paintOpeningPresentation(){
+  var active=openingActive(),root=$("gameUI"),phase=active?S.opening.phase:"";
+  root.classList.toggle("opening-active",active);
+  if(active)root.dataset.openingPhase=phase;else delete root.dataset.openingPhase;
+  $("openingChrome").hidden=!active||phase==="notice"||phase==="messages"||phase==="handoff";
+  $("openingChapter").classList.toggle("is-label",phase!=="chapter");
+  $("openingChapter").tabIndex=phase==="chapter"?0:-1;
+  $("openingSkip").hidden=!active||!openingHistory()||phase==="handoff";
+  $("openingHint").hidden=phase!=="narration"&&phase!=="first-line";
+  $("openingHint").textContent="輕觸對話繼續";
+}
+function hideOpeningPhone(animate){
+  var el=$("momPhone");clearTimeout(openingRuntime.phoneTimer);
+  if(animate&&!prefersReducedMotion()){
+    el.classList.add("opening-exit");openingRuntime.phoneTimer=setTimeout(function(){el.classList.remove("on","opening-exit");el.setAttribute("aria-hidden","true")},220);
+  }else{el.classList.remove("on","opening-exit");el.setAttribute("aria-hidden","true")}
+}
+function openingDelay(action,ms){clearTimeout(openingRuntime.timer);var phase=S.opening.phase;openingRuntime.timer=setTimeout(function(){if(openingActive()&&S.opening.phase===phase)action()},ms)}
+function setOpeningPhase(phase){
+  if(!openingActive())return;
+  S.opening.phase=phase;save();resumeOpening();
+}
+function messageReadDelay(text){return Math.max(1800,Math.min(4200,900+Array.from(text).length*55))}
+function momComplete(){return momReading.index===MOM_OPENING_TEXTS.length-1}
+function paintMomHint(){
+  $("momReadHint").textContent=momComplete()?"輕觸視窗，前往客廳":"輕觸加快閱讀";
+  $("momProgress").textContent=(momReading.index+1)+" / "+MOM_OPENING_TEXTS.length;
+}
 function playMomMessageSound(){
   var ctx=ensureSound(),index=momReading.index;if(!ctx)return;
   function play(){if(momReading.active&&momReading.index===index)playUiSound("message")}
   if(ctx.state==="suspended")ctx.resume().then(play).catch(function(){});else play();
 }
+function queueNextMomMessage(){
+  clearTimeout(momReading.timer);
+  if(momReading.active&&!momComplete())momReading.timer=setTimeout(revealMomMessage,messageReadDelay(MOM_OPENING_TEXTS[momReading.index]));
+}
 function revealMomMessage(){
-  if(!momReading.active)return;clearTimeout(momReading.timer);momReading.timer=0;
-  var nodes=document.querySelectorAll("#momBubbles .momText");if(momReading.index+1>=nodes.length){paintMomHint();return}
-  var i=++momReading.index,el=nodes[i];el.textContent=momReading.texts[i];el.parentElement.hidden=false;el.parentElement.classList.add("mom-arrive");
-  $("momBubbles").scrollTop=$("momBubbles").scrollHeight;paintMomHint();playMomMessageSound();
-  if(i+1<nodes.length)momReading.timer=setTimeout(revealMomMessage,1800);
-}
-function advanceMomReading(){
-  if(!momReading.active)return;if(momComplete()){dismissMomIntro();return}revealMomMessage();
-}
-function openMomMessages(){
-  if(!$("momPhone").classList.contains("mom-notice"))return;
-  $("momPhone").classList.remove("mom-notice");momReading.active=true;revealMomMessage();$("momPhone").focus({preventScroll:true});
+  if(!momReading.active||!openingActive()||S.opening.phase!=="messages"||momComplete())return;
+  clearTimeout(momReading.timer);var index=++momReading.index,node=document.querySelectorAll("#momBubbles .momText")[index];
+  node.textContent=MOM_OPENING_TEXTS[index];node.parentElement.hidden=false;node.parentElement.classList.add("mom-arrive");
+  S.opening.messageIndex=index;momReading.readyAt=Date.now()+300;save();
+  $("momBubbles").scrollTop=$("momBubbles").scrollHeight;paintMomHint();playMomMessageSound();queueNextMomMessage();
 }
 function showMomIntro(){
-  var el=$("momPhone");if(!el)return;resetMomReading();momReading.index=-1;
-  document.querySelectorAll("#momBubbles .momText").forEach(function(node,i){if(momReading.texts[i]===undefined)momReading.texts[i]=node.textContent;node.textContent="";node.parentElement.hidden=true;node.parentElement.classList.remove("mom-arrive")});
-  $("gameUI").classList.add("intro-pending");$("momReadHint").textContent="輕觸接收訊息";el.classList.add("on","mom-notice");el.setAttribute("aria-hidden","false");$("gameUI").inert=true;$("momOpen").focus({preventScroll:true});
+  ensureOpeningState();if(!openingActive())return;
+  var phase=S.opening.phase,el=$("momPhone");resetMomReading();el.classList.remove("opening-exit");el.classList.add("on");el.setAttribute("aria-hidden","false");el.classList.toggle("mom-notice",phase==="notice");
+  momReading.index=phase==="notice"?-1:Math.max(0,Math.min(MOM_OPENING_TEXTS.length-1,S.opening.messageIndex|0));
+  document.querySelectorAll("#momBubbles .momText").forEach(function(node,index){node.textContent=MOM_OPENING_TEXTS[index];node.parentElement.hidden=index>momReading.index;node.parentElement.classList.remove("mom-arrive")});
+  if(phase==="notice"){$("momReadHint").textContent="輕觸接收訊息";$("momOpen").focus({preventScroll:true})}
+  else{momReading.active=true;momReading.readyAt=Date.now()+300;paintMomHint();queueNextMomMessage();$("momBubbles").scrollTop=$("momBubbles").scrollHeight;el.focus({preventScroll:true})}
 }
-function dismissMomIntro(){var el=$("momPhone");if(!el||!el.classList.contains("on")||!momReading.active||!momComplete())return;resetMomReading();$("gameUI").inert=false;el.classList.remove("on");el.setAttribute("aria-hidden","true");if(!S.momIntroSeen){S.momIntroSeen=true;S.heroIntroPending=true;try{save()}catch(e){}
-addLog("🚪 第一章：小紅拎著行李搬進來");queueHeroArrival();
-nextPop()}checkMemories()}
-function maybeMomIntro(){if(S.momIntroSeen){var el=$("momPhone");if(el){el.classList.remove("on");el.setAttribute("aria-hidden","true")}if(S.heroIntroPending)queueHeroArrival();return}showMomIntro()}
+function openMomMessages(){
+  if(!openingActive()||S.opening.phase!=="notice")return;
+  S.opening.messageIndex=0;setOpeningPhase("messages");document.querySelectorAll("#momBubbles .msgBubble")[0].classList.add("mom-arrive");playMomMessageSound();
+}
+function advanceMomReading(){
+  if(!momReading.active)return;
+  if(momComplete()){if(Date.now()>=momReading.readyAt)dismissMomIntro();return;}
+  revealMomMessage();
+}
+function dismissMomIntro(){
+  if(!openingActive()||S.opening.phase!=="messages"||!momComplete()||Date.now()<momReading.readyAt)return;
+  S.momIntroSeen=true;S.heroIntroPending=true;addLog("🚪 第一章：小紅拎著行李搬進來");setOpeningPhase("chapter");
+}
+function resumeOpening(){
+  if(!openingActive())return false;
+  clearTimeout(openingRuntime.timer);resetMomReading();var phase=S.opening.phase,previous=openingRuntime.phase;openingRuntime.phase=phase;
+  $("gameUI").classList.remove("intro-pending","hero-arriving");$("gameUI").inert=false;
+  scenePresentation.phase=phase==="notice"||phase==="messages"?"opening-phone":"opening";
+  paintOpeningPresentation();updatePresentationState();syncSceneAudio();
+  if(phase==="notice"||phase==="messages"){showMomIntro();return true;}
+  hideOpeningPhone(previous==="messages"&&phase==="chapter");
+  if(phase==="chapter"){
+    stopTyping($("say"),false);$("openingChapter").focus({preventScroll:true});openingDelay(function(){setOpeningPhase("narration")},prefersReducedMotion()?500:1000);
+  }else if(phase==="narration"){
+    $("nm").textContent="旁述";say(HERO_ARRIVAL_TEXT,"calm");$("dlg").focus({preventScroll:true});
+  }else if(phase==="entrance"){
+    stopTyping($("say"),false);playUiSound("return");openingDelay(function(){setOpeningPhase("first-line")},prefersReducedMotion()?1:800);
+  }else if(phase==="first-line"){
+    $("nm").textContent="小紅";say(HERO_OPENING_LINE,"pout");$("dlg").focus({preventScroll:true});
+  }else if(phase==="handoff"){
+    $("nm").textContent="小紅";stopTyping($("say"),false);$("say").textContent=HERO_OPENING_LINE;openingDelay(completeOpening,prefersReducedMotion()?1:650);
+  }
+  save();return true;
+}
+function continueOpening(){
+  if(!openingActive())return false;
+  var phase=S.opening.phase;
+  if(phase==="chapter")setOpeningPhase("narration");
+  else if(phase==="narration"||phase==="first-line"){
+    if(stopTyping($("say"),true))return true;
+    playUiSound("click");setOpeningPhase(phase==="narration"?"entrance":"handoff");
+  }else if(phase==="entrance")setOpeningPhase("first-line");
+  return true;
+}
+function completeOpening(skipped){
+  if(!openingActive())return;
+  var guide=!skipped&&!openingHistory();cancelOpeningPresentation();
+  S.opening.phase="done";S.momIntroSeen=true;S.heroIntroPending=false;
+  rememberOpening();scenePresentation.phase="";$("gameUI").inert=false;$("nm").textContent="小紅";
+  stopTyping($("say"),false);$("say").textContent=HERO_OPENING_LINE;syncDlgAv(HERO_OPENING_LINE);setEx("pout");
+  save();updatePresentationState();render(false);nextPop();$("dlg").focus({preventScroll:true});
+  if(guide){$("openingGuide").hidden=false;var interact=document.querySelector('.dock [data-t="home"]');pulsePresentation(interact,"context-arrive",700);openingRuntime.guideTimer=setTimeout(function(){$("openingGuide").hidden=true},4500);}
+}
+function skipOpening(){if(openingActive()&&openingHistory())completeOpening(true)}
+function queueHeroArrival(){ensureOpeningState();if(openingActive())setOpeningPhase("chapter")}
+function beginHeroArrival(){if(openingActive())setOpeningPhase("entrance")}
+function maybeMomIntro(){
+  mq=mq.filter(function(entry){return !Array.isArray(entry)||entry[0]!=="🚪 不請自來的同居"});
+  ensureOpeningState();
+  if(openingActive()){resumeOpening();return;}
+  hideOpeningPhone(false);paintOpeningPresentation();if(S.momIntroSeen&&!S.heroIntroPending)rememberOpening();
+}
+function trapOpeningFocus(event){
+  event.preventDefault();var phase=S.opening.phase,main=phase==="notice"?$("momOpen"):phase==="messages"?$("momPhone"):phase==="chapter"?$("openingChapter"):$("dlg");
+  var targets=[$("openingSkip"),main].filter(function(el){return el&&!el.hidden&&el.getClientRects().length});
+  var index=targets.indexOf(document.activeElement),next=(index+(event.shiftKey?-1:1)+targets.length)%targets.length;
+  if(targets[next])targets[next].focus({preventScroll:true});
+}
 function bindMomIntro(){
-  function tap(){if($("momPhone").classList.contains("mom-notice"))openMomMessages();else advanceMomReading()}
-  $("momPhone").addEventListener("click",tap);
-  $("momPhone").addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&!e.target.closest("button")){e.preventDefault();tap()}});
+  $("momPhone").addEventListener("click",function(){if(openingActive()&&S.opening.phase==="notice")openMomMessages();else advanceMomReading()});
+  $("momPhone").addEventListener("keydown",function(event){if((event.key==="Enter"||event.key===" ")&&!event.target.closest("button")){event.preventDefault();if(S.opening.phase==="notice")openMomMessages();else advanceMomReading()}});
+  $("openingChapter").addEventListener("click",continueOpening);
+  $("openingChapter").addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();continueOpening()}});
+  $("openingSkip").addEventListener("click",skipOpening);
 }
 bindMomIntro();
+$("openingFlower").innerHTML=homeUiIcon("memory");$("momNoticeIcon").innerHTML=homeUiIcon("msg");
 bindOutingFocus();
 $("automaticReviewContinue").addEventListener("click",continueAutomaticReview);
 $("automaticReview").addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();$("automaticReviewContinue").focus({preventScroll:true})}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();continueAutomaticReview()}});
@@ -6910,6 +7065,7 @@ var windowSkinObserver=new MutationObserver(skinWindowUi);["mt","thbox","outingA
 
 function syncUpdatedEarlyThoughts(){var a=uncleArcByStep(S.uncleStep|0);if(a&&a.step>=1&&a.step<=11)S.uncleTh=(a.th||[]).slice()}
 load();
+ensureOpeningState();
 migrateEndingFlow();
 migrateNstory();
 restoreSleepQueue();
