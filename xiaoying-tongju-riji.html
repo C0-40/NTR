@@ -3965,6 +3965,25 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 @keyframes cohabTimeCutOut{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){#cohabSceneCurtain{display:none!important}}
 
+/* Reveal the silhouette last, then enable the status-page controls. */
+#gameUI[data-transition='status-enter'] .outingTop,#gameUI[data-transition='status-enter'] .topHud{animation:statusInfoReveal var(--status-reveal-time,1200ms) ease-out both}
+#gameUI[data-transition='status-enter'] #heartRow,#gameUI[data-transition='status-enter'] #privateThoughts{animation:statusHeartReveal var(--status-reveal-time,1200ms) ease-out both}
+#gameUI[data-transition='status-enter'] #silLayer{animation:statusSilhouetteReveal var(--status-reveal-time,1200ms) ease-out both}
+#gameUI[data-transition='status-enter'] #tripRoomBack{visibility:hidden!important;pointer-events:none!important}
+#gameUI[data-transition='status-enter'] #heartRow,#gameUI[data-transition='status-enter'] #privateThoughts{pointer-events:none!important}
+#gameUI[data-transition='status-return'] .scene,#gameUI[data-transition='status-return'] .dock{animation:statusRoomReveal .2s ease-out both}
+#gameUI.room-trip #roomActionDialogue.is-phone-call{height:128px;grid-template-rows:22px minmax(0,1fr) 14px}
+#gameUI.room-trip #roomActionDialogue.is-phone-call #roomActionText{max-height:none;min-height:0;overflow-y:auto}
+#roomActionDialogue.is-dialing #roomActionText{display:flex;align-items:center;letter-spacing:.08em;color:#edd9c4;animation:phoneWaitPulse .9s ease-in-out infinite}
+#roomActionDialogue.is-dialing small{opacity:.7}
+#gameUI.phone-waiting .roomTripCard *{animation-play-state:paused!important}
+@keyframes statusInfoReveal{0%,12%{opacity:0;translate:0 4px}35%,100%{opacity:1;translate:0 0}}
+@keyframes statusHeartReveal{0%,35%{opacity:0;translate:0 4px}60%,100%{opacity:1;translate:0 0}}
+@keyframes statusSilhouetteReveal{0%,70%{opacity:0;visibility:hidden}71%{opacity:0;visibility:visible}100%{opacity:1;visibility:visible}}
+@keyframes statusRoomReveal{from{opacity:.4}to{opacity:1}}
+@keyframes phoneWaitPulse{0%,100%{opacity:.65}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#gameUI[data-transition='status-enter'] *,#gameUI[data-transition='status-return'] *,#roomActionDialogue.is-dialing #roomActionText{animation:none!important}}
+
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -4269,10 +4288,10 @@ var scenePresentation={phase:"",timer:0,departurePending:false};
 function presentationHeld(){return !!(scenePresentation.phase)}
 function paintReturnDialogue(){var hold=scenePresentation.phase==="returning"||returnWindowOpen()||!!(S&&S.roomTransit&&S.roomTransit.kind==="return");$("gameUI").classList.toggle("return-reading",hold&&!isStormNight())}
 function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hint=$("presentationHint"),phase=scenePresentation.phase;if(!root)return;
-root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane").forEach(function(el){el.inert=!!phase});
+root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
 }
-function cancelScenePresentation(){cancelUiTransition();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();cancelOutingFocus();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){cancelCallWaitPresentation();cancelUiTransition();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();cancelOutingFocus();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiSound("click");if(stopTyping($("say"),true))return true;if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
@@ -5648,12 +5667,12 @@ function closeRoomActionDialogue(){
   stopTyping($("roomActionText"),false);
   clearTimeout(roomActionReading.timer);
   roomActionReading.active=false;roomActionReading.pointer=null;roomActionReading.key=false;
-  $("roomActionDialogue").classList.remove("is-closing");
+  $("roomActionDialogue").classList.remove("is-closing","is-dialing","is-phone-call");
   updatePresentationState();
 }
 function scheduleRoomActionClose(){
   clearTimeout(roomActionReading.timer);
-  if(!roomActionReading.active||isTyping($("roomActionText"))||roomActionReading.pointer!=null||roomActionReading.key)return;
+  if(callWaitActive()||!roomActionReading.active||isTyping($("roomActionText"))||roomActionReading.pointer!=null||roomActionReading.key)return;
   roomActionReading.deadline=Date.now()+roomActionReading.remaining;
   roomActionReading.timer=setTimeout(function(){
     $("roomActionDialogue").classList.add("is-closing");
@@ -5694,7 +5713,7 @@ function holdRoomAction(){
     if(roomActionReading.key){roomActionReading.key=false;scheduleRoomActionClose()}
   });
   function dismissForAction(event){
-    if(busy||!roomActionReading.active||!event.target.closest||event.target.closest("#roomActionDialogue"))return;
+    if(callWaitActive()||busy||!roomActionReading.active||!event.target.closest||event.target.closest("#roomActionDialogue"))return;
     if(event.target.closest("button,[data-t]"))closeRoomActionDialogue();
   }
   document.addEventListener("pointerdown",dismissForAction,true);
@@ -5703,7 +5722,7 @@ function holdRoomAction(){
 function showOutingActLine(title,msg){if(!isOutingPhase()){
   closeRoomActionDialogue();
   var panel=$("roomActionDialogue");
-  panel.classList.toggle("is-message",/發訊息/.test(title));
+  panel.classList.toggle("is-message",/發訊息/.test(title));panel.classList.toggle("is-phone-call",/電話/.test(title));panel.querySelector("small").textContent="按住暫停收起";
   panel.querySelector("b").textContent=/發訊息/.test(title)?"小紅的訊息":/電話/.test(title)?"電話另一端":"阿祿";
   stopTyping($("roomActionText"),false);
   $("roomActionText").scrollTop=0;roomActionReading.deadline=0;
@@ -5711,7 +5730,23 @@ function showOutingActLine(title,msg){if(!isOutingPhase()){
   roomActionReading.remaining=Math.max(3000,Math.min(7000,2200+Array.from(msg).length*70));
   updatePresentationState();typeDialogue($("roomActionText"),msg,scheduleRoomActionClose);return;
 }var el=$("outingActLine");if(!el)return;el.hidden=false;el.innerHTML="<b>"+title+"</b><span>"+msg+"</span><i class=\"sm\">輕觸關閉</i>";el.onclick=function(){el.hidden=true;el.innerHTML=""};}
-function blankActNow(id){if(!S.trip||S.taken||!blankActUnlocked(id)||(id==="msg"&&S.aff>=50))return;if(id==="nap"){skipTrip();return}if(!BLANK_TXT[id])return;var titles={msg:"📱 發訊息",call:"📞 打電話",jack:"💦 去廁所"};var title=titles[id]||id;if(!S.trip.blankOnce)S.trip.blankOnce={};if(S.trip.blankOnce[id]){showOutingActLine(title,S.trip.blankOnce[id]);if(tab==="go")closePane();render(false);return}var msg=endingDays("confess")&&id==="call"?ENDING_SCRIPT.confessCall:endingDays("confess")&&id==="jack"?ENDING_SCRIPT.confessBathroom:pickBlank(id);if(!msg)return;S.trip.blankOnce[id]=msg;if(!S.trip.acts)S.trip.acts=[];if(S.trip.acts.indexOf(id)<0)S.trip.acts.push(id);markBlankOptSeen(id);var face=id=="jack"?"shy":"sad";setEx(face);faceTf(face);addLog("⏳ "+title+"｜"+msg);showOutingActLine(title,msg);if(tab==="go")closePane();render(false)}
+function blankActNow(id){
+  if(!S.trip||S.taken||!blankActUnlocked(id)||(id==="msg"&&S.aff>=50))return;
+  if(id==="nap"){skipTrip();return;}if(!BLANK_TXT[id])return;
+  var titles={msg:"📱 發訊息",call:"📞 打電話",jack:"💦 去廁所"},title=titles[id]||id;
+  if(!S.trip.blankOnce)S.trip.blankOnce={};
+  if(S.trip.blankOnce[id]){showOutingActLine(title,S.trip.blankOnce[id]);if(tab==="go")closePane();render(false);return;}
+  var msg;
+  if(id==="call"){
+    if(!S.trip.pendingCall){msg=endingDays("confess")?ENDING_SCRIPT.confessCall:pickBlank(id);if(!msg)return;S.trip.pendingCall={text:msg,until:Date.now()+1500};save();resumeCallWait();return;}
+    if(Date.now()<S.trip.pendingCall.until){resumeCallWait();return;}
+    msg=S.trip.pendingCall.text;delete S.trip.pendingCall;
+  }else msg=endingDays("confess")&&id==="jack"?ENDING_SCRIPT.confessBathroom:pickBlank(id);
+  if(!msg)return;S.trip.blankOnce[id]=msg;
+  if(!S.trip.acts)S.trip.acts=[];if(S.trip.acts.indexOf(id)<0)S.trip.acts.push(id);
+  markBlankOptSeen(id);var face=id==="jack"?"shy":"sad";setEx(face);faceTf(face);addLog("⏳ "+title+"｜"+msg);
+  showOutingActLine(title,msg);if(tab==="go")closePane();render(false);
+}
 var sqReply=null;
 function migrateSq(){if(!S)return;if(!S.sq)S.sq=[];if(!S.sqAsked)S.sqAsked=S.sq.slice();if(!S.sqToday)S.sqToday=[];S.sqVer=2}
 function sqWasAsked(qi){migrateSq();return S.sqAsked.indexOf(qi)>=0||S.sq.indexOf(qi)>=0}
@@ -6847,9 +6882,49 @@ function resumeEndingFlow(){
   return false;
 }
 
+var callWaitRuntime={timer:0};
+function callWaitActive(){return !!(S&&S.trip&&S.trip.pendingCall&&scenePresentation.phase==="phone-wait")}
+function cancelCallWaitPresentation(){clearTimeout(callWaitRuntime.timer);$("roomActionDialogue").classList.remove("is-dialing")}
+function beginStatusTransit(){
+  var trip=S.trip,view=trip&&trip.viewTransit;if(!view)return;
+  var enter=view.kind==="enter",duration=enter?(view.first?1200:300):200;
+  closeRoomActionDialogue();cancelOutingFocus();trip.showDetails=enter;
+  scenePresentation.phase=enter?"status-entering":"status-returning";updatePresentationState();render(false);
+  $("gameUI").style.setProperty("--status-reveal-time",duration+"ms");
+  startUiTransition(enter?"status-enter":"status-return",duration,function(){
+    if(S.trip!==trip||trip.viewTransit!==view)return;
+    trip.end=Date.now()+view.remaining;delete trip.viewTransit;if(enter)trip.statusSeen=true;
+    thT=Date.now();save();render(false);
+    var button=enter?$("tripRoomBack"):$("tripInspect");if(button)button.focus({preventScroll:true});
+  },enter?"status-entering":"status-returning");
+  if(enter)thought();save();
+}
+function finishCallWait(){
+  var pending=S.trip&&S.trip.pendingCall;if(!pending)return;
+  var remaining=pending.until-Date.now();
+  if(remaining>0){clearTimeout(callWaitRuntime.timer);callWaitRuntime.timer=setTimeout(finishCallWait,remaining);return;}
+  cancelCallWaitPresentation();if(scenePresentation.phase==="phone-wait"){scenePresentation.phase="";updatePresentationState()}
+  blankActNow("call");
+}
+function resumeCallWait(){
+  var pending=S.trip&&S.trip.pendingCall;if(!pending)return false;
+  clearTimeout(callWaitRuntime.timer);
+  if(pending.until<=Date.now()){finishCallWait();return true;}
+  scenePresentation.phase="phone-wait";
+  showOutingActLine("📞 打電話","撥號中…");stopTyping($("roomActionText"),false);$("roomActionText").textContent="撥號中…";
+  clearTimeout(roomActionReading.timer);roomActionReading.deadline=0;
+  var panel=$("roomActionDialogue");panel.classList.add("is-dialing");panel.querySelector("b").textContent="電話";panel.querySelector("small").textContent="請稍候";
+  updatePresentationState();render(false);save();callWaitRuntime.timer=setTimeout(finishCallWait,Math.max(0,pending.until-Date.now()));return true;
+}
+function resumeOutingPresentation(){
+  if(openingActive()||!S.trip)return false;
+  if(S.trip.viewTransit){beginStatusTransit();return true;}
+  return resumeCallWait();
+}
+
 function isOutingPhase(){return !!(S&&S.trip&&!S.taken&&S.trip.showDetails)}
-function tripSeconds(){return !S.trip?0:S.trip.forumRemaining!=null?Math.max(0,Math.ceil(S.trip.forumRemaining/1000)):Math.max(0,Math.ceil((S.trip.end-Date.now())/1000))}
-function tripDue(){return !!(S.trip&&S.trip.forumRemaining==null&&Date.now()>=S.trip.end)}
+function tripSeconds(){return !S.trip?0:S.trip.viewTransit?Math.max(0,Math.ceil(S.trip.viewTransit.remaining/1000)):S.trip.forumRemaining!=null?Math.max(0,Math.ceil(S.trip.forumRemaining/1000)):Math.max(0,Math.ceil((S.trip.end-Date.now())/1000))}
+function tripDue(){return !!(S.trip&&!S.trip.viewTransit&&S.trip.forumRemaining==null&&Date.now()>=S.trip.end)}
 function pauseForumTrip(){
   if(!S.trip||S.trip.auto||S.trip.forumRemaining!=null)return;
   S.trip.forumRemaining=Math.max(0,S.trip.end-Date.now());save();
@@ -6867,14 +6942,10 @@ function maybeReturnHome(){
 function stormDue(){return S.trip && S.trip.metUncle && S.uncleStep===9 && canAdvanceUncle()}
 function switchTripView(details){
   if(!S.trip||S.trip.auto||presentationHeld()||maskOpen()||$("chatRoom").classList.contains("on"))return;
-  closePane();
-  if(tripDue()){back();render();return}
-  cancelOutingFocus();
-  S.trip.showDetails=details;
-  render(false);
-  if(details)thought();
-  var button=details?$("tripRoomBack"):$("tripInspect");
-  if(button)button.focus({preventScroll:true});
+  if(!!S.trip.showDetails===!!details)return;
+  closePane();if(tripDue()){back();render();return;}
+  S.trip.viewTransit={kind:details?"enter":"return",first:!S.trip.statusSeen,remaining:Math.max(0,S.trip.end-Date.now())};
+  save();beginStatusTransit();
 }
 function paintRoomTrip(){
   var room=!!(S.trip&&!S.taken&&!isOutingPhase());
@@ -6894,7 +6965,8 @@ if(room&&(!S.peekEntryCueSeen||(S.aff>=50&&!S.peekFocusCueSeen))){
   }
   $("roomTripClock").textContent=seconds?String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"):"";
   var nap=$("roomNap");if(nap)nap.disabled=seconds===0;
-  var contact=$("roomContact");if(contact)contact.disabled=!seconds||!blankActUnlocked(contact.getAttribute("data-contact"));
+  var contact=$("roomContact");if(contact)contact.disabled=callWaitActive()||!seconds||!blankActUnlocked(contact.getAttribute("data-contact"));
+  if(contact&&callWaitActive()){var caption=contact.querySelector("span");if(caption)caption.textContent="撥號中…";}
   var bathroom=$("roomBathroom");if(bathroom)bathroom.disabled=!seconds||!blankActUnlocked("jack");
   var inspect=$("tripInspect");
   inspect.classList.toggle("is-due",seconds===0);
@@ -6975,7 +7047,7 @@ else{h=""}
 var panelNames={home:"互動",go:"外出",ask:"提問",mem:"回憶",story:"日常",journal:"日記",herq:"她想問你"};var side=!!panelNames[tab];
 if(side){h='<div class="paneHead"><h2 class="collectionTitle">'+panelNames[tab]+'</h2><button type="button" class="pane-x" aria-label="關閉" onclick="closePane()">×</button></div>'+h}
 $("pane").innerHTML=h;var pn=$("pane");if(pn){pn.classList.toggle("has-x",!!side);pn.dataset.panelKind=tab;pn.dataset.panelSize=pn.querySelectorAll(".row").length<=3?"compact":"long";}requestAnimationFrame(function(){window.scrollTo(0,y)})}
-function paintOutingHud(){if(!(S&&S.trip))return;var oc=$("outChip");if(oc&&!oc.querySelector(".outingTitle-name"))oc.innerHTML='<svg class="outingDoor" viewBox="0 0 24 26" aria-hidden="true"><path d="M4 23h16M6 23V4l11-1v20M17 5h3v18M13 13v2"/></svg><span class="outingTitle-name">小紅</span><span class="outingTitle-action">出門了</span><i class="outingStatusLight" aria-hidden="true"></i><svg class="outingTitle-rule" viewBox="0 0 110 5" preserveAspectRatio="none" aria-hidden="true"><path d="M1 3Q28 .7 54 2.5T109 1.5"/></svg>';var place=S.trip.place||(PLACES[S.trip.id]&&PLACES[S.trip.id][1])||"";var ac=$("aloneChip");if(ac){var concealed=!!S.trip.metUncle;ac.replaceChildren();ac.appendChild(document.createTextNode("外出地點："));var destination=document.createElement("span");destination.className="outingDestination"+(concealed?" is-concealed":"");destination.textContent=concealed?"強叔家":place;if(concealed){destination.setAttribute("aria-hidden","true");ac.setAttribute("aria-label","外出地點：地點暫不可辨識")}else ac.removeAttribute("aria-label");ac.appendChild(destination)};var left=Math.max(0,Math.ceil((S.trip.end-Date.now())/1000));var ocn=$("outingCdNum");if(ocn)ocn.textContent=String(left);var total=OUTING_SECONDS;var ring=$("outingCd");if(ring&&total>0)ring.style.setProperty("--p",String(Math.max(0,Math.min(1,left/total))));var cd=$("tripCd");if(cd)cd.textContent="倒數 "+left+" 秒"}
+function paintOutingHud(){if(!(S&&S.trip))return;var oc=$("outChip");if(oc&&!oc.querySelector(".outingTitle-name"))oc.innerHTML='<svg class="outingDoor" viewBox="0 0 24 26" aria-hidden="true"><path d="M4 23h16M6 23V4l11-1v20M17 5h3v18M13 13v2"/></svg><span class="outingTitle-name">小紅</span><span class="outingTitle-action">出門了</span><i class="outingStatusLight" aria-hidden="true"></i><svg class="outingTitle-rule" viewBox="0 0 110 5" preserveAspectRatio="none" aria-hidden="true"><path d="M1 3Q28 .7 54 2.5T109 1.5"/></svg>';var place=S.trip.place||(PLACES[S.trip.id]&&PLACES[S.trip.id][1])||"";var ac=$("aloneChip");if(ac){var concealed=!!S.trip.metUncle;ac.replaceChildren();ac.appendChild(document.createTextNode("外出地點："));var destination=document.createElement("span");destination.className="outingDestination"+(concealed?" is-concealed":"");destination.textContent=concealed?"強叔家":place;if(concealed){destination.setAttribute("aria-hidden","true");ac.setAttribute("aria-label","外出地點：地點暫不可辨識")}else ac.removeAttribute("aria-label");ac.appendChild(destination)};var left=tripSeconds();var ocn=$("outingCdNum");if(ocn)ocn.textContent=String(left);var total=OUTING_SECONDS;var ring=$("outingCd");if(ring&&total>0)ring.style.setProperty("--p",String(Math.max(0,Math.min(1,left/total))));var cd=$("tripCd");if(cd)cd.textContent="倒數 "+left+" 秒"}
 function status(){$("affn").textContent=fmt(S.aff);var away=!!S.trip||S.taken,skipOn=isOutingPhase(),thOn=skipOn;paintRoomTrip();
 if(skipOn)stopTyping($("say"),false);else stopTyping($("thb"),false);var stEl=document.querySelector(".stick");if(stEl)stEl.classList.toggle("outing",!!skipOn);var hu=document.querySelector(".homeui");if(hu)hu.classList.toggle("outing-shell",!!skipOn);if(!skipOn){var _oal=$("outingActLine");if(_oal){_oal.hidden=true;_oal.innerHTML=""}}syncMoodDim();syncSilhouette();
 var acts=$("noteActs");if(acts){if(skipOn)acts.removeAttribute("hidden");else acts.setAttribute("hidden","")}
@@ -7243,7 +7315,7 @@ render();
 ex=base();applyEx();
 syncDlgAv(($("say")&&$("say").textContent)||"");faceTf(ex);
 maybeMomIntro();
-if(!resumeRoomPresentation()&&!resumeEndingFlow()&&!resumeDayEnd()&&!resumeSleepRun()){if(isEndingFour()&&!S.ending4Read)openEndingFour();else resumeStormStay();if(!S._dayAdvancing)nextPop()}
+if(!resumeOutingPresentation()&&!resumeRoomPresentation()&&!resumeEndingFlow()&&!resumeDayEnd()&&!resumeSleepRun()){if(isEndingFour()&&!S.ending4Read)openEndingFour();else resumeStormStay();if(!S._dayAdvancing)nextPop()}
 if(!maskOpen()&&!presentationHeld())resumeNstoryPresentation();
 </script>
 </body>

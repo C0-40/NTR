@@ -29,7 +29,7 @@ for(const affinity of [30,60]){
     S.trip={id:0,place:'超市',showDetails:false,end:Date.now()+60000,acts:[],metUncle:false};
     S.outToday=true;S.optSeen.blank.jack='old';render();
   });
-  await p.locator('#roomContact').click();await p.clock.runFor(300);
+  await p.locator('#roomContact').click();await p.clock.runFor(affinity>=50?1800:300);
   assert(await p.locator('#roomActionDialogue').isVisible());
   assert.equal(await p.evaluate(()=>isTyping($('roomActionText'))),false);
   assert.equal(await p.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-message')),affinity===30);
