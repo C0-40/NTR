@@ -12,7 +12,7 @@ const server=http.createServer((request,response)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
 try {
-const p=await b.newPage({viewport:{width:360,height:740},reducedMotion:'reduce'});p.setDefaultTimeout(3000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+const p=await b.newPage({viewport:{width:360,height:740},reducedMotion:'reduce'});p.setDefaultTimeout(3000);p.setDefaultNavigationTimeout(15000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.clock.install();await p.goto('http://127.0.0.1:'+server.address().port+'/xiaoying-tongju-riji.html');
 async function fixture(aff=60){await p.evaluate(aff=>{
 cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
@@ -30,6 +30,7 @@ const homeBounds=await p.locator("#dlg").boundingBox();
 await p.evaluate(()=>{presentationPrefs.textSpeed=30;S.seen=S.seen.filter(id=>id!==30);S.cohabToday=false;render()});
 assert(await p.locator('#cohabOffer[open]').isVisible());
 await p.locator('#cohabOfferPlay').click();
+assert.equal(await p.evaluate(()=>scenePresentation.phase),'cohab-entering');await p.clock.runFor(400);
 assert(await p.locator('#cohabPlay').isVisible());
 assert.deepEqual(await p.locator('#cohabDialogue').boundingBox(),homeBounds);
 assert.equal(await p.locator('.topHud').isVisible(),false);
