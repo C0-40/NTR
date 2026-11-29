@@ -70,8 +70,9 @@ assert(await p.evaluate(()=>daySummaryOpen()),'Manual outing reaches the nightly
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(1600);
 await p.reload();await openNotes();
 const secondPair=await p.evaluate(()=>S.outingNotes.slots);
-assert.equal(secondPair[1],firstPair[1]);assert(!firstPair.includes(secondPair[0]));
-assert(await p.locator('.outingNote').nth(1).evaluate(el=>el.classList.contains('is-carried')));
+assert.equal(secondPair[0],firstPair[0]);assert(!firstPair.includes(secondPair[1]));
+assert.equal(await p.locator('.outingNote').nth(0).locator('small').textContent(),'上次選擇的');
+assert.equal(await p.locator('.outingNote small').count(),1);
 await p.locator('#pane .pane-x').click();await p.locator('#sleepBtn').click();
 const auto=await p.evaluate(()=>({id:S.sleepRun.autoTrip.id,chosen:S.outingNotes.chosen,slots:S.outingNotes.slots}));
 assert.deepEqual(auto.slots,secondPair);assert.equal(auto.id,secondPair[auto.chosen]);

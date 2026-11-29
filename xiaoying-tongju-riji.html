@@ -5213,17 +5213,17 @@ function todaysOutingNotes(){
   var previous=S.outingNotes;
   if(previous&&previous.day===S.day)return previous;
   var places=PLACES.map(function(_,id){return id}).filter(function(id){return S.aff>=PLACES[id][3]});
-  var slots,carried=-1;
+  var slots,lastChosenSlot=null;
   if(previous&&previous.chosen!=null){
-    carried=1-previous.chosen;
+    lastChosenSlot=previous.chosen;
     slots=previous.slots.slice();
     var fresh=places.filter(function(id){return !slots.includes(id)});
-    if(fresh.length)slots[previous.chosen]=pick(fresh);
+    if(fresh.length)slots[1-lastChosenSlot]=pick(fresh);
   }else{
     var first=pick(places);
     slots=[first,pick(places.filter(function(id){return id!==first}))];
   }
-  S.outingNotes={day:S.day,slots:slots,carried:carried,chosen:null};
+  S.outingNotes={day:S.day,slots:slots,lastChosenSlot:lastChosenSlot,chosen:null};
   return S.outingNotes;
 }
 function autoOutingPlace(){
@@ -5235,12 +5235,12 @@ function outingNoteMenu(){
   var notes=todaysOutingNotes();
   save();
   var cards=notes.slots.map(function(id,slot){
-    var carried=notes.carried===slot;
+    var carried=notes.lastChosenSlot===slot;
     return '<button type="button" class="outingNote'+(carried?' is-carried':'')+'" onclick="go('+id+',this)">'+
       '<strong>'+PLACES[id][1]+'</strong><span>'+placeMeta(id).tag+'</span>'+
-      (carried?'<small>上次留下</small>':'')+'</button>';
+      (carried?'<small>上次選擇的</small>':'')+'</button>';
   });
-  return '<p class="outingNoteCaption">選一張出門，另一張留到明天。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p><div class="outingNotes">'+cards.join('')+'</div>';
+  return '<p class="outingNoteCaption">今天選的便條會留到明天。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p><div class="outingNotes">'+cards.join('')+'</div>';
 }
 function liftOutingNote(button){
   if(!button||prefersReducedMotion())return;
