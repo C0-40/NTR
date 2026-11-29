@@ -3984,6 +3984,14 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 @keyframes phoneWaitPulse{0%,100%{opacity:.65}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#gameUI[data-transition='status-enter'] *,#gameUI[data-transition='status-return'] *,#roomActionDialogue.is-dialing #roomActionText{animation:none!important}}
 
+.outingNoteCaption{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#674936;font-size:.86rem;margin:8px 4px}
+.outingNoteCaption span{white-space:nowrap;font-size:.76rem}
+.outingNotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 4px 8px}
+.outingNote{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;box-sizing:border-box;min-height:108px;padding:17px 12px 9px;text-align:start;color:#563829;font:inherit;border:1px solid #c09870;border-radius:3px 4px 9px 3px;background:repeating-linear-gradient(transparent 0 21px,#bc977c24 21px 22px),#fff4dd;box-shadow:1px 3px 5px #60382433;cursor:pointer}
+.outingNote::before{content:"";position:absolute;top:-5px;left:37%;width:26%;height:10px;background:#c98f80c9;transform:rotate(-4deg)}
+.outingNote strong{font-size:1.13rem}.outingNote span{font-size:.86rem;line-height:1.5}.outingNote small{color:#76523b;font-size:.72rem;margin-top:auto}
+.outingNote.is-carried{background-color:#f4e4cb}.outingNote.is-carried::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 58%,#946a4526 59%,#fff6e3 59.5%,transparent 61%);pointer-events:none}
+.outingNote:focus-visible{outline:3px solid #97525d;outline-offset:2px}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -5201,9 +5209,47 @@ function restoreSleepQueue(){
 }
 function sleepFlowHeld(){return !!(S&&S.sleepRun&&S.sleepRun.day===(S.day|0))}
 function syncSleepLock(){if(sleepFlowHeld())$("gameUI").inert=scenePresentation.phase!=="cohab-reading"}
+function todaysOutingNotes(){
+  var previous=S.outingNotes;
+  if(previous&&previous.day===S.day)return previous;
+  var places=PLACES.map(function(_,id){return id}).filter(function(id){return S.aff>=PLACES[id][3]});
+  var slots,carried=-1;
+  if(previous&&previous.chosen!=null){
+    carried=1-previous.chosen;
+    slots=previous.slots.slice();
+    var fresh=places.filter(function(id){return !slots.includes(id)});
+    if(fresh.length)slots[previous.chosen]=pick(fresh);
+  }else{
+    var first=pick(places);
+    slots=[first,pick(places.filter(function(id){return id!==first}))];
+  }
+  S.outingNotes={day:S.day,slots:slots,carried:carried,chosen:null};
+  return S.outingNotes;
+}
 function autoOutingPlace(){
-  var ids=[];PLACES.forEach(function(p,i){if(S.aff>=p[3])ids.push(i)});
-  return ids.length?ids[Math.floor(Math.random()*ids.length)]:0;
+  var notes=todaysOutingNotes();
+  notes.chosen=pick([0,1]);
+  return notes.slots[notes.chosen];
+}
+function outingNoteMenu(){
+  var notes=todaysOutingNotes();
+  save();
+  var cards=notes.slots.map(function(id,slot){
+    var carried=notes.carried===slot;
+    return '<button type="button" class="outingNote'+(carried?' is-carried':'')+'" onclick="go('+id+',this)">'+
+      '<strong>'+PLACES[id][1]+'</strong><span>'+placeMeta(id).tag+'</span>'+
+      (carried?'<small>上次留下</small>':'')+'</button>';
+  });
+  return '<p class="outingNoteCaption">選一張出門，另一張留到明天。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p><div class="outingNotes">'+cards.join('')+'</div>';
+}
+function liftOutingNote(button){
+  if(!button||prefersReducedMotion())return;
+  var rect=button.getBoundingClientRect(),paper=button.cloneNode(true);
+  paper.removeAttribute("onclick");paper.inert=true;paper.setAttribute("aria-hidden","true");
+  Object.assign(paper.style,{position:"fixed",left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px",zIndex:9999,pointerEvents:"none"});
+  document.body.appendChild(paper);
+  var motion=paper.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY(-18px) rotate(-3deg)",opacity:0}],{duration:220,easing:"ease-out"});
+  motion.onfinish=motion.oncancel=function(){paper.remove()};
 }
 var automaticReview={timer:0,ready:false};
 function automaticReviewOpen(){var el=$("automaticReview");return !!(el&&!el.hidden)}
@@ -6080,7 +6126,10 @@ function dismissMask(ev){
 }
 
 function runSceneFx(name,ms){if(name==="fx-leave")playUiSound("leave");else if(name==="fx-return")playUiSound("return");var hu=document.querySelector(".homeui");if(!hu)return;hu.classList.remove("fx-leave","fx-return","fx-sleep");if(!name)return;hu.classList.add(name);clearTimeout(runSceneFx._t);runSceneFx._t=setTimeout(function(){hu.classList.remove("fx-leave","fx-return","fx-sleep")},ms||520)}
-function go(i){if(sleepFlowHeld()||presentationHeld()||busy||S.trip||S.taken||S.endingDone||S.outToday||isStormNight()||maskOpen())return;var place=PLACES[i];if(!place||S.aff<place[3])return;closePane();S.roomTransit={kind:"departure",place:i};save();startDeparturePresentation(i)}
+function go(i,button){if(sleepFlowHeld()||presentationHeld()||busy||S.trip||S.taken||S.endingDone||S.outToday||isStormNight()||maskOpen())return;var place=PLACES[i];if(!place||S.aff<place[3])return;
+  var notes=todaysOutingNotes(),slot=notes.slots.indexOf(i);
+  if(slot<0||notes.chosen!=null)return;
+  notes.chosen=slot;liftOutingNote(button);closePane();S.roomTransit={kind:"departure",place:i};save();startDeparturePresentation(i)}
 function goNow(i){if(sleepFlowHeld()||S.trip||S.taken||S.outToday||isStormNight())return;var p=PLACES[i],dep=pickDepart(i);S.trip={uid:"day-"+(S.day|0)+"-outing",day:S.day|0,showDetails:false,departureRead:false,id:i,place:p[1],end:Date.now()+OUTING_SECONDS*1000,acts:[],depart:dep,skipped:false,metUncle:uncleAppearRoll()};S.outToday=true;scenePresentation.departurePending=true;updatePresentationState();
 closePane();
 mq.push(["🚪 她出門了",dep]);
@@ -7032,10 +7081,7 @@ h+='<div class="row'+(used||lk?" lock":"")+'"><span class="i">'+a[2]+'</span><di
 else if(tab=="go"){
 if(S.trip&&!S.taken){h+='<div class="blankbox"><div class="beat">她去了'+(S.trip.place||PLACES[S.trip.id][1])+'・<span id="tripCd">倒數 -- 秒</span></div><div class="sm" style="margin-top:6px">外出行動已在底欄：發訊息／打電話／去廁所／打瞌睡。</div></div>'}
 else if(S.outToday){h+='<div class="sm" style="margin-bottom:8px">今天已經外出過一次。只有睡覺日結後，明天才能再外出。</div>'}
-else if(!S.trip){h+='<div class="sm" style="margin-bottom:8px">每天可以外出一次，出去走走也不錯。</div>'}
-PLACES.forEach(function(p,i){var lk=S.aff<p[3],bz=!!S.trip,used=!!S.outToday,ing=bz&&S.trip.id==i,left=ing?Math.max(0,Math.ceil((S.trip.end-Date.now())/1000)):0;
-h+='<div class="row '+(lk||(used&&!ing)?"lock":"")+'"><span class="i">'+p[0]+'</span><div class="m"><b>'+p[1]+'</b><div class="sm">'+(lk?"需要阿祿親密度 "+p[3]:used&&!ing?"今天已外出・明天再外出":(placeMeta(i).tag?placeMeta(i).tag+"・":"")+"約 "+(OUTING_SECONDS/60)+" 分鐘")+'</div></div><button class="btn" '+(lk||bz||(used&&!ing)?"disabled":"")+' onclick="go('+i+')">'+(ing?"外出中":lk?"未解鎖":used?completedActionLabel():"外出")+'</button></div>'});
-if(S.trip)h+='<div class="sm" style="margin-top:6px">她出門中。底欄可直接行動；上方可調速度或提前結束等待。</div>';
+else if(!S.trip)h+=outingNoteMenu();
 }
 else if(tab=="ask"){QA.forEach(function(q,i){var lk=S.aff<q[2]||!qaGateOk(q),dn=S.qa.indexOf(i)>=0,isNew=!lk&&askOptNew(i);if(lk)return;var why=S.aff<q[2]?("需要阿祿親密度 "+q[2]):(!qaGateOk(q)?(q[4]==="uncle"?"巷口事件後解鎖":q[4]==="trip"?"外出一次後解鎖":"未解鎖"):(isNew?"答案好像出現變化":""));h+='<div class="row '+(lk?"lock":"")+'"><span class="i">'+q[0]+'</span><div class="m"><b>'+(lk?"？？？":q[1])+(isNew?optNewBadge():"")+'</b>'+(why?'<div class="sm">'+why+'</div>':'')+'</div><button class="btn" '+(lk||S.trip||S.endingDone?"disabled":"")+' onclick="ask('+i+')">提問</button></div>'});if(S.trip)h+='<div class="sm" style="margin-top:6px">小紅外出中，回來後再問她吧。</div>'}
 else if(tab=="herq"){h='<div class="sm">她有問題時，主畫面會出現「問題」按鈕；點了才打開提問窗。</div>'}
