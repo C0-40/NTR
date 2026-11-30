@@ -2957,6 +2957,7 @@ body:has(#gameUI.outing-shell) .settingsAction,body:has(#gameUI.outing-shell) .s
 .chatRoom .chatHeading{display:flex;align-items:flex-start;gap:11px;min-width:0;flex:1}
 .chatRoom .chatHeading>div{min-width:0}
 .chatRoom .chatHead b{font-size:18px!important;font-weight:650!important;color:#fff1e1!important;line-height:1.5;letter-spacing:.06em}
+.chatRoom #forumDescription{font-size:12px;font-weight:400;line-height:1.5;color:#f4ded4;margin-top:4px}
 .chatRoom #chatSub{display:flex;align-items:center;gap:8px;min-height:28px;font-size:12px!important;font-weight:400;line-height:1.6;color:#dfc6c0!important;margin-top:3px}
 .chatRoom .chatMark{flex:none;width:35px;height:35px;display:grid;place-items:center;border:1px solid #956970;border-radius:10px;background:#634049;color:#f2d4c6;box-shadow:none}
 .chatRoom .chatMark .uiIcon{width:21px;height:21px}
@@ -3876,6 +3877,14 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #momPhone .msgBubble .who{display:none}
 #momPhone .chromeFoot{display:flex;justify-content:space-between;gap:8px;padding:12px 2px 0;border-top:1px solid #bfa28a55;color:#926e5c;font-size:11px}
 #momPhone .mom-arrive{animation:momMessageArrive .28s ease-out}
+#momPhone[data-opening-sender="mother"]{--opening-thread-tint:#e5ece1}
+#momPhone[data-opening-sender="internship"]{--opening-thread-tint:#e5ebf3}
+#momPhone[data-opening-sender="unknown"]{--opening-thread-tint:#f1e3e8}
+#momPhone:not(.mom-notice) .chromeWin.phone .chromeTitle{background:var(--opening-thread-tint,#eee9df)}
+#momPhone.opening-thread-out :is(.chromeTitle,#momBubbles,.chromeFoot){animation:openingThreadOut .13s ease-in both}
+#momPhone.opening-thread-in :is(.chromeTitle,#momBubbles,.chromeFoot){animation:openingThreadIn .26s cubic-bezier(.2,.7,.25,1) both}
+@keyframes openingThreadOut{to{opacity:0;translate:-8px 0}}
+@keyframes openingThreadIn{from{opacity:0;translate:12px 0}to{opacity:1;translate:0 0}}
 #momPhone.opening-exit{pointer-events:none!important;animation:openingPhoneExit .22s ease-in forwards}
 #openingChrome{position:absolute;inset:0;z-index:18;pointer-events:none}
 #openingChapter{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(85%,330px);padding:25px 20px 23px;text-align:center;border:1.5px solid #a77d64;border-radius:26px 10px;background:linear-gradient(135deg,#fff4dfef,#efddc9f5);box-shadow:0 8px 22px #573c2b29,inset 0 0 0 5px #fff5e86b;color:#704849;pointer-events:auto;cursor:pointer}
@@ -4253,7 +4262,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="chatRoom" id="chatRoom" aria-hidden="true" role="dialog" aria-modal="true" aria-label="匿名討論區" tabindex="0">
   <div class="chatPanel" role="document" onclick="event.stopPropagation()">
     <div class="chatHead">
-      <div class="chatHeading"><span class="chatMark" aria-hidden="true"></span><div><b>匿名討論區</b><div class="sm" id="chatSub">偶然滑到的討論串，不知為何忍不住看下去</div></div></div>
+      <div class="chatHeading"><span class="chatMark" aria-hidden="true"></span><div><b>匿名討論區</b><div id="forumDescription">在家無聊時逛逛，打發時間</div><div class="sm" id="chatSub"></div></div></div>
       <button type="button" class="pane-x" id="chatClose" onclick="closeChatRoom()" aria-label="關閉">×</button>
     </div>
     <small id="forumPauseHint" hidden>外出倒數已暫停</small>
@@ -4348,11 +4357,11 @@ var CHAT_THREADS=[
     "step": 0,
     "title": "我的人生是否完蛋了？",
     "sub": "",
-    "publishDay": 3,
+    "publishDay": 1,
     "posts": [
       {
         "who": "龜頭孛力丸",
-        "meta": "第3天・發佈",
+        "meta": "第1天・發佈",
         "body": "我現在已經快五字頭，身邊的人已經結婚生子。反觀自己又肥又窮又宅，還賭到欠得一身屁債。\n\n每次只要出街見到年青男女在放閃，就搞到我一整個人心理不平衡，我也想要大奶白滑的少女做我女朋友\n\n上天真是不公平，甚麼時候才給我翻身的機會？"
       },
       {
@@ -6540,6 +6549,7 @@ function paintChatFeed(){
   var key=isList?'list':'thread:'+open;
   var changed=chatRenderedKey!==key;
   chatRenderedKey=key;
+  $("forumDescription").hidden=!isList;
   feed.classList.toggle('is-list',isList);
   feed.classList.remove('forum-enter');
   if(isList){
@@ -7185,7 +7195,7 @@ var OPENING_SENDERS={
   "未知號碼":{badge:"？",theme:"unknown"}
 };
 var openingRuntime={timer:0,phoneTimer:0,guideTimer:0,phase:""};
-var momReading={index:-1,timer:0,active:false,readyAt:0};
+var momReading={index:-1,timer:0,switchTimer:0,active:false,readyAt:0};
 function openingActive(){return !!(typeof S!=="undefined"&&S&&S.opening&&S.opening.version===1&&OPENING_PHASES.indexOf(S.opening.phase)>=0)}
 function openingLineIndex(){
   return Math.max(0,Math.min(HERO_OPENING_LINES.length-1,S.opening.lineIndex|0));
@@ -7199,7 +7209,11 @@ function ensureOpeningState(){
   }
   return S.opening;
 }
-function resetMomReading(){clearTimeout(momReading.timer);momReading.timer=0;momReading.active=false}
+function resetMomReading(){
+  clearTimeout(momReading.timer);clearTimeout(momReading.switchTimer);
+  momReading.timer=momReading.switchTimer=0;momReading.active=false;
+  $("momPhone").classList.remove("opening-thread-in","opening-thread-out");
+}
 function cancelOpeningPresentation(){
   clearTimeout(openingRuntime.timer);clearTimeout(openingRuntime.phoneTimer);clearTimeout(openingRuntime.guideTimer);resetMomReading();openingRuntime.phase="";
   var root=$("gameUI");if(root){root.classList.remove("opening-active");delete root.dataset.openingPhase;}
@@ -7241,6 +7255,7 @@ function paintOpeningMessages(animate){
   $("openingSender").textContent=sender;
   var avatar=$("openingSenderAvatar"),profile=OPENING_SENDERS[sender];
   avatar.textContent=profile.badge;avatar.dataset.sender=profile.theme;
+  $("momPhone").dataset.openingSender=profile.theme;
   $("momPhone").setAttribute("aria-label",sender==="媽媽"?"媽媽的訊息":sender);
   var next=OPENING_MESSAGES[index+1];
   $("momReadHint").textContent=!next?"輕觸視窗，前往客廳":next.sender===sender?"輕觸加快閱讀":next.sender==="實習通知"?"輕觸查看實習通知":"輕觸查看新訊息";
@@ -7261,8 +7276,27 @@ function queueNextMomMessage(){
 }
 function revealMomMessage(){
   if(!momReading.active||!openingActive()||S.opening.phase!=="messages"||!OPENING_MESSAGES[momReading.index+1])return;
-  S.opening.messageIndex=++momReading.index;momReading.readyAt=Date.now()+300;save();
-  paintOpeningMessages(true);playMomMessageSound();queueNextMomMessage();
+  var nextIndex=momReading.index+1;
+  var newThread=OPENING_MESSAGES[nextIndex].sender!==OPENING_MESSAGES[momReading.index].sender;
+  S.opening.messageIndex=momReading.index=nextIndex;momReading.readyAt=Date.now()+300;save();
+  paintOpeningMessages(!newThread);
+  if(newThread)animateOpeningThreadIn();
+  playMomMessageSound();queueNextMomMessage();
+}
+function animateOpeningThreadIn(){
+  var phone=$("momPhone");
+  phone.classList.remove("opening-thread-out");
+  if(!prefersReducedMotion())phone.classList.add("opening-thread-in");
+}
+function switchOpeningThread(){
+  if(prefersReducedMotion()){revealMomMessage();return;}
+  // Save the tapped thread so reloading during the fade resumes at its first message.
+  S.opening.messageIndex=momReading.index+1;save();
+  var phone=$("momPhone");
+  phone.classList.remove("opening-thread-in");phone.classList.add("opening-thread-out");
+  momReading.switchTimer=setTimeout(function(){
+    momReading.switchTimer=0;revealMomMessage();
+  },130);
 }
 function showMomIntro(){
   ensureOpeningState();if(!openingActive())return;
@@ -7274,14 +7308,14 @@ function showMomIntro(){
 }
 function openMomMessages(){
   if(!openingActive()||S.opening.phase!=="notice")return;
-  S.opening.messageIndex=0;setOpeningPhase("messages");OPENING_MESSAGES[0].bubble.classList.add("mom-arrive");playMomMessageSound();
+  S.opening.messageIndex=0;setOpeningPhase("messages");animateOpeningThreadIn();playMomMessageSound();
 }
 function advanceMomReading(){
-  if(!momReading.active)return;
+  if(!momReading.active||momReading.switchTimer)return;
   var next=OPENING_MESSAGES[momReading.index+1];
   if(next&&next.sender===OPENING_MESSAGES[momReading.index].sender){revealMomMessage();return;}
   if(Date.now()<momReading.readyAt)return;
-  if(next){revealMomMessage();return;}
+  if(next){switchOpeningThread();return;}
   S.momIntroSeen=true;S.heroIntroPending=true;addLog("🚪 第一章：小紅拎著行李搬進來");setOpeningPhase("doorbell");
 }
 function resumeOpening(){

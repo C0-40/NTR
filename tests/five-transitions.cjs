@@ -5,7 +5,12 @@ const prior=cp.execFileSync('git',['show','97a55f8:xiaoying-tongju-riji.html'],{
 assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buffer.from(source)));
 for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','HOME_ACTS','PLACE_TH','FLAT_NIGHT','NIGHT']){
  const data=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
- assert.deepEqual(data(source),data(prior),'Original data '+name);
+ const previousData=data(prior);
+ if(name==='CHAT_THREADS'){
+  previousData[0].publishDay=1;
+  previousData[0].posts[0].meta='第1天・發佈';
+ }
+ assert.deepEqual(data(source),previousData,name);
 }
 assert.equal(source.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1],prior.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1]);
 const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';res.setHeader('Content-Type',file.endsWith('.woff2')?'font/woff2':'text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,file)));}catch{res.writeHead(404);res.end();}});

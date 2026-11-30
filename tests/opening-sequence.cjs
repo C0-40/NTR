@@ -5,7 +5,12 @@ const previous=cp.execFileSync('git',['show','22c1d7c:xiaoying-tongju-riji.html'
 assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buffer.from(source)));
 for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','HOME_ACTS']){
  const literal=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
- assert.deepEqual(literal(source),literal(previous),'Unrelated data '+name);
+ const previousData=literal(previous);
+ if(name==='CHAT_THREADS'){
+  previousData[0].publishDay=1;
+  previousData[0].posts[0].meta='第1天・發佈';
+ }
+ assert.deepEqual(literal(source),previousData,name);
 }
 assert.equal(source.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1],previous.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1]);
 const originalMessages=[...previous.matchAll(/class="momText">([^<]+)<\/span>/g)].map(m=>m[1]);
@@ -32,7 +37,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  assert.equal(await page.locator('.topHud').isVisible(),false);assert.equal(await page.locator('#av').isVisible(),false);await blocked();
  await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'momOpen');
  await page.evaluate(()=>{window.__messageSounds=[];playMomMessageSound=()=>window.__messageSounds.push(momReading.index);presentationPrefs.music=.4;syncSceneAudio()});assert.equal(await page.evaluate(()=>soundRuntime.lastMusic),0);
- await page.locator('#momOpen').click();assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);assert.deepEqual(await page.evaluate(()=>__messageSounds),[0]);
+ await page.locator('#momOpen').click();assert(await page.locator('#momPhone.opening-thread-in').isVisible());assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);assert.deepEqual(await page.evaluate(()=>__messageSounds),[0]);
  assert.equal(await page.locator('#momBubbles .msgBubble:not([hidden]) .momText').innerText(),originalMessages[0]);
  await page.evaluate(()=>{advanceMomReading();advanceMomReading();advanceMomReading()});assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);assert.deepEqual(await page.evaluate(()=>__messageSounds),[0,1,2]);
  const bubbles=()=>page.locator('#momBubbles .msgBubble:not([hidden]) .momText').allTextContents();
@@ -41,10 +46,20 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  const motherColor=await avatarColor();
  const tapPhone=()=>page.clock.runFor(350).then(()=>page.locator('#openingSender').click());
  await page.reload();assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);assert.deepEqual(await bubbles(),originalMessages);
- await tapPhone();assert.equal(await sender(),'實習通知');assert.deepEqual(await bubbles(),['你好。考慮到你的腿傷和休養情況，我們將取消先前確認的實習安排，並把名額轉予另一位候選人。祝你早日康復。']);
- await page.reload();assert.equal(await sender(),'實習通知');const internshipColor=await avatarColor();
+ await page.clock.runFor(350);
+ assert.deepEqual(await page.evaluate(()=>{
+  $('openingSender').click();$('openingSender').click();
+  return [$('momPhone').classList.contains('opening-thread-out'),$('openingSender').textContent,S.opening.messageIndex];
+ }),[true,'媽媽',3]);
+ await page.reload();assert.equal(await sender(),'實習通知');
+ assert.deepEqual(await bubbles(),['你好。考慮到你的腿傷和休養情況，我們將取消先前確認的實習安排，並把名額轉予另一位候選人。祝你早日康復。']);
+ const internshipColor=await avatarColor();
  await page.clock.runFor(6000);assert.equal(await sender(),'實習通知');
- await tapPhone();assert.equal(await sender(),'未知號碼');assert.deepEqual(await bubbles(),['嗨，我是小紅']);
+ const threadTint=()=>page.locator('#momPhone .chromeTitle').evaluate(e=>getComputedStyle(e).backgroundColor);
+ const internshipTint=await threadTint();
+ await tapPhone();await page.clock.runFor(150);assert(await page.locator('#momPhone.opening-thread-in').isVisible());
+ assert.equal(await sender(),'未知號碼');assert.notEqual(await threadTint(),internshipTint);
+ assert.deepEqual(await bubbles(),['嗨，我是小紅']);
  const colors=[motherColor,internshipColor,await avatarColor()];
  assert.equal(new Set(colors).size,3);assert(colors.every(color=>color.startsWith('rgb(')));
  await page.clock.runFor(1850);assert.deepEqual(await bubbles(),['嗨，我是小紅','借住的事相信你已經聽姨姨說了']);
@@ -80,7 +95,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  assert(await page.locator('.dock').evaluate(e=>e.inert));await page.reload();assert.equal(await phase(),'handoff');await page.clock.runFor(700);assert.equal(await phase(),'done');assert(await page.locator('.dock').isVisible());assert.equal(await page.locator('.dock').evaluate(e=>e.inert),false);assert(await page.locator('#openingGuide').isVisible());
  assert.deepEqual(await page.evaluate(()=>[S.momIntroSeen,S.heroIntroPending,S.day,S.aff,S.m,S.trip]),[true,false,1,0,0,null]);
  await page.reload();assert.equal(await phase(),'done');assert.equal(await page.locator('#openingChrome').isVisible(),false);assert.equal(await page.locator('#openingGuide').isVisible(),false);assert.equal(await page.evaluate(()=>presentationHeld()),false);
- console.log('PASS exact opening prose, unread notification inside the phone, sender colors/sounds/order, one doorbell after phone closes, chapter/room/entrance/three separate lines, input lock and reload at every scene phase');
+ console.log('PASS exact opening prose, unread notification inside the phone, sender colors, transitions, rapid taps/sounds/order, one doorbell after phone closes, chapter/room/entrance/three separate lines, input lock and reload at every scene phase');
  await page.evaluate(()=>doReset());assert.equal(await phase(),'notice');assert(await page.locator('#openingSkip').isVisible());await page.keyboard.press('Tab');assert(['openingSkip','momOpen'].includes(await page.evaluate(()=>document.activeElement.id)));await page.locator('#openingSkip').click();assert.equal(await phase(),'done');assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.momIntroSeen,S.heroIntroPending]),[1,0,true,false]);
  await fresh();await page.locator('#momOpen').click();const delay=await page.evaluate(()=>messageReadDelay(OPENING_MESSAGES[0].text));await page.clock.runFor(1000);assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.reload();assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.clock.runFor(delay+150);assert.equal(await page.evaluate(()=>S.opening.messageIndex),1);await page.clock.runFor(15000);assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);
  console.log('PASS replay skip, optional acceleration, length-based automatic message timing, each conversation waits for reader and does not auto-dismiss');
@@ -96,7 +111,11 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
    assert.equal(await page.locator('.topHud').isVisible(),false);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   }
  }
- await page.emulateMedia({reducedMotion:'reduce'});await setPhase('narration');assert.equal(await page.locator('#say').textContent(),await page.evaluate(()=>HERO_ARRIVAL_TEXT));await page.locator('#dlg').click();await page.clock.runFor(10);assert.equal(await phase(),'first-line');assert.equal(await page.locator('#av').evaluate(e=>getComputedStyle(e).animationName),'none');for(let i=0;i<3;i++)await page.locator('#dlg').click();await page.clock.runFor(10);assert.equal(await phase(),'done');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await fresh();await page.locator('#momOpen').click();
+ await page.evaluate(()=>{advanceMomReading();advanceMomReading()});
+ await tapPhone();assert.equal(await sender(),'實習通知');assert.equal(await page.locator('#momPhone.opening-thread-in,#momPhone.opening-thread-out').count(),0);
+await setPhase('narration');assert.equal(await page.locator('#say').textContent(),await page.evaluate(()=>HERO_ARRIVAL_TEXT));await page.locator('#dlg').click();await page.clock.runFor(10);assert.equal(await phase(),'first-line');assert.equal(await page.locator('#av').evaluate(e=>getComputedStyle(e).animationName),'none');for(let i=0;i<3;i++)await page.locator('#dlg').click();await page.clock.runFor(10);assert.equal(await phase(),'done');
  console.log('PASS mobile portrait/landscape, keyboard focus, reduced motion, no horizontal scrolling and restored normal controls');
  assert.deepEqual(errors,[]);console.log('PASS unrelated mainline/ending data unchanged, matching HTML and no browser errors');
 }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);process.exit(1)});

@@ -114,8 +114,8 @@ async function fixture(page, options = {}) {
   await page.reload();
   check('Malformed legacy forum state recovers', await page.evaluate(() => !Array.isArray(S.forumRead) && typeof S.forumLiked === 'object'));
   await fixture(page, { day: 2, aff: 0, uncleStep: 0, m: 0 });
-  await page.evaluate(() => { chatOpenThread(0); toggleForumLike(0, document.createElement('button')); });
-  check('Locked posts cannot be opened or liked', await page.evaluate(() => S.chatOpenStep == null && !S.forumRead['CHAT-T0'] && !S.forumLiked['CHAT-T0']));
+  await page.evaluate(() => { chatOpenThread(1); toggleForumLike(1, document.createElement('button')); });
+  check('Locked posts cannot be opened or liked', await page.evaluate(() => S.chatOpenStep == null && !S.forumRead['CHAT-T1'] && !S.forumLiked['CHAT-T1']));
   await fixture(page);
   await page.evaluate(() => chatOpenThread(2));
   await page.locator('.cPost.is-main .body').click();

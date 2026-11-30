@@ -1150,7 +1150,7 @@ NIGHT-MASK-TITLE | 當晚 | mask title string
 
 CHAT-T0-TITLE | 我的人生是否完蛋了？ | CHAT_THREADS[0].title
 CHAT-T0-P0-WHO | 龜頭孛力丸 | CHAT_THREADS[0].posts[0].who
-CHAT-T0-P0-META | 第3天・發佈 | CHAT_THREADS[0].posts[0].meta
+CHAT-T0-P0-META | 第1天・發佈 | CHAT_THREADS[0].posts[0].meta
 CHAT-T0-P0-BODY | 我現在已經快五字頭，身邊的人已經結婚生子。反觀自己又肥又窮又宅，還賭到欠得一身屁債。\n\n每次只要出街見到年青男女在放閃，就搞到我一整個人心理不平衡，我也想要大奶白滑的少女做我女朋友\n\n上天真是不公平，甚麼時候才給我翻身的機會？ | CHAT_THREADS[0].posts[0].body
 CHAT-T0-P1-WHO | 人被幹就會爽 | CHAT_THREADS[0].posts[1].who
 CHAT-T0-P1-META | 回覆 | CHAT_THREADS[0].posts[1].meta

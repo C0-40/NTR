@@ -11,6 +11,8 @@ function arrayData(text,name){
 const previous=cp.execFileSync('git',['show','f14e2b4:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
 for(const name of ['STORY','NSTORY','MEMORIES','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','NT','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA','HOME_ACTS'])assert.deepEqual(arrayData(source,name),arrayData(previous,name),'Unrelated data '+name);
 const oldThreads=arrayData(previous,'CHAT_THREADS'),threads=arrayData(source,'CHAT_THREADS');
+oldThreads[0].publishDay=1;
+oldThreads[0].posts[0].meta='第1天・發佈';
 assert.deepEqual(threads.slice(0,12),oldThreads.slice(0,12),'Earlier approved posts');
 for(const i of [13,14])assert.deepEqual(threads[i],{...oldThreads[i],retired:true});
 assert.deepEqual({...threads[12],posts:[]},{...oldThreads[12],posts:[]});

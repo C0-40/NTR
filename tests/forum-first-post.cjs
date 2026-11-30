@@ -74,35 +74,29 @@ async function openDuringOuting(page, thread) {
   page.on('pageerror', error => errors.push(error.message));
   await page.clock.install({ time: new Date('2026-11-19T12:00:00Z') });
   await page.goto('http://127.0.0.1:' + server.address().port + '/');
-  for (const day of [1, 2]) {
-    await fixture(page, day, 100);
-    await openDuringOuting(page, 0);
-    check(`Day${day} list and direct open hide the new first thread`, await page.evaluate(() => !chatThreadUnlocked(CHAT_THREADS[0]) && S.chatOpenStep == null && !document.querySelector('#chatFeed').textContent.includes('我的人生是否完蛋了？')));
-  }
-  await fixture(page, 3);
-  await openDuringOuting(page, 0);
+  await fixture(page, 1);
+  await page.evaluate(() => { S.outToday = false; render(); });
+  check('Day 1 publishes the first thread before any encounter or affinity gain', await page.evaluate(() => S.day === 1 && S.aff === 0 && S.uncleStep === 0 && chatThreadUnlocked(CHAT_THREADS[0])));
+  await page.locator('.dock [data-t="go"]').click();
+  await page.locator('.outingNote').first().click();
+  await page.clock.runFor(700);
+  await page.locator('#mb').click();
+  await page.clock.runFor(350);
+  await page.locator('#navChat').click();
+  check('Forum description appears on the Day 1 thread list', await page.locator('#forumDescription').isVisible() && await page.locator('#forumDescription').textContent() === '在家無聊時逛逛，打發時間');
+  await page.locator('[data-thread-index="0"]').click();
   const rendered = await page.locator('#chatFeed .cPost').evaluateAll(posts => posts.map(post => [post.querySelector('.who').textContent, post.querySelector('.body').textContent]));
-  check('Day3 shows the exact five approved posts in order', JSON.stringify(rendered) === JSON.stringify(expectedPosts));
-  check('New title renders without displaying publication days', await page.evaluate(() => document.querySelector('.forumTitle').textContent === '我的人生是否完蛋了？' && !document.querySelector('#chatFeed').textContent.includes('第3天')));
+  check('Day 1 shows the exact five approved posts in order', JSON.stringify(rendered) === JSON.stringify(expectedPosts));
+  check('Post view retains its title and keeps list help and dates out of the thread', !await page.locator('#forumDescription').isVisible() && await page.evaluate(() => document.querySelector('.forumTitle').textContent === '我的人生是否完蛋了？' && !/第\s*1\s*天/.test(document.querySelector('#chatFeed').textContent)));
+  await page.locator('.forumBack').click();
+  check('Returning from a thread restores the forum description', await page.locator('#forumDescription').isVisible());
   await page.evaluate(() => save());
   await page.reload();
-  check('Reload keeps publication available at zero affinity', await page.evaluate(() => S.day === 3 && S.aff === 0 && chatThreadUnlocked(CHAT_THREADS[0])));
-  await fixture(page, 12);
-  check('The first post remains available on later days', await page.evaluate(() => chatThreadUnlocked(CHAT_THREADS[0])));
-  await fixture(page, 2);
-  await page.evaluate(() => { S.chatOpenStep = 0; save(); });
-  await page.reload();
-  await page.evaluate(() => paintChatFeed());
-  check('Old saves with the first thread open cannot bypass the date gate', await page.evaluate(() => S.chatOpenStep == null && !document.querySelector('#chatFeed').textContent.includes('我的人生是否完蛋了？')));
-  await fixture(page, 2);
-  await page.evaluate(() => sleepDay());
-  for (let i = 0; i < 40 && !await page.evaluate(() => daySummaryOpen()); i++) await page.clock.runFor(100);
-  check('Normal Day2 sleep reaches daily summary', await page.evaluate(() => daySummaryOpen()));
-  await page.locator('#daySummaryContinue').click();
-  await page.clock.runFor(1800);
-  check('Normal day advance publishes on Day3 and shows the update notice', await page.evaluate(() => S.day === 3 && chatThreadUnlocked(CHAT_THREADS[0]) && S.chatNotice));
-  await openDuringOuting(page, 0);
-  check('Opening the published thread clears its update notice', await page.evaluate(() => S.chatOpenStep === 0 && !S.chatNotice));
+  check('Reload keeps publication and read status on Day 1', await page.evaluate(() => S.day === 1 && S.aff === 0 && chatThreadUnlocked(CHAT_THREADS[0]) && S.forumRead['CHAT-T0']));
+  for(const day of [2, 3, 12]){
+    await fixture(page, day);
+    check('First post remains available on Day '+day, await page.evaluate(() => chatThreadUnlocked(CHAT_THREADS[0])));
+  }
   for (const { day, aff, unlocked } of [
     { day: 1, aff: 29, unlocked: false },
     { day: 1, aff: 30, unlocked: true },

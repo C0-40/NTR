@@ -5,7 +5,12 @@ const prior=cp.execFileSync('git',['show','5a90fac:xiaoying-tongju-riji.html'],{
 assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buffer.from(source)));
 for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','HOME_ACTS','PLACE_TH','FLAT_NIGHT','NIGHT']){
  const data=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
- assert.deepEqual(data(source),data(prior),name);
+ const previousData=data(prior);
+ if(name==='CHAT_THREADS'){
+  previousData[0].publishDay=1;
+  previousData[0].posts[0].meta='第1天・發佈';
+ }
+ assert.deepEqual(data(source),previousData,name);
 }
 assert.equal(source.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1],prior.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1]);
 const blankBlock=text=>{const start=text.indexOf('var BLANK_TXT=');assert(start>0);return text.slice(start,text.indexOf('\nfunction ',start));};assert.equal(blankBlock(source),blankBlock(prior),'Original phone/message/bathroom pools');
