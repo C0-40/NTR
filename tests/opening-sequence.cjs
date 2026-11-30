@@ -31,8 +31,24 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await page.locator('#momOpen').click();assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);assert.deepEqual(await page.evaluate(()=>__messageSounds),[0]);
  assert.equal(await page.locator('#momBubbles .msgBubble:not([hidden]) .momText').innerText(),originalMessages[0]);
  await page.evaluate(()=>{advanceMomReading();advanceMomReading();advanceMomReading()});assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);assert.deepEqual(await page.evaluate(()=>__messageSounds),[0,1,2]);
- await page.reload();assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);assert.deepEqual(await page.locator('#momBubbles .momText').allTextContents(),originalMessages);
- await page.clock.runFor(350);await page.locator('#momPhone .chromeTitle').click();assert.equal(await phase(),'chapter');assert.equal(await page.locator('#mask.on').count(),0);assert(await page.locator('#openingChapter').isVisible());await blocked();
+ const bubbles=()=>page.locator('#momBubbles .msgBubble:not([hidden]) .momText').allTextContents();
+ const sender=()=>page.locator('#openingSender').textContent();
+ const tapPhone=()=>page.clock.runFor(350).then(()=>page.locator('#openingSender').click());
+ await page.reload();assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);assert.deepEqual(await bubbles(),originalMessages);
+ await tapPhone();assert.equal(await sender(),'實習通知');assert.deepEqual(await bubbles(),['你好。考慮到你的腿傷和休養情況，我們將取消先前確認的實習安排，並把名額轉予另一位候選人。祝你早日康復。']);
+ await page.reload();assert.equal(await sender(),'實習通知');
+ await page.clock.runFor(6000);assert.equal(await sender(),'實習通知');
+ await tapPhone();assert.equal(await sender(),'未知號碼');assert.deepEqual(await bubbles(),['嗨，我是小紅']);
+ await page.clock.runFor(1850);assert.deepEqual(await bubbles(),['嗨，我是小紅','借住的事相信你已經聽姨姨說了']);
+ await page.reload();assert.equal(await sender(),'未知號碼');assert.deepEqual(await bubbles(),['嗨，我是小紅','借住的事相信你已經聽姨姨說了']);
+ await tapPhone();assert.deepEqual(await bubbles(),['嗨，我是小紅','借住的事相信你已經聽姨姨說了','我就快到你家，稍後上來']);
+ await page.clock.runFor(5000);assert.equal(await phase(),'messages');assert.equal(await sender(),'未知號碼');
+ await page.evaluate(()=>{window.__doorbells=0;const play=playUiSound;playUiSound=kind=>{if(kind==='doorbell')window.__doorbells++;return play(kind)}});
+ await tapPhone();assert.equal(await phase(),'doorbell');assert.equal(await page.locator('#av').isVisible(),false);await blocked();
+ await page.clock.runFor(340);assert(!await page.locator('#momPhone').isVisible());assert.equal(await page.evaluate(()=>__doorbells),1);
+ await page.reload();await page.evaluate(()=>{window.__doorbells=0;playUiSound=kind=>{if(kind==='doorbell')window.__doorbells++}});
+ await page.clock.runFor(425);assert.equal(await phase(),'chapter');assert.equal(await page.evaluate(()=>__doorbells),0);
+ assert.equal(await page.locator('#mask.on').count(),0);assert(await page.locator('#openingChapter').isVisible());await blocked();
  await page.reload();assert.equal(await phase(),'chapter');assert.equal(await page.locator('#momOpen').isVisible(),false);await page.clock.runFor(550);await page.locator('#openingChapter').focus();await page.keyboard.press('Enter');assert.equal(await phase(),'narration');
  assert.equal(await page.locator('#nm').innerText(),'旁述');assert.equal(await page.evaluate(()=>$('say')._typeRun.text),await page.evaluate(()=>HERO_ARRIVAL_TEXT));assert.equal(await page.locator('#av').isVisible(),false);await blocked();await page.reload();assert.equal(await phase(),'narration');
  await page.locator('#dlg').click();assert.equal(await phase(),'narration');assert.equal(await page.locator('#say').textContent(),await page.evaluate(()=>HERO_ARRIVAL_TEXT));await page.locator('#dlg').click();assert.equal(await phase(),'entrance');
@@ -41,10 +57,10 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  assert(await page.locator('.dock').evaluate(e=>e.inert));await page.reload();assert.equal(await phase(),'handoff');await page.clock.runFor(700);assert.equal(await phase(),'done');assert(await page.locator('.dock').isVisible());assert.equal(await page.locator('.dock').evaluate(e=>e.inert),false);assert(await page.locator('#openingGuide').isVisible());
  assert.deepEqual(await page.evaluate(()=>[S.momIntroSeen,S.heroIntroPending,S.day,S.aff,S.m,S.trip]),[true,false,1,0,0,null]);
  await page.reload();assert.equal(await phase(),'done');assert.equal(await page.locator('#openingChrome').isVisible(),false);assert.equal(await page.locator('#openingGuide').isVisible(),false);assert.equal(await page.evaluate(()=>presentationHeld()),false);
- console.log('PASS exact opening prose, black notification, message sounds/debounce, continuous chapter/room/entrance/first-line, input lock and reload at every scene phase');
+ console.log('PASS exact opening prose, black notification, message sounds, sender order, one doorbell after phone closes, continuous chapter/room/entrance/first-line, input lock and reload at every scene phase');
  await page.evaluate(()=>doReset());assert.equal(await phase(),'notice');assert(await page.locator('#openingSkip').isVisible());await page.keyboard.press('Tab');assert(['openingSkip','momOpen'].includes(await page.evaluate(()=>document.activeElement.id)));await page.locator('#openingSkip').click();assert.equal(await phase(),'done');assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.momIntroSeen,S.heroIntroPending]),[1,0,true,false]);
- await fresh();await page.locator('#momOpen').click();const delay=await page.evaluate(()=>messageReadDelay(MOM_OPENING_TEXTS[0]));await page.clock.runFor(1000);assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.reload();assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.clock.runFor(delay+150);assert.equal(await page.evaluate(()=>S.opening.messageIndex),1);await page.clock.runFor(15000);assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);
- console.log('PASS replay skip, optional acceleration, length-based automatic message timing, last message waits for reader and does not auto-dismiss');
+ await fresh();await page.locator('#momOpen').click();const delay=await page.evaluate(()=>messageReadDelay(OPENING_MESSAGES[0].text));await page.clock.runFor(1000);assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.reload();assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.clock.runFor(delay+150);assert.equal(await page.evaluate(()=>S.opening.messageIndex),1);await page.clock.runFor(15000);assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);
+ console.log('PASS replay skip, optional acceleration, length-based automatic message timing, each conversation waits for reader and does not auto-dismiss');
  for(const legacy of [{momIntroSeen:false,heroIntroPending:false,expected:'notice'},{momIntroSeen:true,heroIntroPending:true,expected:'chapter'},{momIntroSeen:true,heroIntroPending:false,expected:null}]){
   await page.evaluate(legacy=>{cancelScenePresentation();S=def();delete S.opening;S.momIntroSeen=legacy.momIntroSeen;S.heroIntroPending=legacy.heroIntroPending;if(legacy.heroIntroPending)S.aff=40;save()},legacy);await page.reload();assert.equal(await phase(),legacy.expected);if(legacy.heroIntroPending){assert.equal(await page.evaluate(()=>S.aff),40);assert.equal(await page.locator('#cohabOffer').evaluate(e=>e.open),false);}
  }

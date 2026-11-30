@@ -3892,8 +3892,8 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #openingGuide{position:absolute;bottom:76px;left:20px;right:20px;z-index:18;text-align:center;padding:4px 8px;border:1px solid #b58a78;border-radius:12px;background:#fff0ddeb;color:#895965;font-size:11px;pointer-events:none}
 #gameUI.opening-active .topHud,#gameUI.opening-active .dock,#gameUI.opening-active .sideNav,#gameUI.opening-active .contextActions,#gameUI.opening-active #pane{visibility:hidden!important;pointer-events:none!important}
 #gameUI.homeui.opening-active.presentation-held #av,#gameUI.homeui.opening-active.presentation-held #dlg{pointer-events:auto!important}
-#gameUI[data-opening-phase='notice'] #av,#gameUI[data-opening-phase='messages'] #av,#gameUI[data-opening-phase='chapter'] #av,#gameUI[data-opening-phase='narration'] #av{visibility:hidden!important}
-#gameUI[data-opening-phase='notice'] .dialogueZone,#gameUI[data-opening-phase='messages'] .dialogueZone,#gameUI[data-opening-phase='chapter'] .dialogueZone{visibility:hidden!important}
+#gameUI[data-opening-phase='notice'] #av,#gameUI[data-opening-phase='messages'] #av,#gameUI[data-opening-phase='doorbell'] #av,#gameUI[data-opening-phase='chapter'] #av,#gameUI[data-opening-phase='narration'] #av{visibility:hidden!important}
+#gameUI[data-opening-phase='notice'] .dialogueZone,#gameUI[data-opening-phase='messages'] .dialogueZone,#gameUI[data-opening-phase='doorbell'] .dialogueZone,#gameUI[data-opening-phase='chapter'] .dialogueZone{visibility:hidden!important}
 #gameUI[data-opening-phase='narration'] #dlgAv{visibility:hidden!important}
 #gameUI[data-opening-phase='entrance'] #say{visibility:hidden}
 #gameUI.homeui[data-opening-phase='entrance'] #av{animation:openingHeroEntrance .8s ease-out both!important}
@@ -4265,12 +4265,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="momPhone on mom-notice" id="momPhone" aria-hidden="false" role="dialog" aria-modal="true" aria-label="媽媽的訊息" tabindex="0">
   <button type="button" class="momNotice" id="momOpen"><span id="momNoticeIcon" aria-hidden="true"></span><strong>媽媽</strong><span class="momNoticeText">你收到了來自媽媽的訊息</span><span class="momNoticeAction">查看訊息</span></button>
   <div class="chromeWin phone" role="document">
-    <div class="chromeTitle"><span class="chromeFace av" aria-hidden="true">媽</span><h3>媽媽</h3></div>
+    <div class="chromeTitle"><span class="chromeFace av" id="openingSenderAvatar" aria-hidden="true">媽</span><h3 id="openingSender">媽媽</h3></div>
 
     <div class="chromeBody msgThread" id="momBubbles">
       <div class="msgBubble"><span class="who">媽媽</span><span class="momText">阿祿，媽知道你腿骨折要在家靜養一個月，可惜現在旅行不能照顧你</span></div>
       <div class="msgBubble"><span class="who">媽媽</span><span class="momText">你記得小紅嗎？就是那個青梅竹馬，多年沒見了吧。她最近從國外回來了，正在找地方住</span></div>
       <div class="msgBubble"><span class="who">媽媽</span><span class="momText">一聽到你要在家靜養，就說不介意暫住你家照顧你，直到找到地方住為止</span></div>
+      <div class="msgBubble" hidden><span class="who">實習通知</span><span class="momText">你好。考慮到你的腿傷和休養情況，我們將取消先前確認的實習安排，並把名額轉予另一位候選人。祝你早日康復。</span></div>
+      <div class="msgBubble" hidden><span class="who">未知號碼</span><span class="momText">嗨，我是小紅</span></div>
+      <div class="msgBubble" hidden><span class="who">未知號碼</span><span class="momText">借住的事相信你已經聽姨姨說了</span></div>
+      <div class="msgBubble" hidden><span class="who">未知號碼</span><span class="momText">我就快到你家，稍後上來</span></div>
     </div>
     <div class="chromeFoot"><span id="momReadHint" role="status">輕觸接收訊息</span><span id="momProgress" aria-label="訊息閱讀進度"></span></div>
   </div>
@@ -4283,8 +4287,8 @@ var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:
 try{var savedPrefs=JSON.parse(localStorage.getItem("sakura_presentation_v1")||"{}");["music","sfx","ambient"].forEach(function(k){if(typeof savedPrefs[k]==="number"&&isFinite(savedPrefs[k]))presentationPrefs[k]=Math.max(0,Math.min(1,savedPrefs[k]))});if([0,15,30,50].indexOf(savedPrefs.textSpeed)>=0)presentationPrefs.textSpeed=savedPrefs.textSpeed;if(typeof savedPrefs.letterSound==="boolean")presentationPrefs.letterSound=savedPrefs.letterSound}catch(e){}
 var soundRuntime={context:null,ambient:null,ambientGain:null,last:{},lastMusic:-1,musicFrame:0,voices:0};
 function ensureSound(){if(soundRuntime.context)return soundRuntime.context;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{soundRuntime.context=new C();return soundRuntime.context}catch(e){return null}}
-function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;var frequencies={click:[620],success:[520,690],unlock:[690,850],question:[560],suspicion:[230],unease:[112],message:[760,1140],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*.055,duration=kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
-function syncSceneAudio(){var outing=!!(typeof S!=="undefined"&&S&&S.trip&&!S.taken),ctx=soundRuntime.context;if(typeof bgm!=="undefined"&&bgm){var focused=typeof outingFocus!=="undefined"&&outingFocus.holding;var intro=openingActive()?(S.opening.phase==="notice"||S.opening.phase==="messages"?0:S.opening.phase==="chapter"||S.opening.phase==="narration"?.25:.65):1;var target=presentationPrefs.music*(outing?.55:1)*(focused?.4:1)*intro;if(target!==soundRuntime.lastMusic){soundRuntime.lastMusic=target;cancelAnimationFrame(soundRuntime.musicFrame);var start=performance.now(),from=bgm.volume;function fadeMusic(now){var t=Math.min(1,(now-start)/(openingActive()?650:250));bgm.volume=Math.max(0,Math.min(1,from+(target-from)*t));if(t<1)soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}}if(!ctx)return;if(!presentationPrefs.ambient||document.hidden){if(soundRuntime.ambient){soundRuntime.ambient.stop();soundRuntime.ambient.disconnect();soundRuntime.ambientGain.disconnect();soundRuntime.ambient=null;soundRuntime.ambientGain=null}return}if(ctx.state!=="running")return;if(!soundRuntime.ambient){var buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1);var source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=outing?180:320;source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);gain.gain.value=0;source.start();source.onended=function(){filter.disconnect()};soundRuntime.ambient=source;soundRuntime.ambientFilter=filter;soundRuntime.ambientGain=gain}soundRuntime.ambientFilter.frequency.setTargetAtTime(outing?180:320,ctx.currentTime,.3);soundRuntime.ambientGain.gain.setTargetAtTime(presentationPrefs.ambient*(outing?.012:.02)*(focused?.35:1),ctx.currentTime,.3)}
+function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;var frequencies={click:[620],success:[520,690],unlock:[690,850],question:[560],suspicion:[230],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
+function syncSceneAudio(){var outing=!!(typeof S!=="undefined"&&S&&S.trip&&!S.taken),ctx=soundRuntime.context;if(typeof bgm!=="undefined"&&bgm){var focused=typeof outingFocus!=="undefined"&&outingFocus.holding;var intro=openingActive()?(S.opening.phase==="notice"||S.opening.phase==="messages"?0:S.opening.phase==="doorbell"||S.opening.phase==="chapter"||S.opening.phase==="narration"?.25:.65):1;var target=presentationPrefs.music*(outing?.55:1)*(focused?.4:1)*intro;if(target!==soundRuntime.lastMusic){soundRuntime.lastMusic=target;cancelAnimationFrame(soundRuntime.musicFrame);var start=performance.now(),from=bgm.volume;function fadeMusic(now){var t=Math.min(1,(now-start)/(openingActive()?650:250));bgm.volume=Math.max(0,Math.min(1,from+(target-from)*t));if(t<1)soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}}if(!ctx)return;if(!presentationPrefs.ambient||document.hidden){if(soundRuntime.ambient){soundRuntime.ambient.stop();soundRuntime.ambient.disconnect();soundRuntime.ambientGain.disconnect();soundRuntime.ambient=null;soundRuntime.ambientGain=null}return}if(ctx.state!=="running")return;if(!soundRuntime.ambient){var buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1);var source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=outing?180:320;source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);gain.gain.value=0;source.start();source.onended=function(){filter.disconnect()};soundRuntime.ambient=source;soundRuntime.ambientFilter=filter;soundRuntime.ambientGain=gain}soundRuntime.ambientFilter.frequency.setTargetAtTime(outing?180:320,ctx.currentTime,.3);soundRuntime.ambientGain.gain.setTargetAtTime(presentationPrefs.ambient*(outing?.012:.02)*(focused?.35:1),ctx.currentTime,.3)}
 function unlockPresentationAudio(){var ctx=ensureSound();if(!ctx)return;if(ctx.state==="suspended")ctx.resume().then(syncSceneAudio).catch(function(){});else syncSceneAudio()}
 function syncPresentationControls(){var speed=$("textSpeed");if(speed)speed.value=String(presentationPrefs.textSpeed);var letters=$("letterSound");if(letters)letters.checked=presentationPrefs.letterSound;[["music","musicVolume","musicValue"],["sfx","sfxVolume","sfxValue"],["ambient","ambientVolume","ambientValue"]].forEach(function(row){var input=$(row[1]),output=$(row[2]);if(input)input.value=String(Math.round(presentationPrefs[row[0]]*100));if(output)output.textContent=Math.round(presentationPrefs[row[0]]*100)+"%"})}
 function setPresentationPref(key,value){if(["music","sfx","ambient"].indexOf(key)>=0)value=Math.max(0,Math.min(1,Number(value)||0));else if(key==="textSpeed"&&[0,15,30,50].indexOf(value)<0)return;else if(key==="letterSound")value=!!value;if(!(key in presentationPrefs))return;presentationPrefs[key]=value;try{localStorage.setItem("sakura_presentation_v1",JSON.stringify(presentationPrefs))}catch(e){}if(key==="textSpeed"&&value===0){stopTyping($("say"),true);stopTyping($("thb"),true);finishMemoryReveal()}syncPresentationControls();syncSceneAudio()}
@@ -7165,10 +7169,13 @@ function skipTrip(){if(busy||tripDue()||maskOpen()||presentationHeld()||$("chatR
 
 var HERO_ARRIVAL_TEXT="玄關傳來拖行李箱的輪聲。多年沒見的青梅竹馬站在門口，給人一種不好相處的感覺。";
 var HERO_OPENING_LINE="哼！才不要多想，只是當初口快答應了而已！";
-var OPENING_PHASES=["notice","messages","chapter","narration","entrance","first-line","handoff"];
-var MOM_OPENING_TEXTS=Array.from(document.querySelectorAll("#momBubbles .momText"),function(el){return el.textContent});
+var OPENING_PHASES=["notice","messages","doorbell","chapter","narration","entrance","first-line","handoff"];
+var OPENING_MESSAGES=Array.from(document.querySelectorAll("#momBubbles .msgBubble"),function(bubble){
+  return {bubble:bubble,sender:bubble.querySelector(".who").textContent,text:bubble.querySelector(".momText").textContent};
+});
+var OPENING_SENDERS={"媽媽":"媽","實習通知":"聘","未知號碼":"？"};
 var openingRuntime={timer:0,phoneTimer:0,guideTimer:0,phase:""};
-var momReading={texts:MOM_OPENING_TEXTS.slice(),index:-1,timer:0,active:false,readyAt:0};
+var momReading={index:-1,timer:0,active:false,readyAt:0};
 function openingActive(){return !!(typeof S!=="undefined"&&S&&S.opening&&S.opening.version===1&&OPENING_PHASES.indexOf(S.opening.phase)>=0)}
 function openingHistory(){try{return localStorage.getItem("ntr_opening_seen_v1")==="1"}catch(e){return false}}
 function rememberOpening(){try{localStorage.setItem("ntr_opening_seen_v1","1")}catch(e){}}
@@ -7191,7 +7198,7 @@ function paintOpeningPresentation(){
   var active=openingActive(),root=$("gameUI"),phase=active?S.opening.phase:"";
   root.classList.toggle("opening-active",active);
   if(active)root.dataset.openingPhase=phase;else delete root.dataset.openingPhase;
-  $("openingChrome").hidden=!active||phase==="notice"||phase==="messages"||phase==="handoff";
+  $("openingChrome").hidden=!active||phase==="notice"||phase==="messages"||phase==="doorbell"||phase==="handoff";
   $("openingChapter").classList.toggle("is-label",phase!=="chapter");
   $("openingChapter").tabIndex=phase==="chapter"?0:-1;
   $("openingSkip").hidden=!active||!openingHistory()||phase==="handoff";
@@ -7210,10 +7217,23 @@ function setOpeningPhase(phase){
   S.opening.phase=phase;save();resumeOpening();
 }
 function messageReadDelay(text){return Math.max(1800,Math.min(4200,900+Array.from(text).length*55))}
-function momComplete(){return momReading.index===MOM_OPENING_TEXTS.length-1}
-function paintMomHint(){
-  $("momReadHint").textContent=momComplete()?"輕觸視窗，前往客廳":"輕觸加快閱讀";
-  $("momProgress").textContent=(momReading.index+1)+" / "+MOM_OPENING_TEXTS.length;
+function paintOpeningMessages(animate){
+  var index=momReading.index,active=OPENING_MESSAGES[index];
+  OPENING_MESSAGES.forEach(function(message,i){
+    message.bubble.hidden=!active||message.sender!==active.sender||i>index;
+    message.bubble.classList.toggle("mom-arrive",animate&&i===index);
+  });
+  if(!active)return;
+  var sender=active.sender;
+  $("openingSender").textContent=sender;
+  $("openingSenderAvatar").textContent=OPENING_SENDERS[sender];
+  $("momPhone").setAttribute("aria-label",sender==="媽媽"?"媽媽的訊息":sender);
+  var next=OPENING_MESSAGES[index+1];
+  $("momReadHint").textContent=!next?"輕觸視窗，前往客廳":next.sender===sender?"輕觸加快閱讀":next.sender==="實習通知"?"輕觸查看實習通知":"輕觸查看新訊息";
+  var first=OPENING_MESSAGES.findIndex(function(message){return message.sender===sender});
+  var total=OPENING_MESSAGES.filter(function(message){return message.sender===sender}).length;
+  $("momProgress").textContent=(index-first+1)+" / "+total;
+  $("momBubbles").scrollTop=$("momBubbles").scrollHeight;
 }
 function playMomMessageSound(){
   var ctx=ensureSound(),index=momReading.index;if(!ctx)return;
@@ -7222,35 +7242,33 @@ function playMomMessageSound(){
 }
 function queueNextMomMessage(){
   clearTimeout(momReading.timer);
-  if(momReading.active&&!momComplete())momReading.timer=setTimeout(revealMomMessage,messageReadDelay(MOM_OPENING_TEXTS[momReading.index]));
+  var current=OPENING_MESSAGES[momReading.index],next=OPENING_MESSAGES[momReading.index+1];
+  if(momReading.active&&next&&next.sender===current.sender)momReading.timer=setTimeout(revealMomMessage,messageReadDelay(current.text));
 }
 function revealMomMessage(){
-  if(!momReading.active||!openingActive()||S.opening.phase!=="messages"||momComplete())return;
-  clearTimeout(momReading.timer);var index=++momReading.index,node=document.querySelectorAll("#momBubbles .momText")[index];
-  node.textContent=MOM_OPENING_TEXTS[index];node.parentElement.hidden=false;node.parentElement.classList.add("mom-arrive");
-  S.opening.messageIndex=index;momReading.readyAt=Date.now()+300;save();
-  $("momBubbles").scrollTop=$("momBubbles").scrollHeight;paintMomHint();playMomMessageSound();queueNextMomMessage();
+  if(!momReading.active||!openingActive()||S.opening.phase!=="messages"||!OPENING_MESSAGES[momReading.index+1])return;
+  S.opening.messageIndex=++momReading.index;momReading.readyAt=Date.now()+300;save();
+  paintOpeningMessages(true);playMomMessageSound();queueNextMomMessage();
 }
 function showMomIntro(){
   ensureOpeningState();if(!openingActive())return;
-  var phase=S.opening.phase,el=$("momPhone");resetMomReading();el.classList.remove("opening-exit");el.classList.add("on");el.setAttribute("aria-hidden","false");el.classList.toggle("mom-notice",phase==="notice");
-  momReading.index=phase==="notice"?-1:Math.max(0,Math.min(MOM_OPENING_TEXTS.length-1,S.opening.messageIndex|0));
-  document.querySelectorAll("#momBubbles .momText").forEach(function(node,index){node.textContent=MOM_OPENING_TEXTS[index];node.parentElement.hidden=index>momReading.index;node.parentElement.classList.remove("mom-arrive")});
-  if(phase==="notice"){$("momReadHint").textContent="輕觸接收訊息";$("momOpen").focus({preventScroll:true})}
-  else{momReading.active=true;momReading.readyAt=Date.now()+300;paintMomHint();queueNextMomMessage();$("momBubbles").scrollTop=$("momBubbles").scrollHeight;el.focus({preventScroll:true})}
+  var notice=S.opening.phase==="notice",el=$("momPhone");resetMomReading();el.classList.remove("opening-exit");el.classList.add("on");el.setAttribute("aria-hidden","false");el.classList.toggle("mom-notice",notice);
+  momReading.index=notice?-1:Math.max(0,Math.min(OPENING_MESSAGES.length-1,S.opening.messageIndex|0));
+  paintOpeningMessages(false);
+  if(notice){el.setAttribute("aria-label","媽媽的訊息");$("momReadHint").textContent="輕觸接收訊息";$("momOpen").focus({preventScroll:true})}
+  else{momReading.active=true;momReading.readyAt=Date.now()+300;queueNextMomMessage();el.focus({preventScroll:true})}
 }
 function openMomMessages(){
   if(!openingActive()||S.opening.phase!=="notice")return;
-  S.opening.messageIndex=0;setOpeningPhase("messages");document.querySelectorAll("#momBubbles .msgBubble")[0].classList.add("mom-arrive");playMomMessageSound();
+  S.opening.messageIndex=0;setOpeningPhase("messages");OPENING_MESSAGES[0].bubble.classList.add("mom-arrive");playMomMessageSound();
 }
 function advanceMomReading(){
   if(!momReading.active)return;
-  if(momComplete()){if(Date.now()>=momReading.readyAt)dismissMomIntro();return;}
-  revealMomMessage();
-}
-function dismissMomIntro(){
-  if(!openingActive()||S.opening.phase!=="messages"||!momComplete()||Date.now()<momReading.readyAt)return;
-  S.momIntroSeen=true;S.heroIntroPending=true;addLog("🚪 第一章：小紅拎著行李搬進來");setOpeningPhase("chapter");
+  var next=OPENING_MESSAGES[momReading.index+1];
+  if(next&&next.sender===OPENING_MESSAGES[momReading.index].sender){revealMomMessage();return;}
+  if(Date.now()<momReading.readyAt)return;
+  if(next){revealMomMessage();return;}
+  S.momIntroSeen=true;S.heroIntroPending=true;addLog("🚪 第一章：小紅拎著行李搬進來");setOpeningPhase("doorbell");
 }
 function resumeOpening(){
   if(!openingActive())return false;
@@ -7259,8 +7277,14 @@ function resumeOpening(){
   scenePresentation.phase=phase==="notice"||phase==="messages"?"opening-phone":"opening";
   paintOpeningPresentation();updatePresentationState();syncSceneAudio();
   if(phase==="notice"||phase==="messages"){showMomIntro();return true;}
-  hideOpeningPhone(previous==="messages"&&phase==="chapter");
-  if(phase==="chapter"){
+  hideOpeningPhone(previous==="messages"&&phase==="doorbell");
+  if(phase==="doorbell"){
+    if(S.opening.doorbellPlayed){openingDelay(function(){setOpeningPhase("chapter")},prefersReducedMotion()?1:380);}
+    else openingDelay(function(){
+      S.opening.doorbellPlayed=true;save();playUiSound("doorbell");
+      openingDelay(function(){setOpeningPhase("chapter")},prefersReducedMotion()?1:380);
+    },prefersReducedMotion()?1:320);
+  }else if(phase==="chapter"){
     stopTyping($("say"),false);$("openingChapter").focus({preventScroll:true});openingDelay(function(){setOpeningPhase("narration")},prefersReducedMotion()?500:1000);
   }else if(phase==="narration"){
     $("nm").textContent="旁述";say(HERO_ARRIVAL_TEXT,"calm");$("dlg").focus({preventScroll:true});
