@@ -3360,13 +3360,9 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 @media(max-width:360px){#gameUI.homeui .topHud .meterName{font-size:11px!important}#gameUI.homeui .topHud .meterHead{gap:2px!important}}
 #gameUI.homeui:not(.outing-shell):not(.fx-leave):not(.fx-return) .girl:not(.away){animation:homeIdleBreath 5s ease-in-out infinite!important}
 @keyframes homeIdleBreath{0%,100%{scale:1 1;translate:0 0}50%{scale:1.002 1.008;translate:0 -1px}}
-.momPhone .momNotice{display:none;width:min(100%,350px);min-height:100px;padding:20px;border:1px solid #bea486;border-radius:18px;background:#fff2df;color:#5b4333;text-align:left;font:inherit;box-shadow:0 8px 30px #21180f44;cursor:pointer;animation:momNoticeGlow 2.4s ease-in-out infinite}
-.momNotice strong,.momNotice span{display:block}.momNotice strong{font-size:17px;margin-bottom:8px}.momNotice span{font-size:14px;line-height:1.7}.momNotice .momNoticeAction{margin-top:12px;font-size:13px;color:#8c6250;text-decoration:underline}
-.momPhone.mom-notice .momNotice{display:block;margin:0;width:min(100%,350px);flex:none;align-self:auto}.momPhone.mom-notice #momBubbles{visibility:hidden}
 .momPhone .chromeWin.phone{height:min(78svh,600px)!important}
 .momPhone .msgBubble[hidden]{display:none!important}
 .momPhone .momNotice:focus-visible{outline:2px solid #9e6d51;outline-offset:3px}
-@keyframes momNoticeGlow{0%,100%{box-shadow:0 8px 30px #21180f44}50%{box-shadow:0 8px 30px #21180f44,0 0 14px #f6d5a866}}
 @media(prefers-reduced-motion:reduce){#gameUI.homeui:not(.outing-shell):not(.fx-leave):not(.fx-return) .girl:not(.away),.momPhone .momNotice{animation:none!important}}
 #gameUI.homeui:not(.outing-shell) .topHud .topMeta.meterStack:has(#mbox.off){align-self:start!important}
 #gameUI.homeui .topHud #mbox .meterHead .meterHeart{color:#9b8b72!important}
@@ -3375,9 +3371,8 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 .momPhone .msgBubble.mom-arrive{animation:momMessageArrive .22s ease-out}
 @keyframes momMessageArrive{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){.momPhone .msgBubble.mom-arrive{animation:none!important}}
-/* The phone remains unseen until the opening notification is accepted. */
+/* A dark surround keeps the room out of view during the first notification. */
 .momPhone.mom-notice{background:#000!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.momPhone.mom-notice .chromeWin.phone{display:none!important}
 #gameUI.intro-pending #av,#gameUI.intro-pending #dlg{visibility:hidden!important}
 #mask.intro-arrival .face{display:none!important}
 #gameUI.homeui.hero-arriving #av{animation:heroFirstArrival .8s ease-out both!important}
@@ -3859,18 +3854,23 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 
 /* Continuous opening: same room, portrait and dialogue; restrained phone and chapter chrome. */
 #openingChrome[hidden],#openingSkip[hidden],#openingGuide[hidden],#openingHint[hidden]{display:none!important}
-#momPhone .momNotice{position:relative;width:min(88vw,350px);padding:24px 22px 22px 76px;border:1.5px solid #b38c78;border-radius:23px 12px;background:linear-gradient(140deg,#fff4e5,#ead4be);box-shadow:0 12px 35px #0005,inset 0 1px #fff9ef;animation:openingNoticeIn .55s ease-out both}
-#momNoticeIcon{position:absolute;left:21px;top:27px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#b77e86;color:#fff4e1}
+#openingNoticeScreen{display:none}
+#momPhone.mom-notice #openingNoticeScreen{display:grid;flex:1;min-height:0;place-items:center}
+#momPhone.mom-notice .chromeWin.phone{background:radial-gradient(ellipse at 50% 30%,#594344,#292024 77%)!important;border-color:#aa8473!important;box-shadow:inset 0 0 0 4px #281e21,0 0 34px #9b6b5133!important}
+#momPhone.mom-notice .chromeWin.phone::before,#momPhone.mom-notice .chromeTitle,#momPhone.mom-notice #momBubbles,#momPhone.mom-notice .chromeFoot{display:none}
+#momPhone .momNotice{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:4px 12px;width:min(100%,300px);padding:16px;border:1px solid #bb9580;border-radius:18px 12px;background:linear-gradient(140deg,#fff4e5,#ead4be);box-shadow:0 12px 30px #100b0c55,inset 0 1px #fff9ef;font:inherit;text-align:left;cursor:pointer;animation:openingNoticeIn .55s ease-out both}
+#momNoticeIcon{grid-row:span 2;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#915a69;color:#fff4e1}
 #momNoticeIcon svg{width:23px;height:23px}
-#momPhone .momNotice strong{font-size:17px;color:#75484d;letter-spacing:.08em}
-#momPhone .momNotice .momNoticeText{font-size:14px;line-height:1.65;color:#604737}
-#momPhone .momNotice .momNoticeAction{font-size:12px;margin-top:14px;text-decoration:none;color:#915c63;display:flex;align-items:center;justify-content:space-between}
-#momPhone .momNotice .momNoticeAction::after{content:'›';font-size:24px;line-height:16px}
+#momPhone .momNotice strong{font-size:16px;color:#64414a;line-height:1.45}
+#momPhone .momNoticeAction{font-size:12px;color:#785448}
 #momPhone .chromeWin.phone{box-sizing:border-box;width:min(90vw,370px)!important;height:min(78dvh,580px)!important;max-height:calc(100dvh - 36px)!important;padding:18px 16px 14px!important;border:2px solid #886655!important;border-radius:27px!important;background:linear-gradient(155deg,#fff5e6,#f0dfc9)!important;box-shadow:0 16px 50px #251b1755,inset 0 1px #fffaf1!important;overflow:hidden}
 #momPhone .chromeWin.phone::before{content:'訊息';padding:3px 2px 12px;background:transparent;color:#9b7663;letter-spacing:.18em;font-size:11px}
 #momPhone .chromeTitle{justify-content:flex-start;border-bottom:1px solid #bfa28a66;padding:0 2px 14px!important;gap:12px}
 #momPhone .chromeTitle h3{font-size:20px;color:#70454b}
-#momPhone .chromeFace.av{width:40px;height:40px;min-width:40px;border-radius:15px;background:#b78387!important;color:#fff6e8;border:1px solid #9f7178}
+#momPhone .chromeFace.av{width:40px;height:40px;min-width:40px;border-radius:15px;color:#fff6e8}
+#momPhone #openingSenderAvatar[data-sender="mother"]{background:#526f61!important}
+#momPhone #openingSenderAvatar[data-sender="internship"]{background:#4e6481!important}
+#momPhone #openingSenderAvatar[data-sender="unknown"]{background:#94566b!important}
 #momPhone #momBubbles{padding:18px 2px 12px;gap:15px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
 #momPhone .msgBubble{flex:none;box-sizing:border-box;align-self:flex-start;max-width:95%;padding:13px 15px;border:1px solid #c4a58a;border-radius:4px 16px 16px;background:#fffaf0;box-shadow:0 2px 3px #76513c0b;font-size:15px;line-height:1.8}
 #momPhone .msgBubble .who{display:none}
@@ -4262,10 +4262,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div>
 <div id="transitionGhost" hidden aria-hidden="true"></div>
 <button type="button" id="openingSkip" hidden>跳過開場</button>
-<div class="momPhone on mom-notice" id="momPhone" aria-hidden="false" role="dialog" aria-modal="true" aria-label="媽媽的訊息" tabindex="0">
-  <button type="button" class="momNotice" id="momOpen"><span id="momNoticeIcon" aria-hidden="true"></span><strong>媽媽</strong><span class="momNoticeText">你收到了來自媽媽的訊息</span><span class="momNoticeAction">查看訊息</span></button>
+<div class="momPhone on mom-notice" id="momPhone" aria-hidden="false" role="dialog" aria-modal="true" aria-label="未讀訊息" tabindex="0">
   <div class="chromeWin phone" role="document">
-    <div class="chromeTitle"><span class="chromeFace av" id="openingSenderAvatar" aria-hidden="true">媽</span><h3 id="openingSender">媽媽</h3></div>
+    <div id="openingNoticeScreen">
+      <button type="button" class="momNotice" id="momOpen"><span id="momNoticeIcon" aria-hidden="true"></span><strong>你收到了未讀訊息</strong><span class="momNoticeAction">查看訊息</span></button>
+    </div>
+    <div class="chromeTitle"><span class="chromeFace av" id="openingSenderAvatar" data-sender="mother" aria-hidden="true">媽</span><h3 id="openingSender">媽媽</h3></div>
 
     <div class="chromeBody msgThread" id="momBubbles">
       <div class="msgBubble"><span class="who">媽媽</span><span class="momText">阿祿，媽知道你腿骨折要在家靜養一個月，可惜現在旅行不能照顧你</span></div>
@@ -7168,15 +7170,26 @@ musLabel();
 function skipTrip(){if(busy||tripDue()||maskOpen()||presentationHeld()||$("chatRoom").classList.contains("on")||!(S.trip&&!S.taken))return;closePane();withBusy(function(){if(!(S.trip&&!S.taken))return;if(!S.trip.acts)S.trip.acts=[];if(!S.trip.acts.length)addLog("⏳ 空白：跳過等待・未行動");S.trip.skipped=true;S.dsec+=Math.max(0,(S.trip.end-Date.now())/1000);S.trip.end=Date.now()-1;back();render()})}
 
 var HERO_ARRIVAL_TEXT="玄關傳來拖行李箱的輪聲。多年沒見的青梅竹馬站在門口，給人一種不好相處的感覺。";
-var HERO_OPENING_LINE="哼！才不要多想，只是當初口快答應了而已！";
+var HERO_OPENING_LINES=[
+  {text:"很久不見了，阿祿，最近過得怎麼樣？",expression:"joy"},
+  {text:"啊……腿傷一定很辛苦吧。",expression:"calm"},
+  {text:"還有，才不要誤會！我剛好在找地方住，照顧你只是順便而已。",expression:"pout"}
+];
 var OPENING_PHASES=["notice","messages","doorbell","chapter","narration","entrance","first-line","handoff"];
 var OPENING_MESSAGES=Array.from(document.querySelectorAll("#momBubbles .msgBubble"),function(bubble){
   return {bubble:bubble,sender:bubble.querySelector(".who").textContent,text:bubble.querySelector(".momText").textContent};
 });
-var OPENING_SENDERS={"媽媽":"媽","實習通知":"聘","未知號碼":"？"};
+var OPENING_SENDERS={
+  "媽媽":{badge:"媽",theme:"mother"},
+  "實習通知":{badge:"聘",theme:"internship"},
+  "未知號碼":{badge:"？",theme:"unknown"}
+};
 var openingRuntime={timer:0,phoneTimer:0,guideTimer:0,phase:""};
 var momReading={index:-1,timer:0,active:false,readyAt:0};
 function openingActive(){return !!(typeof S!=="undefined"&&S&&S.opening&&S.opening.version===1&&OPENING_PHASES.indexOf(S.opening.phase)>=0)}
+function openingLineIndex(){
+  return Math.max(0,Math.min(HERO_OPENING_LINES.length-1,S.opening.lineIndex|0));
+}
 function openingHistory(){try{return localStorage.getItem("ntr_opening_seen_v1")==="1"}catch(e){return false}}
 function rememberOpening(){try{localStorage.setItem("ntr_opening_seen_v1","1")}catch(e){}}
 function ensureOpeningState(){
@@ -7226,7 +7239,8 @@ function paintOpeningMessages(animate){
   if(!active)return;
   var sender=active.sender;
   $("openingSender").textContent=sender;
-  $("openingSenderAvatar").textContent=OPENING_SENDERS[sender];
+  var avatar=$("openingSenderAvatar"),profile=OPENING_SENDERS[sender];
+  avatar.textContent=profile.badge;avatar.dataset.sender=profile.theme;
   $("momPhone").setAttribute("aria-label",sender==="媽媽"?"媽媽的訊息":sender);
   var next=OPENING_MESSAGES[index+1];
   $("momReadHint").textContent=!next?"輕觸視窗，前往客廳":next.sender===sender?"輕觸加快閱讀":next.sender==="實習通知"?"輕觸查看實習通知":"輕觸查看新訊息";
@@ -7255,7 +7269,7 @@ function showMomIntro(){
   var notice=S.opening.phase==="notice",el=$("momPhone");resetMomReading();el.classList.remove("opening-exit");el.classList.add("on");el.setAttribute("aria-hidden","false");el.classList.toggle("mom-notice",notice);
   momReading.index=notice?-1:Math.max(0,Math.min(OPENING_MESSAGES.length-1,S.opening.messageIndex|0));
   paintOpeningMessages(false);
-  if(notice){el.setAttribute("aria-label","媽媽的訊息");$("momReadHint").textContent="輕觸接收訊息";$("momOpen").focus({preventScroll:true})}
+  if(notice){el.setAttribute("aria-label","未讀訊息");$("momReadHint").textContent="輕觸接收訊息";$("momOpen").focus({preventScroll:true})}
   else{momReading.active=true;momReading.readyAt=Date.now()+300;queueNextMomMessage();el.focus({preventScroll:true})}
 }
 function openMomMessages(){
@@ -7291,9 +7305,10 @@ function resumeOpening(){
   }else if(phase==="entrance"){
     stopTyping($("say"),false);playUiSound("return");openingDelay(function(){setOpeningPhase("first-line")},prefersReducedMotion()?1:800);
   }else if(phase==="first-line"){
-    $("nm").textContent="小紅";say(HERO_OPENING_LINE,"pout");$("dlg").focus({preventScroll:true});
+    var line=HERO_OPENING_LINES[openingLineIndex()];
+    $("nm").textContent="小紅";say(line.text,line.expression);$("dlg").focus({preventScroll:true});
   }else if(phase==="handoff"){
-    $("nm").textContent="小紅";stopTyping($("say"),false);$("say").textContent=HERO_OPENING_LINE;openingDelay(completeOpening,prefersReducedMotion()?1:650);
+    $("nm").textContent="小紅";stopTyping($("say"),false);$("say").textContent=HERO_OPENING_LINES[HERO_OPENING_LINES.length-1].text;openingDelay(completeOpening,prefersReducedMotion()?1:650);
   }
   save();return true;
 }
@@ -7303,7 +7318,13 @@ function continueOpening(){
   if(phase==="chapter")setOpeningPhase("narration");
   else if(phase==="narration"||phase==="first-line"){
     if(stopTyping($("say"),true))return true;
-    playUiSound("click");setOpeningPhase(phase==="narration"?"entrance":"handoff");
+    playUiSound("click");
+    if(phase==="narration")setOpeningPhase("entrance");
+    else if(openingLineIndex()===HERO_OPENING_LINES.length-1)setOpeningPhase("handoff");
+    else{
+      S.opening.lineIndex=openingLineIndex()+1;
+      resumeOpening();
+    }
   }else if(phase==="entrance")setOpeningPhase("first-line");
   return true;
 }
@@ -7312,7 +7333,8 @@ function completeOpening(skipped){
   var guide=!skipped&&!openingHistory();cancelOpeningPresentation();
   S.opening.phase="done";S.momIntroSeen=true;S.heroIntroPending=false;
   rememberOpening();scenePresentation.phase="";$("gameUI").inert=false;$("nm").textContent="小紅";
-  stopTyping($("say"),false);$("say").textContent=HERO_OPENING_LINE;syncDlgAv(HERO_OPENING_LINE);setEx("pout");
+  var line=HERO_OPENING_LINES[HERO_OPENING_LINES.length-1];
+  stopTyping($("say"),false);$("say").textContent=line.text;syncDlgAv(line.text);setEx(line.expression);
   save();updatePresentationState();render(false);nextPop();$("dlg").focus({preventScroll:true});
   if(guide){$("openingGuide").hidden=false;var interact=document.querySelector('.dock [data-t="home"]');pulsePresentation(interact,"context-arrive",700);openingRuntime.guideTimer=setTimeout(function(){$("openingGuide").hidden=true},4500);}
 }
