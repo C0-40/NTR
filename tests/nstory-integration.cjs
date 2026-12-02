@@ -146,6 +146,7 @@ const server = http.createServer((request, response) => {
     await fixture(10); await settle();
     assert(await page.evaluate(() => isStormNight() && S.pendingObs == null));
     assert.equal(await page.locator('#mt').innerText(), '沒有回音的雨夜');
+    assert(!await page.locator('#silPair').isVisible());
     assert.equal(await page.locator('#mp').innerText(), expected[4][1]);
     assert(await page.evaluate(() => isStormNight() && !S.trip && !S.pendingObs && !S.nstory.read[100]));
     await page.reload();
@@ -164,7 +165,7 @@ const server = http.createServer((request, response) => {
     await page.evaluate(() => sleepDay());
     for (let i = 0; i < 80 && await page.evaluate(() => S.day===24&&!daySummaryOpen()); i++) {
       await page.clock.runFor(100);
-      await page.evaluate(() => { busy = mbLock = 0; if (maskOpen() && !daySummaryOpen()) dismissMask(); });
+      await page.evaluate(() => { busy = mbLock = 0; if ($("nightPeek").open) finishNightPeek(); else if (maskOpen() && !daySummaryOpen()) dismissMask(); });
     }
     if(await page.evaluate(() => daySummaryOpen())){
       await page.locator('#daySummaryContinue').click(); await page.clock.runFor(1800);

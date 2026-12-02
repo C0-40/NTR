@@ -34,90 +34,70 @@ const server=http.createServer((req,res)=>{
       assert(elapsed<=120000&&elapsed>119000);
     }
     console.log('PASS all five destinations use 120 seconds');
+    assert.deepEqual(await page.evaluate(()=>PLACE_META.map(place=>place.tag)),[
+      '補些日用品，帶點喜歡的小點心','逛逛櫥窗，挑些日常小物','坐下歇歇，喝杯暖暖的飲品','沿著綠蔭散步，吹吹微風','聽聽海浪，看看遠方的天空'
+    ]);
     await fixture(100);await page.evaluate(()=>{tab='go';render()});
-    const menu=await page.locator('#pane').innerText();
-    for(const description of ['補些日用品，帶點喜歡的小點心','逛逛櫥窗，挑些日常小物','坐下歇歇，喝杯暖暖的飲品','沿著綠蔭散步，吹吹微風','聽聽海浪，看看遠方的天空'])assert(menu.includes(description));
-    assert(menu.includes('約 2 分鐘'));assert(!/低危|強叔溫床|隱蔽角落多/.test(menu));
+    assert((await page.locator('#pane').innerText()).includes('約 2 分鐘'));
+
     assert.deepEqual(await page.evaluate(()=>PLACE_META.map(place=>[place.meet,place.mMul])),[[.32,.55],[.75,.95],[1.2,1.3],[.65,.85],[1.15,1.25]]);
     await page.evaluate(()=>{S.uncleStarted=true;render()});
     assert.equal(await page.locator('#mnum').innerText(),'不明');
     console.log('PASS approved warm descriptions, hidden relationship label and unchanged outing probabilities');
 
-    await fixture(54);
-    await page.evaluate(()=>{S.trip={id:0,place:'超市',end:Date.now()+120000,acts:[],showDetails:true};render();thought()});
-    assert.equal(await page.locator('#privateThoughts').isVisible(),true);
-    assert.equal(await page.locator('#privateThoughtTitle').innerText(),'她埋藏心底的想法');
-    assert(await page.locator('#privateThoughtHint').evaluate(element=>!!element.closest('.privateThoughtHeading')));
-    assert.equal(await page.locator('#privateThoughts').evaluate(element=>element.getBoundingClientRect().height),102);
-    assert.equal(await page.locator('#tripRoomBack').innerText(),'返回');
-    assert.deepEqual(await page.locator('#thbox b').evaluate(element=>{
-      const range=document.createRange();range.selectNodeContents(element);
-      return {sourceSize:getComputedStyle(element).fontSize,visibleSize:getComputedStyle(element,'::after').fontSize,label:element.dataset.uiLabel,sourceWidth:range.getBoundingClientRect().width};
-    }),{sourceSize:'0px',visibleSize:'14px',label:'心聲',sourceWidth:0});
-    for(const button of await page.locator('[data-thought-topic]').all())assert(await button.isDisabled());
-    await page.evaluate(()=>selectThoughtTopic('alu'));
-    assert.equal(await page.evaluate(()=>selectedThoughtTopic()),null);
-    assert.equal(await page.locator('#focusPad').isEnabled(),true);
-    await page.evaluate(()=>{S.aff=55;render()});
-    for(const button of await page.locator('[data-thought-topic]').all())assert(await button.isEnabled());
-    const heartBefore=await page.evaluate(()=>({text:$('thb').textContent,time:thT,face:$('heartFace').getAttribute('data-face')}));
-    await page.locator('[data-thought-topic="alu"]').click();
-    assert.equal(await page.locator('#privateThoughtView').innerText(),'此項想法內容待補。');
-    assert.equal(await page.locator('#focusPad').isEnabled(),true);
-    assert.deepEqual(await page.evaluate(()=>({text:$('thb').textContent,time:thT,face:$('heartFace').getAttribute('data-face')})),heartBefore);
-    console.log('PASS 54/55 gate and independent pending reader');
-    await page.evaluate(()=>{
-      PRIVATE_THOUGHTS[0].entries=[{step:0,text:'測試用早期內容'},{step:3,text:'測試用後期內容'}];
-      PRIVATE_THOUGHTS[1].entries=[{step:0,text:'測試用第二類內容'}];
-      S.uncleStep=2;render();
-    });
-    const state=await page.evaluate(()=>JSON.stringify([S.aff,S.m,S.uncleStep,S.trip.end,S.trip.acts,S.seen]));
-    assert.equal(await page.locator('#privateThoughtView').textContent(),'測試用早期內容');
-    assert.equal(await page.locator('#focusPad').isEnabled(),true);
-    await page.locator('#focusPad').focus();await page.keyboard.down('Enter');
-    assert.equal(await page.evaluate(()=>outingFocus.holding),true);
-    assert.equal(await page.locator('#thb').getAttribute('aria-hidden'),'false');
-    await page.keyboard.up('Enter');
-    const panelHeight=await page.locator('#privateThoughts').evaluate(el=>el.getBoundingClientRect().height);
-    await page.locator('#privateThoughtBack').click();
-    await page.locator('[data-thought-topic="uncle"]').click();
-    assert.equal(await page.locator('#privateThoughtView').textContent(),'測試用第二類內容');
-    assert.equal(await page.evaluate(()=>JSON.stringify([S.aff,S.m,S.uncleStep,S.trip.end,S.trip.acts,S.seen])),state);
-    assert.equal(await page.locator('#privateThoughts').evaluate(el=>el.getBoundingClientRect().height),panelHeight);
-    const lastThoughtTime=await page.evaluate(()=>thT);
-    await page.clock.runFor(6500);
-    assert(await page.evaluate(time=>thT>time,lastThoughtTime));
-    assert.equal(await page.locator('#privateThoughtView').textContent(),'測試用第二類內容');
-    assert((await page.locator('#thbox b').innerText()).endsWith('心聲'));
-    await page.evaluate(()=>{S.uncleStep=3;selectThoughtTopic('alu')});
-    assert.equal(await page.locator('#privateThoughtView').textContent(),'測試用後期內容');
-    await page.locator('#privateThoughtBack').click();
-    assert.equal(await page.evaluate(()=>selectedThoughtTopic()),null);
-    assert.equal(await page.locator('#privateThoughtView').isVisible(),false);
-    console.log('PASS separate reader, live thought rotation, focus, stable height and no gameplay side effects');
-    for(const size of [{width:320,height:640},{width:360,height:740},{width:390,height:844},{width:430,height:932},{width:844,height:390}]){
-      await page.setViewportSize(size);await page.evaluate(()=>render());
-      const layout=await page.evaluate(()=>{
-        const panel=$('privateThoughts').getBoundingClientRect(),heart=$('heartRow').getBoundingClientRect(),back=$('tripRoomBack').getBoundingClientRect();
-        return {width:innerWidth,height:innerHeight,panel:{left:panel.left,right:panel.right,top:panel.top,bottom:panel.bottom},heartBottom:heart.bottom,backTop:back.top,backBottom:back.bottom};
-      });
-      assert(layout.panel.left>=0&&layout.panel.right<=layout.width,JSON.stringify(layout));
-      assert(layout.panel.top>=layout.heartBottom-1,JSON.stringify(layout));
-      assert(layout.backTop>=layout.panel.bottom-1,JSON.stringify(layout));
-      if(size.height>=640)assert(layout.backBottom<=layout.height,JSON.stringify(layout));
+    async function openNight(aff,met=false){
+      await fixture(aff);
+      await page.evaluate(met=>{
+        S.outToday=true;S.trip={id:0,place:PLACES[0][1],end:Date.now(),acts:[],metUncle:met};
+        back();render();
+      },met);
+      await page.clock.runFor(1100);
+      assert(await page.evaluate(()=>returnWindowOpen()));
+      assert(!await page.locator('#nightPeek').isVisible());
+      await page.locator('#mb').click();
+      await page.clock.runFor(500);
+      await page.locator('#sleepBtn').click();
+      assert(await page.locator('#nightPeek').isVisible());
+      assert(!await page.locator('#nightWindow').isVisible());
+      await page.locator('#nightEnter').click();
     }
-    console.log('PASS mobile layouts and no overlap with back control');
-    await page.evaluate(()=>{selectThoughtTopic('uncle');save()});await page.reload();
-    assert.equal(await page.evaluate(()=>S.trip.thoughtTopic),'uncle');
-    await page.evaluate(()=>switchTripView(true));
-    assert.equal(await page.locator('[data-thought-topic="uncle"]').getAttribute('aria-pressed'),'true');
-    await page.evaluate(()=>{delete S.trip.thoughtTopic;save()});await page.reload();
-    await page.evaluate(()=>switchTripView(true));
-    assert.equal(await page.evaluate(()=>selectedThoughtTopic()),null);
-    await page.evaluate(()=>{S.trip.end=Date.now()-1;busy=mbLock=0});await page.clock.runFor(1500);
-    assert.equal(await page.evaluate(()=>S.trip),null);
-    assert.equal(await page.locator('#privateThoughts').isVisible(),false);
+    for(const aff of [24,25,49,50,54,55]){
+      await openNight(aff);
+      assert.equal(await page.locator('#nightPortrait').evaluate(el=>el.classList.contains('fog')),aff<25);
+      assert.equal(await page.locator('#focusPad').isVisible(),aff>=50);
+      assert.equal(await page.locator('[data-thought-topic="alu"]').isEnabled(),aff>=55);
+      assert(!await page.locator('#nightOther').isVisible());
+      assert(await page.evaluate(()=>PLACE_TH[0][0].includes($('nightLine').textContent)));
+    }
+    await page.locator('[data-thought-topic="alu"]').click();
+    const before=await page.evaluate(()=>[S.day,S.aff,S.m,S.trips,S.uncleStep,$('nightLine').textContent]);
+    await page.locator('#focusPad').focus();await page.keyboard.down('Enter');
+    assert.equal(await page.locator('#nightLine').getAttribute('aria-hidden'),'false');
+    await page.keyboard.up('Enter');
+    await page.reload();
+    assert(await page.evaluate(()=>nightReading()));
+    assert.equal(await page.locator('#privateThoughtView').innerText(),'此項想法內容待補。');
+    assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.m,S.trips,S.uncleStep,$('nightLine').textContent]),before);
+    for(const [width,height] of [[320,568],[390,844],[844,390]]){
+      await page.setViewportSize({width,height});
+      assert(await page.locator('#nightPeek').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await page.locator('#nightContinue').scrollIntoViewIfNeeded();
+      assert(await page.locator('#nightContinue').evaluate(el=>el.getBoundingClientRect().height>=44));
+    }
+    await page.locator('#nightContinue').click();assert(await page.evaluate(()=>daySummaryOpen()));
+    await page.reload();assert(await page.evaluate(()=>daySummaryOpen()&&!nightReading()&&S.trips===1));
+    await page.setViewportSize({width:390,height:844});await openNight(60,true);
+    assert(await page.locator('#nightOther').isVisible());
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await openNight(60);
+    assert(await page.locator('#nightDetails').evaluate(el=>el.inert));
+    await page.clock.runFor(800);
+    await page.locator('#focusPad').focus();await page.keyboard.down('Space');
+    await page.clock.runFor(3100);
+    assert.equal(await page.locator('#nightLine').getAttribute('aria-hidden'),'false');
+    await page.keyboard.up('Space');await page.clock.runFor(1100);
+    assert.equal(await page.locator('#nightLine').getAttribute('aria-hidden'),'true');
     assert.deepEqual(errors,[]);
-    console.log('PASS reload, legacy saves and automatic return');
+    console.log('PASS nightly gates, same-day silhouette, fixed fragment, held focus, independent topics, reload and mobile layouts');
   } finally {await browser.close();server.close();}
 })().catch(error=>{console.error(error);process.exit(1)});

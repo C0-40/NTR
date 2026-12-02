@@ -57,7 +57,7 @@ try{
   if(day==null)day=(await state()).day;await page.clock.runFor(350);for(let i=0;i<150;i++){
    if((await state()).day!==day||(await state()).done||['early-proposal','confess-night'].includes((await state()).stage))return;
    await page.evaluate(()=>{
-    busy=mbLock=0;if(daySummaryOpen()){continueDaySummary();return;}if(automaticReviewOpen()){continueAutomaticReview();return;}
+    busy=mbLock=0;if($("nightPeek").open){finishNightPeek();return;}if(daySummaryOpen()){continueDaySummary();return;}if(automaticReviewOpen()){continueAutomaticReview();return;}
     if($('cohabOffer').open){chooseCohabOffer(false);return;}if(S.cohabScene){finishCohabScene();return;}if(maskOpen()){dismissMask();return;}nextPop();
    });await page.clock.runFor(350);
   }throw Error('daily drain '+JSON.stringify(await state()));
@@ -79,16 +79,30 @@ try{
  await deny();await choose('我喜歡你，你可以留下來嗎？');assert(!await page.evaluate(()=>endingStageText().includes('我喜歡你，你可以留下來嗎？')));await scene('accept');assert.equal((await state()).day,31);assert.equal((await state()).dayIndex,1);
  await page.evaluate(()=>{goNow(0)});await page.clock.runFor(900);await drainDayIfNoop();
  async function drainDayIfNoop(){for(let i=0;i<4;i++){if(await page.evaluate(()=>maskOpen())){await page.evaluate(()=>dismissMask());await page.clock.runFor(350);}}}
- assert(await page.evaluate(()=>!!S.trip),'confess normal outing');await page.evaluate(()=>{S.trip.showDetails=true;thought();render(false)});
- assert.equal(await page.locator('#thb').textContent(),data.confessThoughts[0]);
- await page.clock.runFor(5500);assert.equal(await page.locator('#thb').textContent(),data.confessThoughts[1],JSON.stringify(await page.evaluate(()=>({phase:scenePresentation.phase,mask:maskOpen(),lock:dayLock,held:outingFocus.holding,thT,now:Date.now(),trip:S.trip})),null,2));
- await page.evaluate(()=>outingFocus.holding=true);await page.clock.runFor(6100);assert.equal(await page.locator('#thb').textContent(),data.confessThoughts[1]);await page.evaluate(()=>{outingFocus.holding=false;thT=Date.now()});
- await page.reload();assert.equal(await page.evaluate(()=>S.trip.endingThoughtIndex),1);assert.equal(await page.locator('#thb').textContent(),data.confessThoughts[1]);await page.clock.runFor(4500);assert.equal(await page.evaluate(()=>S.trip.endingThoughtIndex),1);
- for(const topic of ['alu','uncle','intimacy']){await page.evaluate(topic=>selectThoughtTopic(topic),topic);assert.equal(await page.locator('#privateThoughtView').textContent(),data.confessBeliefs[topic]);}
- await page.evaluate(()=>{for(let i=0;i<12;i++)thought(true)});assert.equal(await page.locator('#thb').textContent(),data.confessThoughts[7]);assert.equal((await state()).route,'confess');assert.equal(await page.locator('#navAsk').isVisible(),false);
+ assert(await page.evaluate(()=>!!S.trip),'confess normal outing');assert(!await page.locator('#nightPeek').isVisible());
  await page.evaluate(()=>{S.trip.showDetails=false;render(false);blankActNow('call')});await page.clock.runFor(1550);assert.equal(await page.locator('#roomActionText').textContent(),data.confessCall);await page.evaluate(()=>{closeRoomActionDialogue();blankActNow('jack')});assert.equal(await page.locator('#roomActionText').textContent(),data.confessBathroom);
  await page.evaluate(()=>{closeRoomActionDialogue();S.trip.end=Date.now()-1;maybeReturnHome()});await page.clock.runFor(1200);await drainDayIfNoop();
- for(let i=1;i<=3;i++){assert.equal((await state()).dayIndex,i);const current=(await state()).day;await page.evaluate(()=>{dayLock=busy=mbLock=0;sleepDay()});await drainDay(current);}
+ for(let i=1;i<=3;i++){
+   assert.equal((await state()).dayIndex,i);const current=(await state()).day;
+   await page.evaluate(()=>{dayLock=busy=mbLock=0;sleepDay()});
+   if(i===1){
+     await page.locator('#nightEnter').click();
+     assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[0]);
+     await page.clock.runFor(5600);assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[1]);
+     await page.locator('#focusPad').focus();await page.keyboard.down('Space');
+     await page.clock.runFor(6000);assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[1]);
+     await page.keyboard.up('Space');await page.reload();
+     for(const topic of ['alu','uncle','intimacy']){
+       await page.locator('[data-thought-topic="'+topic+'"]').click();
+       assert.equal(await page.locator('#privateThoughtView').innerText(),data.confessBeliefs[topic]);
+       await page.locator('#privateThoughtBack').click();
+     }
+     for(let n=2;n<8;n++){await page.locator('#nightNext').click();assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[n]);}
+     assert(!await page.locator('#nightNext').isVisible());
+     await page.locator('#nightContinue').click();
+   }
+   await drainDay(current);
+ }
  assert.deepEqual(await page.evaluate(()=>[S.endingDone,S.day,S.endingFlow.stage,S.endingFlow.dayIndex]),[false,33,'confess-night',3]);
  assert.equal(await page.evaluate(()=>endingStageText()),night);
  assert.equal(await page.evaluate(()=>endingChoices().length),0);

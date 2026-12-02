@@ -34,8 +34,8 @@ assert.deepEqual(await p.evaluate(()=>S.outingNotes.slots),slots);
 await p.locator('.outingNote').nth(1).click();await p.clock.runFor(600);
 assert.deepEqual(await p.evaluate(()=>[S.trip.id,S.outingNotes.chosen]),[slots[1],1]);
 await p.locator('#mb').click();await p.clock.runFor(300);
-assert(await p.locator('#roomTripLabel').isVisible());assert.equal(await p.evaluate(()=>isOutingPhase()),false);
-assert.equal(await p.locator('.roomTripLink').innerText(),'窺探小紅狀態');
+assert(await p.locator('#roomTripLabel').isVisible());assert.equal(await p.evaluate(()=>$("gameUI").classList.contains("outing-shell")),false);
+assert(await p.locator('#roomTripProgress').isVisible());
 for(const width of [320,390,430]){
 await p.setViewportSize({width,height:740});
 assert(await p.locator('#roomNap').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
@@ -64,6 +64,7 @@ await p.locator('#mb').click();await p.clock.runFor(300);
 await p.reload();await p.clock.runFor(500);await p.locator('#sleepBtn').click();
 for(let i=0;i<15&&!await p.evaluate(()=>daySummaryOpen());i++){
   await p.clock.runFor(500);
+  if(await p.locator('#nightPeek').isVisible())await p.locator('#nightContinue').click();
   if(await p.locator('#mask.on #mb').isVisible())await p.locator('#mb').click();
 }
 assert(await p.evaluate(()=>daySummaryOpen()),'Manual outing reaches the nightly summary');
@@ -85,7 +86,7 @@ await fixture(8);
 await p.evaluate(()=>{S.day=2;S.seen=NSTORY.map(x=>'n'+x[0]);S.cohabToday=true;S.memSeen=MEMORIES.map(x=>x[0]);S.outToday=false;Math.random=()=>.99;ensureDailyBase();save();sleepDay()});
 for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
 await p.clock.runFor(150);
-await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if(maskOpen())dismissMask()});
+await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(automaticReviewOpen())continueAutomaticReview();else if(maskOpen())dismissMask()});
 }
 assert(await p.evaluate(()=>daySummaryOpen()));assert(await p.evaluate(()=>S.aff===10&&S.morningCohab.some(x=>x.id===30&&x.day===3)));
 await p.reload();assert(await p.evaluate(()=>daySummaryOpen()&&S.morningCohab.length===1));
@@ -99,7 +100,7 @@ await fixture(33);
 await p.evaluate(()=>{S.day=2;S.memSeen=[20];S.memPending=[];S.outToday=false;Math.random=()=>.99;ensureDailyBase();save();sleepDay()});
 for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
   await p.clock.runFor(150);
-  await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if(maskOpen())dismissMask()});
+  await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(automaticReviewOpen())continueAutomaticReview();else if(maskOpen())dismissMask()});
 }
 assert(await p.evaluate(()=>daySummaryOpen()&&S.aff===35&&S.memPending.includes(35)&&!S.memSeen.includes(35)));
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(1600);
