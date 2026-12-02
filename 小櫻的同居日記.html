@@ -4007,42 +4007,53 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #roomTripProgress::-webkit-progress-bar{background:#d9bdaa;border-radius:6px}
 #roomTripProgress::-webkit-progress-value{background:linear-gradient(90deg,#a65e69,#c88e89);border-radius:6px}
 #roomTripProgress::-moz-progress-bar{background:#ac6973;border-radius:6px}
-/* Outing recap design restored from 760b335 with full-screen reading. */
-#nightPeek{box-sizing:border-box;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;padding:0;overflow:hidden;overscroll-behavior:contain;border:0;border-radius:0;background:radial-gradient(ellipse at 78% 8%,#464755 0,transparent 39%),linear-gradient(155deg,#383442,#24212d 54%,#392c34);color:#f8ecde;font:inherit;font-family:var(--game-font);box-shadow:none;color-scheme:dark}
-#nightPeek::backdrop{background:radial-gradient(ellipse at 50% 40%,#30252aeb,#130f19fa)}
+/* Full-screen outing fragments with warm cocoa surfaces and clear reading hierarchy. */
+#nightPeek{box-sizing:border-box;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;padding:0;overflow:hidden;overscroll-behavior:contain;border:0;border-radius:0;background:radial-gradient(ellipse at 78% 8%,#5e433640 0,transparent 48%),linear-gradient(155deg,#47332d,#2a211e 54%,#3d2927);color:#f8ecde;font:inherit;font-family:var(--game-font);box-shadow:none;color-scheme:dark}
+#nightPeek::backdrop{background:#2a211e}
 #nightPeek [hidden]{display:none!important}
 .nightSheet{box-sizing:border-box;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;text-align:center}
 .outingSceneBody{overflow:auto;overscroll-behavior:contain;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left))}
 .nightHead,#nightDetails,#nightOffer{width:min(100%,600px);margin-inline:auto}
-#nightPlace{margin:0;color:#c6b2b7;font-size:13px;line-height:1.6}
+#nightPeek:not(.viewing-fragment) .outingSceneBody{display:flex;flex-direction:column}
+#nightPeek:not(.viewing-fragment) .nightHead{flex:none;margin-top:auto}
+#nightOffer{flex:none;margin-bottom:auto;padding-bottom:clamp(32px,10dvh,100px)}
+#nightPeek.viewing-fragment .outingSceneBody{padding-top:max(16px,env(safe-area-inset-top))}
+#nightPeek.viewing-fragment .nightHead{gap:4px}
+#nightPeek.viewing-fragment #nightTitle{font-size:clamp(22px,5.9vw,28px);line-height:1.4}
+#nightPlace{margin:0;color:#c6afa2;font-size:13px;line-height:1.6}
 .nightHead{position:relative;display:grid;justify-items:center;gap:6px}
-.nightHead small{color:#e1bbc0;letter-spacing:.18em;font-size:13px}
+.nightHead small{color:#d4b2a4;letter-spacing:.18em;font-size:13px}
 #nightTitle{margin:0;font-size:clamp(24px,7vw,32px);letter-spacing:.08em;font-weight:500;line-height:1.45;color:#ffeddb}
-#nightOffer p{color:#e1ced0;margin:24px auto;line-height:1.8;text-wrap:balance}
+#nightOffer p{color:#dfc9ba;margin:24px auto;line-height:1.8;text-wrap:balance}
 #nightPeek button{font-family:inherit;touch-action:manipulation}
 #nightEnter,#nightContinue{min-height:44px;padding:9px 22px;border-radius:22px;font-size:16px;cursor:pointer}
-#nightEnter{background:#b67381;color:#20151d;border:1px solid #e3a7a8;font-weight:600}
-#nightPeek footer{padding:10px max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom));background:#29242f;border-top:1px solid #79657044}
-#nightContinue{width:min(100%,420px);background:transparent;color:#e5ced0;border:1px solid #8d747e}
+#nightEnter{min-width:180px;background:#a86570;color:#fff2df;border:1px solid #cf9698;font-weight:500}
+#nightPeek footer{padding:10px max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom));background:#2a201d;border-top:1px solid #85635433}
+#nightContinue{width:min(100%,420px);background:transparent;color:#d6bfb1;border:1px solid #8d746344}
 #nightPeek :focus-visible{outline:2px solid #f4c5a8;outline-offset:3px}
 #nightTitle:focus{outline:none}
 #nightDetails{margin-top:14px;text-align:left}
-#nightWindow{position:relative;isolation:isolate;overflow:hidden;height:clamp(86px,19dvh,168px);border:1px solid #8d7d80;border-radius:14px;background:radial-gradient(ellipse at 42% 32%,#a19795,#626371 48%,#434550);box-shadow:inset 0 0 28px #2d283480}
+#nightWindow{position:relative;isolation:isolate;overflow:hidden;height:clamp(150px,32dvh,320px);border:1px solid #9b7f6e;border-radius:14px;background:radial-gradient(ellipse at 42% 32%,#b3a294,#82756a 48%,#51463f);box-shadow:inset 0 0 28px #30231e80}
 #nightWindow img{position:absolute;bottom:-42%;left:34%;height:127%;width:auto;transform:translateX(-50%);opacity:.65;filter:brightness(.3) saturate(.6) blur(3px)}
 #nightWindow:has(#nightOther[hidden]) img:first-child{left:49%}
 #nightWindow #nightOther{left:var(--other-position);height:135%}
-.nightHeart,#nightPeek #privateThoughts{box-sizing:border-box;position:relative;margin:12px 0 0;width:100%;height:auto;padding:12px;border-radius:14px;background:#322a34;border:1px solid #796570;color:#f9e7dd}
+.nightHeart,#nightPeek #privateThoughts{box-sizing:border-box;position:relative;margin:12px 0 0;width:100%;height:auto;color:#f9e7dd}
+.nightHeart{min-height:96px;padding:14px;border-radius:14px;background:#241b19;border:1px solid #785c50}
+#nightPeek #privateThoughts{padding:4px 0 0;background:transparent;border:0;border-radius:0;box-shadow:none}
 .nightHeart{display:flex;align-items:flex-start;gap:10px}
-#nightPortrait{flex:0 0 44px;height:44px;border-radius:50%;background:#2b2024 url("xiaohong-normal.png?v=3bf235d2") center 4% / 190% auto no-repeat;box-shadow:0 0 0 1px #aa8c81}
+#nightPortrait{flex:0 0 56px;height:56px;border-radius:50%;background:#2b2024 url("xiaohong-normal.png?v=3bf235d2") center 4% / 190% auto no-repeat;box-shadow:0 0 0 1px #aa8c81}
 #nightPortrait.fog{filter:blur(3px);opacity:.7}
 .nightVoice{flex:1;min-width:0}
-.nightVoiceHead{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#f2d2be}
-#nightNext{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 9px;background:#49333f;color:#f4d9d9;border:1px solid #a07a89;border-radius:12px;font-size:13px;cursor:pointer;user-select:none}
-#nightLine{margin:8px 0 4px;line-height:1.7;font-size:15px;white-space:pre-line;user-select:text}
-#nightVoiceLock{color:#dec7bd;font-size:12px}
+.nightVoiceHead{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#ecc6b0;font-size:14px}
+.nightVoiceHead strong{font-weight:500}
+#nightNext{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 9px;background:#49312d;color:#f4ded1;border:1px solid #9c7869;border-radius:12px;font-size:13px;cursor:pointer;user-select:none}
+#nightLine{margin:6px 0 4px;line-height:1.75;font-size:15px;white-space:pre-line;user-select:text}
+#nightVoiceLock{color:#c9ae9d;font-size:12px}
 #nightPeek #privateThoughts:not([hidden]){display:block}
-#nightPeek #privateThoughtView{height:auto;max-height:8em;overflow:auto;line-height:1.65}
-#nightPeek .privateThoughtChoices button{background:#473643;border-color:#886c78}
+#nightPeek #privateThoughtView{height:auto;max-height:8em;overflow:auto;line-height:1.65;padding:10px 12px;box-sizing:border-box;background:#30231f;border-radius:10px;color:#f3dfcf}
+#nightPeek .privateThoughtChoices button{background:#44302b;border-color:#8b6a5f;transition:background .12s,border-color .12s,transform .12s}
+#nightPeek .privateThoughtChoices button:active:not(:disabled),#nightEnter:active{background:#743f48;border-color:#ce939e}
+#nightPeek .privateThoughtChoices button:disabled{background:#3b302c;border-color:#66564c;color:#baa598}
 #nightPeek .privateThoughtChoices button:disabled{opacity:.65}
 @media(prefers-reduced-motion:no-preference){
   #nightPeek[open],#nightPeek[open]::backdrop{animation:nightSettle .48s ease-out both}
@@ -4180,7 +4191,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="nightSheet"><div class="outingSceneBody">
     <header class="nightHead"><small id="nightDate"></small><h2 id="nightTitle" tabindex="-1">窺探今日外出</h2><p id="nightPlace"></p></header>
     <div id="nightOffer"><p>要看看小紅今天外出時的片段嗎？</p>
-      <button type="button" id="nightEnter" onclick="enterNightPeek()">窺探今日外出</button></div>
+      <button type="button" id="nightEnter" onclick="enterNightPeek()">開始窺探</button></div>
     <div id="nightDetails" hidden>
       <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png"></div>
       <section class="nightHeart" id="nightHeart" aria-label="外出心聲"><div id="nightPortrait" aria-hidden="true"></div><div class="nightVoice">

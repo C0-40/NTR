@@ -92,7 +92,8 @@ const server=http.createServer((req,res)=>{
     await page.clock.runFor(800);
     assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).filter),'none');
     assert.equal(await page.locator('#nightWindow').evaluate(el=>getComputedStyle(el,'::after').content),'none');
-    assert.equal(await page.locator('#nightHeart').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(50, 42, 52)');
+    assert.equal(await page.locator('#nightPortrait').evaluate(el=>el.getBoundingClientRect().width),56);
+    assert(await page.locator('#nightWindow').evaluate(el=>el.getBoundingClientRect().height>=innerHeight*.3));
     assert.equal(await page.locator('#nightDate').innerText(),'第 4 天外出');
     for(const place of [0,1,2,3,4]){
       await openNight(60,true,place);
