@@ -81,6 +81,9 @@ const server=http.createServer((req,res)=>{
       assert(await page.locator('#nightPeek').evaluate(el=>el.offsetWidth===innerWidth&&el.offsetHeight===innerHeight));
       await page.locator('#nightContinue').scrollIntoViewIfNeeded();
       assert(await page.locator('#nightContinue').evaluate(el=>el.getBoundingClientRect().height>=44));
+      assert.equal(await page.locator('#nightPortrait').evaluate(el=>el.getBoundingClientRect().width),width<=360?64:76);
+      const date=await page.locator('#nightDate').boundingBox(),title=await page.locator('#nightTitle').boundingBox();
+      assert(date.x+date.width<title.x);
     }
     await page.locator('#nightContinue').click();assert(await page.evaluate(()=>daySummaryOpen()));
     await page.reload();assert(await page.evaluate(()=>daySummaryOpen()&&!nightReading()&&S.trips===1));
@@ -89,19 +92,27 @@ const server=http.createServer((req,res)=>{
     await page.emulateMedia({reducedMotion:'no-preference'});
     await openNight(60);
     assert(await page.locator('#nightDetails').evaluate(el=>el.inert));
+    assert(await page.locator('#nightPeek.opening-note').isVisible());
+    assert(!await page.locator('#nightWindow').isVisible());
     await page.clock.runFor(800);
+    assert(await page.locator('#nightWindow').isVisible());
+    assert(!await page.locator('#nightDetails').evaluate(el=>el.inert));
     assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).filter),'none');
     assert.equal(await page.locator('#nightWindow').evaluate(el=>getComputedStyle(el,'::after').content),'none');
-    assert.equal(await page.locator('#nightPortrait').evaluate(el=>el.getBoundingClientRect().width),56);
     assert(await page.locator('#nightWindow').evaluate(el=>el.getBoundingClientRect().height>=innerHeight*.3));
-    assert.equal(await page.locator('#nightDate').innerText(),'第 4 天外出');
+    assert.equal(await page.locator('#nightDate').textContent(),'第4天');
     for(const place of [0,1,2,3,4]){
       await openNight(60,true,place);
-      assert.equal(await page.locator('#nightPlace').innerText(),await page.evaluate(place=>'原定地點　'+PLACES[place][1],place));
+      assert.equal(await page.locator('#nightPlace').innerText(),await page.evaluate(place=>'原定地點・'+PLACES[place][1],place));
     }
     await page.reload();
-    assert.equal(await page.locator('#nightPlace').innerText(),'原定地點　海邊');
+    assert.equal(await page.locator('#nightPlace').innerText(),'原定地點・海邊');
     assert.equal(await page.locator('#nightPeek').locator('.nightMoon,.nightShutters,#focusPad').count(),0);
+    await openNight(60);
+    await page.evaluate(()=>document.getElementById('nightContinue').click());
+    await page.clock.runFor(850);
+    assert(!await page.locator('#nightPeek').isVisible());
+    assert(await page.evaluate(()=>daySummaryOpen()));
     assert.deepEqual(errors,[]);
     console.log('PASS nightly gates, same-day silhouette, fixed fragment, direct heart text, independent topics, reload and mobile layouts');
   } finally {await browser.close();server.close();}

@@ -4013,21 +4013,105 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightPeek [hidden]{display:none!important}
 .nightSheet{box-sizing:border-box;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;text-align:center}
 .outingSceneBody{overflow:auto;overscroll-behavior:contain;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left))}
-.nightHead,#nightDetails,#nightOffer{width:min(100%,600px);margin-inline:auto}
+.nightLead,#nightDetails{width:min(100%,600px);margin-inline:auto}
+.nightLead{
+  --paper:#d9adab;
+  --paper-edge:#f0cbc4;
+  --paper-ink:#573531;
+  position:relative;
+  box-sizing:border-box;
+  text-align:left;
+}
 #nightPeek:not(.viewing-fragment) .outingSceneBody{display:flex;flex-direction:column}
-#nightPeek:not(.viewing-fragment) .nightHead{flex:none;margin-top:auto}
-#nightOffer{flex:none;margin-bottom:auto;padding-bottom:clamp(32px,10dvh,100px)}
+#nightPeek:not(.viewing-fragment) .nightLead{
+  --fold-size:30px;
+  width:min(100%,356px);
+  flex:none;
+  margin-block:auto;
+  padding:clamp(20px,5vw,30px);
+  isolation:isolate;
+  filter:drop-shadow(0 10px 18px #180f0d85);
+}
+#nightPeek:not(.viewing-fragment) .nightLead::before,
+#nightPeek:not(.viewing-fragment) .nightLead::after{
+  position:absolute;
+  content:"";
+  pointer-events:none;
+}
+#nightPeek:not(.viewing-fragment) .nightLead::before{
+  inset:0;
+  z-index:-1;
+  border:1px solid #edc2bb;
+  border-radius:4px 0 7px 5px;
+  clip-path:polygon(0 0,calc(100% - var(--fold-size)) 0,100% var(--fold-size),100% 100%,0 100%);
+  background:
+    radial-gradient(#6d393c12 0.5px,transparent 0.8px) top left / 5px 5px,
+    linear-gradient(146deg,#efd0c8,var(--paper) 73%,#cd9897);
+}
+#nightPeek:not(.viewing-fragment) .nightLead::after{
+  inset:0 0 auto auto;
+  width:var(--fold-size);
+  aspect-ratio:1;
+  clip-path:polygon(0 0,100% 100%,0 100%);
+  border-radius:0 0 0 3px;
+  background:linear-gradient(145deg,#bd8988,var(--paper-edge));
+  box-shadow:0 2px 4px #5b363455;
+}
+.nightHead{display:grid;justify-items:start;gap:6px}
+#nightDate{
+  display:inline-flex;
+  align-items:baseline;
+  gap:3px;
+  color:#67413e;
+  font-size:13px;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+#nightDayNumber{font-size:1.25em;font-weight:600}
+#nightTitle{margin:0;font-size:clamp(25px,7vw,32px);letter-spacing:.06em;font-weight:500;line-height:1.35;color:#432a27}
+#nightPlace{margin:0;color:#67413e;font-size:13px;line-height:1.6}
+.nightNoteDaisy{
+  position:absolute;
+  inset:24px 27px auto auto;
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  border:1px solid #925b595e;
+  border-radius:50%;
+  color:#85504e;
+  transform:rotate(-12deg);
+}
+.nightNoteDaisy svg{display:block;width:26px;height:26px}
+#nightOffer{margin-top:15px;padding-top:13px;border-top:1px solid #87534f52}
+#nightOffer p{color:var(--paper-ink);margin:0 0 13px;font-size:14px;line-height:1.6;text-wrap:balance}
 #nightPeek.viewing-fragment .outingSceneBody{padding-top:max(16px,env(safe-area-inset-top))}
-#nightPeek.viewing-fragment .nightHead{gap:4px}
-#nightPeek.viewing-fragment #nightTitle{font-size:clamp(22px,5.9vw,28px);line-height:1.4}
-#nightPlace{margin:0;color:#c6afa2;font-size:13px;line-height:1.6}
-.nightHead{position:relative;display:grid;justify-items:center;gap:6px}
-.nightHead small{color:#d4b2a4;letter-spacing:.18em;font-size:13px}
-#nightTitle{margin:0;font-size:clamp(24px,7vw,32px);letter-spacing:.08em;font-weight:500;line-height:1.45;color:#ffeddb}
-#nightOffer p{color:#dfc9ba;margin:24px auto;line-height:1.8;text-wrap:balance}
+#nightPeek.viewing-fragment .nightHead{
+  grid-template-columns:max-content minmax(0,1fr);
+  grid-template-areas:"date title" "date place";
+  align-items:center;
+  gap:1px 14px;
+  padding-bottom:10px;
+  border-bottom:1px solid #bd878766;
+}
+#nightPeek.viewing-fragment #nightDate{
+  grid-area:date;
+  align-self:stretch;
+  justify-content:center;
+  align-items:center;
+  min-width:66px;
+  padding:5px 10px;
+  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);
+  border-radius:4px;
+  background:linear-gradient(135deg,var(--paper-edge),var(--paper));
+  color:var(--paper-ink);
+}
+#nightPeek.viewing-fragment #nightTitle{grid-area:title;color:#ffeddb;font-size:clamp(21px,5.9vw,28px)}
+#nightPeek.viewing-fragment #nightPlace{grid-area:place;color:#d4b9a8}
 #nightPeek button{font-family:inherit;touch-action:manipulation}
 #nightEnter,#nightContinue{min-height:44px;padding:9px 22px;border-radius:22px;font-size:16px;cursor:pointer}
-#nightEnter{min-width:180px;background:#a86570;color:#fff2df;border:1px solid #cf9698;font-weight:500}
+#nightEnter{width:100%;border-radius:8px;background:#723f47;color:#fff2df;border:1px solid #5c3037;font-weight:500}
+#nightPeek #nightEnter:focus-visible{outline-color:#63353b}
 #nightPeek footer{padding:10px max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom));background:#2a201d;border-top:1px solid #85635433}
 #nightContinue{width:min(100%,420px);background:transparent;color:#d6bfb1;border:1px solid #8d746344}
 #nightPeek :focus-visible{outline:2px solid #f4c5a8;outline-offset:3px}
@@ -4041,7 +4125,19 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 .nightHeart{min-height:96px;padding:14px;border-radius:14px;background:#241b19;border:1px solid #785c50}
 #nightPeek #privateThoughts{padding:4px 0 0;background:transparent;border:0;border-radius:0;box-shadow:none}
 .nightHeart{display:flex;align-items:flex-start;gap:10px}
-#nightPortrait{flex:0 0 56px;height:56px;border-radius:50%;background:#2b2024 url("xiaohong-normal.png?v=3bf235d2") center 4% / 190% auto no-repeat;box-shadow:0 0 0 1px #aa8c81}
+#nightPortrait{
+  --portrait-size:76px;
+  flex:0 0 var(--portrait-size);
+  height:var(--portrait-size);
+  border-radius:50%;
+  background:#2b2024 url("xiaohong-normal.png?v=3bf235d2") center 8% / 248% auto no-repeat;
+  box-shadow:0 0 0 1px #aa8c81;
+}
+@media(max-width:360px){
+  #nightPortrait{--portrait-size:64px}
+  .nightNoteDaisy{inset:20px 22px auto auto;width:34px;height:34px}
+  .nightNoteDaisy svg{width:23px;height:23px}
+}
 #nightPortrait.fog{filter:blur(3px);opacity:.7}
 .nightVoice{flex:1;min-width:0}
 .nightVoiceHead{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#ecc6b0;font-size:14px}
@@ -4058,7 +4154,12 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 @media(prefers-reduced-motion:no-preference){
   #nightPeek[open],#nightPeek[open]::backdrop{animation:nightSettle .48s ease-out both}
   #nightDetails:not([hidden]) .nightHeart{animation:nightSettle .4s ease-out both}
-  #nightWindow{animation:nightGlass .78s ease-out both}
+  #nightWindow{animation:nightGlass .6s ease-out both}
+  #nightPeek.opening-note .nightLead::after{animation:unfoldOutingNote .18s ease-out both}
+  @keyframes unfoldOutingNote{
+    from{transform:none}
+    to{transform:perspective(120px) rotate3d(1,1,0,125deg);opacity:.3}
+  }
   @keyframes nightSettle{from{opacity:0}to{opacity:1}}
   @keyframes nightGlass{0%,25%{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
 }
@@ -4189,9 +4290,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </section>
 <dialog id="nightPeek" aria-labelledby="nightTitle">
   <div class="nightSheet"><div class="outingSceneBody">
-    <header class="nightHead"><small id="nightDate"></small><h2 id="nightTitle" tabindex="-1">窺探今日外出</h2><p id="nightPlace"></p></header>
-    <div id="nightOffer"><p>要看看小紅今天外出時的片段嗎？</p>
-      <button type="button" id="nightEnter" onclick="enterNightPeek()">開始窺探</button></div>
+    <div class="nightLead">
+      <header class="nightHead">
+        <small id="nightDate">第<strong id="nightDayNumber"></strong>天</small>
+        <h2 id="nightTitle" tabindex="-1">窺探今日外出</h2>
+        <p id="nightPlace"></p>
+      </header>
+      <div id="nightOffer">
+        <span id="nightNoteDaisy" class="nightNoteDaisy" aria-hidden="true"></span>
+        <p>要看看小紅今天外出時的片段嗎？</p>
+        <button type="button" id="nightEnter" onclick="enterNightPeek()">開始窺探</button>
+      </div>
+    </div>
     <div id="nightDetails" hidden>
       <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png"></div>
       <section class="nightHeart" id="nightHeart" aria-label="外出心聲"><div id="nightPortrait" aria-hidden="true"></div><div class="nightVoice">
@@ -5439,7 +5549,7 @@ function nightFragment(){
   return event?event.night:null;
 }
 function nightReading(){
-  return !!(S&&S.sleepRun&&S.sleepRun.phase==="night-peek"&&S.sleepRun.nightReading&&$("nightPeek").open&&nightFragment());
+  return !!(S&&S.sleepRun&&S.sleepRun.phase==="night-peek"&&S.sleepRun.nightReading&&$("nightPeek").open&&!$("nightDetails").hidden&&nightFragment());
 }
 function showNightPeek(){
   var fragment=nightFragment(),run=S.sleepRun,el=$("nightPeek");
@@ -5447,8 +5557,8 @@ function showNightPeek(){
   var reading=!!run.nightReading;
   var outing=S.dEv.find(function(event){return event.night===fragment});
   var place=PLACES[outing.id];
-  $("nightDate").textContent="第 "+fragment.day+" 天外出";
-  $("nightPlace").textContent="原定地點　"+place[1];
+  $("nightDayNumber").textContent=fragment.day;
+  $("nightPlace").textContent="原定地點・"+place[1];
   el.classList.toggle("viewing-fragment",reading);
   $("nightOffer").hidden=reading;$("nightDetails").hidden=!reading;
   $("nightWindow").style.setProperty("--other-position",([76,67,58,50][fragment.approach]||76)+"%");
@@ -5456,24 +5566,40 @@ function showNightPeek(){
   $("nightPortrait").classList.toggle("fog",fragment.aff<25);
   $("nightVoiceLock").hidden=fragment.aff>=50;
   if(!el.open)el.showModal();
-  if(reading){thT=Date.now();paintNightLine()}
+  if(reading){
+    el.querySelector(".outingSceneBody").scrollTop=0;
+    thT=Date.now();
+    paintNightLine();
+  }
   paintThoughtTopics();
   (reading?$("nightTitle"):$("nightEnter")).focus({preventScroll:true});
 }
 var nightRevealTimer=0;
 function finishNightReveal(){
   clearTimeout(nightRevealTimer);nightRevealTimer=0;
-  $("nightDetails").inert=false;$("nightDetails").removeAttribute("aria-busy");
-
+  $("nightPeek").classList.remove("opening-note");
+  $("nightDetails").inert=false;
+  $("nightDetails").removeAttribute("aria-busy");
 }
 function enterNightPeek(){
-  if(!$("nightPeek").open||!S.sleepRun||S.sleepRun.nightReading)return;
+  var dialog=$("nightPeek");
+  if(!dialog.open||!S.sleepRun||S.sleepRun.nightReading)return;
   S.sleepRun.nightReading=true;
-  if(!prefersReducedMotion()){
-    $("nightDetails").inert=true;$("nightDetails").setAttribute("aria-busy","true");
-    nightRevealTimer=setTimeout(finishNightReveal,780);
+  save();
+  playUiSound("suspicion");
+  if(prefersReducedMotion()){
+    showNightPeek();
+    return;
   }
-  save();playUiSound("suspicion");showNightPeek();
+  $("nightDetails").inert=true;
+  $("nightDetails").setAttribute("aria-busy","true");
+  dialog.classList.add("opening-note");
+  nightRevealTimer=setTimeout(function(){
+    if(!dialog.open)return;
+    dialog.classList.remove("opening-note");
+    showNightPeek();
+    nightRevealTimer=setTimeout(finishNightReveal,600);
+  },180);
 }
 function paintNightLine(){
   var lines=nightFragment().lines,index=S.sleepRun.nightLine||0;
@@ -7414,6 +7540,7 @@ function bindMomIntro(){
   $("openingSkip").addEventListener("click",skipOpening);
 }
 bindMomIntro();
+$("nightNoteDaisy").innerHTML=homeUiIcon("memory");
 $("openingFlower").innerHTML=homeUiIcon("memory");$("momNoticeIcon").innerHTML=homeUiIcon("msg");
 
 $("automaticReviewContinue").addEventListener("click",continueAutomaticReview);
