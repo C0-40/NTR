@@ -4203,6 +4203,30 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
   .return-soon #roomTripClock{animation:outingClockPulse 1.5s ease-in-out infinite}
   @keyframes outingClockPulse{50%{color:#9b4152;transform:scale(1.045)}}
 }
+#saveMenu{width:min(calc(100% - 24px),438px);max-height:calc(100dvh - 26px);max-height:min(90dvh,700px);background:#fff3e4;color:#593d35}
+#saveMenu .settingsHead{position:sticky;z-index:1;top:0;padding:12px 16px;background:#fbebd8;border-bottom:1px solid #bc947568}
+#saveMenu .settingsClose{flex:0 0 44px;line-height:1}
+.saveBody{gap:12px;padding:12px 16px 18px}
+.saveSlots{display:grid;gap:8px}
+.saveSlot{padding:10px 11px 8px;border:1px solid #cba991;border-radius:13px;background:#fff8ed}
+.saveSlot:first-child{background:#f1dfcc;border-color:#c09880}
+.saveSlotInfo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:baseline}
+.saveSlotInfo h3,.saveSlotInfo p,.saveBackup p,#saveFeedback{margin:0}
+.saveSlotInfo h3{font-size:15px;color:#643d38}
+.saveSlotScene{font-size:13px;text-align:right;color:#624940}
+.saveSlotTime{grid-column:1/-1;font-size:11px;color:#76594d}
+.saveSlotActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-top:4px}
+.saveSlotActions button,.saveBackup button,#saveImportTarget{min-height:44px;padding:6px 10px;border:1px solid #b78d83;border-radius:9px;background:#fff2e4;color:#654239;font:inherit;font-size:13px;cursor:pointer}
+.saveSlotActions button[data-save-action="store"],#saveImportForm button[type="submit"]{background:#854f57;border-color:#76404a;color:#fff7ec}
+.saveSlotActions button:disabled{background:#f6e9da;color:#806a5f;border-color:#d7c0aa;cursor:default}
+.saveHint,#saveFeedback{margin:0;font-size:13px;line-height:1.55;color:#745247}
+#saveFeedback:empty,.saveSlotTime:not([datetime]){display:none}
+#saveFeedback[data-error]{color:#8f3445}
+.saveBackup{padding-top:9px;border-top:1px solid #cba991}
+#saveImportForm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:9px}
+#saveImportForm p,#saveImportForm label{grid-column:1/-1;font-size:13px}
+#saveImportTarget{width:100%;min-width:0}
+@media(max-width:360px){.saveBody{padding-inline:12px}.saveSlotActions button{padding-inline:8px}}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -4473,6 +4497,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <dialog class="gameSettings" id="gameSettings" aria-labelledby="settingsTitle">
   <div class="settingsHead"><h2 id="settingsTitle">設定</h2><button type="button" class="settingsClose" onclick="closeSettings()" aria-label="關閉設定">×</button></div>
   <div class="settingsBody">
+    <button type="button" class="settingsAction" id="saveMenuButton" onclick="openSaveMenu()">存檔／讀檔</button>
     <button type="button" class="settingsAction" id="mus" aria-pressed="false" onclick="toggleMus()">背景音樂：關</button>
     <div class="presentationPrefs" aria-label="閱讀與聲音設定">
       <label class="prefRow" for="textSpeed">文字速度<select id="textSpeed" onchange="setPresentationPref('textSpeed',Number(this.value))"><option value="50">慢</option><option value="30">標準</option><option value="15">快</option><option value="0">立即顯示</option></select></label>
@@ -4481,10 +4506,45 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <label class="prefRow prefVolume" for="sfxVolume"><span>操作音量 <output id="sfxValue"></output></span><input id="sfxVolume" type="range" min="0" max="100" oninput="setPresentationPref('sfx',Number(this.value)/100)"></label>
       <label class="prefRow prefVolume" for="ambientVolume"><span>環境聲音量 <output id="ambientValue"></output></span><input id="ambientVolume" type="range" min="0" max="100" oninput="setPresentationPref('ambient',Number(this.value)/100)"></label>
     </div>
-    <button type="button" class="settingsAction settingsReset" id="rs" onclick="resetAll()">重置存檔</button>
+    <button type="button" class="settingsAction settingsReset" id="rs" onclick="resetAll()">重置目前進度</button>
     <button type="button" class="settingsAction" id="dj" onclick="debugJumpEnding()">結局測試</button>
   </div>
 </dialog>
+<dialog class="gameSettings" id="saveMenu" aria-labelledby="saveMenuTitle">
+  <div class="settingsHead">
+    <h2 id="saveMenuTitle">存檔／讀檔</h2>
+    <button type="button" class="settingsClose" onclick="document.getElementById('saveMenu').close()" aria-label="返回設定">×</button>
+  </div>
+  <div class="settingsBody saveBody">
+    <div id="saveSlots" class="saveSlots"></div>
+    <p id="manualSaveHint" class="saveHint" hidden>回到可自由行動的客廳後即可手動存檔。</p>
+    <div class="saveBackup">
+      <button type="button" id="chooseSaveFile">匯入備份</button>
+      <input type="file" id="saveFile" accept=".json,application/json" hidden>
+      <form id="saveImportForm" hidden>
+        <p id="saveImportPreview"></p>
+        <label for="saveImportTarget">匯入位置</label>
+        <select id="saveImportTarget"></select>
+        <button type="submit">存入指定位置</button>
+      </form>
+    </div>
+    <p id="saveFeedback" role="status"></p>
+  </div>
+</dialog>
+<template id="saveSlotTemplate">
+  <section class="saveSlot">
+    <div class="saveSlotInfo">
+      <h3></h3>
+      <p class="saveSlotScene"></p>
+      <time class="saveSlotTime"></time>
+    </div>
+    <div class="saveSlotActions">
+      <button type="button" data-save-action="store">儲存</button>
+      <button type="button" data-save-action="load">讀取</button>
+      <button type="button" data-save-action="export">匯出</button>
+    </div>
+  </section>
+</template>
 <div class="chatRoom" id="chatRoom" aria-hidden="true" role="dialog" aria-modal="true" aria-label="匿名討論區" tabindex="0">
   <div class="chatPanel" role="document" onclick="event.stopPropagation()">
     <div class="chatHead">
@@ -5696,7 +5756,7 @@ function ask(i){if(endingMode()||busy||S.endingDone||isStormNight())return;var q
 askOptNew(i);var x=qaAnswer(q),st=effM()|0;
 say("「"+x+"」",st>=70?"shy":st>=30?"pout":["joy","wink","shy","calm","joy","shy","calm","wink","joy","sad"][i%10],function(){markAskOptSeen(i,x)});
 addLog("💬 "+q[1]+"→「"+x+"」");if(S.qa.indexOf(i)<0){S.qa.push(i);/* 首次提問不加親密度 */try{save()}catch(e){}}closePane();render()}
-function maskOpen(){if(daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open||$("cohabOffer").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
+function maskOpen(){if($("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open||$("cohabOffer").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
 function prefersReducedMotion(){try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)}catch(e){return false}}
 function ensureDayFade(){var ov=$("dayFade");if(ov)return ov;ov=document.createElement("div");ov.id="dayFade";ov.className="dayFade";ov.setAttribute("aria-live","polite");ov.setAttribute("aria-hidden","true");var host=document.querySelector(".homeui")||document.body;host.appendChild(ov);return ov}
 var daySummaryToneTimer=0,daySummaryExitTimer=0;
@@ -5790,13 +5850,18 @@ function sleepDay(){if(sleepFlowHeld()||presentationHeld()||busy||S.taken||S.end
 function releaseDayLock(){if(!maskOpen()&&!mq.length){dayLock=0;try{flushCohabQueue()}catch(e){}}}
 var S,tab="",mq=[],thT=0,busy=0,backLock=0,mbLock=0,dayLock=0;
 function def(){return {roomTransit:null,opening:null,endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
-function load(){try{var r=localStorage.getItem("sakura_v1");S=r?JSON.parse(r):def()}catch(e){S=def()}if(!S)S=def();
+function load(){try{var r=localStorage.getItem(GAME_PROGRESS_KEY);S=r?JSON.parse(r):def()}catch(e){S=def()}if(!S)S=def();
 if(!S.forumRead||typeof S.forumRead!=="object"||Array.isArray(S.forumRead))S.forumRead={};
 if(!S.forumLiked||typeof S.forumLiked!=="object"||Array.isArray(S.forumLiked))S.forumLiked={};
 if(S.finalMemoryConfirmed==null)S.finalMemoryConfirmed=false;migrateAffinityRules();if(!S.sleepRun)S.sleepRun=null;if(!S.stormStay)S.stormStay=null;if(S.uncleCuePending==null)S.uncleCuePending=false;if(S.focusHintSeen==null)S.focusHintSeen=false;if(S.thoughtFocusHintSeen==null)S.thoughtFocusHintSeen=false;if(!S.forumPublishDays)S.forumPublishDays={};if(!S.pendingDayEnd)S.pendingDayEnd=null;if(S.trip&&S.trip.id===0)S.trip.place=PLACES[0][1];try{delete S.coin;delete S.sta}catch(e){}if(S.homeActToday==null)S.homeActToday=false;if(!S.cohabSeen)S.cohabSeen=[];if(!S.cohabPending)S.cohabPending=[];if(S.cohabToday==null)S.cohabToday=false;if(S.chatSeen==null)S.chatSeen=false;if(S.chatNotice==null)S.chatNotice=false;if(S.pendingYesterdayUnsaid==null)S.pendingYesterdayUnsaid=null;if(S.pendingSq===undefined)S.pendingSq=null;if(S.chatOpenStep===undefined)S.chatOpenStep=null;if(!S.chatUnlocked)S.chatUnlocked=[];
 try{var _validMem={};MEMORIES.forEach(function(m){_validMem[m[0]]=1});S.memSeen=(S.memSeen||[]).filter(function(id){return _validMem[id]});S.memPending=(S.memPending||[]).filter(function(id){return _validMem[id]&&S.memSeen.indexOf(id)<0})}catch(e){}if(S.momIntroSeen==null)S.momIntroSeen=true;if(!S.memSeen)S.memSeen=[];if(!S.memPending)S.memPending=[];if(S.m==null)S.m=0;if((S.aff|0)>100)S.aff=100;if(S.uncleStarted==null)S.uncleStarted=false;if(S.uncleStep==null)S.uncleStep=0;if(!S.uncleTh)S.uncleTh=[];if(S.endingDone==null)S.endingDone=false;if(S.ending==null)S.ending=0;if(S.castOff==null)S.castOff=false;if(typeof uncleMCap==="function"){var _c=uncleMCap();if((S.m|0)>_c)S.m=_c}else if(typeof step5Open==="function"&&!step5Open()&&(S.m|0)>29)S.m=29;if(S.trips==null)S.trips=0;if(!S.seen)S.seen=[];if(S.day==null){S.day=1;S.dsec=0}if(!S.dEv)S.dEv=[];if(!S.qa)S.qa=[];if(S.viewM==null)S.viewM=0;if(!S.sq)S.sq=[];if(!S.sqToday)S.sqToday=[];if(S.outToday==null)S.outToday=false;if(S.sqDone==null)S.sqDone=!!(S.sqToday&&S.sqToday.length);if(S.pendingObs===undefined)S.pendingObs=null;if(!S.optSeen||typeof S.optSeen!="object")S.optSeen={blank:{},sq:{},ask:{}};if(!S.optSeen.blank)S.optSeen.blank={};if(!S.optSeen.sq)S.optSeen.sq={};if(!S.optSeen.ask)S.optSeen.ask={};if(!S.journals)S.journals=[];if(S.journalOpen===undefined)S.journalOpen=null;scrubJournals();if(S.motif===undefined)S.motif=null;if(S.journalGlow==null)S.journalGlow=0;if(S.metOut==null){S.metOut=!!(S.m>0||(S.journals&&S.journals.some(function(j){return j&&j.met}))||(S.dEv&&S.dEv.some(function(e){return e&&e.met})))}try{delete S.blankHintSeen;delete S.sqHintSeen;delete S.anxiety;delete S.fantasy;delete S.evidence}catch(e){}}
-function save(){if(sleepSettlementInProgress)return;try{localStorage.setItem("sakura_v1",JSON.stringify(S))}catch(e){}}
-function doReset(){cancelScenePresentation();S=def();mq=[];busy=0;backLock=0;mbLock=0;dayLock=0;$("mask").classList.remove("on");try{localStorage.removeItem("sakura_v1")}catch(e){}say("「哼！才不要多想，只是當初口快答應了而已！」","pout");render();maybeMomIntro()}
+var GAME_PROGRESS_KEY="sakura_v1";
+var loadingSaveSlot=false;
+function save(){
+  if(sleepSettlementInProgress||loadingSaveSlot)return;
+  try{S.savedAt=Date.now();localStorage.setItem(GAME_PROGRESS_KEY,JSON.stringify(S))}catch(e){}
+}
+function doReset(){cancelScenePresentation();S=def();mq=[];busy=0;backLock=0;mbLock=0;dayLock=0;$("mask").classList.remove("on");try{localStorage.removeItem(GAME_PROGRESS_KEY)}catch(e){}say("「哼！才不要多想，只是當初口快答應了而已！」","pout");render();maybeMomIntro()}
 var rc=0,rt;
 function debugJumpEnding(){if(!S)return;if(!confirm("跳到第29天、阿祿親密度100，解鎖全部日常／回憶，返回首頁供測試？"))return;closeSettings();
 S.endingFlow=null;S.endingPreludePending=false;S.day=29;S.aff=100;S.m=90;clampAff();S.taken=false;S.endingDone=false;S.ending=0;S.trip=null;S.homeActToday=false;S.outToday=false;
@@ -5804,7 +5869,7 @@ S.uncleStep=11;S.uncleStarted=true;S.castOff=true;S.chatNotice=true;S.stormStay=
 if(!S.seen)S.seen=[];STORY.forEach(function(s){if(S.seen.indexOf(s[0])<0)S.seen.push(s[0])});
 if(!S.memSeen)S.memSeen=[];MEMORIES.forEach(function(m){if(S.memSeen.indexOf(m[0])<0)S.memSeen.push(m[0])});S.memPending=[];
 S.dsec=0;S.pendingSq=null;S.pendingObs=null;S.sqDone=false;S.sqToday=[];S.sleepAwaitClose=false;S._dayAdvancing=false;mq=[];busy=0;dayLock=0;mbLock=0;backLock=0;sqReply=null;stopTyping($("say"),false);stopTyping($("thb"),false);$("mask").classList.remove("on");tab="";try{save()}catch(e){}render()}
-function resetAll(){var el=$("rs");if(!rc){rc=1;el.textContent="再按一次確認，清除全部進度";rt=setTimeout(function(){rc=0;el.textContent="重置存檔"},4000);return}clearTimeout(rt);rc=0;el.textContent="重置存檔";closeSettings();doReset()}
+function resetAll(){var el=$("rs");if(!rc){rc=1;el.textContent="再按一次，重置目前進度";rt=setTimeout(function(){rc=0;el.textContent="重置目前進度"},4000);return}clearTimeout(rt);rc=0;el.textContent="重置目前進度";closeSettings();doReset()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function withBusy(fn){if(busy)return;busy=1;try{fn()}finally{setTimeout(function(){busy=0},280)}}
 function clampAff(){S.aff=Math.max(0,Math.min(100,+(S.aff)||0));return S.aff}
@@ -6151,17 +6216,17 @@ try{save()}catch(e){}}
 function ansNow(qi,oi){startSqReplies(qi,oi)}
 function talk(){if(openingActive()){continueOpening();return;}if(endingMode()){if(endingSceneActive()||presentationHeld())return;if(endingDays()||(S.endingDone&&S.ending===1))endingHomeLine();else if(S.endingDone)openEndingReview();return;}if(isEndingFour()){openEndingFour();return}if(isStormNight())return;if(continueReactionReading())return;if(presentationHeld())return;if(stopTyping($("say"),true))return;if(busy)return;if(S.endingDone||S.taken){openEndingReview();return}if(S.trip){say("（她還在外面。等她回來再聊吧。）","pout");return}if(maskOpen()||dayLock)return;
 var t=tier(),st=stage();
-if(S.pendingChat){var slip=S.pendingChat;S.pendingChat=null;say("「"+slip+"」",["shy","pout","cold","cold"][Math.min(st,3)]);addLog("💬 "+slip);try{localStorage.setItem("sakura_v1",JSON.stringify(S))}catch(e){}return}
-if(dissonanceOn()&&Math.random()<.72){var fx=pick(FLAT_TALK);say("「"+fx+"」",pick(["calm","pout","cold"]));try{localStorage.setItem("sakura_v1",JSON.stringify(S))}catch(e){}return}
+if(S.pendingChat){var slip=S.pendingChat;S.pendingChat=null;say("「"+slip+"」",["shy","pout","cold","cold"][Math.min(st,3)]);addLog("💬 "+slip);save();return}
+if(dissonanceOn()&&Math.random()<.72){var fx=pick(FLAT_TALK);say("「"+fx+"」",pick(["calm","pout","cold"]));save();return}
 var vb=voiceBand();
-if(vb>=2&&effM()>0&&Math.random()<(vb>=3?.42:.22)){var near=NEAR_SAY[Math.min(vb,NEAR_SAY.length-1)]||NEAR_SAY[0];var nx=pick(near);say("「"+nx+"」",["pout","cold","cold"][Math.min(vb-1,2)]);addLog("💬 "+nx);try{localStorage.setItem("sakura_v1",JSON.stringify(S))}catch(e){}return}
+if(vb>=2&&effM()>0&&Math.random()<(vb>=3?.42:.22)){var near=NEAR_SAY[Math.min(vb,NEAR_SAY.length-1)]||NEAR_SAY[0];var nx=pick(near);say("「"+nx+"」",["pout","cold","cold"][Math.min(vb-1,2)]);addLog("💬 "+nx);save();return}
 var p,x,k;
-if((S.uncleStep|0)>=1){var us=S.uncleStep|0;var nti=Math.min(Math.max(us,1),NT.length-1);p=(NT[nti]&&NT[nti].length?NT[nti]:NT[Math.min(NT.length-1,1)]).slice();var nearI=Math.min(Math.max(vb,0),NEAR_SAY.length-1);if(vb>=2&&NEAR_SAY[nearI]&&Math.random()<.35)p=p.concat(NEAR_SAY[nearI]);x=pick(p);k=us>=9?"cold":us>=5?"pout":us>=3?"shy":"calm";say("「"+x+"」",k);try{localStorage.setItem("sakura_v1",JSON.stringify(S))}catch(e){}return}
+if((S.uncleStep|0)>=1){var us=S.uncleStep|0;var nti=Math.min(Math.max(us,1),NT.length-1);p=(NT[nti]&&NT[nti].length?NT[nti]:NT[Math.min(NT.length-1,1)]).slice();var nearI=Math.min(Math.max(vb,0),NEAR_SAY.length-1);if(vb>=2&&NEAR_SAY[nearI]&&Math.random()<.35)p=p.concat(NEAR_SAY[nearI]);x=pick(p);k=us>=9?"cold":us>=5?"pout":us>=3?"shy":"calm";say("「"+x+"」",k);save();return}
 p=TALK[t].slice();
-x=pick(p);k=detect(x);if(!k&&effM()<45&&t>=4)k="wink";say("「"+x+"」",k);try{localStorage.setItem("sakura_v1",JSON.stringify(S))}catch(e){}}
+x=pick(p);k=detect(x);if(!k&&effM()<45&&t>=4)k="wink";say("「"+x+"」",k);save();}
 
 function idle(){if(endingMode())return;var us=S.uncleStep|0;if(us>=1){var nti=Math.min(Math.max(us,1),NT.length-1);var bag=NT[nti]&&NT[nti].length?NT[nti]:NT[1];say("「"+pick(bag)+"」",us>=9?"cold":us>=5?"pout":us>=3?"shy":"calm");return}var st=voiceBand();var bag0=TALK[Math.min(tier(),TALK.length-1)]||TALK[0];say("「"+pick(bag0)+"」",["calm","shy","pout","cold"][Math.min(st,3)])}
-function lightAff(){clampAff();var el=$("affn");if(el)el.textContent=fmt(S.aff);var b=$("affbar");paintMeterValue(b,Math.min(100,Math.max(0,S.aff))+"%");try{localStorage.setItem("sakura_v1",JSON.stringify(S))}catch(e){}}
+function lightAff(){clampAff();var el=$("affn");if(el)el.textContent=fmt(S.aff);var b=$("affbar");paintMeterValue(b,Math.min(100,Math.max(0,S.aff))+"%");save();}
 (function(){var av=$("av");
 if(!av)return;
 av.addEventListener("click",function(){talk()},false);
@@ -7349,7 +7414,231 @@ var mOn=false;try{var _bm=localStorage.getItem("sakura_bgm");mOn=_bm==="1"}catch
 function openSettings(){var el=$("gameSettings");if(!el.open){musLabel();syncPresentationControls();el.showModal();}}
 function closeSettings(){var el=$("gameSettings");if(el.open)el.close();}
 $("gameSettings").addEventListener("click",function(e){if(e.target!==this)return;var r=this.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSettings()});
-$("gameSettings").addEventListener("close",function(){clearTimeout(rt);rc=0;$("rs").textContent="重置存檔";render(false)});
+$("gameSettings").addEventListener("close",function(){clearTimeout(rt);rc=0;$("rs").textContent="重置目前進度";render(false)});
+var SAVE_FORMAT="fading-daisy";
+var SAVE_VERSION=1;
+var MAX_SAVE_BYTES=512*1024;
+var saveImportRecord=null;
+var saveSlotCards=[];
+var saveDateFormat=new Intl.DateTimeFormat("zh-HK",{dateStyle:"medium",timeStyle:"short"});
+
+function saveRecordObject(value){
+  return !!value&&typeof value==="object"&&!Array.isArray(value);
+}
+function validSaveDay(value){return Number.isInteger(value)&&value>=1&&value<=1000000}
+function validSaveTime(value){return Number.isFinite(value)&&value>=0&&value<=8640000000000000}
+function validSavePlace(value){return Number.isInteger(value)&&value>=0&&value<PLACES.length}
+function validSaveTree(value,depth=0){
+  if(depth>24)return false;
+  if(value===null||typeof value==="boolean")return true;
+  if(typeof value==="number")return Number.isFinite(value);
+  if(typeof value==="string")return !value.includes("<");
+  if(Array.isArray(value))return value.every(item=>validSaveTree(item,depth+1));
+  return saveRecordObject(value)&&Object.entries(value).every(([key,item])=>
+    !["__proto__","constructor","prototype"].includes(key)&&validSaveTree(item,depth+1));
+}
+function validSaveTrip(trip){
+  return saveRecordObject(trip)&&validSavePlace(trip.id)&&validSaveTime(trip.end)&&
+    (!trip.acts||Array.isArray(trip.acts))&&
+    (trip.place==null||typeof trip.place==="string")&&
+    (trip.viewTransit==null||saveRecordObject(trip.viewTransit)&&validSaveTime(trip.viewTransit.remaining))&&
+    (trip.forumRemaining==null||validSaveTime(trip.forumRemaining))&&
+    (!trip.pendingCall||saveRecordObject(trip.pendingCall)&&validSaveTime(trip.pendingCall.until));
+}
+function validSaveState(state){
+  if(!saveRecordObject(state)||!validSaveDay(state.day)||
+    !Number.isFinite(state.aff)||state.aff<0||state.aff>100||
+    !Number.isFinite(state.m)||state.m<0||state.m>100||
+    !Number.isFinite(state.dsec)||state.dsec<0||!validSaveTree(state))return false;
+
+  var defaults=def();
+  for(const [key,initial] of Object.entries(defaults)){
+    if(Array.isArray(initial)&&!Array.isArray(state[key]))return false;
+    if(saveRecordObject(initial)&&!saveRecordObject(state[key]))return false;
+  }
+  if(!saveRecordObject(state.nstory.read)||!saveRecordObject(state.nstory.milestones))return false;
+  if(state.trip!=null&&!validSaveTrip(state.trip))return false;
+  if(state.outingNotes&&(!saveRecordObject(state.outingNotes)||!Array.isArray(state.outingNotes.slots)||
+    state.outingNotes.slots.length!==2||!state.outingNotes.slots.every(validSavePlace)))return false;
+  if(state.dEv.some(event=>!saveRecordObject(event)||!validSavePlace(event.id)||
+    event.night&&(!saveRecordObject(event.night)||!validSaveDay(event.night.day)||
+      !Array.isArray(event.night.lines)||!event.night.lines.every(line=>typeof line==="string")||
+      !saveRecordObject(event.night.beliefs))))return false;
+  if(state.sleepRun&&(!saveRecordObject(state.sleepRun)||!validSaveDay(state.sleepRun.day)||
+    !["notice","events","auto-settle","outing-review","bonus-events","ready","ending-four","night-peek"].includes(state.sleepRun.phase)||
+    !Array.isArray(state.sleepRun.queued)||state.sleepRun.autoTrip&&!validSaveTrip(state.sleepRun.autoTrip)))return false;
+  if(state.pendingDayEnd&&(!saveRecordObject(state.pendingDayEnd)||!validSaveDay(state.pendingDayEnd.day)||
+    !["summary","night-peek","advancing","arrived"].includes(state.pendingDayEnd.phase)))return false;
+  if(state.roomTransit&&(!saveRecordObject(state.roomTransit)||
+    !["departure","return"].includes(state.roomTransit.kind)||
+    state.roomTransit.kind==="departure"&&!validSavePlace(state.roomTransit.place)))return false;
+  if(state.endingFlow&&(!saveRecordObject(state.endingFlow)||
+    state.endingFlow.advance&&(!saveRecordObject(state.endingFlow.advance)||!validSaveDay(state.endingFlow.advance.day))))return false;
+  return true;
+}
+function validSaveRecord(record){
+  return saveRecordObject(record)&&record.format===SAVE_FORMAT&&record.version===SAVE_VERSION&&
+    (record.savedAt===null||validSaveTime(record.savedAt))&&validSaveTime(record.capturedAt)&&validSaveState(record.state);
+}
+function saveSlotKey(index){return index===0?GAME_PROGRESS_KEY:"fading-daisy.save."+index}
+function createSaveRecord(state,savedAt){
+  return {format:SAVE_FORMAT,version:SAVE_VERSION,savedAt:savedAt,capturedAt:Date.now(),state:state};
+}
+function readSaveSlot(index){
+  try{
+    var raw=localStorage.getItem(saveSlotKey(index));
+    if(raw===null)return {record:null,occupied:false};
+    var data=JSON.parse(raw),record=data;
+    if(index===0)record=createSaveRecord(data,validSaveTime(data.savedAt)?data.savedAt:null);
+    return {record:validSaveRecord(record)?record:null,occupied:true};
+  }catch(e){return {record:null,occupied:true}}
+}
+function saveSlotName(index){return index===0?"自動存檔":"手動存檔 "+index}
+function saveSceneLabel(state){
+  if(state.opening&&state.opening.phase!=="done")return "開場";
+  if(state.pendingDayEnd||state.sleepRun)return "日結";
+  if(state.trip||state.roomTransit&&state.roomTransit.kind==="departure")return "外出";
+  if(state.endingDone||state.taken||state.memoryReading||state.cohabScene||
+    state.endingFlow&&state.endingFlow.stage!=="days")return "劇情";
+  return "客廳";
+}
+function savePreview(state){return "第 "+state.day+" 天・"+saveSceneLabel(state)}
+function canStoreManualSave(){
+  return !!(S&&!S.trip&&!S.stormStay&&!S.roomTransit&&!S.taken&&!S.endingDone&&
+    !S.sleepRun&&!S.pendingDayEnd&&!S._dayAdvancing&&!openingActive()&&!presentationHeld()&&
+    !S.cohabScene&&!S.memoryReading&&!(S.nstory&&S.nstory.active)&&!endingSceneActive()&&
+    !dayLock&&!busy&&!mq.length&&!$("mask").classList.contains("on")&&!$("chatRoom").classList.contains("on"));
+}
+function showSaveFeedback(message,error=false){
+  $("saveFeedback").textContent=message;
+  $("saveFeedback").toggleAttribute("data-error",error);
+}
+function paintSaveSlots(){
+  var canStore=canStoreManualSave();
+  $("manualSaveHint").hidden=canStore;
+  saveSlotCards.forEach((card,index)=>{
+    var slot=readSaveSlot(index),record=slot.record;
+    card.querySelector(".saveSlotScene").textContent=record?savePreview(record.state):slot.occupied?"無法讀取":"空白";
+    var time=card.querySelector("time");
+    time.removeAttribute("datetime");
+    time.textContent="";
+    if(record){
+      if(record.savedAt!==null)time.dateTime=new Date(record.savedAt).toISOString();
+      else time.dateTime="";
+      time.textContent=record.savedAt===null?"時間未記錄":saveDateFormat.format(record.savedAt);
+    }
+    card.querySelector('[data-save-action="store"]').disabled=!canStore;
+    card.querySelector('[data-save-action="load"]').disabled=!record;
+    card.querySelector('[data-save-action="export"]').disabled=!record;
+  });
+}
+function openSaveMenu(){
+  var dialog=$("saveMenu");
+  if(dialog.open)return;
+  showSaveFeedback("");
+  paintSaveSlots();
+  dialog.showModal();
+}
+function writeManualSave(index,record){
+  if(![1,2,3].includes(index))return false;
+  if(readSaveSlot(index).occupied&&!confirm("要覆蓋「"+saveSlotName(index)+"」嗎？"))return false;
+  try{localStorage.setItem(saveSlotKey(index),JSON.stringify(record))}
+  catch(e){showSaveFeedback("儲存失敗。請確認瀏覽器容許儲存，並且有足夠空間。",true);return false}
+  paintSaveSlots();
+  return true;
+}
+function storeManualSave(index){
+  if(!canStoreManualSave()){showSaveFeedback("請在客廳可自由行動時存檔。",true);return}
+  var record=createSaveRecord(S,Date.now());
+  if(!validSaveRecord(record)){showSaveFeedback("目前進度無法存檔。",true);return}
+  if(writeManualSave(index,record))showSaveFeedback("已儲存至"+saveSlotName(index)+"。");
+}
+function loadSaveSlot(index){
+  var record=readSaveSlot(index).record;
+  if(!record||loadingSaveSlot)return;
+  var changesProgress=index!==0||record.state.savedAt!==S.savedAt;
+  if(changesProgress&&!confirm("要讀取「"+saveSlotName(index)+"」嗎？目前進度將切換至這個存檔。"))return;
+  var state=record.state;
+  if(state.trip){
+    var now=Date.now();
+    state.trip.end=now+Math.max(0,state.trip.end-record.capturedAt);
+    if(state.trip.pendingCall)state.trip.pendingCall.until=now+Math.max(0,state.trip.pendingCall.until-record.capturedAt);
+  }
+  try{localStorage.setItem(GAME_PROGRESS_KEY,JSON.stringify(state))}
+  catch(e){showSaveFeedback("無法切換存檔。請確認瀏覽器容許儲存。",true);return}
+  loadingSaveSlot=true;
+  location.reload();
+}
+function downloadSaveSlot(index){
+  var record=readSaveSlot(index).record;
+  if(!record)return;
+  var url=URL.createObjectURL(new Blob([JSON.stringify(record)],{type:"application/json"}));
+  var link=document.createElement("a");
+  link.href=url;link.download="fading-daisy-day-"+record.state.day+".json";
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function clearSaveImport(){
+  saveImportRecord=null;
+  $("saveFile").value="";
+  $("saveImportForm").hidden=true;
+}
+async function readSaveImport(){
+  var input=$("saveFile"),file=input.files[0];
+  $("saveImportForm").hidden=true;saveImportRecord=null;
+  showSaveFeedback("");
+  if(!file)return;
+  try{
+    if(file.size>MAX_SAVE_BYTES)throw new Error("size");
+    var raw=await file.text();
+    if(!$("saveMenu").open||input.files[0]!==file)return;
+    var record=JSON.parse(raw);
+    if(!validSaveRecord(record))throw new Error("format");
+    saveImportRecord=record;
+    $("saveImportPreview").textContent=savePreview(record.state);
+    var choices=[1,2,3].map(index=>{
+      var slot=readSaveSlot(index);
+      return new Option(saveSlotName(index)+(slot.occupied?"・已有存檔":"・空白"),index);
+    });
+    $("saveImportTarget").replaceChildren(...choices);
+    $("saveImportTarget").selectedIndex=Math.max(0,choices.findIndex(choice=>choice.text.endsWith("空白")));
+    $("saveImportForm").hidden=false;
+    $("saveImportTarget").focus();
+  }catch(e){
+    if(!$("saveMenu").open||input.files[0]!==file)return;
+    showSaveFeedback("無法讀取備份。請選擇由本遊戲匯出的有效存檔。",true);
+  }finally{
+    if(input.files[0]===file)input.value="";
+  }
+}
+function bindSaveMenu(){
+  var list=$("saveSlots");
+  for(let index=0;index<4;index++){
+    var card=$("saveSlotTemplate").content.firstElementChild.cloneNode(true),name=saveSlotName(index);
+    card.querySelector("h3").textContent=name;
+    var actions={store:storeManualSave,load:loadSaveSlot,export:downloadSaveSlot};
+    card.querySelectorAll("[data-save-action]").forEach(button=>{
+      var action=button.dataset.saveAction;
+      button.hidden=index===0&&action==="store";
+      button.setAttribute("aria-label",button.textContent+name);
+      button.addEventListener("click",()=>actions[action](index));
+    });
+    list.append(card);saveSlotCards.push(card);
+  }
+  $("chooseSaveFile").addEventListener("click",()=>$("saveFile").click());
+  $("saveFile").addEventListener("change",readSaveImport);
+  $("saveImportForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    var index=Number($("saveImportTarget").value);
+    if(saveImportRecord&&writeManualSave(index,saveImportRecord)){
+      clearSaveImport();
+      showSaveFeedback("已匯入至"+saveSlotName(index)+"。");
+      $("chooseSaveFile").focus();
+    }
+  });
+  $("saveMenu").addEventListener("close",clearSaveImport);
+}
+bindSaveMenu();
 function musLabel(){var el=$("mus");if(!el)return;el.textContent=mOn?"背景音樂：開":"背景音樂：關";el.setAttribute("aria-pressed",mOn?"true":"false");el.title=mOn?"音樂開":"音樂關";el.setAttribute("aria-label",mOn?"關閉背景音樂":"開啟背景音樂")}
 function playBgm(){if(!mOn){bgm.pause();musLabel();return}var r=bgm.play();if(r&&r.then)r.then(function(){musLabel()}).catch(function(){musLabel()});else musLabel()}
 function toggleMus(){mOn=!mOn;musLabel();try{localStorage.setItem("sakura_bgm",mOn?"1":"0")}catch(e){}if(mOn)playBgm();else{bgm.pause();musLabel()}}
