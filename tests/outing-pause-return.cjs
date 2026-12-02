@@ -68,7 +68,8 @@ for(let i=0;i<15&&!await p.evaluate(()=>daySummaryOpen());i++){
   if(await p.locator('#mask.on #mb').isVisible())await p.locator('#mb').click();
 }
 assert(await p.evaluate(()=>daySummaryOpen()),'Manual outing reaches the nightly summary');
-await p.locator('#daySummaryContinue').click();await p.clock.runFor(1600);
+await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
+await p.locator('#nightContinue').click();await p.clock.runFor(1600);
 await p.reload();await openNotes();
 const secondPair=await p.evaluate(()=>S.outingNotes.slots);
 assert.equal(secondPair[0],firstPair[0]);assert(!firstPair.includes(secondPair[1]));
@@ -90,7 +91,8 @@ await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();els
 }
 assert(await p.evaluate(()=>daySummaryOpen()));assert(await p.evaluate(()=>S.aff===10&&S.morningCohab.some(x=>x.id===30&&x.day===3)));
 await p.reload();assert(await p.evaluate(()=>daySummaryOpen()&&S.morningCohab.length===1));
-await p.locator('#daySummaryContinue').click();await p.clock.runFor(1600);
+await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
+await p.locator('#nightContinue').click();await p.clock.runFor(1600);
 assert(await p.locator('#cohabOffer[open]').isVisible());await p.locator('#cohabOfferPlay').click();assert(await p.locator('#cohabPlay').isVisible());assert(await p.evaluate(()=>S.day===3&&S.activeMorningCohab===30&&!S.cohabToday));
 await p.reload();assert(await p.evaluate(()=>S.activeMorningCohab===30&&!S.cohabToday));
 await p.locator('#cohabSkip').click();await p.clock.runFor(300);assert(await p.evaluate(()=>!S.morningCohab.length&&!S.cohabToday));
@@ -103,7 +105,8 @@ for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
   await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(automaticReviewOpen())continueAutomaticReview();else if(maskOpen())dismissMask()});
 }
 assert(await p.evaluate(()=>daySummaryOpen()&&S.aff===35&&S.memPending.includes(35)&&!S.memSeen.includes(35)));
-await p.locator('#daySummaryContinue').click();await p.clock.runFor(1600);
+await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
+await p.locator('#nightContinue').click();await p.clock.runFor(1600);
 assert(await p.evaluate(()=>S.day===3&&!S.memSeen.includes(35)&&S.memoryReading.phase==='notice'&&maskOpen()));
 await p.locator('#mb').click();await p.clock.runFor(300);
 assert(await p.evaluate(()=>S.memSeen.includes(35)&&S.memoryReading.phase==='body'));

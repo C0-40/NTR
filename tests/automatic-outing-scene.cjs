@@ -40,7 +40,11 @@ async function fixture(p,{day=20,aff=50,m=24,step=4}={}){
 async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
 async function back(p){await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);}
 async function sleep(p){await p.evaluate(()=>{busy=mbLock=0;sleepDay()});}
-async function continueSummary(p){if(await p.locator('#nightPeek').isVisible())await p.locator('#nightContinue').click();await p.locator('#daySummaryContinue').click();await p.clock.runFor(1600);}
+async function continueSummary(p){
+ await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
+ if(await p.locator('#nightPeek').isVisible())await p.locator('#nightContinue').click();
+ await p.clock.runFor(1600);
+}
 async function snap(p){return p.evaluate(()=>({day:S.day,aff:S.aff,m:S.m,step:S.uncleStep,trips:S.trips,summary:daySummaryOpen(),totals:daySummaryTotals(),pending:S.pendingDayEnd,notice:S.chatNotice,thread:chatThreadUnlocked(CHAT_THREADS.find(t=>t.step===5)),title:document.querySelector('#mt').textContent}));}
 async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  for(let i=0;i<70;i++){
@@ -66,11 +70,14 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  check('Transition uses a dark unframed stage and staggered text',await p.evaluate(()=>{const r=getComputedStyle(document.querySelector('#automaticReview')),a=getComputedStyle(document.querySelector('#automaticReviewReturn')),b=getComputedStyle(document.querySelector('#automaticReviewMissed'));return r.position==='fixed'&&r.borderTopWidth==='0px'&&r.backgroundColor==='rgb(33, 26, 32)'&&parseFloat(b.animationDelay)>parseFloat(a.animationDelay)}));
  check('First transition frame has no forced reading wait',await p.evaluate(()=>!automaticReview.ready&&!S.sleepRun.outingReviewSeen));
  await p.locator('#automaticReviewContinue').click();check('First early tap reveals all text without dismissing',await p.evaluate(()=>automaticReviewOpen()&&automaticReview.ready&&document.querySelector('#automaticReview').classList.contains('is-revealed')&&!S.sleepRun.outingReviewSeen));
- await p.locator('#automaticReviewContinue').click();await p.locator('#nightContinue').click();check('Skipping the night fragment enters summary with no extra day or affection',await p.evaluate(()=>!automaticReviewOpen()&&daySummaryOpen()&&S.sleepRun.outingReviewSeen&&S.day===1&&S.aff===2&&S.trips===1));
- await p.reload();check('Acknowledged transition does not replay on summary reload',await p.evaluate(()=>daySummaryOpen()&&!automaticReviewOpen()&&S.trips===1&&S.aff===2));await continueSummary(p);
+ await p.locator('#automaticReviewContinue').click();check('The day summary precedes the outing fragment',await p.evaluate(()=>!automaticReviewOpen()&&daySummaryOpen()&&!$('nightPeek').open&&S.sleepRun.outingReviewSeen&&S.day===1&&S.aff===2&&S.trips===1));
+ await p.reload();check('Acknowledged transition does not replay on summary reload',await p.evaluate(()=>daySummaryOpen()&&!automaticReviewOpen()&&S.trips===1&&S.aff===2));await p.locator('#daySummaryContinue').click();await p.reload();
+ check('Reload during the summary exit resumes the outing offer once',await p.evaluate(()=>$('nightPeek').open&&!daySummaryOpen()&&S.day===1&&S.trips===1&&S.aff===2));
+ await p.getByRole('button',{name:'進入下一天',exact:true}).click();await p.clock.runFor(1600);
+ check('Skipping the outing advances directly to the next day',await p.evaluate(()=>S.day===2&&!daySummaryOpen()&&!$('nightPeek').open&&S.trips===1&&S.aff===2));
  // Unread transitions survive reload; animations do not drive the clock or save progress.
  await fixture(p,{day:1,aff:0,step:0,m:0});await sleep(p);await drainNight(p,1,{stopReview:true});await p.reload();check('Unread scene restores the same day and one settled trip',await p.evaluate(()=>automaticReviewOpen()&&!daySummaryOpen()&&S.day===1&&S.aff===2&&S.trips===1));
- await p.keyboard.press('Tab');check('Keyboard focus stays on the transition control',await p.evaluate(()=>document.activeElement.id==='automaticReviewContinue'));await p.keyboard.press('Space');check('Keyboard can reveal the scene immediately',await p.evaluate(()=>automaticReviewOpen()&&automaticReview.ready));await p.keyboard.press('Enter');check('Keyboard can then open the night choice',await p.evaluate(()=>!automaticReviewOpen()&&$('nightPeek').open));await continueSummary(p);
+ await p.keyboard.press('Tab');check('Keyboard focus stays on the transition control',await p.evaluate(()=>document.activeElement.id==='automaticReviewContinue'));await p.keyboard.press('Space');check('Keyboard can reveal the scene immediately',await p.evaluate(()=>automaticReviewOpen()&&automaticReview.ready));await p.keyboard.press('Enter');check('Keyboard can then open the day summary',await p.evaluate(()=>!automaticReviewOpen()&&daySummaryOpen()&&!$('nightPeek').open));await continueSummary(p);
  // Real stage-advancing return text is retained under its own approved stage title.
  await p.emulateMedia({reducedMotion:'reduce'});await fixture(p,{day:20,aff:100,step:4,m:24});await sleep(p);await p.clock.runFor(900);
  check('Major automatic return retains exact script under the stage title',await p.evaluate(()=>S.uncleStep===5&&document.querySelector('#mt').textContent===uncleArcByStep(5).title&&document.querySelector('#mp').textContent===uncleArcByStep(5).home&&!returnWindowOpen()&&!automaticReviewOpen()));
@@ -89,7 +96,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
   const bounds=await p.evaluate(()=>{const r=document.querySelector('#automaticReview').getBoundingClientRect(),c=document.querySelector('.automaticReviewCopy').getBoundingClientRect(),h=document.querySelector('#automaticReviewHint').getBoundingClientRect(),b=document.querySelector('#automaticReviewContinue').getBoundingClientRect();return {width:innerWidth,height:innerHeight,right:r.right,bottom:r.bottom,copyBottom:c.bottom,hintTop:h.top,buttonHeight:b.height,wide:document.documentElement.scrollWidth>innerWidth}});
   check(`Scene ${width}: full viewport and readable text do not overlap the continue hint`,bounds.right===width&&bounds.bottom===height&&bounds.copyBottom<bounds.hintTop&&bounds.buttonHeight>=44&&!bounds.wide,bounds);
   check(`Scene ${width}: reduced motion presents all text without animation`,await p.evaluate(()=>automaticReview.ready&&getComputedStyle(document.querySelector('#automaticReview')).animationName==='none'&&getComputedStyle(document.querySelector('#automaticReviewReturn')).opacity==='1'));
-  await p.locator('#automaticReviewContinue').tap();await p.clock.runFor(100);check(`Scene ${width}: one touch reaches the night choice exactly once`,await p.evaluate(()=>!automaticReviewOpen()&&$("nightPeek").open&&S.day===1&&S.aff===2&&S.trips===1));await continueSummary(p);
+  await p.locator('#automaticReviewContinue').tap();await p.clock.runFor(100);check(`Scene ${width}: one touch reaches the day summary exactly once`,await p.evaluate(()=>!automaticReviewOpen()&&daySummaryOpen()&&!$("nightPeek").open&&S.day===1&&S.aff===2&&S.trips===1));await continueSummary(p);
  }
  check('No browser errors',errors.length===0,errors);await p.close();
 })().then(async()=>{await browser.close();server.close();fs.writeFileSync(path.join(artifactDir,'ntr-automatic-outing-scene-tests.json'),JSON.stringify({passed:checks.length,errors,checks},null,2));console.log(JSON.stringify({passed:checks.length,errors}));}).catch(async e=>{console.error(e.stack);console.log(JSON.stringify({last:checks.slice(-2),errors}));if(browser)await browser.close();server.close();process.exit(1)});

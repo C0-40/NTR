@@ -45,7 +45,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('#mnum').innerText(),'不明');
     console.log('PASS approved warm descriptions, hidden relationship label and unchanged outing probabilities');
 
-    async function openNight(aff,met=false,place=0){
+    async function openNight(aff,met=false,place=0,enter=true){
       await fixture(aff);
       await page.evaluate(({met,place})=>{
         S.outToday=true;S.trip={id:place,place:PLACES[place][1],end:Date.now(),acts:[],metUncle:met};
@@ -57,11 +57,19 @@ const server=http.createServer((req,res)=>{
       await page.locator('#mb').click();
       await page.clock.runFor(500);
       await page.locator('#sleepBtn').click();
+      assert.equal(await page.locator('#daySummaryTitle').innerText(),'第 4 天結束');
+      assert(await page.locator('#daySummary').isVisible());
+      assert(!await page.locator('#nightPeek').isVisible());
+      if(aff===100)assert(!await page.locator('#daySummaryKicker').isVisible());
+      await page.locator('#daySummaryContinue').click();
+      await page.clock.runFor(200);
       assert(await page.locator('#nightPeek').isVisible());
+      assert(!await page.locator('#daySummary').isVisible());
+      assert(await page.getByRole('button',{name:'進入下一天',exact:true}).isVisible());
       assert(!await page.locator('#nightWindow').isVisible());
-      await page.locator('#nightEnter').click();
+      if(enter)await page.locator('#nightEnter').click();
     }
-    for(const aff of [24,25,49,50,54,55]){
+    for(const aff of [24,25,49,50,54,55,100]){
       await openNight(aff);
       assert.equal(await page.locator('#nightPortrait').evaluate(el=>el.classList.contains('fog')),aff<25);
       assert.equal(await page.locator('#nightLine').isVisible(),aff>=50);
@@ -85,15 +93,18 @@ const server=http.createServer((req,res)=>{
       const date=await page.locator('#nightDate').boundingBox(),title=await page.locator('#nightTitle').boundingBox();
       assert(date.x+date.width<title.x);
     }
-    await page.locator('#nightContinue').click();assert(await page.evaluate(()=>daySummaryOpen()));
-    await page.reload();assert(await page.evaluate(()=>daySummaryOpen()&&!nightReading()&&S.trips===1));
+    await page.getByRole('button',{name:'進入下一天',exact:true}).click();
+    await page.clock.runFor(350);
+    await page.reload();
+    assert(await page.evaluate(()=>S.day===5&&!daySummaryOpen()&&!nightReading()&&S.trips===1));
     await page.setViewportSize({width:390,height:844});await openNight(60,true);
     assert(await page.locator('#nightOther').isVisible());
     await page.emulateMedia({reducedMotion:'no-preference'});
-    await openNight(60);
-    assert(await page.locator('#nightDetails').evaluate(el=>el.inert));
-    assert(await page.locator('#nightPeek.opening-note').isVisible());
-    assert(!await page.locator('#nightWindow').isVisible());
+    await openNight(60,false,0,false);
+    assert(await page.evaluate(()=>{
+      $('nightEnter').click();
+      return $('nightDetails').inert&&$('nightDetails').hidden&&$('nightPeek').classList.contains('opening-note');
+    }));
     await page.clock.runFor(800);
     assert(await page.locator('#nightWindow').isVisible());
     assert(!await page.locator('#nightDetails').evaluate(el=>el.inert));
@@ -108,11 +119,22 @@ const server=http.createServer((req,res)=>{
     await page.reload();
     assert.equal(await page.locator('#nightPlace').innerText(),'原定地點・海邊');
     assert.equal(await page.locator('#nightPeek').locator('.nightMoon,.nightShutters,#focusPad').count(),0);
-    await openNight(60);
-    await page.evaluate(()=>document.getElementById('nightContinue').click());
+    await openNight(60,false,0,false);
+    await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click()});
     await page.clock.runFor(850);
     assert(!await page.locator('#nightPeek').isVisible());
-    assert(await page.evaluate(()=>daySummaryOpen()));
+    assert(await page.evaluate(()=>S.day===5&&!daySummaryOpen()&&S.trips===1));
+
+    // A previous-version save taken while reading shows the summary before restoring the fragment.
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await openNight(60);
+    const legacyLine=await page.locator('#nightLine').innerText();
+    await page.evaluate(()=>{S.pendingDayEnd=null;S.sleepRun.phase='night-peek';save()});
+    await page.reload();
+    assert(await page.evaluate(()=>daySummaryOpen()&&!document.getElementById('nightPeek').open&&S.trips===1));
+    await page.locator('#daySummaryContinue').click();
+    assert(await page.evaluate(()=>nightReading()&&S.trips===1));
+    assert.equal(await page.locator('#nightLine').innerText(),legacyLine);
     assert.deepEqual(errors,[]);
     console.log('PASS nightly gates, same-day silhouette, fixed fragment, direct heart text, independent topics, reload and mobile layouts');
   } finally {await browser.close();server.close();}

@@ -86,6 +86,8 @@ try{
    assert.equal((await state()).dayIndex,i);const current=(await state()).day;
    await page.evaluate(()=>{dayLock=busy=mbLock=0;sleepDay()});
    if(i===1){
+     await page.locator('#daySummaryContinue').click();
+     await page.clock.runFor(200);
      await page.locator('#nightEnter').click();
      assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[0]);
      await page.clock.runFor(5600);assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[1]);

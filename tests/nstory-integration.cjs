@@ -168,7 +168,9 @@ const server = http.createServer((request, response) => {
       await page.evaluate(() => { busy = mbLock = 0; if ($("nightPeek").open) finishNightPeek(); else if (maskOpen() && !daySummaryOpen()) dismissMask(); });
     }
     if(await page.evaluate(() => daySummaryOpen())){
-      await page.locator('#daySummaryContinue').click(); await page.clock.runFor(1800);
+      await page.locator('#daySummaryContinue').click(); await page.clock.runFor(200);
+      if(await page.locator('#nightPeek').isVisible())await page.locator('#nightContinue').click();
+      await page.clock.runFor(1800);
     }
     await page.clock.runFor(1800);
     assert.equal(await page.locator('#mt').innerText(), '她回來了');

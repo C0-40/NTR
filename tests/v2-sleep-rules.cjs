@@ -40,7 +40,11 @@ async function fixture(p,{day=20,aff=50,m=24,step=4}={}){
 async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
 async function back(p){await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);}
 async function sleep(p){await p.evaluate(()=>{busy=mbLock=0;sleepDay()});}
-async function continueSummary(p){await p.locator('#daySummaryContinue').click();await p.clock.runFor(1600);}
+async function continueSummary(p){
+ await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
+ if(await p.locator('#nightPeek').isVisible())await p.locator('#nightContinue').click();
+ await p.clock.runFor(1600);
+}
 async function snap(p){return p.evaluate(()=>({day:S.day,aff:S.aff,m:S.m,step:S.uncleStep,trips:S.trips,summary:daySummaryOpen(),totals:daySummaryTotals(),pending:S.pendingDayEnd,notice:S.chatNotice,thread:chatThreadUnlocked(CHAT_THREADS.find(t=>t.step===5)),title:document.querySelector('#mt').textContent}));}
 async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  for(let i=0;i<70;i++){
@@ -64,7 +68,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  await sleep(p);check('Automatic events settle on the same day without the old departure prompt',await p.evaluate(()=>S.day===1&&S.aff<=2&&S.trips===1&&!returnWindowOpen()));
  await drainNight(p,1,{stopReview:true});check('Exact user text appears after events and before nightly results',await p.evaluate(()=>S.day===1&&S.aff===2&&S.trips===1&&!daySummaryOpen()&&[...document.querySelectorAll('.automaticReviewLine:not([hidden])')].map(x=>x.textContent).join('\n')==='她自行出門了一趟,傍晚才回到家中。\n你沒有查看她外出期間的心聲及剪影。'));
  await p.reload();check('Unread review survives reload without another outing or grant',await p.evaluate(()=>S.day===1&&S.aff===2&&S.trips===1&&S.sleepRun.phase==='outing-review'&&automaticReviewOpen()&&document.querySelector('#automaticReviewReturn').textContent.startsWith('她自行出門了一趟,')));
- await dismiss(p);await p.locator('#nightContinue').click();check('Skipping the night fragment goes to results and records one-time acknowledgment',await p.evaluate(()=>daySummaryOpen()&&S.sleepRun.outingReviewSeen&&S.day===1&&S.trips===1));
+ await dismiss(p);check('The automatic outing notice leads to the results once',await p.evaluate(()=>daySummaryOpen()&&!$('nightPeek').open&&S.sleepRun.outingReviewSeen&&S.day===1&&S.trips===1));
  await drainNight(p,1,{stopSummary:true});check('Automatic outing settles once on original day, then daily +2',await p.evaluate(()=>S.day===1&&S.aff===2&&S.trips===1&&S.dEv.length===1&&S.dEv[0].auto&&S.lastDailyAffinityGrantedDay===1&&daySummaryOpen()&&S.pendingDayEnd.aff===2));
  await p.reload();check('Reloaded daily summary does not reroll or duplicate bonus',await p.evaluate(()=>daySummaryOpen()&&S.day===1&&S.aff===2&&S.trips===1));await continueSummary(p);check('Confirmed sleep advances once and clears sleep transaction',await p.evaluate(()=>S.day===2&&!S.sleepRun&&!S.pendingDayEnd&&!document.querySelector('#gameUI').inert));
  await fixture(p,{day:1,aff:0,step:0,m:0});await p.evaluate(()=>{homeActNow(0);homeActNow(0)});check('Interaction is optional, once, +5',await p.evaluate(()=>S.aff===5&&S.homeActToday));await sleep(p);await drainNight(p,1,{stopSummary:true});check('Interaction plus daily life totals seven',await p.evaluate(()=>S.aff===7&&S.pendingDayEnd.aff===7));await continueSummary(p);
