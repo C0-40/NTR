@@ -64,23 +64,21 @@ const server=http.createServer((req,res)=>{
     for(const aff of [24,25,49,50,54,55]){
       await openNight(aff);
       assert.equal(await page.locator('#nightPortrait').evaluate(el=>el.classList.contains('fog')),aff<25);
-      assert.equal(await page.locator('#focusPad').isVisible(),aff>=50);
+      assert.equal(await page.locator('#nightLine').isVisible(),aff>=50);
       assert.equal(await page.locator('[data-thought-topic="alu"]').isEnabled(),aff>=55);
       assert(!await page.locator('#nightOther').isVisible());
-      assert(await page.evaluate(()=>PLACE_TH[0][0].includes($('nightLine').textContent)));
+      if(aff>=50)assert(await page.evaluate(()=>PLACE_TH[0][0].includes($('nightLine').textContent)));
     }
     await page.locator('[data-thought-topic="alu"]').click();
     const before=await page.evaluate(()=>[S.day,S.aff,S.m,S.trips,S.uncleStep,$('nightLine').textContent]);
-    await page.locator('#focusPad').focus();await page.keyboard.down('Enter');
-    assert.equal(await page.locator('#nightLine').getAttribute('aria-hidden'),'false');
-    await page.keyboard.up('Enter');
+    assert.equal(await page.locator('#focusPad').count(),0);
     await page.reload();
     assert(await page.evaluate(()=>nightReading()));
     assert.equal(await page.locator('#privateThoughtView').innerText(),'此項想法內容待補。');
     assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.m,S.trips,S.uncleStep,$('nightLine').textContent]),before);
     for(const [width,height] of [[320,568],[390,844],[844,390]]){
       await page.setViewportSize({width,height});
-      assert(await page.locator('#nightPeek').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      assert(await page.locator('#nightPeek').evaluate(el=>el.offsetWidth===innerWidth&&el.offsetHeight===innerHeight));
       await page.locator('#nightContinue').scrollIntoViewIfNeeded();
       assert(await page.locator('#nightContinue').evaluate(el=>el.getBoundingClientRect().height>=44));
     }
@@ -92,12 +90,8 @@ const server=http.createServer((req,res)=>{
     await openNight(60);
     assert(await page.locator('#nightDetails').evaluate(el=>el.inert));
     await page.clock.runFor(800);
-    await page.locator('#focusPad').focus();await page.keyboard.down('Space');
-    await page.clock.runFor(3100);
-    assert.equal(await page.locator('#nightLine').getAttribute('aria-hidden'),'false');
-    await page.keyboard.up('Space');await page.clock.runFor(1100);
-    assert.equal(await page.locator('#nightLine').getAttribute('aria-hidden'),'true');
+    assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).filter),'none');
     assert.deepEqual(errors,[]);
-    console.log('PASS nightly gates, same-day silhouette, fixed fragment, held focus, independent topics, reload and mobile layouts');
+    console.log('PASS nightly gates, same-day silhouette, fixed fragment, direct heart text, independent topics, reload and mobile layouts');
   } finally {await browser.close();server.close();}
 })().catch(error=>{console.error(error);process.exit(1)});

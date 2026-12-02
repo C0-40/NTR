@@ -89,9 +89,7 @@ try{
      await page.locator('#nightEnter').click();
      assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[0]);
      await page.clock.runFor(5600);assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[1]);
-     await page.locator('#focusPad').focus();await page.keyboard.down('Space');
-     await page.clock.runFor(6000);assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[1]);
-     await page.keyboard.up('Space');await page.reload();
+     await page.reload();
      for(const topic of ['alu','uncle','intimacy']){
        await page.locator('[data-thought-topic="'+topic+'"]').click();
        assert.equal(await page.locator('#privateThoughtView').innerText(),data.confessBeliefs[topic]);
@@ -128,7 +126,7 @@ try{
  assert.equal((await state()).stage,'confess-night');await scene('confess-night');
  assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day,S.endingFlow.confessNightRead]),[1,true,33,true]);
  console.log('PASS third-night exact draft, manual/automatic outing paths, every paragraph reloads in place, single completion and no fourth day');
- console.log('PASS independent denial/confession, no duplicate choice, three days with normal outing/automatic settlement, ordered/focus-paused thoughts and private panels without truth route changes');
+ console.log('PASS independent denial/confession, no duplicate choice, three days with normal outing/automatic settlement, ordered thoughts and private panels without truth route changes');
  await deny();await choose('沒甚麼……這一個月，謝謝你。');assert(!await page.evaluate(()=>endingStageText().includes('沒甚麼……這一個月，謝謝你。')));await scene('leave');assert.equal((await state()).day,60);
  // Phone messages use their existing bubble presentation, never the hidden sender note.
  await page.evaluate(()=>{while(!endingTurns()[S.endingFlow.index].message)continueCohabScene()});assert(await page.locator('#endingPhone.on').isVisible());assert.equal(await page.locator('#endingMessages .who').first().innerText(),'小紅');assert(!(await page.locator('#endingMessages').textContent()).includes('強叔使用'));

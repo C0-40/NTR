@@ -61,7 +61,7 @@ node tests/forum-ui.cjs
 
 ## 小紅想法入口與外出時間
 
-進入五個地點的 120 秒倒數、返家先起疑、25／50／55 門檻及睡後讀檔，以 `node tests/private-thoughts.cjs` 驗證。告白後八句輪替、聚焦暫停及想法原文由 `endings.cjs` 核對。
+進入五個地點的 120 秒倒數、返家先起疑、25／50／55 門檻及睡後讀檔，以 `node tests/private-thoughts.cjs` 驗證。告白後八句輪替、直接閱讀及想法原文由 `endings.cjs` 核對。
 
 ## 小賴字體
 

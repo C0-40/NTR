@@ -27,6 +27,9 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await fixture();assert(await page.locator('#roomTripProgress').isVisible());
  assert.equal(await page.locator('#tripInspect').evaluate(el=>el.tagName),'DIV');
  await page.clock.runFor(15000);assert.equal(await page.locator('#roomTripProgress').evaluate(el=>el.value),105);
+ assert.equal(await page.locator('#roomTripProgress').evaluate(el=>el.getBoundingClientRect().height),12);
+ await page.evaluate(()=>{S.trip.end=Date.now()+15000;paintRoomTrip()});
+ assert(await page.locator('#tripInspect').evaluate(el=>el.classList.contains('return-soon')));
  await fixture(24);await page.evaluate(()=>{S.trip.viewTransit={kind:'enter',remaining:83000};S.trip.showDetails=true;save()});await page.reload();
  assert.equal(await page.evaluate(()=>tripSeconds()),83);assert.equal(await page.evaluate(()=>S.trip.showDetails),false);
  assert(!await page.locator('#nightPeek').isVisible());
