@@ -45,12 +45,12 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('#mnum').innerText(),'不明');
     console.log('PASS approved warm descriptions, hidden relationship label and unchanged outing probabilities');
 
-    async function openNight(aff,met=false){
+    async function openNight(aff,met=false,place=0){
       await fixture(aff);
-      await page.evaluate(met=>{
-        S.outToday=true;S.trip={id:0,place:PLACES[0][1],end:Date.now(),acts:[],metUncle:met};
+      await page.evaluate(({met,place})=>{
+        S.outToday=true;S.trip={id:place,place:PLACES[place][1],end:Date.now(),acts:[],metUncle:met};
         back();render();
-      },met);
+      },{met,place});
       await page.clock.runFor(1100);
       assert(await page.evaluate(()=>returnWindowOpen()));
       assert(!await page.locator('#nightPeek').isVisible());
@@ -91,6 +91,16 @@ const server=http.createServer((req,res)=>{
     assert(await page.locator('#nightDetails').evaluate(el=>el.inert));
     await page.clock.runFor(800);
     assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).filter),'none');
+    assert.equal(await page.locator('#nightWindow').evaluate(el=>getComputedStyle(el,'::after').content),'none');
+    assert.equal(await page.locator('#nightHeart').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(50, 42, 52)');
+    assert.equal(await page.locator('#nightDate').innerText(),'第 4 天外出');
+    for(const place of [0,1,2,3,4]){
+      await openNight(60,true,place);
+      assert.equal(await page.locator('#nightPlace').innerText(),await page.evaluate(place=>'原定地點　'+PLACES[place][1],place));
+    }
+    await page.reload();
+    assert.equal(await page.locator('#nightPlace').innerText(),'原定地點　海邊');
+    assert.equal(await page.locator('#nightPeek').locator('.nightMoon,.nightShutters,#focusPad').count(),0);
     assert.deepEqual(errors,[]);
     console.log('PASS nightly gates, same-day silhouette, fixed fragment, direct heart text, independent topics, reload and mobile layouts');
   } finally {await browser.close();server.close();}

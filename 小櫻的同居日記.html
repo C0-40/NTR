@@ -4007,57 +4007,51 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #roomTripProgress::-webkit-progress-bar{background:#d9bdaa;border-radius:6px}
 #roomTripProgress::-webkit-progress-value{background:linear-gradient(90deg,#a65e69,#c88e89);border-radius:6px}
 #roomTripProgress::-moz-progress-bar{background:#ac6973;border-radius:6px}
-/* The same daylight palette is used for every outing. Only actions carry wine red. */
-#nightPeek{
-  --paper:#f2e7de;--blush:#d5a6b0;--ink:#352b36;--shade:#51464e;--mist:#b7a9ac;
-  box-sizing:border-box;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;
-  border:0;padding:0;overflow:hidden;color:var(--paper);font:inherit;font-family:var(--game-font);color-scheme:dark;
-  background:radial-gradient(ellipse at 65% 24%,#73656c,transparent 65%),var(--shade)
-}
-#nightPeek::backdrop{background:#51464e}
+/* Outing recap design restored from 760b335 with full-screen reading. */
+#nightPeek{box-sizing:border-box;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;padding:0;overflow:hidden;overscroll-behavior:contain;border:0;border-radius:0;background:radial-gradient(ellipse at 78% 8%,#464755 0,transparent 39%),linear-gradient(155deg,#383442,#24212d 54%,#392c34);color:#f8ecde;font:inherit;font-family:var(--game-font);box-shadow:none;color-scheme:dark}
+#nightPeek::backdrop{background:radial-gradient(ellipse at 50% 40%,#30252aeb,#130f19fa)}
 #nightPeek [hidden]{display:none!important}
-.nightSheet{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
-.outingSceneBody{overflow:auto;overscroll-behavior:contain;padding:max(22px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
-.nightHead,#nightOffer,#nightDetails{width:min(100%,600px);margin-inline:auto}
-.nightHead small{letter-spacing:.13em;color:#e2cbd0;font-size:13px}
-#nightTitle{margin:4px 0 0;font-size:clamp(25px,6vw,34px);letter-spacing:.06em;font-weight:500;color:var(--paper)}
-#nightOffer{text-align:center}
-.fragmentMark{height:clamp(100px,30dvh,280px);background:linear-gradient(111deg,transparent 32%,#c3b3ba88 49%,transparent 64%);mask:radial-gradient(ellipse at center,#000 10%,transparent 65%)}
-#nightOffer p{margin:0 0 18px;line-height:1.7;color:var(--paper)}
-#nightPeek button{font:inherit;touch-action:manipulation}
-#nightEnter,#nightContinue,#nightNext{min-height:44px;border:1px solid #a18b94;border-radius:8px;padding:8px 20px;background:var(--ink);color:var(--paper);cursor:pointer}
-#nightPeek #nightEnter:active,#nightPeek .privateThoughtChoices button:active:not(:disabled){background:#803f50}
-#nightPeek :focus-visible{outline:2px solid var(--blush);outline-offset:3px}
+.nightSheet{box-sizing:border-box;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;text-align:center}
+.outingSceneBody{overflow:auto;overscroll-behavior:contain;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left))}
+.nightHead,#nightDetails,#nightOffer{width:min(100%,600px);margin-inline:auto}
+#nightPlace{margin:0;color:#c6b2b7;font-size:13px;line-height:1.6}
+.nightHead{position:relative;display:grid;justify-items:center;gap:6px}
+.nightHead small{color:#e1bbc0;letter-spacing:.18em;font-size:13px}
+#nightTitle{margin:0;font-size:clamp(24px,7vw,32px);letter-spacing:.08em;font-weight:500;line-height:1.45;color:#ffeddb}
+#nightOffer p{color:#e1ced0;margin:24px auto;line-height:1.8;text-wrap:balance}
+#nightPeek button{font-family:inherit;touch-action:manipulation}
+#nightEnter,#nightContinue{min-height:44px;padding:9px 22px;border-radius:22px;font-size:16px;cursor:pointer}
+#nightEnter{background:#b67381;color:#20151d;border:1px solid #e3a7a8;font-weight:600}
+#nightPeek footer{padding:10px max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom));background:#29242f;border-top:1px solid #79657044}
+#nightContinue{width:min(100%,420px);background:transparent;color:#e5ced0;border:1px solid #8d747e}
+#nightPeek :focus-visible{outline:2px solid #f4c5a8;outline-offset:3px}
 #nightTitle:focus{outline:none}
-#nightPeek footer{background:#483e47;padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom));text-align:right}
-#nightWindow{
-  position:relative;isolation:isolate;overflow:hidden;margin:8px 0 0;
-  height:clamp(140px,39dvh,370px);background:radial-gradient(ellipse at 60% 36%,#d2c5c4,var(--mist) 46%,#847880 83%);
-  mask-image:linear-gradient(0deg,transparent,#000 14%,#000 85%,transparent)
-}
-#nightWindow img{position:absolute;bottom:-42%;left:34%;height:128%;width:auto;transform:translateX(-50%);filter:brightness(.38) saturate(.4) blur(2px);opacity:.83}
+#nightDetails{margin-top:14px;text-align:left}
+#nightWindow{position:relative;isolation:isolate;overflow:hidden;height:clamp(86px,19dvh,168px);border:1px solid #8d7d80;border-radius:14px;background:radial-gradient(ellipse at 42% 32%,#a19795,#626371 48%,#434550);box-shadow:inset 0 0 28px #2d283480}
+#nightWindow img{position:absolute;bottom:-42%;left:34%;height:127%;width:auto;transform:translateX(-50%);opacity:.65;filter:brightness(.3) saturate(.6) blur(3px)}
+#nightWindow:has(#nightOther[hidden]) img:first-child{left:49%}
 #nightWindow #nightOther{left:var(--other-position);height:135%}
-#nightWindow::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#352b365e,transparent 42%)}
-.nightHeart{position:relative;display:flex;gap:12px;align-items:flex-start;margin:-10px 0 0 5%;padding:15px 15px 16px;background:var(--ink);color:var(--paper);border-radius:2px 12px 12px 12px}
-.nightHeart::before{content:"";position:absolute;left:20%;bottom:100%;width:1px;height:24px;transform:rotate(25deg);background:var(--blush)}
-#nightPortrait{flex:0 0 42px;height:42px;border-radius:50%;background:#382e38 url("xiaohong-normal.png?v=3bf235d2") center 4% / 190% auto no-repeat}
+.nightHeart,#nightPeek #privateThoughts{box-sizing:border-box;position:relative;margin:12px 0 0;width:100%;height:auto;padding:12px;border-radius:14px;background:#322a34;border:1px solid #796570;color:#f9e7dd}
+.nightHeart{display:flex;align-items:flex-start;gap:10px}
+#nightPortrait{flex:0 0 44px;height:44px;border-radius:50%;background:#2b2024 url("xiaohong-normal.png?v=3bf235d2") center 4% / 190% auto no-repeat;box-shadow:0 0 0 1px #aa8c81}
 #nightPortrait.fog{filter:blur(3px);opacity:.7}
-.nightVoice{min-width:0;flex:1}.nightVoiceHead,#nightVoiceLock{color:#e1c8cf}
-#nightLine{margin:4px 0 0;color:var(--paper);font-size:16px;line-height:1.7;white-space:pre-line}
-#nightNext{margin-top:6px}
-#nightPeek #privateThoughts:not([hidden]){display:block;box-sizing:border-box;width:100%;height:auto;margin:18px 0 0;padding:0;background:transparent;border:0;box-shadow:none}
-#nightPeek .privateThoughtHeading,#nightPeek #privateThoughtHint,#nightPeek #privateThoughtBack{color:var(--paper)}
-#nightPeek .privateThoughtChoices button{background:transparent;color:var(--paper);border:0;border-bottom:1px solid #99848f;border-radius:0}
-#nightPeek .privateThoughtChoices button:disabled{color:#d2c3c8;border-color:#796d77}
-#nightPeek #privateThoughtView{height:auto;max-height:9em;overflow:auto;padding:12px 14px;background:#2f2531;color:var(--paper);border:0;border-bottom:2px solid var(--blush);line-height:1.7}
+.nightVoice{flex:1;min-width:0}
+.nightVoiceHead{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#f2d2be}
+#nightNext{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 9px;background:#49333f;color:#f4d9d9;border:1px solid #a07a89;border-radius:12px;font-size:13px;cursor:pointer;user-select:none}
+#nightLine{margin:8px 0 4px;line-height:1.7;font-size:15px;white-space:pre-line;user-select:text}
+#nightVoiceLock{color:#dec7bd;font-size:12px}
+#nightPeek #privateThoughts:not([hidden]){display:block}
+#nightPeek #privateThoughtView{height:auto;max-height:8em;overflow:auto;line-height:1.65}
+#nightPeek .privateThoughtChoices button{background:#473643;border-color:#886c78}
+#nightPeek .privateThoughtChoices button:disabled{opacity:.65}
 @media(prefers-reduced-motion:no-preference){
- #nightPeek[open],#nightPeek.viewing-fragment .nightHead,#nightPeek.viewing-fragment #privateThoughts{animation:nightSettle .35s ease-out both}
- #nightDetails:not([hidden]) .nightHeart{animation:nightSettle .4s ease-out both}
- #nightDetails:not([hidden]) #nightWindow{animation:nightSettle .55s .18s both}
- #nightDetails:not([hidden]) #nightWindow::after{animation:fragmentShade .55s ease-out both}
- @keyframes nightSettle{from{opacity:0}to{opacity:1}}
- @keyframes fragmentShade{from{transform:translateX(-50%);opacity:0}to{transform:none;opacity:1}}
+  #nightPeek[open],#nightPeek[open]::backdrop{animation:nightSettle .48s ease-out both}
+  #nightDetails:not([hidden]) .nightHeart{animation:nightSettle .4s ease-out both}
+  #nightWindow{animation:nightGlass .78s ease-out both}
+  @keyframes nightSettle{from{opacity:0}to{opacity:1}}
+  @keyframes nightGlass{0%,25%{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
 }
+
 #gameUI.storm-stay #silPair{display:none!important}
 #gameUI.storm-stay #silStage{background:repeating-linear-gradient(113deg,transparent 0 19px,#e2dde41c 20px,transparent 21px 45px),radial-gradient(ellipse at 36% 27%,#777180,#393743 64%,#2c2733)}
 #roomTripProgress{box-sizing:border-box;width:96%;height:12px;border:1px solid #ffebd1;box-shadow:0 0 0 1px #745647;background:#694e45}
@@ -4184,8 +4178,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </section>
 <dialog id="nightPeek" aria-labelledby="nightTitle">
   <div class="nightSheet"><div class="outingSceneBody">
-    <header class="nightHead"><small id="nightDate"></small><h2 id="nightTitle" tabindex="-1">窺探今日外出</h2></header>
-    <div id="nightOffer"><div class="fragmentMark" aria-hidden="true"></div><p>要看看小紅今天外出時的片段嗎？</p>
+    <header class="nightHead"><small id="nightDate"></small><h2 id="nightTitle" tabindex="-1">窺探今日外出</h2><p id="nightPlace"></p></header>
+    <div id="nightOffer"><p>要看看小紅今天外出時的片段嗎？</p>
       <button type="button" id="nightEnter" onclick="enterNightPeek()">窺探今日外出</button></div>
     <div id="nightDetails" hidden>
       <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png"></div>
@@ -5440,7 +5434,10 @@ function showNightPeek(){
   var fragment=nightFragment(),run=S.sleepRun,el=$("nightPeek");
   if(!fragment||!run)return;
   var reading=!!run.nightReading;
-  $("nightDate").textContent="第 "+fragment.day+" 天・外出期間";
+  var outing=S.dEv.find(function(event){return event.night===fragment});
+  var place=PLACES[outing.id];
+  $("nightDate").textContent="第 "+fragment.day+" 天外出";
+  $("nightPlace").textContent="原定地點　"+place[1];
   el.classList.toggle("viewing-fragment",reading);
   $("nightOffer").hidden=reading;$("nightDetails").hidden=!reading;
   $("nightWindow").style.setProperty("--other-position",([76,67,58,50][fragment.approach]||76)+"%");
