@@ -6,6 +6,7 @@ assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buff
 for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','HOME_ACTS','PLACE_TH','FLAT_NIGHT','NIGHT']){
  const data=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
  const previousData=data(prior);
+ if(name==='PLACES')previousData[4][3]=70;
  if(name==='CHAT_THREADS'){
   previousData[0].publishDay=1;
   previousData[0].posts[0].meta='第1天・發佈';

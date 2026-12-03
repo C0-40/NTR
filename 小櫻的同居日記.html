@@ -4625,7 +4625,68 @@ var HOME_ACTS=[
 var HOME_LINES={"care":[["今天商場那個店員超怪……你笑什麼啦！","公園那隻狗黏死人。……你幹嘛一直看我。","你這樣聽我說，我會講個不停的。……才不是想黏著你。"],["強叔……算了，別問。總之我很安全。","外面那些事，講兩句就好。……你別用那種眼神。","今天還好。……換你說，腿還痛不痛？"],["就……買了點東西。真的。","你問起他，我會停一下。……他還好啦。你腿先要緊。","手機先扣著。……今天聽你說就好。"]],"tv":[["這部是剛好選到的。……才不是想跟你看愛情片。","我靠一下肩膀而已！醒來不准笑。","好無聊……可是再看一點點也可以。"],["我在查食譜啦，不是在看誰的訊息。","……頭借你靠。繼續看。","片尾我有在笑。……有專心。大概。"],["手機放遠一點。……今晚陪你。","看完再坐一下。……你別問為什麼。","燈這樣暗著就好。……我在。"]],"game":[["這局不算！你作弊。","真心話……你是笨蛋。講完了。","再來！這次不准讓我。"],["啊……又輸了。我有在想別的事嗎？沒有。","不要讓我。認真贏。","……再一局。我這次會盯著棋盤。"],["我故意輸的。……你想要什麼？","陪你再玩一局。——答應了。","……再一局。小聲一點就好。"]],"stars":[["星星有什麼好看的。……我沒有要走。","風有點涼。我抱膝蓋是因為冷，不是想靠近你。","……多看一下下也可以啦。"],["手機亮一下而已。……不是重要的人。","你講話，我聽。……別突然安靜。","今晚星星普通。……人比較不普通。"],["別靠太近。……不是討厭你。","我數星星是在整理表情。……你別拆穿。","阿祿。……手可以待著，問句話就算了。"]],"sweets":[["形狀怪是你口述不清！……好吃就行。","粉別灑我臉上。——你笑什麼啦。","分你一半。……才不是討誇。"],["甜度我有照你說的。……心思有飄一下，抱歉。","烤箱叮了就好。……訊息我待會再回。","你先吃。我洗手。……洗久一點。"],["今天我來攪。……你歇著。","焦了也吃。……我會負責。","甜的留給你。……我不太敢看你的臉。"]]};
 
 var OUTING_SECONDS=120; /* 五個地點共用的外出倒數（秒） */
-var PLACES=[["🏪","超市",OUTING_SECONDS,0,4,12,["買了飯糰與牛奶","猶豫很久才選好布丁","順路帶了洗髮精"],["一盒布丁","一瓶麥茶"]],["🏬","商場",OUTING_SECONDS,0,8,40,["試了幾件衣服","在廣場站一會兒","買了日用品"],["一條手帕","一盒餅乾"]],["☕","咖啡店",OUTING_SECONDS,30,12,70,["點了熱可可坐很久","靠窗看人來人往","帶了本雜誌沒怎麼翻"],["一張店名片","一塊蛋糕"]],["🌳","公園",OUTING_SECONDS,50,14,85,["在長椅坐了一會兒","沿著步道慢慢走","拍了花壇"],["一枚落葉書籤","一小袋烤地瓜"]],["🌊","海邊",OUTING_SECONDS,100,20,100,["在防波堤坐了很久看海","沿著沙灘慢慢走了一趟","拍了日落與浪花的照片"],["一枚白色貝殼","一小袋海鹽糖"]]];
+var PLACES=[["🏪","超市",OUTING_SECONDS,0,4,12,["買了飯糰與牛奶","猶豫很久才選好布丁","順路帶了洗髮精"],["一盒布丁","一瓶麥茶"]],["🏬","商場",OUTING_SECONDS,0,8,40,["試了幾件衣服","在廣場站一會兒","買了日用品"],["一條手帕","一盒餅乾"]],["☕","咖啡店",OUTING_SECONDS,30,12,70,["點了熱可可坐很久","靠窗看人來人往","帶了本雜誌沒怎麼翻"],["一張店名片","一塊蛋糕"]],["🌳","公園",OUTING_SECONDS,50,14,85,["在長椅坐了一會兒","沿著步道慢慢走","拍了花壇"],["一枚落葉書籤","一小袋烤地瓜"]],["🌊","海邊",OUTING_SECONDS,70,20,100,["在防波堤坐了很久看海","沿著沙灘慢慢走了一趟","拍了日落與浪花的照片"],["一枚白色貝殼","一小袋海鹽糖"]]];
+/* Place IDs are persisted in trips and save files. Coffee shop (2) is legacy only. */
+var ACTIVE_OUTING_PLACES=[0,3,1,4];
+/* Each row pairs the four approved passages for one outing. */
+var OUTING_LOCATION_TEXT={
+  0: {
+    early: [
+      {"departure":"小紅：超市？好呀。想吃甚麼就現在說，別等我回來才想起來啊。","thought":"他以前明明非常活潑主動，現在卻連想吃甚麼也不肯說……是怕麻煩我嗎？","home":"小紅：你說隨便就好，所以我買了我最愛的零食，現在就分你一點吧！","trace":"你接過零食，吃完一塊又拿了一塊。她看著你，嘴角也跟著揚了起來。"},
+      {"departure":"小紅：那我去超市看看。如果想起有甚麼想買，可以發訊息給我。","thought":"這款零食他小時候很喜歡吃……先買一包吧，希望他吃了會精神一點。","home":"小紅：這個零食合你口味嗎？只是剛好見到而已，才不是為了你特地買呀！","trace":"你拆開零食時，她整理購物袋的動作慢了下來，目光不時向你瞟去。"},
+    ],
+    middle: [
+      {"departure":"小紅：也是，是時候出門補點食材了。晚餐想吃甚麼？這次可別又說隨便啊。","thought":"家裡要買的都齊了……反正都來了，再看看強叔那邊缺甚麼吧。","home":"小紅：呼，袋子重死了……今晚給我把飯吃光，別浪費我辛苦提回來的食材啊！","trace":"她正整理買回來的食材，你在袋子裡端詳，發現當中買多了些家中不缺的東西。"},
+      {"departure":"小紅：那我去買東西了，記得將購物清單發給我啊。","thought":"啊，這個零食在強叔家裡見過，不知道是甚麼味道呢。","home":"小紅：上次的零食我又買了。哼，誰叫某人每次吃光我的份。","trace":"她拿出兩款零食，把其中一包遞給你，另一包放回袋裡。見你看著袋子，她說自己想試試新口味。"},
+    ],
+    late: [
+      {"departure":"小紅：超市？好呀，我也有些東西要買，可能會逛久一點。","thought":"最近總是被強叔牽著走……下次還是先準備好吧。嗯……買加大尺寸的就可以了嗎？","home":"小紅：我回來了，今天收銀那邊排了很久耶。","trace":"她將買回來的食材遞給你，另一個小袋卻始終挽在手上。你伸手想接，她稍微避開，說裡面是女性用品，她自己收就好。"},
+      {"departure":"小紅：那我出門了。又買零食？小心變肥呀！","thought":"記得強叔很愛吃這個……多買一點給他，他會開心嗎？","home":"小紅：最近我喜歡上這款零食了，你也試試看。哼，別還沒吃就嫌棄啊。","trace":"你試了一口，隨即皺起眉頭。她見狀搶過你手上的零食，一口一口地吃著，嘴裡說你不識貨。"},
+    ],
+  },
+  3: {
+    early: [
+      {"departure":"小紅：那我去走走。你一個人在家，記得不要勉強自己。","thought":"鞦韆還在呢，好懷念……小時候常常跟阿祿在這裡一起玩，不知道他還記不記得呢……","home":"小紅：公園還是老樣子，我剛才還玩了一會兒鞦韆……什麼呀，不是小孩不可以玩嗎？","trace":"她一邊談起小時候玩鞦韆的事，目光不時瞟向你，說到一半還停下來等你接話。"},
+      {"departure":"小紅：公園？好呀，我記得那附近有很多鳥可以看！","thought":"這隻竟然不怕人，還歪著頭看我……好可愛，趕快拍下來。","home":"小紅：回來了！剛才有隻小鳥停在我面前，超可愛！","trace":"她翻出剛才拍的小鳥照片。你問起其中一張，她立刻靠近，興致勃勃地說起當時的情況。"},
+    ],
+    middle: [
+      {"departure":"小紅：公園？好呀，不知道會不會見到新的鳥兒呢。","thought":"強叔提過平日也喜歡到公園坐坐，也是跟我一樣在看鳥嗎？","home":"小紅：回來啦！今天拍到一隻沒見過的鳥兒，等我找出照片給你看。","trace":"她掏出手機，興致勃勃地分享今天拍到的鳥兒。屏幕此時卻彈出一則訊息通知，你還未看清楚，她便把通知滑走了。"},
+      {"departure":"小紅：那我去走走，有甚麼事記得發訊息給我。","thought":"明明只是發了張照片給強叔，怎麼又聊了這麼久……再回他一句就回家吧。","home":"小紅：我回來了。看著小孩子玩耍，差點忘了時間。","trace":"她開始跟你聊起剛才公園的事，手機便亮了。她低頭回了幾句訊息，再抬起頭時，問你剛才說到哪裡。"},
+    ],
+    late: [
+      {"departure":"小紅：那我去走走。你一個人在家，不要太寂寞呀。","thought":"好想再跟阿祿來這裡玩……可是，瞞著他這麼多事，我還能像以前那樣自在嗎……","home":"小紅：我回來了。阿祿，等你的腳好了之後……算了，沒甚麼。","trace":"你談起小時候二人在公園的回憶，她揚起嘴角，目光卻很快垂了下去，只輕輕應了一聲。"},
+      {"departure":"小紅：公園？也好，出去放鬆一下吧。","thought":"本來想出來放鬆一下，怎麼坐著坐著，又全在想強叔的事……","home":"小紅：今天天色不太好，公園也沒甚麼好逛的。","trace":"她沒談起公園的趣事，也沒翻照片給你看，目光卻不時飄向手機，像是在等誰的訊息。"},
+    ],
+  },
+  1: {
+    early: [
+      {"departure":"小紅：那我去逛逛。先說好啊，女生逛街可沒那麼快。","thought":"那個小孩哭得很厲害，為什麼周圍沒人理會……","home":"小紅：告訴你一件好事，剛才幫一個走失的小孩找到家人了！","trace":"她從褲袋裡掏出一顆糖果，笑著說是那個小孩送給她的。"},
+      {"departure":"小紅：好呀，我也剛好想去商場，看看有沒有新衣服買。","thought":"剛才那個女生穿得真好看……換作我，大概襯不起吧……","home":"小紅：回來啦，沒買衣服呀。穿起來都怪怪的……算了，反正又不是沒衣服穿。","trace":"她翻出幾張衣服照片給你看，問你哪件好看。你隨口說都差不多，她便皺起眉，把手機收了回去。"},
+    ],
+    middle: [
+      {"departure":"小紅：商場？好呀，正好想再去逛逛。","thought":"強叔推薦過這間，今天就試試看吧。","home":"小紅：今天我就不煮飯了。來，給你叫了個外賣，這間的燒味飯很好吃的！","trace":"你吃了一口，雖然不合口味，還是把飯吃光。她見飯盒空了，笑著說下次再買這間。"},
+      {"departure":"小紅：那我去逛逛，上次有件衣服見到想買，今天再看看。","thought":"強叔說我穿這件會很好看……阿祿也會喜歡嗎？","home":"小紅：想了那麼久，最後還是沒買……再想想吧。","trace":"她翻出幾張試衣照給你看，等著你的回應。你說其中一件很適合她，她紅著臉收起手機，轉身走開。"},
+    ],
+    late: [
+      {"departure":"小紅：商場？好呀，最近好像開了新店，可以順路看看。","thought":"這裡竟然有賣成人用品……看看應該沒關係吧，又不一定要買。","home":"小紅：今天逛了甚麼？沒甚麼特別呀，跟平時差不多。","trace":"她從購物袋裡拿出幾樣東西，其中有個黑色包裝的盒子，看不出牌子。你好奇問起，她紅著臉說是護膚用品。"},
+      {"departure":"小紅：那我出門啦，順便逛逛附近的服裝店。","thought":"這件也太露了吧……強叔偏偏說想看我穿，買不買好……","home":"小紅：我回來了，這次終於買了件新衣服。","trace":"你想看看她買的新衣服，她卻攏起袋口，笑著說先保密，有機會再穿給你看。"},
+    ],
+  },
+  4: {
+    early: [
+      {"departure":"小紅：海邊？好呀，我喜歡那裡，光看著海就很舒服。","thought":"那對情侶一直牽著手……不知道我跟阿祿有沒有這樣的一天呢？","home":"小紅：我回來了，今天的海風好舒服。","trace":"她脫下鞋子，一邊哼著小曲，一邊清理裡面的沙子。"},
+      {"departure":"小紅：那我去吹吹風，順便拍些照片，回來給你看。","thought":"日落這麼好看，手機卻拍不出來，好想跟阿祿一起看看啊","home":"小紅：回來啦，跟你說，今天海邊的日落真的很美！","trace":"她把日落的照片翻給你看，目光卻不時移到你臉上。她張了張嘴，又紅著臉低下頭，繼續翻照片。"},
+    ],
+    middle: [
+      {"departure":"小紅：那我去坐坐，有甚麼事記得打給我啊。","thought":"那個女生的泳衣也太大膽了吧？看著就覺得害羞……","home":"小紅：回來啦，今天海邊的人比平常多呢。","trace":"她躺在沙發上滑著手機。你在旁瞟了一眼，畫面上是泳裝的搜尋結果。"},
+      {"departure":"小紅：嗯嗯，上次在海邊吹風很舒服，還想再去呢。","thought":"強叔說過喜歡到海邊釣魚，不知道有沒有機會跟他學呢……","home":"小紅：我回來了，剛才在海邊看人釣魚，還跟人家聊了一會兒。","trace":"她說自己也想試試釣魚。你問她甚麼時候有這個興趣，她說就是最近的事。"},
+    ],
+    late: [
+      {"departure":"小紅：海邊？好呀，今天想去游游泳。","thought":"這件果然還是太露了，可強叔說好看……要是被阿祿看見……太羞恥了……","home":"小紅：終於回來啦，身上都是沙，我先去洗一洗。","trace":"你問她穿了甚麼樣的泳衣，她紅著臉反問你幹嘛好奇這些。你低頭一瞥，只看見袋口露出幾條細細的繫帶。"},
+      {"departure":"小紅：那我去走走，可能會待久一點。找我就發訊息吧。","thought":"他們親得好投入……怎麼看著看著，又想起跟強叔的事了……別想了，阿祿還在家等我呢。","home":"小紅：回來晚了，今天海邊還是很多人，所以多逛了一會兒。","trace":"她躺在沙發上，手指來回捻著衣角。你問她海風舒服嗎？她怔了一下，才說還不錯。"},
+    ],
+  },
+};
 var PLACE_META=[
 {meet:.32,mMul:.55,tag:"補些日用品，帶點喜歡的小點心"},
 {meet:.75,mMul:.95,tag:"逛逛櫥窗，挑些日常小物"},
@@ -5512,10 +5573,19 @@ function sleepFlowHeld(){return !!(S&&S.sleepRun&&S.sleepRun.day===(S.day|0))}
 function syncSleepLock(){if(sleepFlowHeld())$("gameUI").inert=scenePresentation.phase!=="cohab-reading"}
 function todaysOutingNotes(){
   var previous=S.outingNotes;
-  if(previous&&previous.day===S.day)return previous;
-  var places=PLACES.map(function(_,id){return id}).filter(function(id){return S.aff>=PLACES[id][3]});
+  var places=ACTIVE_OUTING_PLACES.filter(function(id){return S.aff>=PLACES[id][3]});
+  if(previous&&previous.day===S.day){
+    for(var slot=0;slot<2;slot++){
+      if(places.includes(previous.slots[slot]))continue;
+      if(previous.chosen===slot)previous.chosen=null;
+      if(previous.lastChosenSlot===slot)previous.lastChosenSlot=null;
+      var other=previous.slots[1-slot];
+      previous.slots[slot]=pick(places.filter(function(place){return place!==other}));
+    }
+    return previous;
+  }
   var slots,lastChosenSlot=null;
-  if(previous&&previous.chosen!=null){
+  if(previous&&previous.chosen!=null&&places.includes(previous.slots[previous.chosen])){
     lastChosenSlot=previous.chosen;
     slots=previous.slots.slice();
     var fresh=places.filter(function(id){return !slots.includes(id)});
@@ -5523,9 +5593,27 @@ function todaysOutingNotes(){
   }else{
     var first=pick(places);
     slots=[first,pick(places.filter(function(id){return id!==first}))];
+    slots.sort(function(a,b){return ACTIVE_OUTING_PLACES.indexOf(a)-ACTIVE_OUTING_PLACES.indexOf(b)});
   }
   S.outingNotes={day:S.day,slots:slots,lastChosenSlot:lastChosenSlot,chosen:null};
   return S.outingNotes;
+}
+function assignOutingText(trip){
+  if(trip.outingText||!Object.hasOwn(OUTING_LOCATION_TEXT,trip.id)||endingMode()||
+    (trip.metUncle&&canAdvanceUncle()))return;
+  var step=S.uncleStep|0;
+  var period=step>=11?"late":step>=4?"middle":"early";
+  if(!S.outingTextCycles)S.outingTextCycles={};
+  var key=trip.id+":"+period;
+  var index=S.outingTextCycles[key]===1?1:0;
+  trip.outingText={period:period,index:index};
+  S.outingTextCycles[key]=1-index;
+}
+function outingTextFor(trip){
+  var selection=trip.outingText;
+  var place=OUTING_LOCATION_TEXT[trip.id];
+  var variants=selection&&place&&Object.hasOwn(place,selection.period)&&place[selection.period];
+  return variants&&variants[selection.index]||null;
 }
 function autoOutingPlace(){
   var notes=todaysOutingNotes();
@@ -5598,6 +5686,7 @@ function startSleepRun(force){
   if(!S.outToday&&!(S.dEv&&S.dEv.length)&&!isStormNight()){
     var id=autoOutingPlace();
     S.sleepRun.autoTrip={uid:"day-"+(S.day|0)+"-outing",day:S.day|0,id:id,place:PLACES[id][1],end:Date.now(),acts:[],auto:true,skipped:true,metUncle:uncleAppearRoll()};
+    assignOutingText(S.sleepRun.autoTrip);
     S.sleepRun.phase="auto-settle";
   }
   rememberSleepQueue(null);syncSleepLock();if(S.sleepRun.autoTrip)settleAutomaticOuting();else nextPop();
@@ -5624,13 +5713,13 @@ function grantDailyAffinity(){
   rememberSleepQueue();render(false);syncSleepLock();
   if(!maskOpen()&&!presentationHeld()&&!mq.length)finishSleepPreparation();else nextPop();
 }
-function makeNightFragment(trip){
+function makeNightFragment(trip,locationText){
   var confession=endingDays("confess"),beliefs={};
   PRIVATE_THOUGHTS.forEach(function(topic){
     var entry=privateThoughtEntry(topic);if(entry)beliefs[topic.id]=entry.text;
   });
   return {day:S.day|0,aff:S.aff,approach:trip.metUncle?Math.max(0,silApproach()):-1,
-    lines:confession?ENDING_SCRIPT.confessThoughts.slice():[pick(outingThoughtPool(trip))],beliefs:beliefs};
+    lines:confession?ENDING_SCRIPT.confessThoughts.slice():[locationText?locationText.thought:pick(outingThoughtPool(trip))],beliefs:beliefs};
 }
 function nightFragment(){
   var event=S&&S.dEv&&S.dEv.find(function(item){return item.night&&item.night.day===(S.day|0)});
@@ -6423,14 +6512,25 @@ function dismissMask(ev){
 }
 
 function runSceneFx(name,ms){if(name==="fx-leave")playUiSound("leave");else if(name==="fx-return")playUiSound("return");var hu=document.querySelector(".homeui");if(!hu)return;hu.classList.remove("fx-leave","fx-return","fx-sleep");if(!name)return;hu.classList.add(name);clearTimeout(runSceneFx._t);runSceneFx._t=setTimeout(function(){hu.classList.remove("fx-leave","fx-return","fx-sleep")},ms||520)}
-function go(i,button){if(sleepFlowHeld()||presentationHeld()||busy||S.trip||S.taken||S.endingDone||S.outToday||isStormNight()||maskOpen())return;var place=PLACES[i];if(!place||S.aff<place[3])return;
+function go(i,button){if(sleepFlowHeld()||presentationHeld()||busy||S.trip||S.taken||S.endingDone||S.outToday||isStormNight()||maskOpen())return;var place=PLACES[i];if(!ACTIVE_OUTING_PLACES.includes(i)||S.aff<place[3])return;
   var notes=todaysOutingNotes(),slot=notes.slots.indexOf(i);
   if(slot<0||notes.chosen!=null)return;
   notes.chosen=slot;liftOutingNote(button);closePane();S.roomTransit={kind:"departure",place:i};save();startDeparturePresentation(i)}
-function goNow(i){if(sleepFlowHeld()||S.trip||S.taken||S.outToday||isStormNight())return;var p=PLACES[i],dep=pickDepart(i);S.trip={uid:"day-"+(S.day|0)+"-outing",day:S.day|0,departureRead:false,id:i,place:p[1],end:Date.now()+OUTING_SECONDS*1000,acts:[],depart:dep,skipped:false,metUncle:uncleAppearRoll()};S.outToday=true;scenePresentation.departurePending=true;updatePresentationState();
-closePane();
-mq.push(["🚪 她出門了",dep]);
-say("「那我出門囉！去"+p[1]+"～別等太晚喔。」","wink");addLog("🚪 外出："+p[1]+"｜"+dep.replace(/\n/g," "));nextPop();render()}
+function goNow(i){
+  if(sleepFlowHeld()||S.trip||S.taken||S.outToday||isStormNight())return;
+  var place=PLACES[i];
+  var trip={uid:"day-"+(S.day|0)+"-outing",day:S.day|0,departureRead:false,id:i,place:place[1],
+    end:Date.now()+OUTING_SECONDS*1000,acts:[],skipped:false,metUncle:uncleAppearRoll()};
+  assignOutingText(trip);
+  var locationText=outingTextFor(trip);
+  trip.depart=locationText?locationText.departure:pickDepart(i);
+  S.trip=trip;S.outToday=true;scenePresentation.departurePending=true;updatePresentationState();
+  closePane();
+  mq.push(["🚪 她出門了",trip.depart]);
+  say(locationText?locationText.departure:"「那我出門囉！去"+place[1]+"～別等太晚喔。」","wink");
+  addLog("🚪 外出："+place[1]+"｜"+trip.depart.replace(/\n/g," "));
+  nextPop();render();
+}
 function hasReturnObservation(){return !!(S&&S.pendingObs&&!S.trip&&!S.taken)}
 function returnWindowOpen(){var mask=$("mask");return !!(mask&&mask.classList.contains("on")&&mask.classList.contains("return-window"))}
 function setObsBtn(on){
@@ -6578,13 +6678,14 @@ var met=!!(trip&&trip.metUncle),g=0,st,dNow=S.day|0;
 if(met){S.metOut=true;ev=(dNow>=6&&dNow<=15)?pickPlaceEv(pid,false):pickPlaceEv(pid,true)}
 st=stage();
 var motif=pickTripMotif(pid,met,acts,st);
+var locationText=outingTextFor(trip);
 var traces=buildTraces(met,acts,trip.place||p[1],motif);S.motif=null;S.trip=null;
 var t;
 if(met&&dNow>=6&&dNow<=15)t="「阿祿，我回來了。我去了"+p[1]+"，"+ev+"。」她把"+it+"放在桌上，沒提別處。";
 else if(met&&dissonanceOn())t="「我回來了。」她把"+it+"放在桌上，語氣平常得像只是去買菜。";
 else if(met)t="「……我回來了。」她把"+it+"放在桌上，語氣平得像練習過。";
 else t="「阿祿，我回來了！我去了"+p[1]+"，"+ev+"。這個"+it+"送給你！」";
-addLog((met?"🚪 ":p[0]+" ")+t+"｜"+dualTip());
+addLog((met?"🚪 ":p[0]+" ")+(locationText?locationText.home:t)+"｜"+dualTip());
 if(effM()<45&&!met)hearts(4);
 var trTxt=traces.join("\n\n");
 S.pendingObs={trTxt:trTxt,met:met,motif:motif?{id:motif.id,mode:motif.mode}:null};
@@ -6598,9 +6699,16 @@ if(canOfferFinalEnding()){var hasPrep=false;for(var _ei=0;_ei<mq.length;_ei++){i
 var nightTxt=(dissonanceOn()||(motif&&motif.mode==="clash"))?pick(FLAT_NIGHT):pick(NIGHT[Math.min(st,NIGHT.length-1)]);
 if(st>=2&&!dissonanceOn()&&!(motif&&motif.th))nightTxt+="\n\n你沒睡好。懷疑比她的呼吸聲更響。";
 var freshHomeArc=(S.uncleStep|0)>returnStepBefore&&(S.uncleStep|0)<=11?uncleArcByStep(S.uncleStep|0):null;
-if(S.pendingObs){S.pendingObs.nightTxt=freshHomeArc?freshHomeArc.home:nightTxt;if(freshHomeArc)S.pendingObs.homeStep=freshHomeArc.step;}
+if(freshHomeArc)locationText=null;
+if(S.pendingObs){
+  S.pendingObs.nightTxt=freshHomeArc?freshHomeArc.home:locationText?locationText.home:nightTxt;
+  if(freshHomeArc)S.pendingObs.homeStep=freshHomeArc.step;
+  if(locationText)S.pendingObs.trTxt=locationText.trace;
+}
 registerNstoryReturn(freshHomeArc);
-S.dEv.push({night:makeNightFragment(trip),id:pid,tripId:trip.uid||("day-"+(S.day|0)+"-outing"),auto:!!trip.auto,pt:part(),met:met,fr:met?"（尚未起疑）":("她去了"+p[1]+"，"+ev+"，"+pick(SOFT))});
+S.dEv.push({night:makeNightFragment(trip,locationText),id:pid,tripId:trip.uid||("day-"+(S.day|0)+"-outing"),
+  outingText:trip.outingText,auto:!!trip.auto,pt:part(),met:met,
+  fr:met?"（尚未起疑）":locationText?locationText.home:("她去了"+p[1]+"，"+ev+"，"+pick(SOFT))});
 queueCohabUnlock();
 afterAffTier(b);/* no rank popup */
 

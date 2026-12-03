@@ -6,6 +6,7 @@ assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buff
 for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','HOME_ACTS']){
  const literal=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
  const previousData=literal(previous);
+ if(name==='PLACES')previousData[4][3]=70;
  if(name==='CHAT_THREADS'){
   previousData[0].publishDay=1;
   previousData[0].posts[0].meta='第1天・發佈';
@@ -19,7 +20,8 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{if(!localStorage.getItem('sakura_presentation_v1'))localStorage.setItem('sakura_presentation_v1',JSON.stringify({textSpeed:15,music:0,sfx:0,ambient:0}));});
- await page.clock.install();await page.goto('http://127.0.0.1:'+server.address().port);await page.clock.runFor(700);
+ await page.clock.install();await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));
+ await page.goto('http://127.0.0.1:'+server.address().port);await page.clock.runFor(700);
  const phase=()=>page.evaluate(()=>S.opening?S.opening.phase:null);
  async function fresh(){await page.evaluate(()=>{localStorage.removeItem('sakura_v1');localStorage.removeItem('ntr_opening_seen_v1')});await page.reload();await page.clock.runFor(700);}
  async function blocked(){const before=await page.evaluate(()=>[S.day,S.aff,S.m,S.trip,S.homeActToday,S.outToday]);await page.evaluate(()=>{homeAct(0);sleepDay();go(0)});assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.m,S.trip,S.homeActToday,S.outToday]),before);}
