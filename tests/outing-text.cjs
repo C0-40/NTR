@@ -22,6 +22,12 @@ for(const [sectionIndex,section] of sections.entries()){
   expected[id][period]=[0,1].map(index=>Object.fromEntries(fields.map((field,column)=>[field,columns[column][index]])));
 }
 
+for(const [id,period] of [[0,"early"],[3,"middle"],[4,"late"]]){
+  const line=expected[id][period][1];
+  assert(line.departure.includes("發訊息"));
+  line.departure=line.departure.replace("發訊息","打電話");
+}
+
 const server=http.createServer((request,response)=>{
   try{
     const name=decodeURIComponent(new URL(request.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';
@@ -39,7 +45,7 @@ const server=http.createServer((request,response)=>{
     await page.goto('http://127.0.0.1:'+server.address().port);
     assert.deepEqual(await page.evaluate(()=>OUTING_LOCATION_TEXT),expected);
     assert.deepEqual(await page.evaluate(()=>ACTIVE_OUTING_PLACES),placeIds);
-    assert.equal(await page.evaluate(()=>PLACES[4][3]),70);
+    assert.deepEqual(await page.evaluate(()=>ACTIVE_OUTING_PLACES.map(id=>PLACES[id][3])),[0,0,0,0]);
 
     async function fixture({day=8,aff=100,step=0,m=0,cycles=null,notes=null}={}){
       await page.evaluate(o=>{
@@ -59,11 +65,15 @@ const server=http.createServer((request,response)=>{
       await fixture({step});
       assert.deepEqual(await page.evaluate(()=>{const trip={id:0};assignOutingText(trip);return trip.outingText}),{period,index:0});
     }
-    await fixture({aff:69,notes:{day:8,slots:[0,2],chosen:null,lastChosenSlot:1}});
-    assert.deepEqual(await page.evaluate(()=>todaysOutingNotes().slots),[0,1]);
-    assert.equal(await page.evaluate(()=>S.outingNotes.lastChosenSlot),null);
-    await fixture({aff:70,notes:{day:7,slots:[0,3],chosen:0,lastChosenSlot:null}});
+    await fixture({aff:0,notes:{day:8,slots:[0,2],chosen:null,lastChosenSlot:1}});
     assert.deepEqual(await page.evaluate(()=>todaysOutingNotes().slots),[0,4]);
+    assert.equal(await page.evaluate(()=>S.outingNotes.lastChosenSlot),null);
+    await fixture({aff:0,notes:{day:7,slots:[0,3],chosen:0,lastChosenSlot:null}});
+    assert.deepEqual(await page.evaluate(()=>todaysOutingNotes().slots),[0,4]);
+
+    await page.evaluate(()=>setTab("go"));
+    await page.getByRole("button",{name:/^海邊/}).click();
+    assert.equal(await page.evaluate(()=>S.trip.id),4);
 
     // Confirm matching passages through the visible departure, return, observation, and recap screens.
     let cycles=null;
@@ -122,6 +132,6 @@ const server=http.createServer((request,response)=>{
     await page.clock.runFor(3100);
     assert(await page.evaluate(()=>returnWindowOpen()&&S.dEv[0].id===2&&!S.dEv[0].outingText));
     assert.deepEqual(errors,[]);
-    console.log('PASS 96 exact lines, period boundaries, sea unlock, 1→2→1 through UI, reload and legacy cafe');
+    console.log('PASS 96 expected passages, period boundaries, zero-affinity sea outing, 1→2→1 through UI, reload and legacy cafe');
   }finally{await browser.close();server.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

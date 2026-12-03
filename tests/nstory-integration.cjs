@@ -50,7 +50,7 @@ for(const name of ['CHAT_THREADS','STORY','MEMORIES','NEAR_SAY','NT','SOFT','HOM
   }
   if(name==='PLACES'){
     for(const place of expectedData)place[2]=120;
-    expectedData[4][3]=70;
+    for(const id of [3,4])expectedData[id][3]=0;
   }
   assert.deepEqual(arrayData(source,name),expectedData,'Unrelated data changed: '+name);
 }

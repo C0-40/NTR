@@ -6,7 +6,7 @@ assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buff
 for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','HOME_ACTS','PLACE_TH','FLAT_NIGHT','NIGHT']){
  const data=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
  const previousData=data(prior);
- if(name==='PLACES')previousData[4][3]=70;
+ if(name==='PLACES')for(const id of [3,4])previousData[id][3]=0;
  if(name==='CHAT_THREADS'){
   previousData[0].publishDay=1;
   previousData[0].posts[0].meta='第1天・發佈';
@@ -43,10 +43,30 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  console.log('PASS first phone waits 1.5s, repeated press cannot reroll/restart, fixed-height text result, cached reread has no wait or gains');
  await fixture(60);await page.locator('#roomContact').click();const cached=await page.evaluate(()=>({...S.trip.pendingCall}));await page.clock.runFor(500);await page.reload();assert.equal(await page.locator('#roomActionText').textContent(),'撥號中…');assert.deepEqual(await page.evaluate(()=>({...S.trip.pendingCall})),cached);await page.clock.runFor(1050);assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),cached.text);assert.equal(await page.evaluate(()=>S.trip.acts.filter(id=>id==='call').length),1);await page.reload();assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);await page.locator('#roomContact').click();assert.equal(await page.evaluate(()=>scenePresentation.phase),'');
  console.log('PASS pending call resumes remaining wait/result after reload, completed result remains cached once');
- await fixture(49);await page.evaluate(()=>blankActNow('call'));assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);await page.locator('#roomContact').click();assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);assert.equal(await page.evaluate(()=>scenePresentation.phase),'');assert(await page.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-message')));
+ await fixture(24);
+ assert(await page.locator('#roomContact').isDisabled());
+ assert.match(await page.locator('#roomContact').innerText(),/打電話\s*親密度 25 解鎖/);
+ await page.evaluate(()=>blankActNow('call'));
+ assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);
+
+ await fixture(25);
+ await page.evaluate(()=>{
+  S.trip.blankOnce={msg:'舊訊息'};
+  S.trip.acts=['msg'];
+  save();
+ });
+ await page.reload();
+ await page.evaluate(()=>blankActNow('msg'));
+ assert(!await page.locator('#roomActionDialogue').isVisible());
+ assert.equal(await page.locator('#roomContact').innerText(),'打電話');
+ await page.locator('#roomContact').click();
+ assert.equal(await page.evaluate(()=>scenePresentation.phase),'phone-wait');
+ await page.clock.runFor(1550);
+ assert(await page.evaluate(()=>S.trip.blankOnce.call&&S.trip.blankOnce.call!==S.trip.blankOnce.msg));
+ assert(await page.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-phone-call')));
  await fixture(100,{endingFlow:{version:1,route:'confess',stage:'days',dayIndex:1}});await page.locator('#roomContact').click();await page.clock.runFor(1550);assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),await page.evaluate(()=>ENDING_SCRIPT.confessCall));assert.equal(await page.evaluate(()=>S.endingFlow.route),'confess');
  await fixture(100,{day:16,m:90,uncleStep:4,uncleStarted:true});await page.evaluate(()=>{S.trip.metUncle=true;S.trip.end=Date.now()+500;save()});await page.locator('#roomContact').click();await page.clock.runFor(700);assert.equal(await page.evaluate(()=>S.trips),0);await page.clock.runFor(900);await page.evaluate(()=>closeRoomActionDialogue());await page.clock.runFor(1400);assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>S.uncleStep),5);
- console.log('PASS message unaffected, original confession phone body retained, expiring outing still advances uncle story once after feedback');
+ console.log('PASS phone opens at affinity 25, old message saves can call, original confession phone body retained, expiring outing still advances uncle story once after feedback');
  await page.emulateMedia({reducedMotion:'reduce'});await fixture(60);await page.locator('#roomContact').click();await page.clock.runFor(1000);assert.equal(await page.locator('#roomActionText').textContent(),'撥號中…');await page.clock.runFor(550);assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);
  for(const [width,h] of [[320,568],[390,844]]){await page.setViewportSize({width,height:h});await fixture(60);await page.locator('#roomContact').click();assert(await page.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('.dock').getBoundingClientRect().top));await page.clock.runFor(1550);assert.equal(await page.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().height),128);}
  assert.deepEqual(errors,[]);console.log('PASS reduced motion, fixed phone layout on mobile, matching HTML, approved prose and no browser errors');

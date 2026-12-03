@@ -11,7 +11,7 @@ function arrayData(text,name){
 const previous=cp.execFileSync('git',['show','f14e2b4:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
 for(const name of ['STORY','NSTORY','MEMORIES','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','NT','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA','HOME_ACTS']){
  const expected=arrayData(previous,name);
- if(name==='PLACES')expected[4][3]=70;
+ if(name==='PLACES')for(const id of [3,4])expected[id][3]=0;
  assert.deepEqual(arrayData(source,name),expected,'Unrelated data '+name);
 }
 const oldThreads=arrayData(previous,'CHAT_THREADS'),threads=arrayData(source,'CHAT_THREADS');

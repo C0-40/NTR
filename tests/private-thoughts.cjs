@@ -69,13 +69,15 @@ const server=http.createServer((req,res)=>{
       assert(!await page.locator('#nightWindow').isVisible());
       if(enter)await page.locator('#nightEnter').click();
     }
-    for(const aff of [24,25,49,50,54,55,100]){
+    for(const aff of [24,25,49,50,54,55,100,0]){
       await openNight(aff);
-      assert.equal(await page.locator('#nightPortrait').evaluate(el=>el.classList.contains('fog')),aff<25);
-      assert.equal(await page.locator('#nightLine').isVisible(),aff>=50);
-      assert.equal(await page.locator('[data-thought-topic="alu"]').isEnabled(),aff>=55);
+      assert.equal(await page.locator('#nightPortrait').evaluate(el=>getComputedStyle(el).filter),'none');
+      assert(await page.locator('#nightLine').isVisible());
+      const topics=await page.locator("[data-thought-topic]").all();
+      assert.equal(topics.length,3);
+      for(const topic of topics)assert(await topic.isEnabled());
       assert(!await page.locator('#nightOther').isVisible());
-      if(aff>=50)assert(await page.evaluate(()=>PLACE_TH[0][0].includes($('nightLine').textContent)));
+      assert(await page.evaluate(()=>PLACE_TH[0][0].includes($('nightLine').textContent)));
     }
     await page.locator('[data-thought-topic="alu"]').click();
     const before=await page.evaluate(()=>[S.day,S.aff,S.m,S.trips,S.uncleStep,$('nightLine').textContent]);
@@ -136,6 +138,6 @@ const server=http.createServer((req,res)=>{
     assert(await page.evaluate(()=>nightReading()&&S.trips===1));
     assert.equal(await page.locator('#nightLine').innerText(),legacyLine);
     assert.deepEqual(errors,[]);
-    console.log('PASS nightly gates, same-day silhouette, fixed fragment, direct heart text, independent topics, reload and mobile layouts');
+    console.log('PASS nightly access without affinity gates, same-day silhouette, fixed fragment, direct heart text, independent topics, reload and mobile layouts');
   } finally {await browser.close();server.close();}
 })().catch(error=>{console.error(error);process.exit(1)});

@@ -23,16 +23,16 @@ S.seen=STORY.map(x=>x[0]).concat(NSTORY.map(x=>'n'+x[0]));S.memSeen=MEMORIES.map
 Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDailyBase();render();
 },aff)}
 
-for(const affinity of [30,60]){
+for(const affinity of [25,60]){
   await fixture(affinity);
   await p.evaluate(()=>{
     S.trip={id:0,place:'超市',showDetails:false,end:Date.now()+60000,acts:[],metUncle:false};
     S.outToday=true;S.optSeen.blank.jack='old';render();
   });
-  await p.locator('#roomContact').click();await p.clock.runFor(affinity>=50?1800:300);
+  await p.locator('#roomContact').click();await p.clock.runFor(1800);
   assert(await p.locator('#roomActionDialogue').isVisible());
   assert.equal(await p.evaluate(()=>isTyping($('roomActionText'))),false);
-  assert.equal(await p.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-message')),affinity===30);
+  assert(await p.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-phone-call')));
   assert.equal(await p.locator('.dock').evaluate(e=>e.inert),false);
   assert(!(await p.locator('#roomActionDialogue').innerText()).includes('輕觸繼續'));
   const text=await p.locator('#roomActionText').innerText();
