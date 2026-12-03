@@ -67,7 +67,10 @@ const server=http.createServer((req,res)=>{
       assert(!await page.locator('#daySummary').isVisible());
       assert(await page.getByRole('button',{name:'進入下一天',exact:true}).isVisible());
       assert(!await page.locator('#nightWindow').isVisible());
-      if(enter)await page.locator('#nightEnter').click();
+      if(enter){
+        await page.locator('#nightEnter').click();
+        if(await page.locator('#nightLoading').isVisible())await page.clock.runFor(1900);
+      }
     }
     for(const aff of [24,25,49,50,54,55,100,0]){
       await openNight(aff);
@@ -114,11 +117,21 @@ const server=http.createServer((req,res)=>{
     await openNight(60,false,0,false);
     assert(await page.evaluate(()=>{
       $('nightEnter').click();
-      return $('nightDetails').inert&&$('nightDetails').hidden&&$('nightPeek').classList.contains('opening-note');
+      const loading=$('nightLoading');
+      const box=loading.getBoundingClientRect();
+      return $('nightSheet').inert&&$('nightDetails').hidden&&document.activeElement===loading&&
+        box.width===innerWidth&&box.height===innerHeight&&!nightReading();
     }));
-    await page.clock.runFor(800);
+    await page.clock.runFor(850);
+    assert(await page.getByRole('status').filter({hasText:'正在讀取外出片段'}).isVisible());
+    assert(!await page.locator('#nightContinue').isVisible());
+    await page.keyboard.press('Escape');
+    await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click()});
+    assert(await page.evaluate(()=>S.day===4&&S.pendingDayEnd.phase==='night-peek'&&!$('nightLoading').hidden));
+    await page.clock.runFor(1150);
+    assert(!await page.locator('#nightLoading').isVisible());
     assert(await page.locator('#nightWindow').isVisible());
-    assert(!await page.locator('#nightDetails').evaluate(el=>el.inert));
+    assert(await page.evaluate(()=>!$('nightSheet').inert&&document.activeElement===$('nightTitle')));
     assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).filter),'none');
     assert.equal(await page.locator('#nightWindow').evaluate(el=>getComputedStyle(el,'::after').content),'none');
     assert(await page.locator('#nightWindow').evaluate(el=>el.getBoundingClientRect().height>=innerHeight*.3));
@@ -130,8 +143,15 @@ const server=http.createServer((req,res)=>{
     await page.reload();
     assert.equal(await page.locator('#nightPlace').innerText(),'原定地點・海邊');
     assert.equal(await page.locator('#nightPeek').locator('.nightMoon,.nightShutters,#focusPad').count(),0);
+
     await openNight(60,false,0,false);
-    await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click()});
+    await page.locator('#nightEnter').click();
+    assert(await page.locator('#nightLoading').isVisible());
+    await page.reload();
+    assert(await page.evaluate(()=>S.day===4&&nightReading()&&$('nightLoading').hidden&&S.trips===1));
+
+    await openNight(60,false,0,false);
+    await page.locator('#nightContinue').click();
     await page.clock.runFor(850);
     assert(!await page.locator('#nightPeek').isVisible());
     assert(await page.evaluate(()=>S.day===5&&!daySummaryOpen()&&S.trips===1));
@@ -139,6 +159,7 @@ const server=http.createServer((req,res)=>{
     // A previous-version save taken while reading shows the summary before restoring the fragment.
     await page.emulateMedia({reducedMotion:'reduce'});
     await openNight(60);
+    assert(await page.evaluate(()=>nightReading()&&$('nightLoading').hidden&&!nightLoadingTimer));
     const legacyLine=await page.locator('#nightLine').innerText();
     await page.evaluate(()=>{S.pendingDayEnd=null;S.sleepRun.phase='night-peek';save()});
     await page.reload();
@@ -147,6 +168,6 @@ const server=http.createServer((req,res)=>{
     assert(await page.evaluate(()=>nightReading()&&S.trips===1));
     assert.equal(await page.locator('#nightLine').innerText(),legacyLine);
     assert.deepEqual(errors,[]);
-    console.log('PASS nightly access without affinity gates, same-day silhouette, fixed fragment, direct heart text, independent topics, reload and mobile layouts');
+    console.log('PASS full-screen loading, locked advance, reload and reduced motion, same-day silhouette, thoughts, and mobile layouts');
   } finally {await browser.close();server.close();}
 })().catch(error=>{console.error(error);process.exit(1)});

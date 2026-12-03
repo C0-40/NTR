@@ -4009,6 +4009,41 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightPeek::backdrop{background:#2a211e}
 #nightPeek [hidden]{display:none!important}
 .nightSheet{box-sizing:border-box;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;text-align:center}
+.nightSheet[inert]{visibility:hidden}
+#nightLoading{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:14px;
+  padding:20px;
+  background:radial-gradient(ellipse at 50% 44%,#513438,#322325 38%,#1d1519 76%);
+  color:#f0d6c8;
+  text-align:center;
+}
+#nightPeek #nightLoading:focus{outline:none}
+#nightLoading p{margin:0;font-size:15px;letter-spacing:.08em;line-height:1.6}
+#nightLoadingDaisy{
+  display:grid;
+  place-items:center;
+  width:54px;
+  height:54px;
+  border:1px solid #bc879162;
+  border-radius:50%;
+  background:#6b404545;
+  color:#deb3a9;
+  box-shadow:0 0 24px #b4748645;
+}
+#nightLoadingDaisy svg{width:30px;height:30px}
+.nightLoadingLine{width:104px;height:2px;overflow:hidden;border-radius:2px;background:#b7818a40}
+.nightLoadingLine::before{
+  content:"";
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,#a4777b,#eed0bd);
+  transform-origin:left;
+}
 .outingSceneBody{overflow:auto;overscroll-behavior:contain;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left))}
 .nightLead,#nightDetails{width:min(100%,600px);margin-inline:auto}
 .nightLead{
@@ -4209,13 +4244,13 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightPeek .privateThoughtChoices button:disabled{opacity:.65}
 @media(prefers-reduced-motion:no-preference){
   #nightPeek[open],#nightPeek[open]::backdrop{animation:nightSettle .48s ease-out both}
+  #nightLoading,#nightPeek.viewing-fragment .nightSheet{animation:nightSettle .28s ease-out both}
+  #nightLoadingDaisy{animation:nightLoadingGlow 1.4s ease-in-out infinite alternate}
+  .nightLoadingLine::before{animation:nightLoadingLine var(--night-load-duration) linear both}
   #nightDetails:not([hidden]) .nightHeart{animation:nightSettle .4s ease-out both}
   #nightWindow{animation:nightGlass .6s ease-out both}
-  #nightPeek.opening-note .nightLead::after{animation:unfoldOutingNote .18s ease-out both}
-  @keyframes unfoldOutingNote{
-    from{transform:none}
-    to{transform:perspective(120px) rotate3d(1,1,0,125deg);opacity:.3}
-  }
+  @keyframes nightLoadingGlow{from{opacity:.62}to{opacity:1}}
+  @keyframes nightLoadingLine{from{transform:scaleX(0)}35%{transform:scaleX(.57)}to{transform:scaleX(1)}}
   @keyframes nightSettle{from{opacity:0}to{opacity:1}}
   @keyframes nightGlass{0%,25%{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
 }
@@ -4369,7 +4404,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button type="button" class="automaticReviewContinue" id="automaticReviewContinue" aria-label="繼續日結"><span id="automaticReviewHint">輕觸繼續</span></button>
 </section>
 <dialog id="nightPeek" aria-labelledby="nightTitle">
-  <div class="nightSheet"><div class="outingSceneBody">
+  <div id="nightLoading" role="status" tabindex="-1" hidden>
+    <span id="nightLoadingDaisy" aria-hidden="true"></span>
+    <p>正在讀取外出片段…</p>
+    <span class="nightLoadingLine" aria-hidden="true"></span>
+  </div>
+  <div id="nightSheet" class="nightSheet"><div class="outingSceneBody">
     <div class="nightLead">
       <header class="nightHead">
         <small id="nightDate">第<strong id="nightDayNumber"></strong>天</small>
@@ -5815,6 +5855,7 @@ function nightReading(){
     S.sleepRun.nightReading&&$("nightPeek").open&&!$("nightDetails").hidden);
 }
 function showNightPeek(){
+  clearNightLoading();
   var fragment=nightFragment(),run=S.sleepRun,el=$("nightPeek");
   if(!fragment||!run)return;
   var reading=!!run.nightReading;
@@ -5835,32 +5876,32 @@ function showNightPeek(){
   paintThoughtTopics();
   (reading?$("nightTitle"):$("nightEnter")).focus({preventScroll:true});
 }
-var nightRevealTimer=0;
-function finishNightReveal(){
-  clearTimeout(nightRevealTimer);nightRevealTimer=0;
-  $("nightPeek").classList.remove("opening-note");
-  $("nightDetails").inert=false;
-  $("nightDetails").removeAttribute("aria-busy");
+var NIGHT_LOAD_MS=1900,nightLoadingTimer=0;
+function clearNightLoading(){
+  clearTimeout(nightLoadingTimer);
+  nightLoadingTimer=0;
+  $("nightLoading").hidden=true;
+  $("nightSheet").inert=false;
 }
 function enterNightPeek(){
-  var dialog=$("nightPeek");
-  if(!dialog.open||!S.sleepRun||S.sleepRun.nightReading)return;
-  S.sleepRun.nightReading=true;
+  var dialog=$("nightPeek"),run=S.sleepRun;
+  if(!dialog.open||!hasNightPeek()||run.nightReading)return;
+  run.nightReading=true;
   save();
   playUiSound("suspicion");
   if(prefersReducedMotion()){
     showNightPeek();
     return;
   }
-  $("nightDetails").inert=true;
-  $("nightDetails").setAttribute("aria-busy","true");
-  dialog.classList.add("opening-note");
-  nightRevealTimer=setTimeout(function(){
-    if(!dialog.open)return;
-    dialog.classList.remove("opening-note");
-    showNightPeek();
-    nightRevealTimer=setTimeout(finishNightReveal,600);
-  },180);
+  var loading=$("nightLoading");
+  loading.style.setProperty("--night-load-duration",NIGHT_LOAD_MS+"ms");
+  $("nightSheet").inert=true;
+  loading.hidden=false;
+  loading.focus({preventScroll:true});
+  nightLoadingTimer=setTimeout(function(){
+    if(dialog.open&&S.sleepRun===run)showNightPeek();
+    else clearNightLoading();
+  },NIGHT_LOAD_MS);
 }
 function paintNightLine(){
   var lines=nightFragment().lines,index=S.sleepRun.nightLine||0;
@@ -5875,12 +5916,12 @@ function nextNightLine(){
 }
 function finishNightPeek(){
   var run=S&&S.pendingDayEnd;
-  if(!run||run.phase!=="night-peek"||!$("nightPeek").open)return;
+  if(!run||run.phase!=="night-peek"||!$("nightPeek").open||!$("nightLoading").hidden)return;
   run.phase="advancing";
   $("nightPeek").close();
   advanceAfterSleep(run.force,true);
 }
-$("nightPeek").addEventListener("close",finishNightReveal);
+$("nightPeek").addEventListener("close",function(){if(!this.open)clearNightLoading()});
 $("nightPeek").addEventListener("cancel",function(event){event.preventDefault();finishNightPeek()});
 function finishSleepPreparation(){
   var run=S&&S.sleepRun;if(!run||S.endingDone||maskOpen()||presentationHeld()||mq.length)return;
@@ -8070,6 +8111,7 @@ function bindMomIntro(){
 }
 bindMomIntro();
 $("nightNoteDaisy").innerHTML=homeUiIcon("memory");
+$("nightLoadingDaisy").innerHTML=homeUiIcon("memory");
 $("openingFlower").innerHTML=homeUiIcon("memory");$("momNoticeIcon").innerHTML=homeUiIcon("msg");
 
 $("automaticReviewContinue").addEventListener("click",continueAutomaticReview);
