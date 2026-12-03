@@ -15,19 +15,79 @@ for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACE
 }
 assert.equal(source.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1],prior.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1]);
 const blankBlock=text=>{const start=text.indexOf('var BLANK_TXT=');assert(start>0);return text.slice(start,text.indexOf('\nfunction ',start));};assert.equal(blankBlock(source),blankBlock(prior),'Original phone/message/bathroom pools');
+const handoff=fs.readFileSync(path.join(root,'docs/phone-text-handoff-2026-12-03.md'),'utf8');
+function handoffLines(sectionNumber){
+ const section=handoff.split('\n## '+sectionNumber+'. ')[1].split('\n## ')[0];
+ return Object.fromEntries(section.split(/^### \d\.\d /m).slice(1).map(place=>{
+  const name=place.split('\n')[0];
+  const lines=Array.from(place.matchAll(/^【[^】]+】\n\n([^\n]+)/gm),match=>match[1]);
+  return [name,lines];
+ }));
+}
+const places=[[0,'超市'],[3,'公園'],[1,'商場'],[4,'海邊']];
+const callPeriods=[['early',3],['middle',4],['late',11]];
+const answered=handoffLines(3),missed=handoffLines(4);
+const expectedCalls=Object.fromEntries(places.map(([id,place])=>{
+ assert.equal(answered[place].length,3);
+ assert.equal(missed[place].length,2);
+ return [id,{answered:Object.fromEntries(callPeriods.map(([period],i)=>[period,answered[place][i]])),missed:missed[place]}];
+}));
 const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';res.setHeader('Content-Type',file.endsWith('.woff2')?'font/woff2':'text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,file)));}catch{res.writeHead(404);res.end();}});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('sakura_presentation_v1',JSON.stringify({textSpeed:15,music:0,sfx:0,ambient:0})));
  await page.clock.install();await page.goto('http://127.0.0.1:'+server.address().port);await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));
+ assert.deepEqual(await page.evaluate(()=>OUTING_CALL_TEXT),expectedCalls);
  async function fixture(aff=55,extra={}){await page.evaluate(({aff,extra})=>{
   cancelScenePresentation();resetMomReading();closePane();hideSqOpts();document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(e=>e.classList.remove('on'));$('gameUI').inert=false;
   S=def();Object.assign(S,{day:4,aff,momIntroSeen:true,heroIntroPending:false,cohabToday:true,...extra});S.seen=STORY.map(e=>e[0]);S.memSeen=MEMORIES.map(e=>e[0]);S.nstory.read=Object.fromEntries(NSTORY.map(e=>[e[0],true]));
   S.trip={uid:'test-trip',id:0,place:'超市',showDetails:false,departureRead:true,end:Date.now()+120000,acts:[],metUncle:false};S.outToday=true;mq=[];tab='';busy=backLock=mbLock=dayLock=0;ensureDailyBase();render(false);save();
  },{aff,extra});}
+ async function locationFixture(id,step,cycles){
+  await fixture(60,{uncleStep:step,missedCallCycles:cycles});
+  await page.evaluate(id=>{
+   Object.assign(S.trip,{id,place:PLACES[id][1]});
+   assignOutingText(S.trip);render(false);save();
+  },id);
+ }
+ for(const [id] of places){
+  for(const [period,step] of callPeriods){
+   await locationFixture(id,step,{[id]:1});
+   await page.locator('#roomContact').click();
+   await page.clock.runFor(1550);
+   const saved=await page.evaluate(()=>[S.trip.blankOnce.call,S.missedCallCycles]);
+   assert.deepEqual(saved,[expectedCalls[id].answered[period],{[id]:1}]);
+  }
+ }
+ console.log('PASS 20 exact approved texts, all 12 ordinary answered results, no advancement of missed counters');
+
+ // Supply a missed verdict only in the test. Live ordinary calls still connect.
+ let cycles;
+ for(const [id,step,index] of [[0,3,0],[4,4,0],[0,4,1],[0,11,0],[4,11,1],[3,3,0],[3,4,1],[1,4,0],[1,11,1]]){
+  await locationFixture(id,step,cycles);
+  await page.evaluate(()=>{
+   const original=pickCallText;
+   try{pickCallText=trip=>original(trip,false);$('roomContact').click();}
+   finally{pickCallText=original;}
+  });
+  const chosen=expectedCalls[id].missed[index];
+  cycles={...cycles,[id]:1-index};
+  const pending=await page.evaluate(()=>[S.trip.pendingCall.text,S.missedCallCycles]);
+  assert.deepEqual(pending,[chosen,cycles]);
+  await page.clock.runFor(500);
+  await page.reload();
+  assert.deepEqual(await page.evaluate(()=>[S.trip.pendingCall.text,S.missedCallCycles]),pending);
+  await page.clock.runFor(1050);
+  await page.locator('#roomContact').click();
+  assert.deepEqual(await page.evaluate(()=>[S.trip.blankOnce.call,S.missedCallCycles]),pending);
+ }
+ console.log('PASS simulated misses rotate independently 1→2→1 across periods, preserving pending and repeated results');
+
  await fixture();assert(await page.locator('#roomTripProgress').isVisible());
  assert.equal(await page.locator('#tripInspect').evaluate(el=>el.tagName),'DIV');
- await page.clock.runFor(15000);assert.equal(await page.locator('#roomTripProgress').evaluate(el=>el.value),105);
+ await page.clock.runFor(15000);
+ await page.evaluate(()=>paintRoomTrip());
+ assert.equal(await page.locator('#roomTripProgress').evaluate(el=>el.value),105);
  assert.equal(await page.locator('#roomTripProgress').evaluate(el=>el.getBoundingClientRect().height),12);
  await page.evaluate(()=>{S.trip.end=Date.now()+15000;paintRoomTrip()});
  assert(await page.locator('#tripInspect').evaluate(el=>el.classList.contains('return-soon')));
@@ -65,7 +125,9 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  assert(await page.evaluate(()=>S.trip.blankOnce.call&&S.trip.blankOnce.call!==S.trip.blankOnce.msg));
  assert(await page.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-phone-call')));
  await fixture(100,{endingFlow:{version:1,route:'confess',stage:'days',dayIndex:1}});await page.locator('#roomContact').click();await page.clock.runFor(1550);assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),await page.evaluate(()=>ENDING_SCRIPT.confessCall));assert.equal(await page.evaluate(()=>S.endingFlow.route),'confess');
- await fixture(100,{day:16,m:90,uncleStep:4,uncleStarted:true});await page.evaluate(()=>{S.trip.metUncle=true;S.trip.end=Date.now()+500;save()});await page.locator('#roomContact').click();await page.clock.runFor(700);assert.equal(await page.evaluate(()=>S.trips),0);await page.clock.runFor(900);await page.evaluate(()=>closeRoomActionDialogue());await page.clock.runFor(1400);assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>S.uncleStep),5);
+ await fixture(100,{day:16,m:90,uncleStep:4,uncleStarted:true});await page.evaluate(()=>{S.trip.metUncle=true;S.trip.end=Date.now()+500;save()});await page.locator('#roomContact').click();await page.clock.runFor(700);assert.equal(await page.evaluate(()=>S.trips),0);
+ assert.equal(await page.evaluate(()=>S.trip.pendingCall.text),await page.evaluate(()=>pickBlank('call')));
+ await page.clock.runFor(900);await page.evaluate(()=>closeRoomActionDialogue());await page.clock.runFor(1400);assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>S.uncleStep),5);
  console.log('PASS phone opens at affinity 25, old message saves can call, original confession phone body retained, expiring outing still advances uncle story once after feedback');
  await page.emulateMedia({reducedMotion:'reduce'});await fixture(60);await page.locator('#roomContact').click();await page.clock.runFor(1000);assert.equal(await page.locator('#roomActionText').textContent(),'撥號中…');await page.clock.runFor(550);assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);
  for(const [width,h] of [[320,568],[390,844]]){await page.setViewportSize({width,height:h});await fixture(60);await page.locator('#roomContact').click();assert(await page.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('.dock').getBoundingClientRect().top));await page.clock.runFor(1550);assert.equal(await page.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().height),128);}

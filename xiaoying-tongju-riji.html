@@ -4719,6 +4719,52 @@ var OUTING_LOCATION_TEXT={
     ],
   },
 };
+var OUTING_CALL_TEXT={
+  0: {
+    answered: {
+      early: "小紅：我還在排隊呢，怎麼啦？想起要買甚麼就現在說，我可不想再走一趟啊。",
+      middle: "小紅：又要買零食呀？哼，問你晚餐想吃甚麼，就只會說隨便。",
+      late: "小紅：還在超市呀，今天很多人排隊……我要到收銀處付款了，回來再說吧。",
+    },
+    missed: [
+      "電話響了好一會兒，仍然無人接聽。她大概在忙著挑東西，沒聽見吧……",
+      "電話響到自動掛斷。是不是買得兩手都是東西，不方便接……早知道就少叫她買一點。",
+    ],
+  },
+  3: {
+    answered: {
+      early: "小紅：我還在公園逛呀，先不跟你說了，再不趕快拍下，面前的鳥兒就飛走了！",
+      middle: "小紅：剛才在傳照片，接慢了啦……你也想看呀？好啊，等我回來再給你看。",
+      late: "小紅：我還在公園呀……沒甚麼，只是今天想再坐一會兒，你不用等我。",
+    },
+    missed: [
+      "電話無人接聽。大概又跑去玩鞦韆，沒留意電話吧……",
+      "電話響到自動掛斷。看鳥看得太入神了嗎……本來還想跟她聊兩句的。",
+    ],
+  },
+  1: {
+    answered: {
+      early: "小紅：我還在商場呀，還有好多店沒逛呢，哪有那麼快回來。",
+      middle: "小紅：現在做甚麼？沒什麼，只是到處逛逛而已呀。",
+      late: "小紅：我在看甚麼……笨蛋，女生買的東西，你就別問啦！",
+    },
+    missed: [
+      "電話響了很久，仍然沒人接。可能商場太吵，沒聽見吧……",
+      "電話無人接聽。可能正在試衣服，不方便拿手機……希望她這次能買到喜歡的衣服吧。",
+    ],
+  },
+  4: {
+    answered: {
+      early: "小紅：這裡的海風很舒服，真想你也坐在旁邊一起吹風（細聲）……沒什麼！",
+      middle: "小紅：沿著海邊走了一圈，熱死了，剛買了支凍飲。你也記得喝水啊！",
+      late: "小紅：我在聽海浪呀……沒甚麼，只是想靜一靜而已。",
+    },
+    missed: [
+      "電話一直沒人接。是不是坐在海邊，風聲太大沒聽見……",
+      "電話響到自動掛斷。大概下水游泳了，手機沒帶在身邊吧……不知道她穿泳衣會是甚麼樣子……",
+    ],
+  },
+};
 var PLACE_META=[
 {meet:.32,mMul:.55,tag:"補些日用品，帶點喜歡的小點心"},
 {meet:.75,mMul:.95,tag:"逛逛櫥窗，挑些日常小物"},
@@ -5628,11 +5674,17 @@ function todaysOutingNotes(){
   S.outingNotes={day:S.day,slots:slots,lastChosenSlot:lastChosenSlot,chosen:null};
   return S.outingNotes;
 }
-function assignOutingText(trip){
-  if(trip.outingText||!Object.hasOwn(OUTING_LOCATION_TEXT,trip.id)||endingMode()||
-    (trip.metUncle&&canAdvanceUncle()))return;
+function usesOrdinaryOutingText(trip){
+  return Object.hasOwn(OUTING_LOCATION_TEXT,trip.id)&&!endingMode()&&
+    !(trip.metUncle&&canAdvanceUncle());
+}
+function outingPeriod(){
   var step=S.uncleStep|0;
-  var period=step>=11?"late":step>=4?"middle":"early";
+  return step>=11?"late":step>=4?"middle":"early";
+}
+function assignOutingText(trip){
+  if(trip.outingText||!usesOrdinaryOutingText(trip))return;
+  var period=outingPeriod();
   if(!S.outingTextCycles)S.outingTextCycles={};
   var key=trip.id+":"+period;
   var index=S.outingTextCycles[key]===1?1:0;
@@ -6296,6 +6348,19 @@ function showOutingActLine(title,msg){
   roomActionReading.remaining=Math.max(3000,Math.min(7000,2200+Array.from(msg).length*70));
   updatePresentationState();typeDialogue($("roomActionText"),msg,scheduleRoomActionClose);
 }
+function pickCallText(trip,answered){
+  if(endingDays("confess"))return ENDING_SCRIPT.confessCall;
+  if(!usesOrdinaryOutingText(trip))return pickBlank("call");
+  var text=OUTING_CALL_TEXT[trip.id];
+  if(answered){
+    var period=trip.outingText&&trip.outingText.period;
+    return text.answered[Object.hasOwn(text.answered,period)?period:outingPeriod()];
+  }
+  if(!saveRecordObject(S.missedCallCycles))S.missedCallCycles={};
+  var index=S.missedCallCycles[trip.id]===1?1:0;
+  S.missedCallCycles[trip.id]=1-index;
+  return text.missed[index];
+}
 function blankActNow(id){
   if(!S.trip||S.taken||!blankActUnlocked(id))return;
   if(id==="nap"){skipTrip();return;}if(!BLANK_TXT[id])return;
@@ -6304,7 +6369,13 @@ function blankActNow(id){
   if(S.trip.blankOnce[id]){showOutingActLine(title,S.trip.blankOnce[id]);if(tab==="go")closePane();render(false);return;}
   var msg;
   if(id==="call"){
-    if(!S.trip.pendingCall){msg=endingDays("confess")?ENDING_SCRIPT.confessCall:pickBlank(id);if(!msg)return;S.trip.pendingCall={text:msg,until:Date.now()+1500};save();resumeCallWait();return;}
+    if(!S.trip.pendingCall){
+      // A normal outing call currently always connects. Only special scenes have a missed result.
+      msg=pickCallText(S.trip,true);
+      if(!msg)return;
+      S.trip.pendingCall={text:msg,until:Date.now()+1500};
+      save();resumeCallWait();return;
+    }
     if(Date.now()<S.trip.pendingCall.until){resumeCallWait();return;}
     msg=S.trip.pendingCall.text;delete S.trip.pendingCall;
   }else msg=endingDays("confess")&&id==="jack"?ENDING_SCRIPT.confessBathroom:pickBlank(id);
