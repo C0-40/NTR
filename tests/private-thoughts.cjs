@@ -3,6 +3,17 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const http=require('node:http');
 const root=require('node:path').resolve(__dirname,'..');
+const handoff=fs.readFileSync(root+'/docs/status-thoughts-handoff-2026-12-03.md','utf8');
+const topics=['alu','uncle','intimacy'];
+const approved=Object.fromEntries(topics.map((topic,index)=>{
+  const section=handoff.split('\n## '+(index+3)+'. ')[1].split('\n## ')[0];
+  const entries={};
+  for(const [,first,last,text] of section.matchAll(/^【第(\d+)(?:至(\d+))?階段[^】]*】\n\n([^\n]+)/gm)){
+    for(let step=Number(first);step<=Number(last||first);step++)entries[step]=text;
+  }
+  assert.equal(Object.keys(entries).length,topic==='alu'?11:12);
+  return [topic,entries];
+}));
 const server=http.createServer((req,res)=>{
   const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';
   try {res.end(fs.readFileSync(root+'/'+name));} catch {res.writeHead(404);res.end();}
@@ -14,6 +25,7 @@ const server=http.createServer((req,res)=>{
     const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.clock.install();await page.goto('http://127.0.0.1:'+server.address().port);
+    assert.deepEqual(await page.evaluate(()=>Object.fromEntries(PRIVATE_THOUGHTS.map(topic=>[topic.id,topic.entries]))),approved);
     async function fixture(aff=55){
       await page.evaluate(aff=>{
         cancelScenePresentation();resetMomReading();closePane();hideSqOpts();
@@ -45,12 +57,14 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('#mnum').innerText(),'不明');
     console.log('PASS approved warm descriptions, hidden relationship label and unchanged outing probabilities');
 
-    async function openNight(aff,met=false,place=0,enter=true){
+    async function openNight(aff,met=false,place=0,enter=true,{step=0,unread=[]}={}){
       await fixture(aff);
-      await page.evaluate(({met,place})=>{
+      await page.evaluate(({met,place,step,unread})=>{
+        S.uncleStep=step;
+        unread.forEach(id=>delete S.nstory.read[id]);
         S.outToday=true;S.trip={id:place,place:PLACES[place][1],end:Date.now(),acts:[],metUncle:met};
         back();render();
-      },{met,place});
+      },{met,place,step,unread});
       await page.clock.runFor(1100);
       assert(await page.evaluate(()=>returnWindowOpen()));
       assert(!await page.locator('#nightPeek').isVisible());
@@ -161,13 +175,29 @@ const server=http.createServer((req,res)=>{
     await openNight(60);
     assert(await page.evaluate(()=>nightReading()&&$('nightLoading').hidden&&!nightLoadingTimer));
     const legacyLine=await page.locator('#nightLine').innerText();
-    await page.evaluate(()=>{S.pendingDayEnd=null;S.sleepRun.phase='night-peek';save()});
+    await page.evaluate(()=>{nightFragment().beliefs={};S.pendingDayEnd=null;S.sleepRun.phase='night-peek';save()});
     await page.reload();
     assert(await page.evaluate(()=>daySummaryOpen()&&!document.getElementById('nightPeek').open&&S.trips===1));
     await page.locator('#daySummaryContinue').click();
     assert(await page.evaluate(()=>nightReading()&&S.trips===1));
     assert.equal(await page.locator('#nightLine').innerText(),legacyLine);
+    await page.locator('[data-thought-topic="uncle"]').click();
+    assert.equal(await page.locator('#privateThoughtView').innerText(),approved.uncle[0]);
+    await page.locator('#privateThoughtBack').click();
+    await page.locator('[data-thought-topic="intimacy"]').click();
+    assert.equal(await page.locator('#privateThoughtView').innerText(),approved.intimacy[0]);
+
+    for(const [step,unread,expected] of [[5,[45],4],[6,[45],4],[6,[],6],[10,[100],9],[11,[],11]]){
+      await openNight(60,false,0,true,{step,unread});
+      for(const topic of topics){
+        await page.locator('[data-thought-topic="'+topic+'"]').click();
+        assert.equal(await page.locator('#privateThoughtView').innerText(),approved[topic][expected]);
+        await page.locator('#privateThoughtBack').click();
+      }
+      assert.equal(await page.evaluate(()=>S.uncleStep),step);
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS full-screen loading, locked advance, reload and reduced motion, same-day silhouette, thoughts, and mobile layouts');
+    console.log('PASS quoted thoughts at all mapped stages, old-fragment hydration, pending identity/promise/rain safeguards, and stage11');
   } finally {await browser.close();server.close();}
 })().catch(error=>{console.error(error);process.exit(1)});

@@ -5836,12 +5836,10 @@ function grantDailyAffinity(){
   if(!maskOpen()&&!presentationHeld()&&!mq.length)finishSleepPreparation();else nextPop();
 }
 function makeNightFragment(trip,locationText){
-  var confession=endingDays("confess"),beliefs={};
-  PRIVATE_THOUGHTS.forEach(function(topic){
-    var entry=privateThoughtEntry(topic);if(entry)beliefs[topic.id]=entry.text;
-  });
+  var confession=endingDays("confess");
   return {day:S.day|0,aff:S.aff,approach:trip.metUncle?Math.max(0,silApproach()):-1,
-    lines:confession?ENDING_SCRIPT.confessThoughts.slice():[locationText?locationText.thought:pick(outingThoughtPool(trip))],beliefs:beliefs};
+    lines:confession?ENDING_SCRIPT.confessThoughts.slice():[locationText?locationText.thought:pick(outingThoughtPool(trip))],
+    beliefs:confession?Object.assign({},ENDING_SCRIPT.confessBeliefs):{}};
 }
 function nightFragment(){
   var event=S&&S.dEv&&S.dEv.find(function(item){return item.night&&item.night.day===(S.day|0)});
@@ -5869,6 +5867,7 @@ function showNightPeek(){
   $("nightOther").hidden=fragment.approach<0;
   if(!el.open)el.showModal();
   if(reading){
+    resolveNightBeliefs(fragment);
     el.querySelector(".outingSceneBody").scrollTop=0;
     thT=Date.now();
     paintNightLine();
@@ -6483,19 +6482,62 @@ else if(trip&&PLACE_TH[trip.id]){var rows=PLACE_TH[trip.id],row=(!met?rows[0]:(r
 return pool.length?pool:["……"]}
 /* Add only user-approved entries, ordered by completed main-story step. */
 var PRIVATE_THOUGHTS=[
-  {id:"alu",title:"關於阿祿",entries:[]},
-  {id:"uncle",title:"關於強叔",entries:[]},
-  {id:"intimacy",title:"性與親密",entries:[]}
+  {id:"alu",title:"關於阿祿",entries:{
+    1:"阿祿一直都是我最憧憬的人……也是最喜歡的人。",
+    2:"他以前明明那麼有精神，現在卻總是提不起勁……我想幫他重新振作起來。",
+    3:"他以前明明那麼有精神，現在卻總是提不起勁……我想幫他重新振作起來。",
+    4:"愈跟他相處，就愈想一直這樣下去……",
+    5:"沒想到會間接傷害到阿祿……我真是笨蛋……",
+    6:"沒能遵守對他的承諾，心裡總有種罪惡感……",
+    7:"沒能遵守對他的承諾，心裡總有種罪惡感……",
+    8:"好想把事情通通告訴他……可是更害怕再次傷害到他……",
+    9:"好想把事情通通告訴他……可是，他知道以後，還會願意讓我留在身邊嗎……",
+    10:"明明第一次是想……阿祿……對不起……",
+    11:"阿祿……明明是我最喜歡的人……對不起……",
+  }},
+  {id:"uncle",title:"關於強叔",entries:{
+    0:"不認識。",
+    1:"長得不太討喜的中年大叔，是我在街角出手幫過的陌生人。",
+    2:"原來他過得這麼可憐……感覺不能就這樣放著不管。",
+    3:"其實人還挺親切的，不知不覺就跟他說了很多自己的事……",
+    4:"感覺像多了一個爸爸，會關心我、照顧我……好安心。",
+    5:"原來他曾經傷害過阿祿……最討厭了……",
+    6:"一見到強叔，心又軟了……我真的可以再相信他嗎……",
+    7:"果然強叔也是個男人呀，喜歡那些色色的事……",
+    8:"果然強叔也是個男人呀，喜歡那些色色的事……",
+    9:"跟那個債主相比，強叔對我已經溫柔很多了……",
+    10:"跟強叔做的時候……太舒服了……",
+    11:"強叔總愛欺負我……討厭……",
+  }},
+  {id:"intimacy",title:"性與親密",entries:{
+    0:"這種事離我很遙遠……反正我這副身體沒甚麼吸引人的地方。",
+    1:"這種事離我很遙遠……反正我這副身體沒甚麼吸引人的地方。",
+    2:"這種事離我很遙遠……反正我這副身體沒甚麼吸引人的地方。",
+    3:"被他觸碰時會覺得害羞，卻不討厭……原來親近一個人，也會有這種感覺。",
+    4:"每次按摩完下面總是一片濕透……很羞恥……",
+    5:"每次按摩完下面總是一片濕透……很羞恥……",
+    6:"明明還有點害怕，卻又不知道該怎樣跟他保持距離……是不是我說得不夠清楚……",
+    7:"只是被玩弄胸部就去了，原來自己這麼敏感嗎？",
+    8:"要主動用胸部來那個……實在太羞恥了……",
+    9:"自己竟然會發出那種聲音，感覺不像自己……",
+    10:"很羞恥……有點羞愧，但同時很舒服……",
+    11:"明明是想讓對方滿足，每次卻都是自己先舒服到失神，腦袋一片空白……",
+  }},
 ];
 function selectedThoughtTopic(){
   if(!nightReading())return null;
   return PRIVATE_THOUGHTS.find(function(topic){return topic.id===S.sleepRun.nightTopic})||null;
 }
-function privateThoughtEntry(topic){
-  if(!topic)return null;
-  if(endingDays("confess"))return {step:0,text:ENDING_SCRIPT.confessBeliefs[topic.id]};
-  var available=topic.entries.filter(function(entry){return entry.step<=(S.uncleStep|0)});
-  return available.length?available[available.length-1]:null;
+function resolveNightBeliefs(fragment){
+  if(endingMode())return;
+  var missing=PRIVATE_THOUGHTS.filter(function(topic){return !Object.hasOwn(fragment.beliefs,topic.id)});
+  if(!missing.length)return;
+  // The outing settles before the return or overnight scene has been read.
+  var step=S.uncleStep|0;
+  if(step>=5&&!nstorySatisfied(45))step=4;
+  if(step>=10&&!nstorySatisfied(100))step=9;
+  missing.forEach(function(topic){fragment.beliefs[topic.id]=topic.entries[step]||"";});
+  save();
 }
 function paintThoughtTopics(){
   var panel=$("privateThoughts"),visible=nightReading();

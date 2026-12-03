@@ -131,6 +131,16 @@ const server = http.createServer((request, response) => {
       await page.evaluate(id => replayN(NSTORY.findIndex(event => event[0] === id)), id);
       await dismiss();
       assert.equal(await page.evaluate(() => JSON.stringify([S.day, S.aff, S.m, S.uncleStep, S.trips, S.dEv])), before);
+      if(step===5){
+        assert.deepEqual(await page.evaluate(()=>nightFragment().beliefs),{});
+        await page.evaluate(()=>sleepDay());
+        await page.clock.runFor(300);
+        await page.locator('#daySummaryContinue').click();
+        await page.locator('#nightEnter').click();
+        await page.locator('[data-thought-topic="uncle"]').click();
+        assert.equal(await page.locator('#privateThoughtView').innerText(),await page.evaluate(()=>PRIVATE_THOUGHTS.find(topic=>topic.id==='uncle').entries[5]));
+        console.log('PASS stage 5 return completion is reflected in that night’s thoughts');
+      }
       console.log('PASS stage ' + step + ' exact body, single return, explicit completion, reload and side-effect-free review');
     }
     await fixture(2);
@@ -170,7 +180,11 @@ const server = http.createServer((request, response) => {
     }
     if(await page.evaluate(() => daySummaryOpen())){
       await page.locator('#daySummaryContinue').click(); await page.clock.runFor(200);
-      if(await page.locator('#nightPeek').isVisible())await page.locator('#nightContinue').click();
+      assert(await page.locator('#nightPeek').isVisible());
+      await page.locator('#nightEnter').click();
+      await page.locator('[data-thought-topic="intimacy"]').click();
+      assert.equal(await page.locator('#privateThoughtView').innerText(),await page.evaluate(()=>PRIVATE_THOUGHTS.find(topic=>topic.id==='intimacy').entries[10]));
+      await page.locator('#nightContinue').click();
       await page.clock.runFor(1800);
     }
     await page.clock.runFor(1800);
