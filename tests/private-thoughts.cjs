@@ -91,7 +91,16 @@ const server=http.createServer((req,res)=>{
       assert(await page.locator('#nightPeek').evaluate(el=>el.offsetWidth===innerWidth&&el.offsetHeight===innerHeight));
       await page.locator('#nightContinue').scrollIntoViewIfNeeded();
       assert(await page.locator('#nightContinue').evaluate(el=>el.getBoundingClientRect().height>=44));
-      assert.equal(await page.locator('#nightPortrait').evaluate(el=>el.getBoundingClientRect().width),width<=360?64:76);
+      const heart=page.getByRole('region',{name:'小紅的心聲'});
+      const portrait=await heart.locator('#nightPortrait').boundingBox();
+      const card=await heart.locator('.nightVoice').boundingBox();
+      const label=await heart.getByRole('heading',{name:'小紅的心聲'}).boundingBox();
+      const line=await heart.locator('#nightLine').boundingBox();
+      assert.equal(portrait.height,portrait.width);
+      assert(portrait.width>=80&&portrait.width<=160);
+      assert(portrait.x<card.x&&portrait.x+portrait.width>card.x);
+      assert(label.x>portrait.x+portrait.width&&label.y<card.y&&label.y+label.height<line.y);
+      assert(line.x>=label.x&&line.x+line.width<card.x+card.width);
       const date=await page.locator('#nightDate').boundingBox(),title=await page.locator('#nightTitle').boundingBox();
       assert(date.x+date.width<title.x);
     }

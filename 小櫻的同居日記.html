@@ -4147,27 +4147,60 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightWindow:has(#nightOther[hidden]) img:first-child{left:49%}
 #nightWindow #nightOther{left:var(--other-position);height:135%}
 .nightHeart,#nightPeek #privateThoughts{box-sizing:border-box;position:relative;margin:12px 0 0;width:100%;height:auto;color:#f9e7dd}
-.nightHeart{min-height:96px;padding:14px;border-radius:14px;background:#241b19;border:1px solid #785c50}
 #nightPeek #privateThoughts{padding:4px 0 0;background:transparent;border:0;border-radius:0;box-shadow:none}
-.nightHeart{display:flex;align-items:flex-start;gap:10px}
+.nightHeart{
+  --portrait-size:clamp(80px,25vw,160px);
+  --portrait-overlap:clamp(16px,5vw,30px);
+  --voice-padding:12px;
+  display:grid;
+  grid-template-columns:calc(var(--portrait-size) - var(--portrait-overlap)) minmax(0,1fr);
+  align-items:start;
+  isolation:isolate;
+}
 #nightPortrait{
-  --portrait-size:76px;
-  flex:0 0 var(--portrait-size);
-  height:var(--portrait-size);
+  position:relative;
+  z-index:1;
+  box-sizing:border-box;
+  width:var(--portrait-size);
+  aspect-ratio:1;
+  border:1.5px solid #ba9790;
   border-radius:50%;
-  background:#2b2024 url("xiaohong-normal.png?v=3bf235d2") center 8% / 248% auto no-repeat;
-  box-shadow:0 0 0 1px #aa8c81;
+  background:url("xiaohong-normal.png?v=3bf235d2") center 8% / 248% auto no-repeat,
+    radial-gradient(circle at 50% 36%,#564046,#261b20 74%);
+  box-shadow:0 3px 9px #1c12188c;
 }
 @media(max-width:360px){
-  #nightPortrait{--portrait-size:64px}
   .nightNoteDaisy{inset:20px 22px auto auto;width:34px;height:34px}
   .nightNoteDaisy svg{width:23px;height:23px}
 }
-.nightVoice{flex:1;min-width:0}
-.nightVoiceHead{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#ecc6b0;font-size:14px}
-.nightVoiceHead strong{font-weight:500}
-#nightNext{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 9px;background:#49312d;color:#f4ded1;border:1px solid #9c7869;border-radius:12px;font-size:13px;cursor:pointer;user-select:none}
-#nightLine{margin:6px 0 4px;line-height:1.75;font-size:15px;white-space:pre-line;user-select:text}
+.nightVoice{
+  position:relative;
+  box-sizing:border-box;
+  min-height:calc(var(--portrait-size) - 24px);
+  margin-block:12px;
+  padding:22px var(--voice-padding) 11px calc(var(--portrait-overlap) + var(--voice-padding));
+  border:1px solid #926963;
+  border-radius:clamp(14px,4vw,24px);
+  background:linear-gradient(150deg,#493234,#322425 72%);
+  box-shadow:0 4px 10px #1c111344;
+}
+.nightVoiceHead{
+  position:absolute;
+  inset-block-start:0;
+  inset-inline-start:calc(var(--portrait-overlap) + var(--voice-padding));
+  transform:translateY(-50%);
+  margin:0;
+  padding:5px 12px;
+  border:1px solid #ae777e;
+  border-radius:999px;
+  background:#805056;
+  color:#fff0e7;
+  font-size:clamp(14px,3.8vw,17px);
+  font-weight:600;
+  line-height:1.2;
+}
+#nightNext{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-top:8px;padding:4px 9px;background:#49312d;color:#f4ded1;border:1px solid #9c7869;border-radius:12px;font-size:13px;cursor:pointer;user-select:none}
+#nightLine{margin:0;line-height:1.65;font-size:clamp(14px,3.8vw,16px);white-space:pre-line;overflow-wrap:anywhere;user-select:text}
 #nightPeek #privateThoughts:not([hidden]){display:block}
 #nightPeek #privateThoughtView{height:auto;max-height:8em;overflow:auto;line-height:1.65;padding:10px 12px;box-sizing:border-box;background:#30231f;border-radius:10px;color:#f3dfcf}
 #nightPeek .privateThoughtChoices button{background:#44302b;border-color:#8b6a5f;transition:background .12s,border-color .12s,transform .12s}
@@ -4351,10 +4384,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div id="nightDetails" hidden>
       <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png"></div>
-      <section class="nightHeart" id="nightHeart" aria-label="外出心聲"><div id="nightPortrait" aria-hidden="true"></div><div class="nightVoice">
-        <div class="nightVoiceHead"><strong>心聲</strong></div>
-        <p id="nightLine"></p>
-        <button type="button" id="nightNext" onclick="nextNightLine()" hidden>下一句</button></div></section>
+      <section class="nightHeart" id="nightHeart" aria-labelledby="nightVoiceTitle">
+        <div id="nightPortrait" aria-hidden="true"></div>
+        <div class="nightVoice">
+          <h3 class="nightVoiceHead" id="nightVoiceTitle">小紅的心聲</h3>
+          <p id="nightLine"></p>
+          <button type="button" id="nightNext" onclick="nextNightLine()" hidden>下一句</button>
+        </div>
+      </section>
   <section id="privateThoughts" aria-label="小紅的想法" hidden>
     <div class="privateThoughtHeading"><span id="privateThoughtTitle">她埋藏心底的想法</span><div class="privateThoughtTools"><button type="button" id="privateThoughtBack" onclick="selectThoughtTopic('')" hidden>返回選擇</button></div></div>
     <div class="privateThoughtChoices" role="group" aria-label="選擇想法">
