@@ -69,7 +69,7 @@ const server=http.createServer((request,response)=>{
     assert.deepEqual(await page.evaluate(()=>todaysOutingNotes().slots),[0,4]);
     assert.equal(await page.evaluate(()=>S.outingNotes.lastChosenSlot),null);
     await fixture({aff:0,notes:{day:7,slots:[0,3],chosen:0,lastChosenSlot:null}});
-    assert.deepEqual(await page.evaluate(()=>todaysOutingNotes().slots),[0,4]);
+    assert.deepEqual(await page.evaluate(()=>todaysOutingNotes().slots),[4,3]);
 
     await page.evaluate(()=>setTab("go"));
     await page.getByRole("button",{name:/^海邊/}).click();
@@ -112,9 +112,9 @@ const server=http.createServer((request,response)=>{
     await page.locator('#roomNap').click();await page.clock.runFor(1100);
     assert(await page.evaluate(()=>S.uncleStep===4&&$('mp').innerText===uncleArcByStep(4).home&&!S.outingTextCycles));
 
-    // After the final step, ordinary copy remains available despite the guaranteed encounter.
+    // An encounter after the final step continues to use the ordinary outing copy.
     await fixture({day:21,step:11,m:90,notes:{day:21,slots:[1,4],chosen:null,lastChosenSlot:null}});
-    await page.evaluate(()=>goNow(4));
+    await page.evaluate(()=>{Math.random=()=>.1;goNow(4)});
     assert(await page.evaluate(()=>S.trip.metUncle&&S.trip.outingText.period==='late'));
     await page.locator('#mb').click();await page.clock.runFor(500);
     await page.locator('#roomNap').click();await page.clock.runFor(1100);

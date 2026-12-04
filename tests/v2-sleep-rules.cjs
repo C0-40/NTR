@@ -46,8 +46,9 @@ async function continueSummary(p){
  await p.clock.runFor(1600);
 }
 async function snap(p){return p.evaluate(()=>({day:S.day,aff:S.aff,m:S.m,step:S.uncleStep,trips:S.trips,summary:daySummaryOpen(),totals:daySummaryTotals(),pending:S.pendingDayEnd,notice:S.chatNotice,thread:chatThreadUnlocked(CHAT_THREADS.find(t=>t.step===5)),title:document.querySelector('#mt').textContent}));}
-async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
+async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEnding=false}={}){
  for(let i=0;i<70;i++){
+  if(stopEnding&&await p.evaluate(()=>S.day>=30&&(canOfferFinalEnding()||endingMode())))return;
   const s=await p.evaluate(()=>({day:S.day,ended:S.endingDone,ending:S.ending,summary:daySummaryOpen(),mask:maskOpen()||!!S.cohabScene,phase:scenePresentation.phase,flow:S.sleepRun&&S.sleepRun.phase,review:automaticReviewOpen(),title:document.querySelector('#mt').textContent,options:sqOptsOn(),endingScene:endingSceneActive()}));
   if(s.ended||s.day>fromDay&&!s.endingScene)return s;
   if(s.endingScene){await p.evaluate(()=>{stopTyping($("cohabText"),true);continueCohabScene()});await p.clock.runFor(900);continue;}
@@ -115,22 +116,30 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  for(const x of [{day:29,step:11,m:99},{day:30,step:10,m:84},{day:30,step:11,m:90,due:31}]){await fixture(p,{...x,aff:100});if(x.due)await p.evaluate(d=>S.forumPublishDays[11]=d,x.due);check(`Final gate day${x.day} step${x.step} due${x.due||0}: waits for valid story`,await p.evaluate(()=>!canOfferFinalEnding()));}
  await fixture(p,{day:30,aff:100,step:11,m:90});check('Day30 completed stage11 can provide existing ending',await p.evaluate(()=>canOfferFinalEnding()));
  // Explicit encounter boundaries are identical for manual and automatic trips.
- for(const [day,r,expected] of [[1,0,false],[5,0,false],[6,.59,true],[15,.6,false],[16,.99,true]]){await fixture(p,{day,aff:100,step:0,m:0});check(`Encounter boundary day${day} random${r}`,await p.evaluate(o=>{Math.random=()=>o.r;return uncleAppearRoll()===o.expected},{r,expected}));}
- // Four seed/schedule observations exercise the remaining 30-day scheduling boundary.
+ for(const [day,r,expected] of [[1,0,false],[5,0,false],[6,.59,true],[15,.6,false],[16,.69,true],[16,.7,false],[16,.99,false]]){await fixture(p,{day,aff:100,step:0,m:0});check(`Encounter boundary day${day} random${r}`,await p.evaluate(o=>{Math.random=()=>o.r;return uncleAppearRoll()===o.expected},{r,expected}));}
+ // Four seed/schedule observations check day 30 and follow unfinished routes to the final prelude.
  const simulations=[];
  for(const scenario of [{seed:1,active:Array.from({length:20},(_,i)=>i+1)},{seed:77,active:Array.from({length:20},(_,i)=>i+1)},{seed:1,active:Array.from({length:12},(_,i)=>i+9)},{seed:77,active:Array.from({length:12},(_,i)=>i+1)}]){
   await fixture(p,{day:1,aff:0,step:0,m:0});await p.evaluate(seed=>{S.seen=[];S.memSeen=[];S.memPending=[];S.cohabToday=false;S.dailyBase={day:1,aff:0,m:0};window.__rng=seed;Math.random=()=>{window.__rng=(Math.imul(window.__rng,1664525)+1013904223)>>>0;return window.__rng/4294967296};save()},scenario.seed);
   const timeline=[];
-  for(let d=1;d<30;d++){
+  let atDay30;
+  for(let d=1;d<=42;d++){
+   if(await p.evaluate(()=>!!S.trip?.leftEarly)){await p.evaluate(()=>{busy=0;skipTrip()});await p.clock.runFor(900);}
    for(let j=0;j<25&&await p.evaluate(()=>maskOpen()&&!daySummaryOpen());j++){if(await p.evaluate(()=>sqOptsOn()))throw new Error('Premature final options '+d);await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
    if(scenario.active.includes(d))await p.evaluate(()=>{busy=0;homeActNow(0)});
    for(let j=0;j<25&&await p.evaluate(()=>maskOpen()&&!daySummaryOpen());j++){await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
-   await sleep(p);await drainNight(p,d);await p.clock.runFor(350);timeline.push(await p.evaluate(()=>({day:S.day,step:S.uncleStep,aff:S.aff,trips:S.trips,ending:S.ending})));
-   if(await p.evaluate(()=>S.endingDone))break;
+   await sleep(p);await drainNight(p,d,{stopEnding:true});await p.clock.runFor(350);
+   const current=await p.evaluate(()=>({day:S.day,step:S.uncleStep,aff:S.aff,trips:S.trips,ending:S.ending,
+    day20:S.day20Check,finalReady:canOfferFinalEnding()||endingMode()}));
+   timeline.push({settledDay:d,...current});
+   if(current.day===30&&!atDay30)atDay30=current;
+   if(current.ending||current.finalReady)break;
   }
-  const result=await p.evaluate(()=>({day:S.day,step:S.uncleStep,aff:S.aff,trips:S.trips,ending:S.ending,day20:S.day20Check,finalReady:canOfferFinalEnding()}));
-  check(`Thirty-day pipeline seed${scenario.seed} / ${scenario.active[0]}-${scenario.active.at(-1)}: no skipped day20 or early ending`,result.day===30&&result.day20==='passed'&&result.aff===100&&!result.ending,result);
-  simulations.push({seed:scenario.seed,activeDays:scenario.active,result,timeline});
+  check(`Thirty-day pipeline seed${scenario.seed} / ${scenario.active[0]}-${scenario.active.at(-1)}: no skipped day20 or early ending`,atDay30?.day20==='passed'&&atDay30.aff===100&&!atDay30.ending,atDay30);
+  const result=timeline.at(-1);
+  const stormDay=timeline.find(row=>row.step===10)?.settledDay??null;
+  const finalStepDay=timeline.find(row=>row.step===11)?.settledDay??null;
+  simulations.push({seed:scenario.seed,activeDays:scenario.active,atDay30,result,stormDay,finalStepDay,timeline});
  }
  fs.writeFileSync(path.join(artifactDir,'ntr-v2-30day-observations.json'),JSON.stringify(simulations,null,2));
  check('No browser errors',errors.length===0,errors);await p.close();

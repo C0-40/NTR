@@ -4046,6 +4046,18 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 .outingNote::before{content:"";position:absolute;top:-5px;left:37%;width:26%;height:10px;background:#c98f80c9;transform:rotate(-4deg)}
 .outingNote strong{font-size:1.13rem}.outingNote span{font-size:.86rem;line-height:1.5}.outingNote small{color:#76523b;font-size:.72rem;margin-top:auto}
 .outingNote.is-carried{background-color:#f4e4cb}.outingNote.is-carried::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 58%,#946a4526 59%,#fff6e3 59.5%,transparent 61%);pointer-events:none}
+.outingNote.has-hunch{border-color:#a97977;background-color:#efdad1}
+.outingNote .outingHunch{color:#794a52;font-size:.76rem}
+.outingNote.is-rejected{background-color:#e8dfd3;color:#685b51;border-color:#baa897;cursor:default}
+.outingNote.is-rejected small{color:#6c574d}
+.outingNoteReply{margin:6px 4px;color:#794a52;font-size:.83rem;line-height:1.5}
+.outingNoteOwn{width:100%;min-height:70px;margin-top:8px;justify-content:center}
+@media(prefers-reduced-motion:no-preference){
+  .outingNote.note-refused{animation:outingNoteRefused .32s ease-out}
+  @keyframes outingNoteRefused{0%{transform:translateY(-5px) rotate(-2deg)}55%{transform:translateY(2px) rotate(1deg)}100%{transform:none}}
+}
+#gameUI.early-outing .roomTripCard{border-color:#a38684;background:linear-gradient(150deg,#f2e1d9,#dcc5bd)}
+#gameUI.early-outing #roomTripLabel{color:#6e494e}
 .outingNote:focus-visible{outline:3px solid #97525d;outline-offset:2px}
 /* A quiet clock in the living room, and the same outing seen after dark. */
 #gameUI.room-trip #tripInspect{cursor:default;pointer-events:none}
@@ -5740,27 +5752,32 @@ function todaysOutingNotes(){
   var previous=S.outingNotes;
   var places=ACTIVE_OUTING_PLACES;
   if(previous&&previous.day===S.day){
+    if(!Array.isArray(previous.risk))previous.risk=[0,0];
     for(var slot=0;slot<2;slot++){
       if(places.includes(previous.slots[slot]))continue;
       if(previous.chosen===slot)previous.chosen=null;
       if(previous.lastChosenSlot===slot)previous.lastChosenSlot=null;
+      if(previous.carriedSlot===slot)previous.carriedSlot=null;
+      if(previous.rejectedSlot===slot)previous.rejectedSlot=null;
+      if(previous.ownPlan&&previous.ownPlan.slot===slot)delete previous.ownPlan;
+      previous.risk[slot]=0;
       var other=previous.slots[1-slot];
       previous.slots[slot]=pick(places.filter(function(place){return place!==other}));
     }
     return previous;
   }
-  var slots,lastChosenSlot=null;
-  if(previous&&previous.chosen!=null&&places.includes(previous.slots[previous.chosen])){
-    lastChosenSlot=previous.chosen;
+  var slots,carriedSlot=null,risk=[0,0];
+  if(previous&&(previous.chosen===0||previous.chosen===1)&&places.includes(previous.slots[1-previous.chosen])){
+    carriedSlot=1-previous.chosen;
     slots=previous.slots.slice();
-    var fresh=places.filter(function(id){return !slots.includes(id)});
-    if(fresh.length)slots[1-lastChosenSlot]=pick(fresh);
+    slots[previous.chosen]=pick(places.filter(function(id){return !slots.includes(id)}));
+    if((S.day|0)>=6)risk[carriedSlot]=Math.min(2,1+((previous.risk||[])[carriedSlot]|0));
   }else{
     var first=pick(places);
     slots=[first,pick(places.filter(function(id){return id!==first}))];
     slots.sort(function(a,b){return ACTIVE_OUTING_PLACES.indexOf(a)-ACTIVE_OUTING_PLACES.indexOf(b)});
   }
-  S.outingNotes={day:S.day,slots:slots,lastChosenSlot:lastChosenSlot,chosen:null};
+  S.outingNotes={day:S.day,slots:slots,carriedSlot:carriedSlot,risk:risk,chosen:null};
   return S.outingNotes;
 }
 function usesOrdinaryOutingText(trip){
@@ -5786,21 +5803,29 @@ function outingTextFor(trip){
   var variants=selection&&place&&Object.hasOwn(place,selection.period)&&place[selection.period];
   return variants&&variants[selection.index]||null;
 }
+function outingSlotForHer(notes){
+  if(notes.ownPlan)return notes.ownPlan.slot;
+  if(notes.rejectedSlot===0||notes.rejectedSlot===1)return 1-notes.rejectedSlot;
+  return pick([0,1]);
+}
 function autoOutingPlace(){
   var notes=todaysOutingNotes();
-  notes.chosen=pick([0,1]);
+  if(notes.chosen==null)notes.chosen=outingSlotForHer(notes);
   return notes.slots[notes.chosen];
 }
 function outingNoteMenu(){
   var notes=todaysOutingNotes();
   save();
+  if(outingPeriod()==="late"&&!endingMode())return '<p class="outingNoteCaption">小紅會自行決定去處。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p>'+
+    '<button type="button" class="outingNote outingNoteOwn" onclick="go(null,this)"><strong>讓小紅出門</strong></button>';
   var cards=notes.slots.map(function(id,slot){
-    var carried=notes.lastChosenSlot===slot;
-    return '<button type="button" class="outingNote'+(carried?' is-carried':'')+'" onclick="go('+id+',this)">'+
+    var carried=notes.carriedSlot===slot,hunch=!!notes.risk[slot],rejected=notes.rejectedSlot===slot;
+    return '<button type="button" data-note-slot="'+slot+'" class="outingNote'+(carried?' is-carried':'')+(hunch?' has-hunch':'')+(rejected?' is-rejected':'')+'" onclick="go('+id+',this)"'+(rejected?' disabled':'')+'>'+
       '<strong>'+PLACES[id][1]+'</strong><span>'+placeMeta(id).tag+'</span>'+
-      (carried?'<small>上次選擇的</small>':'')+'</button>';
+      (rejected?'<small>小紅婉拒了這個地方</small>':hunch?'<small class="outingHunch">這個地方……總有點不好的預感。</small>':carried?'<small>上次留下的便條</small>':'')+'</button>';
   });
-  return '<p class="outingNoteCaption">今天選的便條會留到明天。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p><div class="outingNotes">'+cards.join('')+'</div>';
+  var reply=notes.rejectedSlot!=null?'<p class="outingNoteReply" role="status">小紅想去另一個地方。</p>':'';
+  return '<p class="outingNoteCaption">沒去成的便條會留到下次。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p>'+reply+'<div class="outingNotes">'+cards.join('')+'</div>';
 }
 function liftOutingNote(button){
   if(!button||prefersReducedMotion())return;
@@ -5856,8 +5881,7 @@ function startSleepRun(force){
   ensureDailyBase();closePane();S.sleepRun={day:S.day|0,force:!!force,phase:"events",active:null,queued:[],autoTrip:null};
   if(!S.outToday&&!(S.dEv&&S.dEv.length)&&!isStormNight()){
     var id=autoOutingPlace();
-    S.sleepRun.autoTrip={uid:"day-"+(S.day|0)+"-outing",day:S.day|0,id:id,place:PLACES[id][1],end:Date.now(),acts:[],auto:true,skipped:true,metUncle:uncleAppearRoll()};
-    assignOutingText(S.sleepRun.autoTrip);
+    S.sleepRun.autoTrip=makeOutingTrip(id,true);
     S.sleepRun.phase="auto-settle";
   }
   rememberSleepQueue(null);syncSleepLock();if(S.sleepRun.autoTrip)settleAutomaticOuting();else nextPop();
@@ -6092,6 +6116,7 @@ function applyDay(){
   S.day=newDay;S.sleepRun=null;enqueueMorningCohab();S.dsec=force?0:Math.max(0,(S.dsec|0)-DL);S.homeActToday=false;S.cohabToday=false;S.dEv=[];S.sqToday=[];S.sqDone=false;S.pendingSq=null;S.outToday=false;S.pendingObs=null;S.motif=null;S.journalGlow=0;S.pendingChat=null;setObsBtn(false);
   if(S.pendingDayEnd){S.pendingDayEnd.phase="arrived";S.pendingDayEnd.newDay=S.day|0}S.dailyBase={day:S.day|0,aff:+S.aff||0,m:S.m|0};publishDueForumThreads();if(canOfferFinalEnding()&&!S.castOff)queueCastOff();
   if(stormReturn){stormReturn.phase="return";S.stormStay=stormReturn;S.pendingObs=stormReturn.observation;if(S.pendingObs)S.pendingObs.stormReturn=true;setObsBtn(true)}
+  else startEarlyOuting();
   /* 前一日有外出：進新天後才掛 ❓ 問題（一天一題；未答則再睡時清掉） */
   if(hadOuting)queueSqAsk();
   try{save()}catch(e){}try{render()}catch(e){}
@@ -6216,7 +6241,15 @@ function afterAffTier(prev){if(tier()>(prev|0))flashAffTierFx();checkMemories();
 var OUTING_M=4;var UNCLE_STEP_M=3;/* 遇見強叔 +4；步驟5–11 再 +3；第6天強制 0；步驟1–4 無額外 */
 function appearMAmt(){var d=S.day|0;if(d<6||d===6)return 0;return typeof OUTING_M==="number"?OUTING_M:4}
 function uncleStepMAmt(){var d=S.day|0,st=S.uncleStep|0;if(d===6)return 0;if(st<=4)return 0;if(d>=16&&st>=5)return typeof UNCLE_STEP_M==="number"?UNCLE_STEP_M:3;return 0}
-function uncleAppearRoll(){var d=S.day|0;if(d<6)return false;if(d<=15)return Math.random()<0.6;return true}
+function uncleAppearRoll(place){
+  var day=S.day|0;
+  if(day<6)return false;
+  if(endingMode())return day>=16||Math.random()<.6;
+  if(day>=16&&(S.outingMisses|0)>=2)return true;
+  var notes=S.outingNotes,slot=notes&&notes.day===S.day?notes.slots.indexOf(place):-1;
+  var risk=slot<0?0:Math.max(0,Math.min(2,((notes.risk||[])[slot]|0)));
+  return Math.random()<((day>=16?70:60)+risk*10)/100;
+}
 function memoriesComplete(){if(!S.memSeen||!MEMORIES||!MEMORIES.length)return false;for(var i=0;i<MEMORIES.length;i++){if(S.memSeen.indexOf(MEMORIES[i][0])<0)return false}return true}
 /* 第五階段：第四階段後，0篇同居，不加額外日期；原路線日數／數值／相遇仍檢查。 */
 var NSTORY_STEPS={1:1,20:2,45:5,70:8,100:10};
@@ -6747,16 +6780,47 @@ function dismissMask(ev){
 }
 
 function runSceneFx(name,ms){if(name==="fx-leave")playUiSound("leave");else if(name==="fx-return")playUiSound("return");var hu=document.querySelector(".homeui");if(!hu)return;hu.classList.remove("fx-leave","fx-return","fx-sleep");if(!name)return;hu.classList.add(name);clearTimeout(runSceneFx._t);runSceneFx._t=setTimeout(function(){hu.classList.remove("fx-leave","fx-return","fx-sleep")},ms||520)}
-function go(i,button){if(sleepFlowHeld()||presentationHeld()||busy||S.trip||S.taken||S.endingDone||S.outToday||isStormNight()||maskOpen())return;if(!ACTIVE_OUTING_PLACES.includes(i))return;
-  var notes=todaysOutingNotes(),slot=notes.slots.indexOf(i);
-  if(slot<0||notes.chosen!=null)return;
+function go(i,button){if(sleepFlowHeld()||presentationHeld()||busy||S.trip||S.taken||S.endingDone||S.outToday||isStormNight()||maskOpen())return;
+  var notes=todaysOutingNotes(),period=endingMode()?null:outingPeriod();
+  if(notes.chosen!=null)return;
+  var slot=period==="late"?outingSlotForHer(notes):notes.slots.indexOf(i);
+  if(slot<0||slot===notes.rejectedSlot)return;
+  if(period==="middle"&&notes.rejectedSlot==null&&Math.random()<.20){
+    notes.rejectedSlot=slot;save();pane();
+    pulsePresentation(document.querySelector('.outingNote.is-rejected'),"note-refused",330);
+    var alternative=document.querySelector('.outingNote:not(:disabled)');
+    if(alternative)alternative.focus({preventScroll:true});
+    return;
+  }
+  i=notes.slots[slot];
   notes.chosen=slot;liftOutingNote(button);closePane();S.roomTransit={kind:"departure",place:i};save();startDeparturePresentation(i)}
+function makeOutingTrip(i,auto){
+  var notes=S.outingNotes,plan=notes&&notes.day===S.day&&notes.ownPlan;
+  var trip={uid:"day-"+(S.day|0)+"-outing",day:S.day|0,departureRead:!!auto,id:i,place:PLACES[i][1],
+    end:Date.now()+(auto?0:OUTING_SECONDS*1000),acts:[],auto:!!auto,skipped:!!auto,
+    metUncle:plan&&notes.slots[plan.slot]===i?plan.metUncle:uncleAppearRoll(i)};
+  assignOutingText(trip);
+  return trip;
+}
+function startEarlyOuting(){
+  if(S.earlyOutingSeen||S.trip||S.outToday||S.taken||S.endingDone||endingMode()||outingPeriod()!=="late"||
+    S.nstory.returnPending||S.nstory.active||mq.length||canOfferFinalEnding())return;
+  var notes=todaysOutingNotes();
+  if(!notes.ownPlan){
+    var slot=outingSlotForHer(notes);
+    notes.ownPlan={slot:slot,metUncle:uncleAppearRoll(notes.slots[slot])};
+  }
+  if(!notes.ownPlan.metUncle)return;
+  notes.chosen=notes.ownPlan.slot;
+  var trip=makeOutingTrip(notes.slots[notes.chosen],false);
+  trip.departureRead=true;trip.leftEarly=true;
+  S.trip=trip;S.outToday=true;S.earlyOutingSeen=true;
+  addLog("🚪 小紅已經出門了。");
+}
 function goNow(i){
   if(sleepFlowHeld()||S.trip||S.taken||S.outToday||isStormNight())return;
   var place=PLACES[i];
-  var trip={uid:"day-"+(S.day|0)+"-outing",day:S.day|0,departureRead:false,id:i,place:place[1],
-    end:Date.now()+OUTING_SECONDS*1000,acts:[],skipped:false,metUncle:uncleAppearRoll()};
-  assignOutingText(trip);
+  var trip=makeOutingTrip(i,false);
   var locationText=outingTextFor(trip);
   trip.depart=locationText?locationText.departure:pickDepart(i);
   S.trip=trip;S.outToday=true;scenePresentation.departurePending=true;updatePresentationState();
@@ -6911,6 +6975,7 @@ function back(){if(!S.trip||backLock)return;backLock=1;scenePresentation.phase="
 if(!acts.length)acts=[];
 /* outing: +0 親密度 */clampAff();S.trips++;
 var met=!!(trip&&trip.metUncle),g=0,st,dNow=S.day|0;
+if(dNow>=16&&!endingMode())S.outingMisses=met?0:Math.min(2,(S.outingMisses|0)+1);
 if(met){S.metOut=true;ev=(dNow>=6&&dNow<=15)?pickPlaceEv(pid,false):pickPlaceEv(pid,true)}
 st=stage();
 var motif=pickTripMotif(pid,met,acts,st);
@@ -7679,12 +7744,14 @@ function stormDue(){return S.trip && S.trip.metUncle && S.uncleStep===9 && canAd
 function paintRoomTrip(){
   var room=!!(S.trip&&!S.taken);
   $("gameUI").classList.toggle("room-trip",room);
+  var early=room&&!!S.trip.leftEarly;
+  $("gameUI").classList.toggle("early-outing",early);
   if(!room)return;
   var seconds=tripSeconds();
   var storm=seconds===0&&stormDue();
-  var label=$("roomTripLabel"),title=seconds?"小紅外出中":storm?"暴風雨之夜":"小紅回來了……";
+  var label=$("roomTripLabel"),title=seconds?(early?"小紅已經出門了":"小紅外出中"):storm?"暴風雨之夜":"小紅回來了……";
   if(label.textContent!==title){
-    if(seconds)label.replaceChildren(...Array.from(title,function(letter,index){
+    if(seconds&&!early)label.replaceChildren(...Array.from(title,function(letter,index){
       var span=document.createElement("span");span.textContent=letter;span.style.setProperty("--order",index);return span;
     }));
     else label.textContent=title;
@@ -7752,7 +7819,7 @@ else{h+='<div class="sm" style="margin-bottom:8px">主動互動每天一次・�
 HOME_ACTS.forEach(function(a,i){var gn=homeAffinityGain(a),used=!!S.homeActToday,lk=(S.aff|0)<(a[3]|0);
 h+='<div class="row'+(used||lk?" lock":"")+'"><span class="i">'+a[2]+'</span><div class="m"><b>'+a[1]+'</b><div class="sm">'+(lk?"需要阿祿親密度 "+a[3]:a[5])+'</div></div><button class="btn" '+(used||lk||S.taken||S.endingDone?"disabled":"")+' onclick="homeAct('+i+')">'+(lk?"未解鎖":used?completedActionLabel():"互動")+'</button></div>'})}}
 else if(tab=="go"){
-if(S.trip&&!S.taken){h+='<div class="blankbox"><div class="beat">她去了'+(S.trip.place||PLACES[S.trip.id][1])+'・<span id="tripCd">倒數 -- 秒</span></div><div class="sm" style="margin-top:6px">外出行動已在底欄：打電話／去廁所／打瞌睡。</div></div>'}
+if(S.trip&&!S.taken){var tripCaption=S.trip.leftEarly?"小紅已經出門了":"她去了"+(S.trip.place||PLACES[S.trip.id][1]);h+='<div class="blankbox"><div class="beat">'+tripCaption+'・<span id="tripCd">倒數 -- 秒</span></div><div class="sm" style="margin-top:6px">外出行動已在底欄：打電話／去廁所／打瞌睡。</div></div>'}
 else if(S.outToday){h+='<div class="sm" style="margin-bottom:8px">今天已經外出過一次。只有睡覺日結後，明天才能再外出。</div>'}
 else if(!S.trip)h+=outingNoteMenu();
 }
@@ -7829,6 +7896,7 @@ function saveRecordObject(value){
 function validSaveDay(value){return Number.isInteger(value)&&value>=1&&value<=1000000}
 function validSaveTime(value){return Number.isFinite(value)&&value>=0&&value<=8640000000000000}
 function validSavePlace(value){return Number.isInteger(value)&&value>=0&&value<PLACES.length}
+function validOutingSlot(value){return value===0||value===1}
 function validSaveTree(value,depth=0){
   if(depth>24)return false;
   if(value===null||typeof value==="boolean")return true;
@@ -7861,6 +7929,12 @@ function validSaveState(state){
   if(state.trip!=null&&!validSaveTrip(state.trip))return false;
   if(state.outingNotes&&(!saveRecordObject(state.outingNotes)||!Array.isArray(state.outingNotes.slots)||
     state.outingNotes.slots.length!==2||!state.outingNotes.slots.every(validSavePlace)))return false;
+  var notes=state.outingNotes;
+  if(notes&&(notes.risk!=null&&(!Array.isArray(notes.risk)||notes.risk.length!==2||
+    !notes.risk.every(value=>Number.isInteger(value)&&value>=0&&value<=2))||
+    notes.rejectedSlot!=null&&!validOutingSlot(notes.rejectedSlot)||
+    notes.ownPlan!=null&&(!saveRecordObject(notes.ownPlan)||!validOutingSlot(notes.ownPlan.slot)||
+      typeof notes.ownPlan.metUncle!=="boolean")))return false;
   if(state.dEv.some(event=>!saveRecordObject(event)||!validSavePlace(event.id)||
     event.night&&(!saveRecordObject(event.night)||!validSaveDay(event.night.day)||
       !Array.isArray(event.night.lines)||!event.night.lines.every(line=>typeof line==="string")||

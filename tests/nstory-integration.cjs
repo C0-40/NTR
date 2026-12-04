@@ -167,7 +167,7 @@ const server = http.createServer((request, response) => {
       console.log('PASS stage ' + step + ' exact body, single return, explicit completion, reload and side-effect-free review');
     }
     await fixture(2);
-    await page.evaluate(() => sleepDay());
+    await page.evaluate(() => {Math.random=()=>.1;sleepDay()});
     for(let index=0;index<20 && !await page.locator('#cohabDialogue').isVisible();index++)await page.clock.runFor(100);
     const dayChapter=actual.find(event=>event[0]===20);
     await expectChapter(dayChapter);
