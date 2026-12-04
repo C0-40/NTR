@@ -115,7 +115,8 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('#cohabText').innerText(),event[2].split('\n\n')[index].replace(/^(小紅|阿祿)：/,''));
     }
     async function readRemainder(event,index=0) {
-      await page.getByRole('button',{name:'閱讀餘下全文'}).click();
+      // Resume a full-text view already stored by an older release.
+      await page.evaluate(()=>{const active=S.nstory.active;active.view='full';showNstoryText(active.id,active.kind)});
       assert.equal(await page.locator('#mp').innerText(),event[2].split('\n\n').slice(index).join('\n\n'));
     }
     for (const [step, id] of [[1, 1], [2, 20], [5, 45], [8, 70]]) {
@@ -294,7 +295,7 @@ const server = http.createServer((request, response) => {
     await page.setViewportSize({width:320,height:568});
     await fixture(1);await settle();
     assert(await page.evaluate(()=>{
-      const title=$('cohabTitle').getBoundingClientRect(),button=$('nstoryReadAll').getBoundingClientRect();
+      const title=$('cohabTitle').getBoundingClientRect(),button=$('nstoryAutoPlay').getBoundingClientRect();
       return $('cohabKicker').textContent==='主線篇章'&&getComputedStyle($('cohabPlay')).animationName==='nstoryRoomReveal'&&
         title.right<button.left&&button.right<=innerWidth&&button.height>=44;
     }));
@@ -308,6 +309,37 @@ const server = http.createServer((request, response) => {
       return [startedTyping,firstTap,S.nstory.active.index];
     }),[true,[0,false],1]);
     console.log('PASS chapter-specific transition, narrow header and first-tap typewriter completion');
+
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await fixture(1);await settle();
+    const play=page.getByRole('button',{name:'播放',exact:true});
+    const pause=page.getByRole('button',{name:'暫停',exact:true});
+    const firstChapter=actual[0];
+    await expectChapter(firstChapter);
+    await play.click();
+    await page.clock.runFor(4500);
+    await expectChapter(firstChapter);
+    await page.clock.runFor(550);
+    await expectChapter(firstChapter,1);
+    await pause.click();
+    await page.clock.runFor(5500);
+    await expectChapter(firstChapter,1);
+    await play.click();
+    await page.reload();
+    await expectChapter(firstChapter,1);
+    assert(await pause.isVisible());
+    await page.clock.runFor(5200);
+    await expectChapter(firstChapter,2);
+    const turnCount=firstChapter[2].split('\n\n').length;
+    for(let index=3;index<turnCount;index++){
+      await page.clock.runFor(5000);
+      await expectChapter(firstChapter,index);
+    }
+    await page.clock.runFor(5000);
+    assert(await page.evaluate(()=>returnWindowOpen()&&S.nstory.active.view==='tail'));
+    await dismiss();
+    assert(await page.evaluate(()=>S.nstory.read[1]));
+    console.log('PASS chapter play, pause, reload, uninterrupted reading, and return confirmation');
 
     assert.deepEqual(errors, []);
   } finally { await browser.close(); server.close(); }

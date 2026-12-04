@@ -130,6 +130,21 @@ const server=http.createServer((request,response)=>{
     await page.evaluate(()=>{Math.random=()=>.99});
     await speak(nt[6][1]);
 
+    await page.evaluate(()=>{const end=livingRoomDialogueDue;tickLivingRoomDialogue(end-1,false)});
+    assert.equal(await page.locator('#say').innerText(),nt[6][1]);
+    await page.clock.runFor(5500);
+    assert.equal(await page.locator('#say').innerText(),nt[6][2]);
+    await page.evaluate(()=>setTab('go'));
+    await page.clock.runFor(6000);
+    assert.equal(await page.locator('#say').innerText(),nt[6][2]);
+    await page.evaluate(()=>closePane());
+    await page.clock.runFor(5500);
+    assert.equal(await page.locator('#say').innerText(),nt[6][3]);
+    await fixture(0,20);
+    await speak(last(talk[1]));
+    await page.clock.runFor(5500);
+    assert.equal(await page.locator('#say').innerText(),talk[1][1]);
+
     assert.deepEqual(errors,[]);
     console.log('PASS 48 exact lines, unchanged TALK and six bands, special departure and reload, independent rotation, typewriter, save-slot restore, rollover and historical replay');
   }finally{await browser.close();server.close()}

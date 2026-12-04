@@ -92,9 +92,15 @@ const server=http.createServer((request,response)=>{
       await page.locator('#dlg').click();await page.clock.runFor(500);
       await page.locator('#roomNap').click();await page.clock.runFor(1100);
       assert.equal(await page.locator('#mp').innerText(),copy.home);
+      const returnBox=page.locator('#mask .box');
+      assert.equal(await returnBox.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 242, 222)');
       assert.deepEqual(await page.evaluate(()=>S.dEv[0].outingText),{period:'middle',index});
       await page.locator('#obsBtn').click();await page.clock.runFor(300);
       assert.equal(await page.locator('.returnObservationText').innerText(),copy.trace);
+      assert.equal(await returnBox.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(47, 33, 26)');
+      await page.locator('#returnBack').click();await page.clock.runFor(300);
+      assert.equal(await page.locator('#mp').innerText(),copy.home);
+      assert.equal(await returnBox.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 242, 222)');
       await page.locator('#mb').click();await page.clock.runFor(450);
       await page.locator('#sleepBtn').click();
       await page.locator('#daySummaryContinue').click();await page.clock.runFor(200);

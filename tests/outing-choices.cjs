@@ -71,6 +71,7 @@ const server=http.createServer((request,response)=>{
     assert(await notes.nth(0).isDisabled());
     assert(await notes.nth(1).isEnabled());
     assert.equal(await page.locator('#pane [role="status"] strong').innerText(),'小紅婉拒了你的提議');
+    assert.equal(await page.locator('.outingNoteSpeech').innerText(),'小紅：唔……今天不太想去那邊。你再挑一個嘛。');
     assert.equal(await notes.nth(0).locator('.outingRejectSeal').innerText(),'婉拒');
     assert(await notes.nth(1).evaluate(el=>el.classList.contains('is-alternative')));
     assert(await page.evaluate(()=>!S.trip&&!S.outToday&&!S.roomTransit));
@@ -144,15 +145,14 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>S.outingMisses===0&&S.trips===3));
     console.log('PASS two manual/automatic misses guarantee the third settled encounter, with no reroll after reload');
 
-    await fixture(25,10,.49);
-    await page.evaluate(()=>{delete S.nstory.milestones['10-return']});
+    await fixture(25,9,.49);
     await page.locator('.dock [data-t="go"]').click();
     assert.equal(await notes.count(),2);
-    await page.locator('#pane .pane-x').click();
-    await page.evaluate(()=>{S.nstory.milestones['10-return']=true});
+    await fixture(25,10,.49);
+    await page.evaluate(()=>{delete S.nstory.read[100];delete S.nstory.milestones['10-return']});
     await page.locator('.dock [data-t="go"]').click();
     assert.equal(await notes.count(),1);
-    assert(await page.evaluate(()=>S.outingNotes.ownOuting));
+    assert(await page.evaluate(()=>S.outingNotes.ownOuting&&!S.nstory.read[100]&&!S.nstory.milestones['10-return']));
     await fixture(25,10,.5);
     await page.locator('.dock [data-t="go"]').click();
     assert.equal(await notes.count(),2);
@@ -161,7 +161,7 @@ const server=http.createServer((request,response)=>{
     await page.locator('.dock [data-t="go"]').click();
     assert.equal(await notes.count(),2);
     assert.equal(await page.evaluate(()=>S.outingNotes.ownOuting),false);
-    console.log('PASS post-rain return gate, 50% boundary and same-day reload');
+    console.log('PASS post-rain stage gate with no read/return flags, 50% boundary and same-day reload');
 
     await fixture(25,11,.1);
     await sleep();
