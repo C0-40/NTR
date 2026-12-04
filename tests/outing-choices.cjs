@@ -163,55 +163,94 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>!S.nstory.read[100]&&!S.nstory.milestones['10-return']));
     console.log('PASS daily post-rain autonomy with no read/return flags, including legacy saves with a failed 50% roll');
 
-    await fixture(25,11,.1);
-    await sleep();
-    await nextDay();
-    assert.equal(await page.locator('#roomTripLabel').innerText(),'小紅已經出門了');
-    assert(await page.locator('#roomTripProgress').isVisible());
-    assert(!await page.locator('#av').isVisible());
-    assert(await page.evaluate(()=>S.day===26&&S.earlyOutingSeen&&S.trip.leftEarly&&S.trip.metUncle&&!maskOpen()));
+    const intro=()=>page.evaluate(()=>S.trip?.morningIntro);
+    const progress=page.locator('#roomTripProgress');
+    const cue=page.locator('#morningCue');
+    const card=page.locator('#tripInspect');
+    async function expectMorningIntro(met){
+      assert(await page.evaluate(met=>S.trip.leftEarly&&S.trip.metUncle===met&&S.outToday&&!maskOpen(),met));
+      assert(!await page.locator('#av').isVisible());
+      assert(!await page.locator('#roomNap').isVisible());
+      assert(!await progress.isVisible());
+    }
+    async function finishMorning(){
+      await page.clock.runFor(2400);
+      assert.equal(await intro(),undefined);
+      assert(await progress.isVisible());
+      assert.equal(await page.locator('#roomTripLabel').innerText(),'小紅已經出門了');
+      assert.equal(await page.locator('#roomTripClock').innerText(),'02:00');
+      assert(await page.locator('#roomNap').isVisible());
+    }
+
+    await fixture(25,10,.99,{outToday:true,earlyOutingSeen:true});
+    await page.evaluate(()=>{
+      delete S.nstory.read[100];delete S.nstory.milestones['10-return'];
+      S.dEv=[{night:{day:S.day,aff:S.aff,lines:['前一日心聲'],beliefs:{}},id:0}];
+      S.outingNotes={day:26,slots:[0,3],risk:[0,0],chosen:null};
+    });
+    await sleep();await nextDay();
+    assert.equal(await intro(),'empty');
+    await expectMorningIntro(false);
+    assert(!await cue.isVisible()&&!await card.isVisible());
+    const trip=await page.evaluate(()=>[S.trip.uid,S.trip.id,S.trip.metUncle,S.trips]);
     await page.reload();
-    assert(await page.evaluate(()=>S.trip.leftEarly&&S.trip.departureRead&&S.trips===1));
+    assert.equal(await intro(),'empty');
+    assert.deepEqual(await page.evaluate(()=>[S.trip.uid,S.trip.id,S.trip.metUncle,S.trips]),trip);
+    await page.clock.runFor(850);
+    assert.equal(await intro(),'call');
+    assert.match(await cue.innerText(),/阿祿[\s\S]*……小紅？/);
+    assert(!await card.isVisible()&&!await progress.isVisible());
+    await page.reload();
+    assert.equal(await intro(),'call');
+    await page.clock.runFor(1020);
+    assert.equal(await intro(),'card');
+    assert(!await cue.isVisible()&&await card.isVisible()&&!await progress.isVisible());
+    await page.reload();
+    assert.equal(await intro(),'card');
+    await page.clock.runFor(490);
+    assert.equal(await intro(),undefined);
+    assert.equal(await progress.evaluate(el=>el.value),120);
+    assert.equal(await page.locator('#roomTripClock').innerText(),'02:00');
+    assert.deepEqual(await page.evaluate(()=>[S.trip.uid,S.trip.id,S.trip.metUncle,S.trips]),trip);
+    await page.reload();
+    assert(!await cue.isVisible());
+    assert(await progress.isVisible());
     await returnHome();
     assert(await page.locator('.dock [data-t="home"]').isEnabled());
-    await sleep();await nextDay();
-    assert(await page.evaluate(()=>S.day===27&&!S.trip));
+    assert(await page.locator('.dock [data-t="go"]').isDisabled());
+    assert(await page.evaluate(()=>S.trips===1&&S.outingMisses===1&&!S.lateOutingCompleted));
     await page.evaluate(()=>{Math.random=()=>.1});
-    await page.locator('.dock [data-t="go"]').click();
-    assert.equal(await notes.count(),1);
-    assert.equal(await notes.innerText(),'讓小紅出門');
-    await notes.click();await page.locator('#dlg').click();await page.clock.runFor(850);
-    assert(await page.evaluate(()=>S.trip&&!S.trip.leftEarly&&S.outingNotes.chosen!=null));
-
-    await fixture(25,11,.99);
-    await sleep();
-    await page.evaluate(()=>{S.outingNotes={day:26,slots:[0,3],risk:[0,0],chosen:null,ownOuting:true}});
-    await nextDay();
-    assert(await page.evaluate(()=>S.day===26&&!S.trip&&!S.outingNotes.ownPlan.metUncle));
-    const plannedPlace=await page.evaluate(()=>S.outingNotes.slots[S.outingNotes.ownPlan.slot]);
-    await page.reload();await page.evaluate(()=>{Math.random=()=>0});
-    await sleep();
-    assert(await page.evaluate(id=>S.sleepRun.autoTrip.id===id&&!S.sleepRun.autoTrip.metUncle,plannedPlace));
-    await nextDay();
-    assert(await page.evaluate(()=>S.day===27&&S.trip.leftEarly&&S.trip.metUncle&&S.outingMisses===2));
-
-    await unlockLateOnDay29();await nextDay();
-    assert(await page.evaluate(()=>S.day===30&&S.uncleStep===11&&S.trip.leftEarly&&!canOfferFinalEnding()));
-    assert.equal(await page.locator('#roomTripLabel').innerText(),'小紅已經出門了');
-    await page.reload();
-    assert(await page.evaluate(()=>S.trip.leftEarly&&!endingMode()));
+    await sleep();await nextDay();
+    assert.equal(await intro(),'empty');
+    await expectMorningIntro(true);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    assert.equal(await page.locator('#morningShade').evaluate(el=>getComputedStyle(el).animationName),'morningShadeIn');
+    await page.clock.runFor(850);
+    assert.equal(await cue.evaluate(el=>getComputedStyle(el).animationName),'morningCueIn');
+    await page.clock.runFor(950);
+    assert.equal(await card.evaluate(el=>getComputedStyle(el).animationName),'morningCardIn');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.clock.runFor(480);
+    assert.equal(await progress.evaluate(el=>el.value),120);
     await returnHome();
-    assert(await page.evaluate(()=>S.day===30&&S.lateOutingCompleted&&endingMode()&&S.trips===2));
+    assert(await page.evaluate(()=>S.day===27&&S.trips===2&&S.outingMisses===0));
+    console.log('PASS full recurring dawn sequence for both miss and encounter, exact timer start, three reload points, no duplicate outing, and normal return');
 
-    await unlockLateOnDay29();await page.evaluate(()=>{
-      S.outingNotes={day:30,slots:[0,3],risk:[0,0],chosen:null,ownOuting:true};Math.random=()=>.99;
-    });await nextDay();
-    assert(await page.evaluate(()=>S.day===30&&S.uncleStep===11&&!S.trip&&!S.outingNotes.ownPlan.metUncle&&!canOfferFinalEnding()));
-    await page.reload();
-    await beginManual(0);
-    assert(await page.evaluate(()=>S.trip&&!S.trip.metUncle&&!S.trip.leftEarly));
-    await returnHome();
-    assert(await page.evaluate(()=>S.day===30&&S.lateOutingCompleted&&endingMode()));
+    for(const random of [.1,.99]){
+      await unlockLateOnDay29();
+      await page.evaluate(random=>{
+        S.outingNotes={day:30,slots:[0,3],risk:[0,0],chosen:null};
+        Math.random=()=>random;
+      },random);
+      await nextDay();
+      assert(await page.evaluate(()=>S.day===30&&S.uncleStep===11&&S.trip.leftEarly&&!canOfferFinalEnding()));
+      await expectMorningIntro(random===.1);
+      await finishMorning();
+      await page.reload();
+      assert(await page.evaluate(()=>S.trip.leftEarly&&!endingMode()));
+      await returnHome();
+      assert(await page.evaluate(()=>S.day===30&&S.lateOutingCompleted&&endingMode()&&S.trips===2));
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS late autonomous plan is stable, with a reserved late outing ahead of the day-30 ending');
   }finally{await browser.close();server.close();}

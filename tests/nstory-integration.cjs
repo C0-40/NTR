@@ -222,6 +222,7 @@ const server = http.createServer((request, response) => {
     await page.clock.runFor(1800);
     assert.equal(await page.locator('#mt').innerText(), '她回來了');
     assert((await page.locator('#mp').innerText()).includes('昨晚在朋友家還好嗎'));
+    assert(await page.evaluate(()=>!S.trip&&S.nstory.returnPending));
     assert(await page.evaluate(()=>livingRoomNTStep()===0));
     await page.evaluate(() => observeTraces()); await page.clock.runFor(400);
     await page.reload();
