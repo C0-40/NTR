@@ -41,7 +41,7 @@ function arrayData(text,name){
 assert(!source.includes('龜頭孛力介'),'Old forum alias remains in the game');
 const actual=arrayData(source,'NSTORY');
 const previous=require('node:child_process').execFileSync('git',['show','5a06d6b:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
-for(const name of ['CHAT_THREADS','STORY','MEMORIES','NEAR_SAY','NT','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','PLACES','PLACE_TH']){
+for(const name of ['CHAT_THREADS','STORY','MEMORIES','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','PLACES','PLACE_TH']){
  if(name==='CHAT_THREADS')continue; // Full final-post/afterword and earlier-post preservation checks live in endings.cjs.
   const expectedData=arrayData(previous,name);
   if(name==='STORY'){
@@ -127,7 +127,7 @@ const server = http.createServer((request, response) => {
       await expectChapter(event);
       assert.equal(await page.evaluate(id => !!S.nstory.read[id], id), false);
       assert(!await page.locator('#obsBtn').isVisible());
-      if (step === 5) assert.equal(await page.evaluate(() => canAdvanceUncle()), false);
+      if (step === 5) assert(await page.evaluate(() => !canAdvanceUncle()&&livingRoomNTStep()===0));
       await page.locator('#cohabDialogue').press('Enter');
       await page.reload();
       await expectChapter(event,1);
@@ -149,11 +149,11 @@ const server = http.createServer((request, response) => {
       await dismiss();
       assert(await page.evaluate(id => S.nstory.read[id], id));
       assert.equal(await page.locator('#mask.on').count(), 0);
-      if (step === 5) assert(await page.evaluate(() => canAdvanceUncle()));
-      const before = await page.evaluate(() => JSON.stringify([S.day, S.aff, S.m, S.uncleStep, S.trips, S.dEv]));
+      if (step === 5) assert(await page.evaluate(() => canAdvanceUncle()&&livingRoomNTStep()===5));
+      const before = await page.evaluate(() => JSON.stringify([S.day, S.aff, S.m, S.uncleStep, S.trips, S.dEv, S.livingRoomEvent]));
       await page.evaluate(id => replayN(NSTORY.findIndex(event => event[0] === id)), id);
       await dismiss();
-      assert.equal(await page.evaluate(() => JSON.stringify([S.day, S.aff, S.m, S.uncleStep, S.trips, S.dEv])), before);
+      assert.equal(await page.evaluate(() => JSON.stringify([S.day, S.aff, S.m, S.uncleStep, S.trips, S.dEv, S.livingRoomEvent])), before);
       if(step===5){
         assert.deepEqual(await page.evaluate(()=>nightFragment().beliefs),{});
         await page.evaluate(()=>sleepDay());
@@ -194,7 +194,7 @@ const server = http.createServer((request, response) => {
       await page.evaluate(()=>continueCohabScene());
     }
     assert.equal(messageCount,4);
-    assert(await page.evaluate(() => isStormNight() && S.nstory.read[100] && S.stormStay.nightShown));
+    assert(await page.evaluate(() => isStormNight() && S.nstory.read[100] && S.stormStay.nightShown && livingRoomNTStep()===0));
     assert.equal(await page.locator('#mask.on').count(),0);
     const beforeReview=await page.evaluate(()=>JSON.stringify([S.day,S.aff,S.m,S.trips,S.nstory]));
     await page.locator('#stormReviewBtn').click();
@@ -221,11 +221,12 @@ const server = http.createServer((request, response) => {
     await page.clock.runFor(1800);
     assert.equal(await page.locator('#mt').innerText(), '她回來了');
     assert((await page.locator('#mp').innerText()).includes('昨晚在朋友家還好嗎'));
+    assert(await page.evaluate(()=>livingRoomNTStep()===0));
     await page.evaluate(() => observeTraces()); await page.clock.runFor(400);
     await page.reload();
     assert.equal(await page.locator('#mt').innerText(), '她回來了');
     await dismiss();
-    assert(await page.evaluate(() => !isStormNight() && S.nstory.milestones['10-return'] && canAdvanceUncle()));
+    assert(await page.evaluate(() => !isStormNight() && S.nstory.milestones['10-return'] && canAdvanceUncle() && livingRoomNTStep()===10));
     console.log('PASS single approved rain scene, side-effect-free review, sleep-only day advance, original return and step11 gate');
 
     await fixture(6);

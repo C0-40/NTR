@@ -5692,7 +5692,75 @@ var NSTORY=[
 [100, "沒有回音的雨夜", "雷聲響起，風雨不斷拍打著窗戶。窗下的雛菊似被罩上一片陰影。\n\n你隻身坐在客廳，再次撥打小紅的電話，仍舊無人接聽。\n\n稍後，手機屏幕終於亮起。\n\n『不好意思，外面雨太大了，所以今晚會在朋友家住。不用擔心我，記得早點睡。』\n\n你見狀鬆了口氣。\n\n『安全就好。方便接一下電話嗎？』\n\n沒有回覆。\n\n『小紅你在嗎？』\n\n仍然沒有回覆。\n\n你手指剛輸入幾個字，又逐一刪掉。\n\n『那你早點休息，明天別冒雨趕回來。』\n\n你發出最後一則訊息，便在孤寂的雨夜中匆匆入睡。\n\n像是要抹去心中不安似的。"]
 ];
 var NEAR_SAY=[["……外面有點亂。其他的，別問了。","有些話到嘴邊，又吞回去了。","我很好。真的。……別用那種眼神看我。"],["別問了，好不好。說了你會擔心。……也會失望。","我有把該記得的人放在心上。……你別追問細節。","今天差點跟你坦白一件事。算了，當我沒提。"],["算了。……差點說出來。","你想聽真話嗎？我怕聽完，你會更溫柔——然後我更愧疚。","門關上前我停了兩秒——不是整理鞋，是整理謊。"],["我差點告訴你今天……算了。不是你不該聽，是我沒臉說。","口罩下我差點叫錯名字。你聽見了嗎？……對不起。","他說比你更懂我。我沒回答。……我不敢看你。"]];
-var NT=[[],["……巷口有人被圍著打。我手比腦子快，才不是想當英雄。","他流血了。……你別盯著我的指節看，擦破一點而已。","回去路上我一直在想，你會不會罵我太衝動。……罵也沒關係，反正我已經那樣做了。"],["他要人叫他強叔。……講母親的時候，眼睛紅得不像假的。","醫藥費那些話我聽得悶。……我知道不該全信陌生人，可他看起來好孤單。","阿祿，你別問細節。我不是不想說，是說了你會擔心，我又心虛。"],["晚了二十分鐘。……我去幫人掃掃地、煮個飯，又不是什麼大事。","被人需要的感覺好奇怪。……不是說你不需要我！你別曲解。","今晚煮你愛吃的。……補償而已，少得意。"],["有人懂我。——我剛說完就後悔了。你會擔心的吧。","不是說你不懂。……我只是，忽然有人願意聽我講小時候那些事。","算了。你別追問。……我怕講完，自己更對不起你。"],["我沒有怎樣。……真的。你別用那種眼神。","他說太孤單。……手伸過來的時候我該退的。我知道。","對不起，阿祿。我一直告訴自己沒事。……嘴巴好硬，心卻在抖。"],["……電影，算了。今晚先這樣。","他那邊有人上門討債。我不能不去。……你等我的事，我知道很過分。","熱牛奶放你手邊了。……別問我去哪，問了我更說不出口。"],["最近……比較常不小心。你別多想。","收據什麼的，我自己會收。……你一靠近，我反而更想逃開話題。","病歷那些紙，我看過。……看完還是覺得他可憐。阿祿，我知道這很矛盾。"],["阿祿不能——不想讓你擔心。講快了。","他病得……看起來很重。我若不去，會整夜睡不著。","你那麼溫柔，我更羞。……可我還是會去看他。討厭這樣的自己。"],["……我活著回來就好。其他的，別問。","水開很大，是因為我想清醒一下。……不是躲你。也是躲你。","你別碰我袖口。……對不起。我不是討厭你，是我沒臉被你碰。"],["早餐我來。……你腿還不方便，少逞強。","暴風雨那晚的事，別問。……我回來了，這句先夠不夠？","越對你好，我越像在騙你。……可我還是想對你好。嘴巴好笨。"],["他說只有我不會丟下他。……你別皺眉，我聽了也不好受。","我黏你，是真的。……躲你，也是真的。兩樣一起發生，我自己都煩。","阿祿，謝謝你還肯看我。……講完當我沒說。才不是要你原諒。"]];
+var NT=[
+  [],
+  [
+    "今天幫到人了！你就沒甚麼想說的？有沒有受傷，剛才已經答過你啦。",
+    "我又不是看見誰都衝過去。只是當時那種情況，總不能看著不管吧？",
+    "好啦，下次會小心。……我又沒嫌你囉嗦，你突然不說話幹嘛？",
+    "你小時候比我還愛管閒事呢。現在倒輪到你教訓我了，真是的。"
+  ],
+  [
+    "給你看，牠還會跟著音樂搖頭呢！你先看完，別光顧著笑我。",
+    "他就是想找個人說說話而已，聽一下又不會怎樣。你也是，有事就說，別總悶著。",
+    "我有分寸的啦，不是誰說幾句可憐，我就甚麼都答應。你把我當甚麼人了？",
+    "手機放下了，這次真的先吃飯。辣椒油也拿給你了，還有甚麼吩咐呀？"
+  ],
+  [
+    "今天有點累，先坐一下。晚飯還記得啦，你別這麼快就去找零食。",
+    "肩膀已經不痠了，不用你幫我揉。你自己坐好，別又弄痛了腿。",
+    "你看這隻鳥，吃東西還會挑呢，跟你一樣。瞪我幹嘛，我又沒說錯。",
+    "今天照你喜歡的煮法做了。……記得很奇怪嗎？你也沒說過幾句好聽的。"
+  ],
+  [
+    "我今天看起來心情很好？……有那麼明顯嗎？好啦，晚餐多煮一道，你想吃甚麼？",
+    "頭髮夾起來比較涼快嘛。……真覺得好看就直說，光盯著有甚麼用。",
+    "你看，這邊收乾淨了，是不是舒服很多？我弄了好久，你就只說一句「嗯」呀？",
+    "今天先讓我挑節目。你平時不是說甚麼都可以嗎？現在可不准反悔。"
+  ],
+  [
+    "知道了，不會再跟他聯絡。你也別再想那些事了，拳頭先鬆開，好不好？",
+    "還痛嗎？我不是問你的腿……你剛才提起他，臉色都變了。",
+    "你要是想罵他就罵吧，我不會替他說話。……這次是我看錯人了。",
+    "先別關電視，還沒看完呢。你不用特地陪我聊，看電視就好了。"
+  ],
+  [
+    "啊？叫我嗎？……聽到了啦，剛才在想晚餐。你想吃甚麼？",
+    "手機？只是回個訊息……好了，你剛才說甚麼來著？",
+    "我哪有躲著你？剛才只是想起還有碗沒洗。等我一下，洗完就過來。",
+    "你就安心讓我照顧嘛。……別想太多，我可不想被阿姨說沒把你照顧好。"
+  ],
+  [
+    "我回來時已經說過沒事了……好啦，是有點累，坐一下就好了。",
+    "今晚想吃甚麼？你說，我煮。不是跟你客氣，快點想啦。",
+    "你別忽然湊過來！……沒生氣，只是嚇了一跳。",
+    "那邊明明有位置，幹嘛非要坐我旁邊……我又沒叫你走。"
+  ],
+  [
+    "我都坐下來陪你了，還只顧著看手機？快放下，輪到你陪我說話。",
+    "這個是你的。上次吃完還盯著我那份，真以為我沒看見呀？",
+    "今晚讓你挑節目吧，我陪你看。難得讓你挑，別選半天都選不好啊。",
+    "等一下，我先看完這則訊息……好了，別皺著臉嘛，你說，我聽著。"
+  ],
+  [
+    "今天准你叫外賣。……笑甚麼，我偶爾也會懶的。你挑吧，我先坐一下。",
+    "把毯子遞給我嘛……沒有不舒服，想蓋著而已。",
+    "你不用替我倒水……好吧，放這裡就好。謝謝。",
+    "你繼續看，我坐旁邊就好。不用一直找話跟我說，我又沒嫌無聊。"
+  ],
+  [
+    "別看啦，雨吵了一整晚，沒睡好很奇怪嗎？……我先坐一下。",
+    "你昨晚有吃東西吧？有就好，我還怕你只顧著等，連飯也不吃。",
+    "今天想吃甚麼？……我沒有不舒服，煮個飯還是可以的。",
+    "昨晚我有留訊息啊……知道了，下次會早點跟你說。你別再那副表情了。"
+  ],
+  [
+    "我不在就覺得無聊啦？早說嘛。……想我多陪你，也不是不能商量。",
+    "你要說甚麼？等我回完這句……好了，手機放下了，你說吧。",
+    "水放你旁邊了，先喝。每次都要等我提醒，少了我你怎麼辦呀？",
+    "今天又想我陪你看？好啦，只看一集，別一集接一集地按。"
+  ]
+];
 var SOFT=["陽光落在肩上，想快點回家跟你說。","我笑了。……想讓你也看見。","拍了張照片，想回去給你看。","停下腳步時，想到的是你。"];
 var HOME=[["她窩在沙發上滑手機，偶爾抬頭看一眼門口。","她煮了一壺茶，把你的杯子也一起洗乾淨了。","她在窗邊澆花，哼著不成調的歌。"],["她整天盯著手機，一聽到你的腳步就把螢幕扣上——訊息預覽裡，隱約閃過「強叔」兩個字。","她坐在窗邊發呆，什麼也沒幹。領口的香水味，和家裡的皂香不太一樣。"]];
 var QA=[["🍮","你平常喜歡做什麼？",0,["吃布丁，還有遲到的人——才不是因為你煮得好吃！","幫忙跑腿啊。被需要的感覺還不錯。","……最近有人很會聽我說話。我一說出口就後悔了。"]],["🤍","你怎麼看我？",20,["你很笨，又很溫柔。……是我最不想失去的人。","你是我最信任的人，這句話我說得出口。","你是我最不想失去的人。這是真的。"]],["🛍️","今天外出遇到什麼人嗎？",60,["沒有啊，就買了點東西。","遇到一個很可憐的大叔，我幫了他一點小忙。","沒什麼，就買了東西。……真的。別用那種眼神，我會心虛。"],"trip"],["🌧️","你有後悔過什麼事嗎？",80,["搬家那天沒回你的信。我到現在還在後悔。","有一件小事……我還在想要不要告訴你。","後悔？現在說還太早。"]],["🦵","如果我的腿好了，你想做什麼？",100,["第一件事，你自己去倒水！……然後陪你去海邊走走。","到時候……我們再說吧。","到時候我……還想陪你。可是我現在有點亂，你別追問。"]],["😈","你覺得強叔是什麼樣的人？",40,["很可憐的大叔，但人不壞吧。","他有他的苦衷……你不要用那種眼神看我。","他是……需要我的人。你別這樣看我——我一說就覺得對不起你。"],"uncle"]];
@@ -5715,7 +5783,12 @@ var PLACE_TRACE={"超市":{"time":["提袋印著超市標誌，她把你愛的�
 var PLACE_TRACE_OFF={"超市": {"time": ["提袋印著超市標誌，可鞋底的土不像剛從磁磚地出來；她把布丁往前推，眼神閃了一下。"], "body": ["收據時間對得上，袖口卻有一股不像店裡的乾燥灰塵味。她說「路上順路」，說完就去洗手。"], "item": ["超市提袋是新的，鞋跟卻磨得不像只走了短途。她沖了很久的手，才肯把布丁放到你面前。"]}, "商場": {"time": ["紙袋邊角幾乎沒磨損，像剛裝的；鞋帶卻鬆著，不像逛了那麼久。她塞給你手帕：「隨便挑的。」"], "body": ["紙袋不重，呼吸卻偏沉。她提到商場，細節卻跳來跳去，像在背別人的行程。"], "item": ["吊牌還在，時間卻對不太上。她不讓話題停在「去了哪裡」，只是回家後格外黏你。"]}, "咖啡店": {"time": ["杯套是熱的，可唇上沒有可可印；她帶回蛋糕，說「店裡坐了一下」，視線卻飄向門口。"], "body": ["袖口有淡淡咖啡香，腳踝卻像剛在地板灰塵裡待過。她說「店裡人不多」，聲音偏小。"], "item": ["兩杯的收據被揉皺，椅子痕跡卻對不上她描述的靠窗座位。她沖了很久的手才坐下。"]}, "公園": {"time": ["鞋邊有乾草，髮絲卻不像剛被戶外風吹過；她把花壇照片遞過來，檔案時間晚了一截。"], "body": ["她說長椅坐一會兒，膝上卻沒有陽光的熱度。話題一碰到「有沒有遇見誰」就滑開。"], "item": ["落葉書籤是乾的，鞋底泥色卻與公園步道不太一樣。她沖完手，才讓你碰指尖。"]}, "海邊": {"time": ["裙襬有細沙，鎖骨卻沒被海風吹紅；她笑說「剛好走到」，停頓長得不像真話。"], "body": ["她說防波堤坐了很久，髮尾卻乾著。報給你的是海邊，細節卻少得奇怪。"], "item": ["貝殼冰涼，鞋裡的沙卻細得不像那片灘。她把貝殼塞進你手心，沒再看你的眼睛。"]}};
 
 
-var FLAT_TALK=["回來啦……今天也還好。","嗯，路上人有點多……我先喝口水。","我先坐一下。不是不想理你，腿有點酸。","我洗個澡就過來。沒什麼事……真的。","電視隨便轉，我都可以，我坐旁邊就好。","今天好普通喔。真的……別盯著我。","有點睏，先讓我緩緩……你在就好。"];
+var FLAT_TALK=[
+  "你剛才說到哪裡？……是我沒聽好，重說一次嘛。",
+  "沒有不高興，別一直問啦。……我語氣很兇嗎？對不起，不是衝著你的。",
+  "你的杯子空了，怎麼不叫我？你坐著吧，我順手拿去倒。",
+  "這麼早就回房間？再坐一下嘛……電視還沒看完。"
+];
 var FLAT_NIGHT=["晚上同坐沙發，她偶爾應一聲，像任何一個普通同居夜晚。電視亮著，誰也沒把今天攤開。","她洗完澡，問熱不熱牛奶。語氣平，平得像請假。","關燈後各自道晚安。她的呼吸不穩，你假裝沒聽見。","明天的計畫她沒說。空白本身就是計畫。","你伸手，她讓你握一下，又輕輕抽走。"];
 
 var NIGHT=[["晚上同坐沙發，電視播著無關緊要的節目。她偶爾笑一下，很平常。","她洗完澡出來，問要不要熱牛奶。你點頭，氣氛鬆快。","關燈後各自道晚安。她的呼吸很快平穩。","她把明天的計畫隨口說了兩句，像任何一個普通夜晚。"],["晚上同坐沙發，距離近到能聽見彼此呼吸。電視亮著，誰也沒怎麼看進去。","她洗完澡出來，髮尾滴水。你想多問一句今天，最後只問了要不要熱牛奶。","關燈後房間很安靜。她的手機在枕頭邊亮了一下，又暗掉。","她說晚安的方式和平常一樣，卻像故意把話題截斷。"],["晚上同坐沙發，她靠得近，心卻像在別處。","她洗得很久。出來後頭髮還在滴水，不讓你靠太近。","關燈後手機又亮了一次。她翻過身，假裝睡著。","你躺著數她的呼吸。懷疑像潮水，卻被「別想太多」擋回去。"],["同屋卻像隔了一層膜。她的晚安短得像逃。","手機在暗裡亮了又暗。你沒問是誰。","她背對你睡，肩膀緊繃到半夜。","你數著呼吸，越數越清醒——空白比黑暗更響。"]];
@@ -5832,6 +5905,13 @@ function outingTextFor(trip){
   var place=OUTING_LOCATION_TEXT[trip.id];
   var variants=selection&&place&&Object.hasOwn(place,selection.period)&&place[selection.period];
   return variants&&variants[selection.index]||null;
+}
+function outingDeparture(trip){
+  var copy=outingTextFor(trip);
+  if(copy)return copy.departure;
+  var place=OUTING_LOCATION_TEXT[trip.id];
+  if(place&&trip.metUncle&&canAdvanceUncle())return pick(place[outingPeriod()]).departure;
+  return pickDepart(trip.id);
 }
 function outingSlotForHer(notes){
   if(notes.ownPlan)return notes.ownPlan.slot;
@@ -6582,17 +6662,36 @@ hideSqOpts();var mask=$("mask");if(mask)mask.classList.remove("on","obs-dark");c
 try{save()}catch(e){}}
 function ansNow(qi,oi){startSqReplies(qi,oi)}
 function talk(){if(openingActive()){continueOpening();return;}if(continueDepartureDialogue())return;if(endingMode()){if(endingSceneActive()||presentationHeld())return;if(endingDays()||(S.endingDone&&S.ending===1))endingHomeLine();else if(S.endingDone)openEndingReview();return;}if(isEndingFour()){openEndingFour();return}if(isStormNight())return;if(continueReactionReading())return;if(presentationHeld())return;if(stopTyping($("say"),true))return;if(busy)return;if(S.endingDone||S.taken){openEndingReview();return}if(S.trip){say("（她還在外面。等她回來再聊吧。）","pout");return}if(maskOpen()||dayLock)return;
-var t=tier(),st=stage();
-if(S.pendingChat){var slip=S.pendingChat;S.pendingChat=null;say("「"+slip+"」",["shy","pout","cold","cold"][Math.min(st,3)]);addLog("💬 "+slip);save();return}
-if(dissonanceOn()&&Math.random()<.72){var fx=pick(FLAT_TALK);say("「"+fx+"」",pick(["calm","pout","cold"]));save();return}
-var vb=voiceBand();
-if(vb>=2&&effM()>0&&Math.random()<(vb>=3?.42:.22)){var near=NEAR_SAY[Math.min(vb,NEAR_SAY.length-1)]||NEAR_SAY[0];var nx=pick(near);say("「"+nx+"」",["pout","cold","cold"][Math.min(vb-1,2)]);addLog("💬 "+nx);save();return}
-var p,x,k;
-if((S.uncleStep|0)>=1){var us=S.uncleStep|0;var nti=Math.min(Math.max(us,1),NT.length-1);p=(NT[nti]&&NT[nti].length?NT[nti]:NT[Math.min(NT.length-1,1)]).slice();var nearI=Math.min(Math.max(vb,0),NEAR_SAY.length-1);if(vb>=2&&NEAR_SAY[nearI]&&Math.random()<.35)p=p.concat(NEAR_SAY[nearI]);x=pick(p);k=us>=9?"cold":us>=5?"pout":us>=3?"shy":"calm";say("「"+x+"」",k);save();return}
-p=TALK[t].slice();
-x=pick(p);k=detect(x);if(!k&&effM()<45&&t>=4)k="wink";say("「"+x+"」",k);save();}
-
-function idle(){if(endingMode())return;var us=S.uncleStep|0;if(us>=1){var nti=Math.min(Math.max(us,1),NT.length-1);var bag=NT[nti]&&NT[nti].length?NT[nti]:NT[1];say("「"+pick(bag)+"」",us>=9?"cold":us>=5?"pout":us>=3?"shy":"calm");return}var st=voiceBand();var bag0=TALK[Math.min(tier(),TALK.length-1)]||TALK[0];say("「"+pick(bag0)+"」",["calm","shy","pout","cold"][Math.min(st,3)])}
+var step=livingRoomNTStep();
+if(dissonanceOn()&&Math.random()<.72){
+  say("「"+rotateLivingRoomLine(0,FLAT_TALK)+"」",pick(["calm","pout","cold"]));
+}else if(step){
+  say("「"+rotateLivingRoomLine(step,NT[step])+"」",step>=9?"cold":step>=5?"pout":step>=3?"shy":"calm");
+}else{
+  var talkTier=livingRoomTalkTier();
+  var line=pick(TALK[talkTier]),expression=detect(line);
+  if(!expression&&effM()<45&&talkTier>=4)expression="wink";
+  say("「"+line+"」",expression);
+}
+save();}
+function livingRoomTalkTier(){return Math.min(TALK.length-1,Math.max(0,Math.floor(S.aff/20)))}
+function livingRoomNTStep(){
+  var event=S.livingRoomEvent;
+  if(!event||event.day!==S.day||!NT[event.step]||!NT[event.step].length)return 0;
+  var storyId=Object.keys(NSTORY_STEPS).find(function(id){return NSTORY_STEPS[id]===event.step});
+  return !storyId||nstorySatisfied(storyId)?event.step:0;
+}
+function rotateLivingRoomLine(step,lines){
+  if(!S.livingRoomCycle)S.livingRoomCycle={};
+  var index=(S.livingRoomCycle[step]||0)%lines.length;
+  S.livingRoomCycle[step]=(index+1)%lines.length;
+  return lines[index];
+}
+function idle(){
+  if(endingMode()||isStormNight()||livingRoomNTStep()||document.hidden||tab||$("say")._typeRun)return;
+  var line=pick(TALK[livingRoomTalkTier()]);
+  say("「"+line+"」",["calm","shy","pout","cold"][Math.min(voiceBand(),3)]);
+}
 function lightAff(){clampAff();var el=$("affn");if(el)el.textContent=fmt(S.aff);var b=$("affbar");paintMeterValue(b,Math.min(100,Math.max(0,S.aff))+"%");save();}
 (function(){var av=$("av");
 if(!av)return;
@@ -6789,8 +6888,7 @@ function startCohabExit(){
 function showDepartureDialogue(pending){
   if(!pending.trip){
     pending.trip=makeOutingTrip(pending.place,false);
-    var copy=outingTextFor(pending.trip);
-    pending.trip.depart=copy?copy.departure:pickDepart(pending.place);
+    pending.trip.depart=outingDeparture(pending.trip);
   }
   scenePresentation.phase="departure-dialogue";
   say(pending.trip.depart,"wink");$("say").scrollTop=0;
@@ -6897,10 +6995,7 @@ function goNow(i,prepared){
   if(sleepFlowHeld()||S.trip||S.taken||S.outToday||isStormNight())return;
   var place=PLACES[i];
   var trip=prepared||makeOutingTrip(i,false);
-  if(!trip.depart){
-    var copy=outingTextFor(trip);
-    trip.depart=copy?copy.departure:pickDepart(i);
-  }
+  if(!trip.depart)trip.depart=outingDeparture(trip);
   trip.departureRead=true;trip.end=Date.now()+OUTING_SECONDS*1000;
   S.trip=trip;S.outToday=true;updatePresentationState();
   closePane();
@@ -7067,7 +7162,6 @@ addLog((met?"🚪 ":p[0]+" ")+(locationText?locationText.home:t)+"｜"+dualTip()
 if(effM()<45&&!met)hearts(4);
 var trTxt=traces.join("\n\n");
 S.pendingObs={trTxt:trTxt,met:met,motif:motif?{id:motif.id,mode:motif.mode}:null};
-if(met&&st>=2&&Math.random()<(st>=3?.55:.38)){var band=NEAR_SAY[Math.min(st,NEAR_SAY.length-1)]||NEAR_SAY[0];S.pendingChat=pick(band);}
 setObsBtn(true);
 if(met&&canAdvanceUncle())queueUncleStep(); /* Phone calls provide information only. */
 if(met){addM(appearMAmt())}
@@ -7078,7 +7172,10 @@ if(canOfferFinalEnding()){var hasPrep=false;for(var _ei=0;_ei<mq.length;_ei++){i
 var nightTxt=(dissonanceOn()||(motif&&motif.mode==="clash"))?pick(FLAT_NIGHT):pick(NIGHT[Math.min(st,NIGHT.length-1)]);
 if(st>=2&&!dissonanceOn()&&!(motif&&motif.th))nightTxt+="\n\n你沒睡好。懷疑比她的呼吸聲更響。";
 var freshHomeArc=(S.uncleStep|0)>returnStepBefore&&(S.uncleStep|0)<=11?uncleArcByStep(S.uncleStep|0):null;
-if(freshHomeArc)locationText=null;
+if(freshHomeArc){
+  locationText=null;
+  if(!freshHomeArc.storm)S.livingRoomEvent={day:S.day,step:freshHomeArc.step};
+}
 if(S.pendingObs){
   S.pendingObs.nightTxt=freshHomeArc?freshHomeArc.home:locationText?locationText.home:nightTxt;
   if(freshHomeArc)S.pendingObs.homeStep=freshHomeArc.step;
@@ -7086,7 +7183,7 @@ if(S.pendingObs){
 }
 registerNstoryReturn(freshHomeArc);
 S.dEv.push({night:makeNightFragment(trip,locationText),id:pid,tripId:trip.uid||("day-"+(S.day|0)+"-outing"),
-  outingText:trip.outingText,auto:!!trip.auto,pt:part(),met:met,
+  outingText:trip.outingText||null,auto:!!trip.auto,pt:part(),met:met,
   fr:met?"（尚未起疑）":locationText?locationText.home:("她去了"+p[1]+"，"+ev+"，"+pick(SOFT))});
 queueCohabUnlock();
 afterAffTier(b);/* no rank popup */
@@ -7304,7 +7401,14 @@ if(m.memoryId!=null){ensureMemoryState();if(!showMemoryReading(m.memoryId,S.memS
 finishMemoryReveal();hideSqOpts();sqReply=null;$("mt").textContent=m[0];$("mp").textContent=m[1];paintMaskChrome(m[0]);var reading=$("mask").querySelector(".modalReading");if(reading)reading.scrollTop=0;$("mask").classList.add("on");revealMemoryText();syncSleepLock()}
 function dismissMaskNow(ev){if(automaticReviewOpen())return;if(ev){try{ev.preventDefault();ev.stopPropagation()}catch(e){}}if(mbLock||(returnWindowOpen()&&returnReading&&returnReading.switching))return;if(S.nstory.active&&(!S.nstory.active.view||(ev&&ev.currentTarget!==$("mb"))))return;if(S.memoryReading&&S.memoryReading.phase==="notice"){if(!ev||ev.currentTarget===$("mb")||$("mb").contains(ev.target))openMemoryBody();return;}confirmFinalMemoryFromContinue(ev);if(S.memoryReading){S.memoryReading=null;save();}
 if(S.nstory.active)completeNstory();
-if(returnWindowOpen()&&S.nstory.returnPending){S.nstory.milestones["10-return"]=true;S.nstory.returnPending=false;}
+if(returnWindowOpen()){
+  if(S.nstory.returnPending){
+    S.nstory.milestones["10-return"]=true;S.nstory.returnPending=false;
+    S.livingRoomEvent={day:S.day,step:10};
+  }else if(S.pendingObs&&S.pendingObs.homeStep&&S.pendingObs.homeStep!==10){
+    S.livingRoomEvent={day:S.day,step:S.pendingObs.homeStep};
+  }
+}
 if(S.activeMorningCohab!=null){
 S.morningCohab=(S.morningCohab||[]).filter(function(item){return item.id!==S.activeMorningCohab});S.activeMorningCohab=null;save();
 }if(isEndingFour()&&$("mask").classList.contains("ending-four-window")){S.ending4Read=true;$("mask").classList.remove("ending-four-window");save()}if(isStormNight()&&$("mask").classList.contains("storm-window")){S.stormStay.nightShown=true;save()}if(returnWindowOpen()){S.pendingObs=null;setObsBtn(false);save();resetReturnReading();$("gameUI").inert=false;$("mask").classList.remove("return-window");clearMoodPeek();if(endingDays("confess"))endingHomeLine()}if(scenePresentation.departurePending&&$("mask").classList.contains("departure-window")){scenePresentation.departurePending=false;if(S.trip){S.trip.departureRead=true;save()}updatePresentationState()}finishMemoryReveal();mbLock=1;var mask=$("mask"),heroArrival=!!(mask&&mask.classList.contains("intro-arrival"));if(mask){mask.classList.remove("on");mask.classList.remove("obs-dark");var _box=mask.querySelector(".box");if(_box)_box.classList.remove("obs-win-appear");if(!mq.length&&!moodPeekOn)mask.classList.remove("mood-chrome")}paintReturnDialogue();if(heroArrival)beginHeroArrival();setTimeout(function(){if(acknowledgeSleepEntry()){mbLock=0;paintStats();return}try{nextPop()}catch(e){}if(S&&S.sleepAwaitClose&&!maskOpen()&&!(mq&&mq.length)){advanceAfterSleep(!!S.sleepForce)}else{releaseDayLock()}mbLock=0;paintStats()},30)}

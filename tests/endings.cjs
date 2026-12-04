@@ -9,7 +9,7 @@ function arrayData(text,name){
  for(let i=start;i<text.length;i++){const c=text[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote=null;continue;}if(c==='"'||c==="'"){quote=c;continue;}if(c==='[')depth++;if(c===']'&&--depth===0)return JSON.parse(JSON.stringify(vm.runInNewContext(text.slice(start,i+1),{OUTING_SECONDS:120})));}throw Error(name);
 }
 const previous=cp.execFileSync('git',['show','f14e2b4:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
-for(const name of ['STORY','NSTORY','MEMORIES','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','NT','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA','HOME_ACTS']){
+for(const name of ['STORY','NSTORY','MEMORIES','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA','HOME_ACTS']){
  const expected=arrayData(previous,name);
  if(name==='PLACES')for(const id of [3,4])expected[id][3]=0;
  assert.deepEqual(arrayData(source,name),expected,'Unrelated data '+name);

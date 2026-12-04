@@ -1,0 +1,136 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const http=require('node:http');
+const path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const vm=require('node:vm');
+const root=path.resolve(__dirname,'..');
+const html=fs.readFileSync(path.join(root,'xiaoying-tongju-riji.html'),'utf8');
+const previous=execFileSync('git',['show','3df890c:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
+const handoff=fs.readFileSync(path.join(root,'docs/living-room-dialogue-handoff-2026-12-04.md'),'utf8');
+const script=fs.readFileSync(path.join(root,'docs/game-script.md'),'utf8');
+const dialogue=section=>[...section.matchAll(/^\d\. 小紅：(.+)$/gm)].map(match=>match[1]);
+const nt=[[],...handoff.split('## 6．')[1].split('## 7．')[0].split(/^### NT-\d+｜/m).slice(1).map(dialogue)];
+const flat=dialogue(handoff.split('## 7．')[1].split('## 8．')[0]);
+const talk=JSON.parse(JSON.stringify(vm.runInNewContext(previous.match(/^var TALK=(\[[\s\S]*?\]);/m)[1])));
+assert.equal(nt.length,12);
+assert(nt.slice(1).every(lines=>lines.length===4));
+assert.equal(flat.length,4);
+assert.equal(html,fs.readFileSync(path.join(root,'小櫻的同居日記.html'),'utf8'));
+for(const [key,lines] of [['FLAT_TALK',flat],...nt.slice(1).map((lines,i)=>['NT-'+(i+1),lines])]){
+  const part=script.split('## 在家對話 / '+key+'\n')[1].split(/^## /m)[0];
+  assert.deepEqual([...part.matchAll(/^小紅：(.+)$/gm)].map(match=>match[1]),lines);
+}
+const server=http.createServer((request,response)=>{
+  try{
+    const name=decodeURIComponent(new URL(request.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';
+    response.setHeader('Content-Type',name.endsWith('.png')?'image/png':name.endsWith('.woff2')?'font/woff2':'text/html; charset=utf-8');
+    response.end(fs.readFileSync(path.join(root,name)));
+  }catch{response.writeHead(404);response.end()}
+});
+
+(async()=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    page.on('dialog',dialog=>dialog.accept());
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    await page.clock.install();
+    await page.goto('http://127.0.0.1:'+server.address().port);
+    assert.deepEqual(await page.evaluate(()=>[NT,FLAT_TALK,TALK]),[nt,flat,talk]);
+
+    async function fixture(step=0,aff=60,m=0){
+      await page.evaluate(({step,aff,m})=>{
+        cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
+        document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(el=>el.classList.remove('on'));
+        $('gameUI').inert=false;S=def();
+        Object.assign(S,{day:24,aff,m,uncleStep:step,uncleStarted:step>0,momIntroSeen:true,cohabToday:true});
+        S.seen=STORY.map(event=>event[0]);S.cohabSeen=S.seen.slice();S.memSeen=MEMORIES.map(event=>event[0]);
+        mq=[];tab='';busy=backLock=mbLock=dayLock=0;
+        Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});
+        Math.random=()=>.99;ensureDailyBase();render();save();
+      },{step,aff,m});
+    }
+    async function speak(expected){
+      await page.locator('#dlg').click();
+      assert.equal(await page.locator('#say').innerText(),expected);
+    }
+    const last=lines=>lines[lines.length-1];
+    await fixture(8);
+    for(const [aff,tier] of [[0,0],[19,0],[20,1],[39,1],[40,2],[59,2],[60,3],[79,3],[80,4],[99,4],[100,5]]){
+      await page.evaluate(aff=>{S.aff=aff;S.pendingChat='舊插話';},aff);
+      await speak(last(talk[tier]));
+    }
+
+    await fixture(4,60,29);
+    const middleDeparture=await page.evaluate(()=>{
+      Math.random=()=>.99;
+      return ACTIVE_OUTING_PLACES.map(id=>outingDeparture({id,metUncle:true}));
+    });
+    assert.deepEqual(middleDeparture,await page.evaluate(()=>ACTIVE_OUTING_PLACES.map(id=>OUTING_LOCATION_TEXT[id].middle[1].departure)));
+
+    await fixture(2,60,16);
+    await page.evaluate(()=>{
+      S.nstory.read[20]=true;
+      S.outingNotes={day:S.day,slots:[0,1],risk:[0,0],chosen:null};
+      S.outingTextCycles={'0:early':1};
+      Math.random=()=>.1;
+      setTab('go');
+    });
+    await page.getByRole('button',{name:/^超市/}).click();
+    const departure=await page.evaluate(()=>OUTING_LOCATION_TEXT[0].early[0].departure);
+    assert.equal(await page.locator('#say').innerText(),departure);
+    assert(await page.evaluate(()=>S.roomTransit.trip.metUncle&&!S.roomTransit.trip.outingText&&livingRoomNTStep()===0));
+    await page.reload();
+    assert.equal(await page.locator('#say').innerText(),departure);
+    await page.locator('#dlg').click();await page.clock.runFor(500);
+    assert.equal(await page.evaluate(()=>S.trip.depart),departure);
+    await page.locator('#roomNap').click();await page.clock.runFor(1100);
+    assert(await page.evaluate(()=>returnWindowOpen()&&S.uncleStep===3&&S.pendingObs.homeStep===3&&S.outingTextCycles['0:early']===1));
+    assert.equal(await page.locator('#mp').innerText(),await page.evaluate(()=>uncleArcByStep(3).home));
+    await page.locator('#mb').click();await page.clock.runFor(400);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.evaluate(()=>{Math.random=()=>.99;presentationPrefs.textSpeed=1;});
+    await page.locator('#dlg').click();
+    assert(await page.evaluate(()=>$('say')._typeRun&&S.livingRoomCycle[3]===1));
+    await page.locator('#dlg').click();
+    assert.equal(await page.locator('#say').innerText(),nt[3][0]);
+    assert.equal(await page.evaluate(()=>S.livingRoomCycle[3]),1);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(()=>{presentationPrefs.textSpeed=0;storeManualSave(1)});
+    assert.equal(await page.evaluate(()=>readSaveSlot(1).record?.state.livingRoomCycle[3]),1,await page.evaluate(()=>$('saveFeedback').textContent));
+    await speak(nt[3][1]);
+    await page.reload();
+    await page.evaluate(()=>{Math.random=()=>.99;presentationPrefs.textSpeed=0});
+    await speak(nt[3][2]);
+    await Promise.all([page.waitForNavigation(),page.evaluate(()=>loadSaveSlot(1))]);
+    await page.evaluate(()=>{Math.random=()=>.99;presentationPrefs.textSpeed=0});
+    for(const index of [1,2,3,0])await speak(nt[3][index]);
+
+    await page.evaluate(()=>{Math.random=()=>.99;sleepDay()});
+    await page.locator('#daySummaryContinue').click();
+    await page.locator('#nightEnter').click();
+    await page.locator('#nightContinue').click();
+    await page.clock.runFor(1800);
+    assert(await page.evaluate(()=>S.day===25&&livingRoomNTStep()===0));
+    await page.evaluate(()=>replayN(0));
+    await page.locator('#mb').click();await page.clock.runFor(400);
+    await speak(last(talk[3]));
+
+    await fixture(6,60,49);
+    await page.evaluate(()=>{S.livingRoomEvent={day:S.day,step:6};Math.random=()=>.2});
+    await speak(flat[0]);await speak(flat[1]);
+    await page.reload();
+    await page.evaluate(()=>{presentationPrefs.textSpeed=0;Math.random=()=>.99});
+    await speak(nt[6][0]);
+    await page.evaluate(()=>{Math.random=()=>.2});
+    for(const index of [2,3,0])await speak(flat[index]);
+    await page.evaluate(()=>{Math.random=()=>.99});
+    await speak(nt[6][1]);
+
+    assert.deepEqual(errors,[]);
+    console.log('PASS 48 exact lines, unchanged TALK and six bands, special departure and reload, independent rotation, typewriter, save-slot restore, rollover and historical replay');
+  }finally{await browser.close();server.close()}
+})().catch(error=>{console.error(error);process.exit(1)});
