@@ -37,7 +37,7 @@ async function fixture(p,{day=20,aff=50,m=24,step=4}={}){
   Object.assign(presentationPrefs,{textSpeed:0,letterSound:false,music:0,ambient:0,sfx:0});Math.random=()=>.1;ensureDailyBase();render();
  },{day,aff,m,step});
 }
-async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
+async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else if(S.nstory.active&&!S.nstory.active.view)openNstoryRemainder();else dismissMask()});await p.clock.runFor(100);}
 async function back(p){await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);}
 async function sleep(p){await p.evaluate(()=>{busy=mbLock=0;sleepDay()});}
 async function continueSummary(p){
@@ -48,13 +48,13 @@ async function continueSummary(p){
 async function snap(p){return p.evaluate(()=>({day:S.day,aff:S.aff,m:S.m,step:S.uncleStep,trips:S.trips,summary:daySummaryOpen(),totals:daySummaryTotals(),pending:S.pendingDayEnd,notice:S.chatNotice,thread:chatThreadUnlocked(CHAT_THREADS.find(t=>t.step===5)),title:document.querySelector('#mt').textContent}));}
 async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  for(let i=0;i<70;i++){
-  const s=await p.evaluate(()=>({day:S.day,ended:S.endingDone,ending:S.ending,summary:daySummaryOpen(),mask:maskOpen()||!!S.cohabScene,phase:scenePresentation.phase,flow:S.sleepRun&&S.sleepRun.phase,review:automaticReviewOpen(),title:document.querySelector('#mt').textContent,options:sqOptsOn()}));
+  const s=await p.evaluate(()=>({day:S.day,ended:S.endingDone,ending:S.ending,summary:daySummaryOpen(),mask:maskOpen()||!!S.cohabScene||!!S.nstory.active,phase:scenePresentation.phase,flow:S.sleepRun&&S.sleepRun.phase,review:automaticReviewOpen(),title:document.querySelector('#mt').textContent,options:sqOptsOn()}));
   if(s.day>fromDay||s.ended)return s;
   if(stopSummary&&s.summary)return s;
   if(stopReview&&s.flow==='outing-review'&&s.review)return s;
   if(s.summary)await p.evaluate(()=>continueDaySummary());
   else if(s.review)await p.evaluate(()=>{finishAutomaticReviewReveal();continueAutomaticReview()});
-  else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});
+  else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else if(S.nstory.active&&!S.nstory.active.view)openNstoryRemainder();else dismissMask()});
   else if(s.options)throw new Error('Unexpected ending/options before day end: '+JSON.stringify(s));
   await p.clock.runFor(900);
  }
@@ -89,7 +89,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  // Existing modal-review saves open the new stage using the same persisted acknowledgment flag.
  await fixture(p,{day:1,aff:2,step:0,m:0});await p.evaluate(()=>{S.outToday=true;S.trips=1;S.lastDailyAffinityGrantedDay=1;S.sleepRun={day:1,force:true,phase:'outing-review',active:{automaticOutingReview:true},queued:[],autoTrip:{uid:'day-1-outing',auto:true}};save()});await p.reload();check('Prior-version review modal save migrates into the new stage',await p.evaluate(()=>automaticReviewOpen()&&!document.querySelector('#mask').classList.contains('on')&&S.aff===2&&S.trips===1));await p.locator('#automaticReviewContinue').click();await drainNight(p,1);
  // Rain-night text and next-morning return remain real, and never claim a same-night return.
- await fixture(p,{day:20,aff:98,step:9,m:69});await p.evaluate(()=>{delete S.nstory.read[100]});await sleep(p);await p.clock.runFor(900);check('Automatic storm presents the sole approved NSTORY5 scene',await p.evaluate(()=>isStormNight()&&document.querySelector('#mp').textContent===nstoryById(100)[2]));await drainNight(p,20,{stopReview:true});check('Storm transition suppresses false return text visually and accessibly',await p.evaluate(()=>automaticReviewOpen()&&document.querySelector('#automaticReviewReturn').hidden&&document.querySelector('#automaticReview').getAttribute('aria-describedby')==='automaticReviewMissed'));await p.locator('#automaticReviewContinue').click();await continueSummary(p);check('Storm return still occurs only next morning, once',await p.evaluate(()=>S.day===21&&S.trips===1&&!S.stormStay&&returnWindowOpen()&&document.querySelector('#mp').textContent===uncleArcByStep(10).home));await dismiss(p);
+ await fixture(p,{day:20,aff:98,step:9,m:69});await p.evaluate(()=>{delete S.nstory.read[100]});await sleep(p);await p.clock.runFor(900);check('Automatic storm presents the sole approved NSTORY5 scene',await p.evaluate(()=>isStormNight()&&document.querySelector('#cohabTitle').textContent===nstoryById(100)[1]&&document.querySelector('#cohabText').textContent===nstoryById(100)[2].split('\n\n')[0]));await drainNight(p,20,{stopReview:true});check('Storm transition suppresses false return text visually and accessibly',await p.evaluate(()=>automaticReviewOpen()&&document.querySelector('#automaticReviewReturn').hidden&&document.querySelector('#automaticReview').getAttribute('aria-describedby')==='automaticReviewMissed'));await p.locator('#automaticReviewContinue').click();await continueSummary(p);check('Storm return still occurs only next morning, once',await p.evaluate(()=>S.day===21&&S.trips===1&&!S.stormStay&&returnWindowOpen()&&document.querySelector('#mp').textContent===uncleArcByStep(10).home));await dismiss(p);
  // Fit and actual touch input on four mobile sizes, without capturing images or recordings.
  for(const [width,height] of [[320,568],[360,640],[390,844],[430,932]]){
   await p.setViewportSize({width,height});await fixture(p,{day:1,aff:0,step:0,m:0});await sleep(p);await drainNight(p,1,{stopReview:true});

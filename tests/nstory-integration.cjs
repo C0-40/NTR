@@ -109,20 +109,43 @@ const server = http.createServer((request, response) => {
       await page.locator('#mb').click();
       await page.clock.runFor(300);
     }
+    async function expectChapter(event,index=0) {
+      assert(await page.locator('#cohabDialogue').isVisible());
+      assert.equal(await page.locator('#cohabTitle').innerText(),event[1]);
+      assert.equal(await page.locator('#cohabText').innerText(),event[2].split('\n\n')[index].replace(/^(小紅|阿祿)：/,''));
+    }
+    async function readRemainder(event,index=0) {
+      await page.getByRole('button',{name:'閱讀餘下全文'}).click();
+      assert.equal(await page.locator('#mp').innerText(),event[2].split('\n\n').slice(index).join('\n\n'));
+    }
     for (const [step, id] of [[1, 1], [2, 20], [5, 45], [8, 70]]) {
+      const event=actual.find(event=>event[0]===id);
       await fixture(step);
       await page.evaluate(() => { if (S.uncleStep === 4) { S.nstory.read[45] = false; S.seen = S.seen.filter(id => id !== 80); } });
       await settle();
       assert.equal(await page.evaluate(() => S.uncleStep), step);
-      assert.equal(await page.locator('#mt').innerText(), actual.find(event => event[0] === id)[1]);
-      assert.equal(await page.locator('#mp').innerText(), actual.find(event => event[0] === id)[2]);
+      await expectChapter(event);
       assert.equal(await page.evaluate(id => !!S.nstory.read[id], id), false);
+      assert(!await page.locator('#obsBtn').isVisible());
       if (step === 5) assert.equal(await page.evaluate(() => canAdvanceUncle()), false);
+      await page.locator('#cohabDialogue').press('Enter');
       await page.reload();
-      assert.equal(await page.locator('#mt').innerText(), actual.find(event => event[0] === id)[1]);
+      await expectChapter(event,1);
+      if(id===1){
+        for(let index=1;index<event[2].split('\n\n').length;index++){
+          await expectChapter(event,index);
+          await page.evaluate(()=>continueCohabScene());
+        }
+        assert(await page.evaluate(()=>returnWindowOpen()&&S.nstory.active.view==='tail'));
+      }else await readRemainder(event,1);
+      await page.evaluate(()=>$('mask').click());
+      assert.equal(await page.evaluate(id => !!S.nstory.read[id], id), false);
       await page.evaluate(() => observeTraces());
       await page.clock.runFor(400);
       assert.equal(await page.evaluate(id => !!S.nstory.read[id], id), false);
+      const trace=await page.locator('.returnObservationText').innerText();
+      await page.reload();
+      assert.equal(await page.locator('.returnObservationText').innerText(),trace);
       await dismiss();
       assert(await page.evaluate(id => S.nstory.read[id], id));
       assert.equal(await page.locator('#mask.on').count(), 0);
@@ -145,24 +168,32 @@ const server = http.createServer((request, response) => {
     }
     await fixture(2);
     await page.evaluate(() => sleepDay());
-    for(let index=0;index<20 && await page.locator('#mt').innerText()!=='日常的侵蝕';index++)await page.clock.runFor(100);
-    assert.equal(await page.locator('#mt').innerText(),'日常的侵蝕');
+    for(let index=0;index<20 && !await page.locator('#cohabDialogue').isVisible();index++)await page.clock.runFor(100);
+    const dayChapter=actual.find(event=>event[0]===20);
+    await expectChapter(dayChapter);
     assert(await page.evaluate(()=>S.sleepRun.autoTrip&&S.trips===1&&S.sleepRun.autoTrip.acts.length===0));
     await page.reload();
-    assert.equal(await page.locator('#mt').innerText(),'日常的侵蝕');
+    await expectChapter(dayChapter);
     assert.equal(await page.evaluate(()=>S.trips),1);
+    await readRemainder(dayChapter);
+    assert(!await page.locator('#obsBtn').isVisible());
     await dismiss();
     assert(await page.evaluate(()=>S.nstory.read[20]));
     console.log('PASS automatic outing delivers mandatory story without optional phone or observation');
     await fixture(10); await settle();
     assert(await page.evaluate(() => isStormNight() && S.pendingObs == null));
-    assert.equal(await page.locator('#mt').innerText(), '沒有回音的雨夜');
+    const rainChapter=actual.find(event=>event[0]===100);
+    await expectChapter(rainChapter);
     assert(!await page.locator('#silPair').isVisible());
-    assert.equal(await page.locator('#mp').innerText(), expected[4][1]);
     assert(await page.evaluate(() => isStormNight() && !S.trip && !S.pendingObs && !S.nstory.read[100]));
-    await page.reload();
-    assert.equal(await page.locator('#mt').innerText(), '沒有回音的雨夜');
-    await dismiss();
+    let messageCount=0;
+    for(const [index,line] of rainChapter[2].split('\n\n').entries()){
+      await expectChapter(rainChapter,index);
+      if(line.startsWith('『'))assert.equal(await page.locator('#cohabSpeaker').innerText(),messageCount++===0?'小紅的訊息':'阿祿的訊息');
+      if(index===3){await page.reload();await expectChapter(rainChapter,index);}
+      await page.evaluate(()=>continueCohabScene());
+    }
+    assert.equal(messageCount,4);
     assert(await page.evaluate(() => isStormNight() && S.nstory.read[100] && S.stormStay.nightShown));
     assert.equal(await page.locator('#mask.on').count(),0);
     const beforeReview=await page.evaluate(()=>JSON.stringify([S.day,S.aff,S.m,S.trips,S.nstory]));
@@ -211,8 +242,7 @@ const server = http.createServer((request, response) => {
     await page.evaluate(()=>{delete S.nstory;save()});
     await page.reload();
     assert(await page.evaluate(()=>S.nstory.legacyBefore===9&&S.nstory.milestones[10]&&isStormNight()));
-    assert.equal(await page.locator('#mt').innerText(),'沒有回音的雨夜');
-    assert.equal(await page.locator('#mp').innerText(),expected[4][1]);
+    await expectChapter(rainChapter);await readRemainder(rainChapter);
     await dismiss();
     assert.equal(await page.locator('#mask.on').count(),0);
     console.log('PASS legacy overnight save retains one current-night required story');
@@ -239,7 +269,7 @@ const server = http.createServer((request, response) => {
       S.sleepRun={day:S.day,phase:'events',autoTrip:{id:0,acts:[]},active:null,queued:[]};save();
     });
     await page.reload();
-    assert.equal(await page.locator('#mt').innerText(),'日常的侵蝕');
+    await expectChapter(dayChapter);await readRemainder(dayChapter);
     await dismiss();
     assert(await page.evaluate(()=>S.nstory.read[20]));
     console.log('PASS old automatic outing save delivers its current pending chapter');
@@ -252,13 +282,31 @@ const server = http.createServer((request, response) => {
       save();
     });
     await page.reload();
-    assert.equal(await page.locator('#mt').innerText(),'沒有回音的雨夜');
-    assert.equal(await page.locator('#mp').innerText(),expected[4][1]);
+    await expectChapter(rainChapter);
     assert(await page.evaluate(()=>S.sleepRun.active.nstory===100&&S.sleepRun.queued.length===0&&S.trips===1));
-    await page.evaluate(()=>{S.sleepRun=null;save()});await dismiss();
+    await page.evaluate(()=>{S.sleepRun=null;save()});await readRemainder(rainChapter);await dismiss();
     assert.equal(await page.locator('#mask.on').count(),0);
     assert(await page.evaluate(()=>S.nstory.read[100]&&S.stormStay.nightShown));
     console.log('PASS saved legacy storm body redirects to one current NSTORY5 without duplicate settlement');
+
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.setViewportSize({width:320,height:568});
+    await fixture(1);await settle();
+    assert(await page.evaluate(()=>{
+      const title=$('cohabTitle').getBoundingClientRect(),button=$('nstoryReadAll').getBoundingClientRect();
+      return $('cohabKicker').textContent==='主線篇章'&&getComputedStyle($('cohabPlay')).animationName==='nstoryRoomReveal'&&
+        title.right<button.left&&button.right<=innerWidth&&button.height>=44;
+    }));
+    assert.deepEqual(await page.evaluate(()=>{
+      presentationPrefs.textSpeed=25;
+      showNstoryScene(nstoryById(1),S.nstory.active);
+      const startedTyping=isTyping($('cohabText'));
+      continueCohabScene();
+      const firstTap=[S.nstory.active.index,isTyping($('cohabText'))];
+      continueCohabScene();
+      return [startedTyping,firstTap,S.nstory.active.index];
+    }),[true,[0,false],1]);
+    console.log('PASS chapter-specific transition, narrow header and first-tap typewriter completion');
 
     assert.deepEqual(errors, []);
   } finally { await browser.close(); server.close(); }
