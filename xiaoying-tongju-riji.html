@@ -4048,13 +4048,43 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 .outingNote.is-carried{background-color:#f4e4cb}.outingNote.is-carried::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 58%,#946a4526 59%,#fff6e3 59.5%,transparent 61%);pointer-events:none}
 .outingNote.has-hunch{border-color:#a97977;background-color:#efdad1}
 .outingNote .outingHunch{color:#794a52;font-size:.76rem}
-.outingNote.is-rejected{background-color:#e8dfd3;color:#685b51;border-color:#baa897;cursor:default}
-.outingNote.is-rejected small{color:#6c574d}
-.outingNoteReply{margin:6px 4px;color:#794a52;font-size:.83rem;line-height:1.5}
+.outingNote.is-rejected{
+  background-color:#e7d9d0;color:#6a534d;border-color:#b5988e;
+  box-shadow:inset 0 0 12px #71535316;cursor:default;
+}
+.outingNote .outingRejectSeal{
+  align-self:flex-end;margin-top:auto;padding:1px 6px;
+  border:1px solid #9b6263;border-radius:3px;color:#87484f;
+  font:600 .79rem/1.6 var(--game-font);letter-spacing:.13em;
+  transform:rotate(-7deg);
+}
+.outingNote.is-alternative{
+  border-color:#a4666b;background-color:#fff1dd;
+  box-shadow:0 0 0 2px #a4666b38,1px 4px 6px #6b42352c;
+}
+.outingNoteReply{
+  display:grid;gap:2px;margin:10px 4px 5px;padding:8px 11px;
+  color:#fff0e8;background:linear-gradient(135deg,#734c50,#58393f);
+  border-left:3px solid #b48085;border-radius:4px 10px 10px 4px;
+  font-size:.83rem;line-height:1.5;
+}
+.outingNoteReply small{color:#f1d4cc;font-size:.75rem}
 .outingNoteOwn{width:100%;min-height:70px;margin-top:8px;justify-content:center}
 @media(prefers-reduced-motion:no-preference){
-  .outingNote.note-refused{animation:outingNoteRefused .32s ease-out}
-  @keyframes outingNoteRefused{0%{transform:translateY(-5px) rotate(-2deg)}55%{transform:translateY(2px) rotate(1deg)}100%{transform:none}}
+  .refusal-arrives .outingNote.is-rejected{animation:outingNoteRefused .52s cubic-bezier(.3,.7,.4,1) both}
+  .refusal-arrives .outingRejectSeal{animation:outingRejectInk .22s .26s ease-out both}
+  .refusal-arrives .outingNoteReply{animation:outingReplyReveal .28s .19s ease-out both}
+  .refusal-arrives .outingNote.is-alternative{animation:outingAlternative .65s .16s ease-out both}
+  @keyframes outingNoteRefused{
+    from{transform:translateY(-12px) rotate(-3deg)}
+    52%{transform:translateY(7px) rotate(2deg)}
+    to{transform:none}
+  }
+  @keyframes outingRejectInk{from{opacity:0;scale:1.28}to{opacity:1;scale:1}}
+  @keyframes outingReplyReveal{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
+  @keyframes outingAlternative{
+    45%{box-shadow:0 0 0 4px #a4666b69,1px 6px 11px #6b423536}
+  }
 }
 #gameUI.early-outing .roomTripCard{border-color:#a38684;background:linear-gradient(150deg,#f2e1d9,#dcc5bd)}
 #gameUI.early-outing #roomTripLabel{color:#6e494e}
@@ -4717,7 +4747,7 @@ var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:
 try{var savedPrefs=JSON.parse(localStorage.getItem("sakura_presentation_v1")||"{}");["music","sfx","ambient"].forEach(function(k){if(typeof savedPrefs[k]==="number"&&isFinite(savedPrefs[k]))presentationPrefs[k]=Math.max(0,Math.min(1,savedPrefs[k]))});if([0,15,30,50].indexOf(savedPrefs.textSpeed)>=0)presentationPrefs.textSpeed=savedPrefs.textSpeed;if(typeof savedPrefs.letterSound==="boolean")presentationPrefs.letterSound=savedPrefs.letterSound}catch(e){}
 var soundRuntime={context:null,ambient:null,ambientGain:null,last:{},lastMusic:-1,musicFrame:0,voices:0};
 function ensureSound(){if(soundRuntime.context)return soundRuntime.context;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{soundRuntime.context=new C();return soundRuntime.context}catch(e){return null}}
-function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;var frequencies={click:[620],success:[520,690],unlock:[690,850],question:[560],suspicion:[230],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
+function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;var frequencies={click:[620],success:[520,690],unlock:[690,850],question:[560],suspicion:[230],refusal:[340,205],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
 function syncSceneAudio(){var outing=!!(typeof S!=="undefined"&&S&&S.trip&&!S.taken),ctx=soundRuntime.context;if(typeof bgm!=="undefined"&&bgm){var intro=openingActive()?(S.opening.phase==="notice"||S.opening.phase==="messages"?0:S.opening.phase==="doorbell"||S.opening.phase==="chapter"||S.opening.phase==="narration"?.25:.65):1;var target=presentationPrefs.music*(outing?.55:1)*intro;if(target!==soundRuntime.lastMusic){soundRuntime.lastMusic=target;cancelAnimationFrame(soundRuntime.musicFrame);var start=performance.now(),from=bgm.volume;function fadeMusic(now){var t=Math.min(1,(now-start)/(openingActive()?650:250));bgm.volume=Math.max(0,Math.min(1,from+(target-from)*t));if(t<1)soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}}if(!ctx)return;if(!presentationPrefs.ambient||document.hidden){if(soundRuntime.ambient){soundRuntime.ambient.stop();soundRuntime.ambient.disconnect();soundRuntime.ambientGain.disconnect();soundRuntime.ambient=null;soundRuntime.ambientGain=null}return}if(ctx.state!=="running")return;if(!soundRuntime.ambient){var buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1);var source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=outing?180:320;source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);gain.gain.value=0;source.start();source.onended=function(){filter.disconnect()};soundRuntime.ambient=source;soundRuntime.ambientFilter=filter;soundRuntime.ambientGain=gain}soundRuntime.ambientFilter.frequency.setTargetAtTime(outing?180:320,ctx.currentTime,.3);soundRuntime.ambientGain.gain.setTargetAtTime(presentationPrefs.ambient*(outing?.012:.02),ctx.currentTime,.3)}
 function unlockPresentationAudio(){var ctx=ensureSound();if(!ctx)return;if(ctx.state==="suspended")ctx.resume().then(syncSceneAudio).catch(function(){});else syncSceneAudio()}
 function syncPresentationControls(){var speed=$("textSpeed");if(speed)speed.value=String(presentationPrefs.textSpeed);var letters=$("letterSound");if(letters)letters.checked=presentationPrefs.letterSound;[["music","musicVolume","musicValue"],["sfx","sfxVolume","sfxValue"],["ambient","ambientVolume","ambientValue"]].forEach(function(row){var input=$(row[1]),output=$(row[2]);if(input)input.value=String(Math.round(presentationPrefs[row[0]]*100));if(output)output.textContent=Math.round(presentationPrefs[row[0]]*100)+"%"})}
@@ -5820,12 +5850,13 @@ function outingNoteMenu(){
     '<button type="button" class="outingNote outingNoteOwn" onclick="go(null,this)"><strong>讓小紅出門</strong></button>';
   var cards=notes.slots.map(function(id,slot){
     var carried=notes.carriedSlot===slot,hunch=!!notes.risk[slot],rejected=notes.rejectedSlot===slot;
-    return '<button type="button" data-note-slot="'+slot+'" class="outingNote'+(carried?' is-carried':'')+(hunch?' has-hunch':'')+(rejected?' is-rejected':'')+'" onclick="go('+id+',this)"'+(rejected?' disabled':'')+'>'+
+    var refusalClass=notes.rejectedSlot==null?"":rejected?" is-rejected":" is-alternative";
+    return '<button type="button" data-note-slot="'+slot+'" class="outingNote'+(carried?' is-carried':'')+(hunch?' has-hunch':'')+refusalClass+'" onclick="go('+id+',this)"'+(rejected?' disabled':'')+'>'+
       '<strong>'+PLACES[id][1]+'</strong><span>'+placeMeta(id).tag+'</span>'+
-      (rejected?'<small>小紅婉拒了這個地方</small>':hunch?'<small class="outingHunch">這個地方……總有點不好的預感。</small>':carried?'<small>上次留下的便條</small>':'')+'</button>';
+      (rejected?'<span class="outingRejectSeal">婉拒</span>':hunch?'<small class="outingHunch">這個地方……總有點不好的預感。</small>':carried?'<small>上次留下的便條</small>':'')+'</button>';
   });
-  var reply=notes.rejectedSlot!=null?'<p class="outingNoteReply" role="status">小紅想去另一個地方。</p>':'';
-  return '<p class="outingNoteCaption">沒去成的便條會留到下次。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p>'+reply+'<div class="outingNotes">'+cards.join('')+'</div>';
+  var reply=notes.rejectedSlot!=null?'<div class="outingNoteReply" role="status"><strong>小紅婉拒了你的提議</strong><small>選另一張便條繼續。</small></div>':'';
+  return '<div class="outingNoteSelection"><p class="outingNoteCaption">沒去成的便條會留到下次。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p>'+reply+'<div class="outingNotes">'+cards.join('')+'</div></div>';
 }
 function liftOutingNote(button){
   if(!button||prefersReducedMotion())return;
@@ -6027,8 +6058,13 @@ function isEndingFour(){return !!(S&&S.endingDone&&(S.ending|0)===4)}
 
 
 
+function hasCompletedLateOuting(){
+  return !!(S.lateOutingCompleted||S.castOff||
+    (S.earlyOutingSeen&&!(S.trip&&S.trip.leftEarly))||
+    (S.dEv||[]).some(function(event){return event.outingText&&event.outingText.period==="late"}));
+}
 function canOfferFinalEnding(){
-  if(!S||endingMode()||S.endingDone||(S.day|0)<30||(S.uncleStep|0)<11)return false;
+  if(!S||endingMode()||S.endingDone||(S.day|0)<30||(S.uncleStep|0)<11||!hasCompletedLateOuting())return false;
   var thread=CHAT_THREADS.find(function(t){return t.step===11&&!t.ending&&!t.retired});return !!thread&&chatThreadUnlocked(thread);
 }
 
@@ -6113,6 +6149,7 @@ function advanceAfterSleep(force,skipSummary){if(!S||S._dayAdvancing)return;ensu
 var newDay=(S.day|0)+1;
 function applyDay(){
   var hadOuting=!!(S.dEv&&S.dEv.length);
+  if(!S.lateOutingCompleted&&hasCompletedLateOuting())S.lateOutingCompleted=true;
   S.day=newDay;S.sleepRun=null;enqueueMorningCohab();S.dsec=force?0:Math.max(0,(S.dsec|0)-DL);S.homeActToday=false;S.cohabToday=false;S.dEv=[];S.sqToday=[];S.sqDone=false;S.pendingSq=null;S.outToday=false;S.pendingObs=null;S.motif=null;S.journalGlow=0;S.pendingChat=null;setObsBtn(false);
   if(S.pendingDayEnd){S.pendingDayEnd.phase="arrived";S.pendingDayEnd.newDay=S.day|0}S.dailyBase={day:S.day|0,aff:+S.aff||0,m:S.m|0};publishDueForumThreads();if(canOfferFinalEnding()&&!S.castOff)queueCastOff();
   if(stormReturn){stormReturn.phase="return";S.stormStay=stormReturn;S.pendingObs=stormReturn.observation;if(S.pendingObs)S.pendingObs.stormReturn=true;setObsBtn(true)}
@@ -6785,9 +6822,10 @@ function go(i,button){if(sleepFlowHeld()||presentationHeld()||busy||S.trip||S.ta
   if(notes.chosen!=null)return;
   var slot=period==="late"?outingSlotForHer(notes):notes.slots.indexOf(i);
   if(slot<0||slot===notes.rejectedSlot)return;
-  if(period==="middle"&&notes.rejectedSlot==null&&Math.random()<.20){
+  if(period==="middle"&&notes.rejectedSlot==null&&Math.random()<.5){
     notes.rejectedSlot=slot;save();pane();
-    pulsePresentation(document.querySelector('.outingNote.is-rejected'),"note-refused",330);
+    playUiSound("refusal");
+    pulsePresentation(document.querySelector('.outingNoteSelection'),"refusal-arrives",850);
     var alternative=document.querySelector('.outingNote:not(:disabled)');
     if(alternative)alternative.focus({preventScroll:true});
     return;
@@ -6995,6 +7033,7 @@ setObsBtn(true);
 if(met&&canAdvanceUncle())queueUncleStep(); /* Phone calls provide information only. */
 if(met){addM(appearMAmt())}
 if((S.day|0)===6){S.m=0}
+if(returnStepBefore>=11&&!endingMode())S.lateOutingCompleted=true;
 if(canOfferFinalEnding()){var hasPrep=false;for(var _ei=0;_ei<mq.length;_ei++){if(mq[_ei]&&mq[_ei].endingPrep)hasPrep=true}if(!hasPrep)mq.push({endingPrep:1})}
 /* ❓ 問題改到隔日進天再 queueSqAsk，回家不掛按鈕 */
 var nightTxt=(dissonanceOn()||(motif&&motif.mode==="clash"))?pick(FLAT_NIGHT):pick(NIGHT[Math.min(st,NIGHT.length-1)]);

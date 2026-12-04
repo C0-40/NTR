@@ -113,8 +113,10 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
 
  await fixture(p,{day:9,aff:99,step:0,m:0});await p.evaluate(()=>{S.outToday=true});await sleep(p);await drainNight(p,9,{stopSummary:true});check('Daily cap reports actual one rather than two',await p.evaluate(()=>S.aff===100&&S.pendingDayEnd.aff===1&&S.lastDailyAffinityGrantedDay===9));await continueSummary(p);
  // Ending preparation cannot bypass stage 11 or the next-day forum release.
- for(const x of [{day:29,step:11,m:99},{day:30,step:10,m:84},{day:30,step:11,m:90,due:31}]){await fixture(p,{...x,aff:100});if(x.due)await p.evaluate(d=>S.forumPublishDays[11]=d,x.due);check(`Final gate day${x.day} step${x.step} due${x.due||0}: waits for valid story`,await p.evaluate(()=>!canOfferFinalEnding()));}
- await fixture(p,{day:30,aff:100,step:11,m:90});check('Day30 completed stage11 can provide existing ending',await p.evaluate(()=>canOfferFinalEnding()));
+ for(const x of [{day:29,step:11,m:99},{day:30,step:10,m:84},{day:30,step:11,m:90,due:31}]){await fixture(p,{...x,aff:100});await p.evaluate(due=>{S.lateOutingCompleted=true;if(due)S.forumPublishDays[11]=due},x.due);check(`Final gate day${x.day} step${x.step} due${x.due||0}: waits for valid story`,await p.evaluate(()=>!canOfferFinalEnding()));}
+ await fixture(p,{day:30,aff:100,step:11,m:90});check('Day30 waits for the first late outing before the ending',await p.evaluate(()=>!canOfferFinalEnding()));
+ await p.evaluate(()=>{S.lateOutingCompleted=true});
+ check('Day30 completed stage11 and a late outing can provide existing ending',await p.evaluate(()=>canOfferFinalEnding()));
  // Explicit encounter boundaries are identical for manual and automatic trips.
  for(const [day,r,expected] of [[1,0,false],[5,0,false],[6,.59,true],[15,.6,false],[16,.69,true],[16,.7,false],[16,.99,false]]){await fixture(p,{day,aff:100,step:0,m:0});check(`Encounter boundary day${day} random${r}`,await p.evaluate(o=>{Math.random=()=>o.r;return uncleAppearRoll()===o.expected},{r,expected}));}
  // Four seed/schedule observations check day 30 and follow unfinished routes to the final prelude.

@@ -47,7 +47,7 @@ try{
  console.log('PASS every approved ending paragraph, unchanged mainline/memories/return prose and final post/afterword');
  async function fixture(extra={}){await page.evaluate(extra=>{
   cancelScenePresentation();resetMomReading();closePane();hideSqOpts();document.querySelectorAll('#mask,#momPhone,#chatRoom,#endingPhone').forEach(e=>e.classList.remove('on'));$('gameUI').inert=false;
-  S=def();Object.assign(S,{day:30,aff:100,m:100,uncleStep:11,uncleStarted:true,momIntroSeen:true,heroIntroPending:false,finalMemoryConfirmed:true,...extra});
+  S=def();Object.assign(S,{day:30,aff:100,m:100,uncleStep:11,uncleStarted:true,momIntroSeen:true,heroIntroPending:false,finalMemoryConfirmed:true,lateOutingCompleted:true,...extra});
   S.seen=STORY.map(e=>e[0]);S.memSeen=MEMORIES.map(e=>e[0]);S.cohabToday=true;S.outToday=true;
   migrateNstory();S.nstory.read=Object.fromEntries(NSTORY.map(e=>[e[0],true]));S.nstory.milestones={'10-return':true};S.nstory.legacyBefore=11;
   tab='';mq=[];busy=backLock=mbLock=dayLock=0;scenePresentation.phase='';Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDailyBase();render();save();

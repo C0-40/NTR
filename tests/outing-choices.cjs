@@ -57,6 +57,13 @@ const server=http.createServer((request,response)=>{
       await page.locator('#sleepBtn').click();
       await page.clock.runFor(900);
     }
+    async function unlockLateOnDay29(){
+      await fixture(29,10,.1,{m:90,uncleStarted:true});
+      await sleep();
+      assert(await page.evaluate(()=>S.uncleStep===11&&maskOpen()&&!S.lateOutingCompleted));
+      await page.locator('#mb').click();
+      await page.clock.runFor(350);
+    }
 
     await fixture(8,4,.1);
     await page.locator('.dock [data-t="go"]').click();
@@ -64,7 +71,9 @@ const server=http.createServer((request,response)=>{
     await notes.nth(0).click();
     assert(await notes.nth(0).isDisabled());
     assert(await notes.nth(1).isEnabled());
-    assert.equal(await page.locator('#pane [role="status"]').innerText(),'小紅想去另一個地方。');
+    assert.equal(await page.locator('#pane [role="status"] strong').innerText(),'小紅婉拒了你的提議');
+    assert.equal(await notes.nth(0).locator('.outingRejectSeal').innerText(),'婉拒');
+    assert(await notes.nth(1).evaluate(el=>el.classList.contains('is-alternative')));
     assert(await page.evaluate(()=>!S.trip&&!S.outToday&&!S.roomTransit));
     await page.reload();
     await page.locator('.dock [data-t="go"]').click();
@@ -80,13 +89,24 @@ const server=http.createServer((request,response)=>{
     assert(await notes.nth(0).isEnabled());
     console.log('PASS rejected suggestion survives reload and automatic outing preserves the unused note');
 
-    await fixture(15,4,.19);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await fixture(15,4,.49);
     await page.locator('.dock [data-t="go"]').click();
-    await notes.nth(1).click();
+    assert(await page.evaluate(()=>{
+      document.querySelector('[data-note-slot="1"]').click();
+      const rejected=document.querySelector('.outingNote.is-rejected');
+      const seal=rejected?.querySelector('.outingRejectSeal');
+      return rejected&&getComputedStyle(rejected).animationName==='outingNoteRefused'&&
+        getComputedStyle(seal).animationName==='outingRejectInk'&&document.activeElement?.dataset.noteSlot==='0';
+    }));
     await page.evaluate(()=>{Math.random=()=>0});
     await notes.nth(0).click();
     await page.clock.runFor(850);
     assert(await page.evaluate(()=>S.trip.id===0&&S.outingNotes.rejectedSlot===1));
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await fixture(15,4,.5);await beginManual(0);
+    assert(await page.evaluate(()=>S.trip.id===0&&S.outingNotes.rejectedSlot==null));
+    console.log('PASS 50% boundary, one veto, paper animation, seal, and focus on the alternative');
 
     for(const [day,risk,random,expected] of [
       [5,2,0,false],[6,0,.6,false],[7,1,.69,true],[15,2,.79,true],
@@ -151,11 +171,22 @@ const server=http.createServer((request,response)=>{
     await nextDay();
     assert(await page.evaluate(()=>S.day===27&&S.trip.leftEarly&&S.trip.metUncle&&S.outingMisses===2));
 
-    await fixture(29,11,.1);
-    await page.evaluate(()=>{S.forumPublishDays[11]=30});
-    await sleep();await nextDay();
-    assert(await page.evaluate(()=>S.day===30&&!S.trip&&!S.earlyOutingSeen&&(canOfferFinalEnding()||endingMode())));
+    await unlockLateOnDay29();await nextDay();
+    assert(await page.evaluate(()=>S.day===30&&S.uncleStep===11&&S.trip.leftEarly&&!canOfferFinalEnding()));
+    assert.equal(await page.locator('#roomTripLabel').innerText(),'小紅已經出門了');
+    await page.reload();
+    assert(await page.evaluate(()=>S.trip.leftEarly&&!endingMode()));
+    await returnHome();
+    assert(await page.evaluate(()=>S.day===30&&S.lateOutingCompleted&&endingMode()&&S.trips===2));
+
+    await unlockLateOnDay29();await page.evaluate(()=>{Math.random=()=>.99});await nextDay();
+    assert(await page.evaluate(()=>S.day===30&&S.uncleStep===11&&!S.trip&&!S.outingNotes.ownPlan.metUncle&&!canOfferFinalEnding()));
+    await page.reload();
+    await beginManual(0);
+    assert(await page.evaluate(()=>S.trip&&!S.trip.metUncle&&!S.trip.leftEarly));
+    await returnHome();
+    assert(await page.evaluate(()=>S.day===30&&S.lateOutingCompleted&&endingMode()));
     assert.deepEqual(errors,[]);
-    console.log('PASS late autonomous plan is stable, early departure occurs once, return interaction and ending precedence');
+    console.log('PASS late autonomous plan is stable, with a reserved late outing ahead of the day-30 ending');
   }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
