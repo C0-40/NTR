@@ -73,6 +73,8 @@ const server=http.createServer((request,response)=>{
 
     await page.evaluate(()=>setTab("go"));
     await page.getByRole("button",{name:/^海邊/}).click();
+    await page.locator('#dlg').click();
+    await page.clock.runFor(100);
     assert.equal(await page.evaluate(()=>S.trip.id),4);
 
     // Confirm matching passages through the visible departure, return, observation, and recap screens.
@@ -83,11 +85,11 @@ const server=http.createServer((request,response)=>{
       await page.evaluate(()=>setTab('go'));
       await page.getByRole('button',{name:/^超市/}).click();
       await page.clock.runFor(850);
-      assert.equal(await page.locator('#mp').innerText(),copy.departure);
-      assert.deepEqual(await page.evaluate(()=>S.trip.outingText),{period:'middle',index});
+      assert.equal(await page.locator('#say').innerText(),copy.departure);
+      assert.deepEqual(await page.evaluate(()=>S.roomTransit.trip.outingText),{period:'middle',index});
       await page.reload();
-      assert.equal(await page.locator('#mp').innerText(),copy.departure);
-      await page.locator('#mb').click();await page.clock.runFor(500);
+      assert.equal(await page.locator('#say').innerText(),copy.departure);
+      await page.locator('#dlg').click();await page.clock.runFor(500);
       await page.locator('#roomNap').click();await page.clock.runFor(1100);
       assert.equal(await page.locator('#mp').innerText(),copy.home);
       assert.deepEqual(await page.evaluate(()=>S.dEv[0].outingText),{period:'middle',index});
@@ -108,7 +110,6 @@ const server=http.createServer((request,response)=>{
     await fixture({step:3,m:18,notes:{day:8,slots:[0,1],chosen:null,lastChosenSlot:null}});
     await page.evaluate(()=>{Math.random=()=>.1;goNow(0)});
     assert(await page.evaluate(()=>S.trip.metUncle&&!S.trip.outingText));
-    await page.locator('#mb').click();await page.clock.runFor(500);
     await page.locator('#roomNap').click();await page.clock.runFor(1100);
     assert(await page.evaluate(()=>S.uncleStep===4&&$('mp').innerText===uncleArcByStep(4).home&&!S.outingTextCycles));
 
@@ -116,7 +117,6 @@ const server=http.createServer((request,response)=>{
     await fixture({day:21,step:11,m:90,notes:{day:21,slots:[1,4],chosen:null,lastChosenSlot:null}});
     await page.evaluate(()=>{Math.random=()=>.1;goNow(4)});
     assert(await page.evaluate(()=>S.trip.metUncle&&S.trip.outingText.period==='late'));
-    await page.locator('#mb').click();await page.clock.runFor(500);
     await page.locator('#roomNap').click();await page.clock.runFor(1100);
     assert.equal(await page.locator('#mp').innerText(),expected[4].late[0].home);
     assert.deepEqual(await page.evaluate(()=>S.dEv[0].night.lines),[expected[4].late[0].thought]);

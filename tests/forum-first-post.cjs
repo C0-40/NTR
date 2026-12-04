@@ -79,9 +79,8 @@ async function openDuringOuting(page, thread) {
   check('Day 1 publishes the first thread before any encounter or affinity gain', await page.evaluate(() => S.day === 1 && S.aff === 0 && S.uncleStep === 0 && chatThreadUnlocked(CHAT_THREADS[0])));
   await page.locator('.dock [data-t="go"]').click();
   await page.locator('.outingNote').first().click();
+  await page.locator('#dlg').click();
   await page.clock.runFor(700);
-  await page.locator('#mb').click();
-  await page.clock.runFor(350);
   await page.locator('#navChat').click();
   check('Forum description appears on the Day 1 thread list', await page.locator('#forumDescription').isVisible() && await page.locator('#forumDescription').textContent() === '在家無聊時逛逛，打發時間');
   await page.locator('[data-thread-index="0"]').click();

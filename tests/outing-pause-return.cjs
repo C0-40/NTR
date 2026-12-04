@@ -31,9 +31,8 @@ await p.locator('#pane .pane-x').click();await openNotes();
 assert.deepEqual(await p.evaluate(()=>S.outingNotes.slots),slots);
 await p.reload();await openNotes();
 assert.deepEqual(await p.evaluate(()=>S.outingNotes.slots),slots);
-await p.locator('.outingNote').nth(1).click();await p.clock.runFor(600);
+await p.locator('.outingNote').nth(1).click();await p.locator('#dlg').click();await p.clock.runFor(600);
 assert.deepEqual(await p.evaluate(()=>[S.trip.id,S.outingNotes.chosen]),[slots[1],1]);
-await p.locator('#mb').click();await p.clock.runFor(300);
 assert(await p.locator('#roomTripLabel').isVisible());assert.equal(await p.evaluate(()=>$("gameUI").classList.contains("outing-shell")),false);
 assert(await p.locator('#roomTripProgress').isVisible());
 for(const width of [320,390,430]){
@@ -57,8 +56,7 @@ console.log('PASS room entry, mobile layout, forum pause/reload, deferred automa
 // Cross days using the selected slot saved before departure.
 await fixture(60);await openNotes();
 const firstPair=await p.evaluate(()=>S.outingNotes.slots);
-await p.locator('.outingNote').nth(0).click();await p.clock.runFor(600);
-await p.locator('#mb').click();await p.clock.runFor(300);
+await p.locator('.outingNote').nth(0).click();await p.locator('#dlg').click();await p.clock.runFor(600);
 await p.locator('#roomNap').click();await p.clock.runFor(1200);
 await p.locator('#mb').click();await p.clock.runFor(300);
 await p.reload();await p.clock.runFor(500);await p.locator('#sleepBtn').click();

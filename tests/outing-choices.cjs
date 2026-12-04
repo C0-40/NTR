@@ -37,9 +37,8 @@ const server=http.createServer((request,response)=>{
     async function beginManual(slot){
       await page.locator('.dock [data-t="go"]').click();
       await page.locator('.outingNote').nth(slot).click();
+      await page.locator('#dlg').click();
       await page.clock.runFor(850);
-      await page.locator('#mb').click();
-      await page.clock.runFor(350);
     }
     async function returnHome(){
       await page.locator('#roomNap').click();
@@ -101,6 +100,9 @@ const server=http.createServer((request,response)=>{
     }));
     await page.evaluate(()=>{Math.random=()=>0});
     await notes.nth(0).click();
+    assert(await page.evaluate(()=>scenePresentation.phase==='departure-dialogue'));
+    if(await page.evaluate(()=>isTyping($('say'))))await page.locator('#dlg').press('Enter');
+    await page.locator('#dlg').press('Enter');
     await page.clock.runFor(850);
     assert(await page.evaluate(()=>S.trip.id===0&&S.outingNotes.rejectedSlot===1));
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -142,6 +144,25 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>S.outingMisses===0&&S.trips===3));
     console.log('PASS two manual/automatic misses guarantee the third settled encounter, with no reroll after reload');
 
+    await fixture(25,10,.49);
+    await page.evaluate(()=>{delete S.nstory.milestones['10-return']});
+    await page.locator('.dock [data-t="go"]').click();
+    assert.equal(await notes.count(),2);
+    await page.locator('#pane .pane-x').click();
+    await page.evaluate(()=>{S.nstory.milestones['10-return']=true});
+    await page.locator('.dock [data-t="go"]').click();
+    assert.equal(await notes.count(),1);
+    assert(await page.evaluate(()=>S.outingNotes.ownOuting));
+    await fixture(25,10,.5);
+    await page.locator('.dock [data-t="go"]').click();
+    assert.equal(await notes.count(),2);
+    await page.reload();
+    await page.evaluate(()=>{Math.random=()=>0});
+    await page.locator('.dock [data-t="go"]').click();
+    assert.equal(await notes.count(),2);
+    assert.equal(await page.evaluate(()=>S.outingNotes.ownOuting),false);
+    console.log('PASS post-rain return gate, 50% boundary and same-day reload');
+
     await fixture(25,11,.1);
     await sleep();
     await nextDay();
@@ -155,14 +176,17 @@ const server=http.createServer((request,response)=>{
     assert(await page.locator('.dock [data-t="home"]').isEnabled());
     await sleep();await nextDay();
     assert(await page.evaluate(()=>S.day===27&&!S.trip));
+    await page.evaluate(()=>{Math.random=()=>.1});
     await page.locator('.dock [data-t="go"]').click();
     assert.equal(await notes.count(),1);
     assert.equal(await notes.innerText(),'讓小紅出門');
-    await notes.click();await page.clock.runFor(850);
+    await notes.click();await page.locator('#dlg').click();await page.clock.runFor(850);
     assert(await page.evaluate(()=>S.trip&&!S.trip.leftEarly&&S.outingNotes.chosen!=null));
 
     await fixture(25,11,.99);
-    await sleep();await nextDay();
+    await sleep();
+    await page.evaluate(()=>{S.outingNotes={day:26,slots:[0,3],risk:[0,0],chosen:null,ownOuting:true}});
+    await nextDay();
     assert(await page.evaluate(()=>S.day===26&&!S.trip&&!S.outingNotes.ownPlan.metUncle));
     const plannedPlace=await page.evaluate(()=>S.outingNotes.slots[S.outingNotes.ownPlan.slot]);
     await page.reload();await page.evaluate(()=>{Math.random=()=>0});
@@ -179,7 +203,9 @@ const server=http.createServer((request,response)=>{
     await returnHome();
     assert(await page.evaluate(()=>S.day===30&&S.lateOutingCompleted&&endingMode()&&S.trips===2));
 
-    await unlockLateOnDay29();await page.evaluate(()=>{Math.random=()=>.99});await nextDay();
+    await unlockLateOnDay29();await page.evaluate(()=>{
+      S.outingNotes={day:30,slots:[0,3],risk:[0,0],chosen:null,ownOuting:true};Math.random=()=>.99;
+    });await nextDay();
     assert(await page.evaluate(()=>S.day===30&&S.uncleStep===11&&!S.trip&&!S.outingNotes.ownPlan.metUncle&&!canOfferFinalEnding()));
     await page.reload();
     await beginManual(0);
