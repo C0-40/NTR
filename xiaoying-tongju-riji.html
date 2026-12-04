@@ -3863,12 +3863,12 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
   border-color:var(--chapter-line);box-shadow:0 4px 12px #23182466;
 }
 #gameUI.nstory-playing #cohabNext{color:#e1bdba}
-#nstoryAutoPlay{
+#nstorySkip{
   pointer-events:auto;min-height:44px;min-width:50px;padding:4px 10px;
   border:1px solid var(--chapter-line);border-radius:10px;background:#ffffff10;
   color:var(--chapter-ink);font:inherit;font-size:13px;cursor:pointer;
 }
-#nstoryAutoPlay:focus-visible{outline:2px solid var(--chapter-ink);outline-offset:3px}
+#nstorySkip:focus-visible{outline:2px solid var(--chapter-ink);outline-offset:3px}
 #gameUI.nstory-playing[data-chapter="rain"]{--chapter-paper:#262a3a;--chapter-line:#8d99b4;--chapter-ink:#f5ebee}
 #gameUI.nstory-playing[data-chapter="rain"] #cohabPlay::before{
   background:linear-gradient(150deg,#2428395c,#252636c2),repeating-linear-gradient(109deg,transparent 0 52px,#bdc9ed26 53px,transparent 54px 86px);
@@ -4614,7 +4614,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="cohabSceneCurtain" aria-hidden="true"></div>
     <div id="openingChrome" hidden><div id="openingChapter" role="button" tabindex="0" aria-label="不請自來的同居，輕觸繼續"><span id="openingFlower" aria-hidden="true"></span><small>第一章</small><strong>不請自來的同居</strong></div><span id="openingHint" hidden>輕觸對話繼續</span></div><div id="openingGuide" hidden>試試和小紅互動</div>
     <section id="cohabPlay" aria-label="同居事件" hidden>
-      <div class="cohabHeading"><span class="cohabHeadingDaisy" aria-hidden="true"><svg class="cohabDaisy" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg></span><div class="cohabHeadingText"><small id="cohabKicker">同居事件</small><span id="cohabTitle"></span></div><button type="button" id="cohabSkip" onclick="finishCohabScene()">跳過<span aria-hidden="true"> »</span></button><button type="button" id="nstoryAutoPlay" onclick="toggleNstoryAutoPlay()" hidden>播放</button></div>
+      <div class="cohabHeading"><span class="cohabHeadingDaisy" aria-hidden="true"><svg class="cohabDaisy" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg></span><div class="cohabHeadingText"><small id="cohabKicker">同居事件</small><span id="cohabTitle"></span></div><button type="button" id="cohabSkip" onclick="finishCohabScene()">跳過<span aria-hidden="true"> »</span></button><button type="button" id="nstorySkip" onclick="skipNstoryScene()" hidden>跳過</button></div>
 
       <div id="endingActions" hidden aria-label="結局選項"></div>
     </section>
@@ -5931,22 +5931,15 @@ function outingSlotForHer(notes){
 function canArrangeOwnOuting(){
   return !endingMode()&&(S.uncleStep|0)>=10;
 }
-function ownOutingToday(notes){
-  if(!canArrangeOwnOuting())return false;
-  if(notes.ownOuting==null)notes.ownOuting=!!notes.ownPlan||Math.random()<.5;
-  return notes.ownOuting;
-}
 function autoOutingPlace(){
   var notes=todaysOutingNotes();
-  ownOutingToday(notes);
   if(notes.chosen==null)notes.chosen=outingSlotForHer(notes);
   return notes.slots[notes.chosen];
 }
 function outingNoteMenu(){
   var notes=todaysOutingNotes();
-  var own=ownOutingToday(notes);
   save();
-  if(own)return '<p class="outingNoteCaption">小紅會自行決定去處。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p>'+
+  if(canArrangeOwnOuting())return '<p class="outingNoteCaption">小紅會自行決定去處。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p>'+
     '<button type="button" class="outingNote outingNoteOwn" onclick="go(null,this)"><strong>讓小紅出門</strong></button>';
   var cards=notes.slots.map(function(id,slot){
     var carried=notes.carriedSlot===slot,hunch=!!notes.risk[slot],rejected=notes.rejectedSlot===slot;
@@ -6460,8 +6453,11 @@ function showNstoryText(id,kind){
   if(sleepFlowHeld())rememberSleepQueue({nstory:id,kind:kind});
   if(active.view){
     clearNstoryStage();
-    var paragraphs=event[2].split("\n\n");
-    var text=active.view==="tail"?paragraphs[paragraphs.length-1]:paragraphs.slice(active.index|0).join("\n\n");
+    var text="";
+    if(active.view!=="skip"){
+      var paragraphs=event[2].split("\n\n");
+      text=active.view==="tail"?paragraphs[paragraphs.length-1]:paragraphs.slice(active.index|0).join("\n\n");
+    }
     if(kind==="home")return showReturnWindow(text,event);
     $("mt").textContent=event[1];$("mp").textContent=text;paintMaskChrome(event[1]);
     $("mask").classList.add("on");$("modalReading").scrollTop=0;
@@ -6972,7 +6968,7 @@ function runSceneFx(name,ms){if(name==="fx-leave")playUiSound("leave");else if(n
 function go(i,button){if(sleepFlowHeld()||presentationHeld()||busy||S.trip||S.taken||S.endingDone||S.outToday||isStormNight()||maskOpen())return;
   var notes=todaysOutingNotes(),period=endingMode()?null:outingPeriod();
   if(notes.chosen!=null)return;
-  var own=ownOutingToday(notes);
+  var own=canArrangeOwnOuting();
   var slot=own?outingSlotForHer(notes):notes.slots.indexOf(i);
   if(slot<0||slot===notes.rejectedSlot)return;
   if(!own&&period==="middle"&&notes.rejectedSlot==null&&Math.random()<.5){
@@ -6999,7 +6995,6 @@ function startEarlyOuting(){
   if(S.earlyOutingSeen||S.trip||S.outToday||S.taken||S.endingDone||!canArrangeOwnOuting()||
     S.nstory.returnPending||S.nstory.active||mq.length||canOfferFinalEnding())return;
   var notes=todaysOutingNotes();
-  if(!ownOutingToday(notes))return;
   if(!notes.ownPlan){
     var slot=outingSlotForHer(notes);
     notes.ownPlan={slot:slot,metUncle:uncleAppearRoll(notes.slots[slot])};
@@ -7240,11 +7235,11 @@ function isSecretCopy(tt){tt=String(tt||"");return /強叔|大叔|夜景|晚點�
 function isSecretSq(qi){var q=SQ[qi];if(!q)return false;if((q[3]|0)>0||!!q[4])return true;return isSecretCopy(q[1])}
 function isMoodChromeTitle(tt){tt=String(tt||"");if(/^🌙\s*當晚/.test(tt)||tt.indexOf("🚪 她出門了")===0)return false;if(moodPeekOn)return true;return /起疑|仔細觀察|發訊息|打電話|翻找|尻槍|去廁所|沒說出口|沒有說的|心聲|空白|已讀|輸入中|來電|震動|貼圖|定位|背景聲|靜音|收回|窺|痕跡|強叔|大叔|夜景|晚點回家|更懂我|一個人住|⏳|🔍|💔/.test(tt)||/^⏳|^🔍|^💔/.test(tt)}
 function isObsMaskTitle(tt){tt=String(tt||"");return /^🔍/.test(tt)||/起疑/.test(tt)}
-function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));$("gameUI").classList.toggle("memory-framing",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=returned||isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
+function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));$("gameUI").classList.toggle("memory-framing",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
 /* 起疑: older dark square window (mood-chrome), never thin strip / never light paper box */
-mask.classList.toggle("obs-dark",!!obs);mask.classList.toggle("mood-chrome",!!obs||(!soft&&isMoodChromeTitle(tt)));mask.classList.toggle("mem-soft",!obs&&!!soft);mask.classList.remove("obs-strip");
+mask.classList.toggle("obs-dark",!!obs);mask.classList.toggle("mood-chrome",!returned&&(obs||(!soft&&isMoodChromeTitle(tt))));mask.classList.toggle("mem-soft",!obs&&!!soft);mask.classList.remove("obs-strip");
 var face=mask.querySelector(".face");if(face)face.style.display="";
-syncMaskFace(obs||soft?"":tt);
+syncMaskFace(returned||obs||soft?"":tt);
 if(obs){var box=mask.querySelector(".box");if(box){box.classList.remove("obs-win-appear");void box.offsetWidth;box.classList.add("obs-win-appear")}}
 }
 var memoryReveal=null;
@@ -7301,7 +7296,7 @@ function nstoryTurns(event){
     return {speaker:dialog?dialog[1]:"旁述",text:dialog?dialog[2]:line};
   });
 }
-function paintRoomSceneTurn(turn,hint,done){
+function paintRoomSceneTurn(turn,hint){
   $("cohabSpeaker").textContent=turn.speaker;
   $("gameUI").dataset.cohabSpeaker=turn.speaker;$("cohabDialogue").dataset.speaker=turn.speaker;
   $("cohabDialogue").classList.toggle("is-narration",turn.speaker==="旁述");
@@ -7309,7 +7304,7 @@ function paintRoomSceneTurn(turn,hint,done){
   $("cohabNext").textContent=hint;
   $("cohabText").scrollTop=0;
   if(turn.speaker==="小紅")setEx(detect(turn.text));
-  typeDialogue($("cohabText"),turn.text,done);
+  typeDialogue($("cohabText"),turn.text);
 }
 function showNstoryScene(event,active){
   var turns=nstoryTurns(event);
@@ -7318,53 +7313,41 @@ function showNstoryScene(event,active){
   root.classList.add("nstory-playing");root.dataset.chapter=event[0]===100?"rain":"return";
   scenePresentation.phase="cohab-reading";
   $("cohabPlay").hidden=false;$("cohabPlay").setAttribute("aria-label","主線篇章");
-  $("cohabSkip").hidden=true;$("nstoryAutoPlay").hidden=false;paintNstoryAutoPlay(active);
+  $("cohabSkip").hidden=true;$("nstorySkip").hidden=false;
   $("cohabKicker").textContent="主線篇章";
   $("cohabTitle").textContent=event[1];
   root.style.setProperty("--chapter-progress",(active.index+1)/turns.length);
-  clearTimeout(nstoryAutoPlayTimer);
-  paintRoomSceneTurn(turns[active.index],active.index===turns.length-1?"繼續 ▾":"輕觸繼續 ▾",
-    function(){scheduleNstoryAutoPlay(active)});
+  paintRoomSceneTurn(turns[active.index],active.index===turns.length-1?"繼續 ▾":"輕觸繼續 ▾");
   updatePresentationState();root.inert=false;save();
-  if(document.activeElement!==$("nstoryAutoPlay"))$("cohabDialogue").focus({preventScroll:true});
+  $("cohabDialogue").focus({preventScroll:true});
 }
 function clearNstoryStage(){
-  clearTimeout(nstoryAutoPlayTimer);
   var root=$("gameUI");
   if(!root.classList.contains("nstory-playing"))return;
   stopTyping($("cohabText"),false);
   root.classList.remove("nstory-playing");delete root.dataset.chapter;
   root.style.removeProperty("--chapter-progress");
   $("cohabPlay").hidden=true;$("cohabPlay").setAttribute("aria-label","同居事件");
-  $("cohabKicker").textContent="同居事件";$("cohabSkip").hidden=false;$("nstoryAutoPlay").hidden=true;
+  $("cohabKicker").textContent="同居事件";$("cohabSkip").hidden=false;$("nstorySkip").hidden=true;
   scenePresentation.phase="";updatePresentationState();
 }
-var nstoryAutoPlayTimer=0;
-function paintNstoryAutoPlay(active){
-  var button=$("nstoryAutoPlay");
-  button.textContent=active.autoPlay?"暫停":"播放";
-}
-function scheduleNstoryAutoPlay(active){
-  clearTimeout(nstoryAutoPlayTimer);
-  if(!active.autoPlay||isTyping($("cohabText")))return;
-  nstoryAutoPlayTimer=setTimeout(function(){
-    if(S.nstory.active!==active||!active.autoPlay||active.view||!$("gameUI").classList.contains("nstory-playing"))return;
-    if(document.hidden){scheduleNstoryAutoPlay(active);return}
-    continueNstoryScene(true);
-  },5000);
-}
-function toggleNstoryAutoPlay(){
+function skipNstoryScene(){
   var active=S.nstory.active;
   if(!active||active.view||!$("gameUI").classList.contains("nstory-playing"))return;
-  active.autoPlay=!active.autoPlay;paintNstoryAutoPlay(active);scheduleNstoryAutoPlay(active);save();
+  playUiSound("click");
+  finishNstoryScene("skip");
 }
-function continueNstoryScene(automatic){
+function continueNstoryScene(){
   var active=S.nstory.active,event=nstoryById(active.id);
-  if(!automatic)playUiSound("click");
+  playUiSound("click");
   if(stopTyping($("cohabText"),true))return;
   if(active.index+1<nstoryTurns(event).length){active.index++;showNstoryScene(event,active);return}
+  finishNstoryScene("tail");
+}
+function finishNstoryScene(returnView){
+  var active=S.nstory.active;
   if(active.kind==="home"&&hasReturnObservation()){
-    active.view="tail";showNstoryText(active.id,active.kind);return;
+    active.view=returnView;showNstoryText(active.id,active.kind);return;
   }
   clearNstoryStage();completeNstory();
   if(sleepFlowHeld())acknowledgeSleepEntry();

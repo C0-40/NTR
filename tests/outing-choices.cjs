@@ -148,20 +148,20 @@ const server=http.createServer((request,response)=>{
     await fixture(25,9,.49);
     await page.locator('.dock [data-t="go"]').click();
     assert.equal(await notes.count(),2);
-    await fixture(25,10,.49);
-    await page.evaluate(()=>{delete S.nstory.read[100];delete S.nstory.milestones['10-return']});
+    await fixture(25,10,.99);
+    await page.evaluate(()=>{
+      delete S.nstory.read[100];
+      delete S.nstory.milestones['10-return'];
+      S.outingNotes.ownOuting=false;
+      save();
+    });
+    await page.reload();
+    await page.evaluate(()=>{Math.random=()=>.99});
     await page.locator('.dock [data-t="go"]').click();
     assert.equal(await notes.count(),1);
-    assert(await page.evaluate(()=>S.outingNotes.ownOuting&&!S.nstory.read[100]&&!S.nstory.milestones['10-return']));
-    await fixture(25,10,.5);
-    await page.locator('.dock [data-t="go"]').click();
-    assert.equal(await notes.count(),2);
-    await page.reload();
-    await page.evaluate(()=>{Math.random=()=>0});
-    await page.locator('.dock [data-t="go"]').click();
-    assert.equal(await notes.count(),2);
-    assert.equal(await page.evaluate(()=>S.outingNotes.ownOuting),false);
-    console.log('PASS post-rain stage gate with no read/return flags, 50% boundary and same-day reload');
+    assert.equal(await notes.innerText(),'讓小紅出門');
+    assert(await page.evaluate(()=>!S.nstory.read[100]&&!S.nstory.milestones['10-return']));
+    console.log('PASS daily post-rain autonomy with no read/return flags, including legacy saves with a failed 50% roll');
 
     await fixture(25,11,.1);
     await sleep();

@@ -295,7 +295,7 @@ const server = http.createServer((request, response) => {
     await page.setViewportSize({width:320,height:568});
     await fixture(1);await settle();
     assert(await page.evaluate(()=>{
-      const title=$('cohabTitle').getBoundingClientRect(),button=$('nstoryAutoPlay').getBoundingClientRect();
+      const title=$('cohabTitle').getBoundingClientRect(),button=$('nstorySkip').getBoundingClientRect();
       return $('cohabKicker').textContent==='主線篇章'&&getComputedStyle($('cohabPlay')).animationName==='nstoryRoomReveal'&&
         title.right<button.left&&button.right<=innerWidth&&button.height>=44;
     }));
@@ -312,34 +312,34 @@ const server = http.createServer((request, response) => {
 
     await page.emulateMedia({reducedMotion:'reduce'});
     await fixture(1);await settle();
-    const play=page.getByRole('button',{name:'播放',exact:true});
-    const pause=page.getByRole('button',{name:'暫停',exact:true});
+    const skip=page.locator('#nstorySkip');
     const firstChapter=actual[0];
     await expectChapter(firstChapter);
-    await play.click();
-    await page.clock.runFor(4500);
-    await expectChapter(firstChapter);
-    await page.clock.runFor(550);
-    await expectChapter(firstChapter,1);
-    await pause.click();
-    await page.clock.runFor(5500);
-    await expectChapter(firstChapter,1);
-    await play.click();
+    await page.evaluate(()=>{S.nstory.active.autoPlay=true;save()});
     await page.reload();
-    await expectChapter(firstChapter,1);
-    assert(await pause.isVisible());
-    await page.clock.runFor(5200);
-    await expectChapter(firstChapter,2);
-    const turnCount=firstChapter[2].split('\n\n').length;
-    for(let index=3;index<turnCount;index++){
-      await page.clock.runFor(5000);
-      await expectChapter(firstChapter,index);
-    }
-    await page.clock.runFor(5000);
-    assert(await page.evaluate(()=>returnWindowOpen()&&S.nstory.active.view==='tail'));
+    await page.clock.runFor(5500);
+    await expectChapter(firstChapter);
+    assert.equal(await skip.innerText(),'跳過');
+    await skip.click();
+    assert(await page.evaluate(()=>returnWindowOpen()&&S.nstory.active.view==='skip'));
+    assert.equal(await page.locator('#mp').innerText(),'選擇「起疑」查看本次觀察。');
+    assert(await page.locator('#obsBtn').isVisible());
+    await page.reload();
+    assert(await page.evaluate(()=>returnWindowOpen()&&S.nstory.active.view==='skip'));
+    await page.locator('#obsBtn').click();await page.clock.runFor(350);
+    assert(await page.locator('.returnObservationText').isVisible());
     await dismiss();
-    assert(await page.evaluate(()=>S.nstory.read[1]));
-    console.log('PASS chapter play, pause, reload, uninterrupted reading, and return confirmation');
+    assert(await page.evaluate(()=>S.nstory.read[1]&&!S.nstory.active));
+    await page.reload();
+    assert(await page.evaluate(()=>!maskOpen()&&!S.nstory.active));
+
+    await fixture(10);await settle();
+    await expectChapter(rainChapter);
+    await skip.click();
+    assert(await page.evaluate(()=>isStormNight()&&S.nstory.read[100]&&S.stormStay.nightShown&&!S.nstory.active));
+    await page.reload();
+    assert(await page.evaluate(()=>isStormNight()&&!maskOpen()&&!S.nstory.active));
+    console.log('PASS skipping a return chapter preserves observation and completion, old autoplay does not resume, rain skip preserves the overnight stay');
 
     assert.deepEqual(errors, []);
   } finally { await browser.close(); server.close(); }
