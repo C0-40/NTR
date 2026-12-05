@@ -4461,25 +4461,29 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
   @keyframes dialogueArrowFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
 }
 
-/* Narration uses a flat paper strip in the same reading position. */
+/* Narration keeps its side rule and takes its colors from the scene. */
+#gameUI.nstory-playing{
+  --narration-paper:var(--chapter-paper);--narration-edge:var(--chapter-line);--narration-ink:var(--chapter-ink);
+}
+#gameUI.ending-at-door{
+  --narration-paper:#422e25;--narration-edge:#b78f71;--narration-ink:#fae8d1;
+}
 #gameUI.homeui #cohabDialogue.is-narration,
 #gameUI.homeui[data-opening-phase="narration"] #dlg{
-  border:1px solid #b7947a!important;border-inline-start:3px solid #ad8277!important;
-  border-radius:7px!important;background:linear-gradient(105deg,#eee0cc,#f7eddd)!important;
-  color:#573f33!important;box-shadow:0 3px 10px #39251d22!important;
+  border:1px solid var(--narration-edge,#b7947a)!important;
+  border-inline-start:3px solid var(--narration-edge,#ad8277)!important;
+  border-radius:7px!important;background:var(--narration-paper,#f5ead8)!important;
+  color:var(--narration-ink,#573f33)!important;box-shadow:0 3px 10px #39251d22!important;
 }
-#gameUI.homeui #cohabDialogue.is-narration #cohabNext{color:#745448}
-#gameUI.homeui.nstory-playing #cohabDialogue.is-narration,
-#gameUI.homeui.ending-scene #cohabDialogue.is-narration{
-  border-color:#a78584!important;border-inline-start-color:#bd9d9f!important;
-  background:linear-gradient(105deg,#382d38,#4c3942)!important;color:#f9e8dd!important;
-}
-#gameUI.homeui[data-chapter="rain"] #cohabDialogue.is-narration{
-  border-color:#91a0b9!important;border-inline-start-color:#adbbd1!important;
-  background:linear-gradient(105deg,#293041,#383e51)!important;
-}
-#gameUI.homeui:is(.nstory-playing,.ending-scene) #cohabDialogue.is-narration #cohabNext{color:#dfc1bd}
+#gameUI.homeui #cohabDialogue.is-narration #cohabNext{color:var(--narration-ink,#745448)}
 #gameUI[data-opening-phase="narration"] #dlg :is(#nm,#dlgAv){display:none!important}
+#endingSkip,#endingPhoneSkip{
+  pointer-events:auto;flex:none;min-height:44px;padding:4px 13px;
+  border:1px solid #b28e78;border-radius:20px;background:#fff1de;color:#6f493b;
+  font:inherit;font-size:13px;cursor:pointer;
+}
+#endingPhone .msgHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#endingSkip:focus-visible,#endingPhoneSkip:focus-visible{outline:2px solid #8c5e65;outline-offset:2px}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -4705,7 +4709,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="cohabSceneCurtain" aria-hidden="true"></div>
     <div id="openingChrome" hidden><div id="openingChapter" role="button" tabindex="0" aria-label="不請自來的同居，輕觸繼續"><span id="openingFlower" aria-hidden="true"></span><small>第一章</small><strong>不請自來的同居</strong></div><span id="openingHint" hidden>輕觸對話繼續</span></div><div id="openingGuide" hidden>試試和小紅互動</div>
     <section id="cohabPlay" aria-label="同居事件" hidden>
-      <div class="cohabHeading"><span class="cohabHeadingDaisy" aria-hidden="true"><svg class="cohabDaisy" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg></span><div class="cohabHeadingText"><small id="cohabKicker">同居事件</small><span id="cohabTitle"></span></div><button type="button" id="cohabSkip" onclick="finishCohabScene()">跳過<span aria-hidden="true"> »</span></button><button type="button" id="nstorySkip" onclick="skipNstoryScene()" hidden>跳過</button></div>
+      <div class="cohabHeading"><span class="cohabHeadingDaisy" aria-hidden="true"><svg class="cohabDaisy" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg></span><div class="cohabHeadingText"><small id="cohabKicker">同居事件</small><span id="cohabTitle"></span></div><button type="button" id="cohabSkip" onclick="finishCohabScene()">跳過<span aria-hidden="true"> »</span></button><button type="button" id="nstorySkip" onclick="skipNstoryScene()" hidden>跳過</button><button type="button" id="endingSkip" onclick="skipEndingScene()" hidden>跳過</button></div>
 
       <div id="endingActions" hidden aria-label="結局選項"></div>
     </section>
@@ -4842,7 +4846,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
 </div>
 <div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><div class="box"><div class="modalReading" id="modalReading"><div class="face"></div><h3 id="mt"></h3><div class="returnMeta" id="returnMeta" hidden><button type="button" class="returnBack" id="returnBack" onclick="toggleReturnView()" hidden>返回敘述</button><span class="returnStatus" id="returnStatus" role="status" aria-live="polite"></span></div><p id="memoryEventTitle" hidden></p><p id="mp"></p></div><div class="readingHint" id="readingHint" aria-hidden="true">向下捲動閱讀 ↓</div><div class="sqopts" id="sqopts"></div><div class="tl"><button type="button" class="btn returnObsButton" id="obsBtn" aria-label="起疑，觀察本次回家的痕跡" onclick="observeTraces()">起疑</button><button type="button" class="btn" id="mb">繼續</button></div></div></div>
-<div id="endingPhone" class="momPhone" aria-hidden="true"><div class="chromeWin phone" role="dialog" aria-modal="true" aria-labelledby="endingPhoneTitle"><div class="msgHead"><strong id="endingPhoneTitle">小紅</strong></div><div id="endingMessages" class="msgThread"></div><button id="endingPhoneNext" type="button" class="btn" onclick="continueEndingScene()">輕觸繼續</button></div></div>
+<div id="endingPhone" class="momPhone" aria-hidden="true"><div class="chromeWin phone" role="dialog" aria-modal="true" aria-labelledby="endingPhoneTitle"><div class="msgHead"><strong id="endingPhoneTitle">小紅</strong><button type="button" id="endingPhoneSkip" onclick="skipEndingScene()" hidden>跳過</button></div><div id="endingMessages" class="msgThread"></div><button id="endingPhoneNext" type="button" class="btn" onclick="continueEndingScene()">輕觸繼續</button></div></div>
 <script>
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
@@ -4865,7 +4869,7 @@ function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hi
 root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
 }
-function cancelScenePresentation(){if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiSound("click");if(stopTyping($("say"),true))return true;if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
@@ -7817,7 +7821,7 @@ function endingChoices(){
 function clearEndingScene(){
   stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;$("endingActions").hidden=true;
   $("endingPhone").classList.remove("on");$("endingPhone").setAttribute("aria-hidden","true");
-  $("cohabKicker").textContent="同居事件";$("cohabSkip").hidden=false;
+  $("cohabKicker").textContent="同居事件";$("cohabSkip").hidden=false;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;
   $("gameUI").classList.remove("ending-scene","ending-phone-active");
   scenePresentation.phase="";updatePresentationState();
 }
@@ -7845,6 +7849,7 @@ function showEndingScene(){
   $("cohabDialogue").classList.toggle("is-narration",turn.speaker==="旁述");
   $("cohabText").scrollTop=0;if(turn.message){stopTyping($("cohabText"),false);$("cohabText").textContent=turn.text;}else typeDialogue($("cohabText"),turn.text);
   var choices=flow.index===turns.length-1?endingChoices():[];
+  $("endingSkip").hidden=!!choices.length||!!turn.message;$("endingPhoneSkip").hidden=!!choices.length||!turn.message;
   paintSceneDialogueHint(choices.length?"請選擇下方按鈕":"輕觸繼續 ▾");
   var actions=$("endingActions");actions.replaceChildren();actions.hidden=!choices.length;
   choices.forEach(function(choice){var button=document.createElement("button");button.type="button";button.className="btn";button.textContent=choice.text;button.onclick=function(){chooseEndingAction(choice.value)};actions.appendChild(button)});
@@ -7859,6 +7864,15 @@ function continueEndingScene(){
   if(flow.index<turns.length-1){flow.index++;save();showEndingScene();return;}
   if(endingChoices().length)return;
   finishEndingStage();
+}
+function skipEndingScene(){
+  if(!endingSceneActive())return;
+  playUiSound("click");stopTyping($("cohabText"),false);
+  if(!endingChoices().length){finishEndingStage();return}
+  S.endingFlow.index=endingTurns().length-1;
+  showEndingScene();stopTyping($("cohabText"),true);
+  var firstChoice=$("endingActions").querySelector("button");
+  if(firstChoice)firstChoice.focus({preventScroll:true});
 }
 function setEndingStage(stage){
   clearEndingScene();S.endingFlow.stage=stage;S.endingFlow.index=0;save();render(false);showEndingScene();

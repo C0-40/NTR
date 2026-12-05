@@ -148,5 +148,41 @@ try{
  await fixture();await page.evaluate(()=>{S.castOff=true;delete S.endingFlow;save()});await page.reload();assert.equal((await state()).stage,'post');
  console.log('PASS all four old completed-save IDs, old pending choices and interrupted month transitions remain stable across reloads');
  for(const [width,height] of [[320,568],[390,844],[844,390]]){await page.setViewportSize({width,height});await fixture({endingFlow:{version:1,route:null,stage:'prelude',index:4}});await page.evaluate(()=>showEndingScene());assert(await page.locator('#endingActions').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=44}),JSON.stringify(await page.locator('#endingActions').evaluate(e=>({action:e.getBoundingClientRect().toJSON(),dialogue:document.querySelector('#cohabDialogue').getBoundingClientRect().toJSON(),vw:innerWidth,vh:innerHeight}))));assert(await page.locator('#endingActions').evaluate(e=>e.getBoundingClientRect().top>=document.querySelector('#cohabDialogue').getBoundingClientRect().bottom));}
+ await page.setViewportSize({width:390,height:844});
+ const skip=page.locator('#endingSkip');
+ await fixture({endingFlow:{version:1,route:null,stage:'prelude',index:0}});
+ await page.evaluate(()=>{
+   S.endingFlow.index=endingTurns().findIndex(turn=>turn.speaker==='旁述');
+   showEndingScene();
+ });
+ assert.equal(await page.locator('#cohabDialogue').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 234, 216)');
+ assert(!await page.locator('#cohabSpeaker').isVisible());
+ await skip.click();assert(await page.locator('#endingActions').isVisible());
+ assert.deepEqual(await page.evaluate(()=>[S.endingFlow.stage,S.endingFlow.route,document.activeElement.parentElement.id]),['prelude',null,'endingActions']);
+ await page.reload();assert(await page.getByRole('button',{name:'向小紅問清楚',exact:true}).isVisible());
+ assert(!await skip.isVisible());
+ await choose('是我想多了');
+ await skip.click();assert.equal((await state()).stage,'await-confession');
+ await page.locator('#sleepBtn').click();await skip.click();
+ assert.equal(await page.locator('#endingActions button').count(),2);
+ assert.equal((await state()).route,'deny');
+
+ await fixture({day:60,endingFlow:{version:1,route:'gift',stage:'gift-invite',index:0}});
+ await page.evaluate(()=>{
+   S.endingFlow.index=endingTurns().findIndex(turn=>turn.message);
+   showEndingScene();
+ });
+ assert(await page.locator('#endingPhoneSkip').isVisible());
+ assert(!await skip.isVisible());
+ await page.locator('#endingPhoneSkip').click();
+ await choose('外出前往她家');await skip.click();await choose('上樓');
+ assert.equal(await page.locator('#cohabDialogue').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(66, 46, 37)');
+ await skip.click();await choose('結束');assert.equal((await state()).ending,2);
+
+ await fixture({day:33,endingFlow:{version:1,route:'confess',stage:'confess-night',index:0}});
+ await page.evaluate(()=>showEndingScene());await skip.click();
+ await page.reload();
+ assert.deepEqual(await page.evaluate(()=>[S.day,S.ending,S.endingDone,S.endingFlow.confessNightRead]),[33,1,true,true]);
+ console.log('PASS event-themed narration and ending skip across branch choices, phone, door and the third-night completion');
  assert.deepEqual(errors,[]);console.log('PASS mobile portrait/landscape choice layout, reduced motion and no browser errors');
 }finally{await browser.close();server.close();}})().catch(error=>{console.error(error);process.exit(1)});
