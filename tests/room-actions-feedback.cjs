@@ -69,10 +69,55 @@ await p.locator('#roomBathroom').click();
 assert(await p.locator('#roomActionText .typeInk').isVisible());
 assert.equal(await p.evaluate(()=>roomActionReading.deadline),0);
 assert.equal(await p.locator('#roomTripLabel span').first().evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
-await p.clock.runFor(9000);
+await p.clock.runFor(12500);
 assert(!(await p.locator('#roomActionDialogue').isVisible()));
 assert.equal(await p.locator('#roomTripLabel span').first().evaluate(e=>getComputedStyle(e).animationPlayState),'running');
 console.log('PASS progressive text, delayed auto-close, looping and paused title animation');
+const draft=fs.readFileSync(path.join(root,'docs/toilet-text-handoff-2026-12-06.md'),'utf8');
+const draftBody=draft.split('## 5．')[1].split('## 6．')[0];
+const expected=Object.fromEntries(draftBody.split(/^### .+$/m).slice(1).map((section,i)=>[
+  ['early','middle','late'][i],section.split(/^#### 第[一二]則$/m).slice(1).map(text=>text.trim())
+]));
+assert.deepEqual(await p.evaluate(()=>OUTING_BATHROOM_TEXT),expected);
+for(const lines of Object.values(expected))assert(lines.every(text=>text.split('\n\n').length===3));
+
+await p.emulateMedia({reducedMotion:'reduce'});
+await fixture();
+p.on('dialog',dialog=>dialog.accept());
+const bathroom=p.locator('#roomBathroom'),bathroomText=p.locator('#roomActionText');
+for(const [step,period,index] of [[3,'early',0],[0,'early',1],[3,'early',0],[4,'middle',0],[10,'middle',1],[4,'middle',0],[11,'late',0],[11,'late',1],[11,'late',0]]){
+  await p.evaluate(({step,index})=>{
+    closeRoomActionDialogue();busy=0;S.day=8;S.uncleStep=step;S.m=28;Math.random=()=>.1;
+    S.trip=makeOutingTrip(0,false);S.outToday=true;
+    if(step===3&&index===0)S.uncleStep=4;
+    render();
+  },{step,index});
+  assert.equal(await p.evaluate(()=>S.trip.period),period);
+  if(step===3)assert(await p.evaluate(()=>S.trip.metUncle&&!S.trip.outingText));
+  await bathroom.click();
+  assert.equal(await bathroomText.textContent(),expected[period][index]);
+  assert.deepEqual(await p.evaluate(()=>S.trip.acts),['jack']);
+  assert.equal(await p.evaluate(period=>S.bathroomTextCycles[period],period),1-index);
+  if(step===10){
+    await p.evaluate(()=>writeManualSave(3,createSaveRecord(S,Date.now())));
+    await p.reload();
+    await Promise.all([p.waitForNavigation(),p.evaluate(()=>loadSaveSlot(3))]);
+    await bathroom.click();
+    assert.equal(await bathroomText.textContent(),expected[period][index]);
+    assert.equal(await p.evaluate(period=>S.bathroomTextCycles[period],period),1-index);
+  }
+}
+await fixture();
+await p.evaluate(()=>{
+  S.trip=makeOutingTrip(0,false);S.outToday=true;
+  delete S.trip.period;
+  S.trip.blankOnce={jack:'舊存檔已選定的原文'};
+  render();
+});
+await p.reload();await bathroom.click();
+assert.equal(await bathroomText.textContent(),'舊存檔已選定的原文');
+assert.equal(await p.evaluate(()=>S.bathroomTextCycles),undefined);
+console.log('PASS exact three-paragraph copy, outing-stage boundaries, independent rotation, reread, manual/autosave and old cached text');
 assert.deepEqual(errors,[]);
 }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

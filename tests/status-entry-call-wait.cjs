@@ -14,7 +14,9 @@ for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACE
  assert.deepEqual(data(source),previousData,name);
 }
 assert.equal(source.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1],prior.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1]);
-const blankBlock=text=>{const start=text.indexOf('var BLANK_TXT=');assert(start>0);return text.slice(start,text.indexOf('\nfunction ',start));};assert.equal(blankBlock(source),blankBlock(prior),'Original phone/message/bathroom pools');
+const blankPool=text=>JSON.parse(text.match(/^var BLANK_TXT=(.+);$/m)[1]);
+for(const key of ['msg','call'])assert.deepEqual(blankPool(source)[key],blankPool(prior)[key],key);
+assert(!Object.hasOwn(blankPool(source),'jack'));
 const handoff=fs.readFileSync(path.join(root,'docs/phone-text-handoff-2026-12-03.md'),'utf8');
 function handoffLines(sectionNumber){
  const section=handoff.split('\n## '+sectionNumber+'. ')[1].split('\n## ')[0];
