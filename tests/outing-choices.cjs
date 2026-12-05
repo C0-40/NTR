@@ -67,6 +67,18 @@ const server=http.createServer((request,response)=>{
     await fixture(8,4,.1);
     await page.locator('.dock [data-t="go"]').click();
     const notes=page.locator('.outingNote');
+    assert.equal(await page.locator('#pane h2').innerText(),'想提議去哪裡？');
+    assert(await page.locator('#outingChoiceShade').isVisible());
+    assert(await page.evaluate(()=>{
+      const pane=$('pane').getBoundingClientRect();
+      const notes=[...document.querySelectorAll('.outingNotes button')].map(el=>el.getBoundingClientRect());
+      return Math.abs(pane.top+pane.height/2-innerHeight/2)<3&&notes.length===2&&
+        notes[0].top===notes[1].top&&notes[0].right<notes[1].left&&notes[0].width===notes[1].width&&
+        document.activeElement?.dataset.noteSlot==='0';
+    }));
+    await page.keyboard.press('Escape');
+    assert(!await page.locator('#outingChoiceShade').isVisible());
+    await page.locator('.dock [data-t="go"]').click();
     await notes.nth(0).click();
     assert(await notes.nth(0).isDisabled());
     assert(await notes.nth(1).isEnabled());
@@ -210,8 +222,10 @@ const server=http.createServer((request,response)=>{
     assert.equal(await intro(),'notice');
     assert.equal(await page.evaluate(()=>S.morningOutingCount),1);
     await page.clock.runFor(1750);
-    assert.equal(await intro(),'card');
-    assert(!await cue.isVisible()&&await card.isVisible()&&!await progress.isVisible());
+    assert.deepEqual(await page.evaluate(()=>[
+      S.trip?.morningIntro,getComputedStyle($('morningCue')).display,
+      getComputedStyle($('tripInspect')).display,getComputedStyle($('roomTripProgress')).visibility
+    ]),['card','none','block','hidden']);
     await page.reload();
     assert.equal(await intro(),'card');
     await page.clock.runFor(490);

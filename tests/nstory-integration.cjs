@@ -309,6 +309,21 @@ const server = http.createServer((request, response) => {
       continueCohabScene();
       return [startedTyping,firstTap,S.nstory.active.index];
     }),[true,[0,false],1]);
+    assert(await page.evaluate(()=>{
+      const marker=$('cohabNextArrow');
+      return !marker.hidden&&getComputedStyle(marker).animationName==='dialogueArrowFloat';
+    }));
+    await page.evaluate(()=>{
+      const narration=nstoryTurns(nstoryById(100)).find(turn=>turn.speaker==='旁述');
+      paintRoomSceneTurn(narration,'輕觸繼續 ▾');
+    });
+    assert(await page.evaluate(()=>{
+      const panel=$('cohabDialogue');
+      return panel.classList.contains('is-narration')&&!$('cohabSpeaker').textContent&&
+        getComputedStyle($('cohabSpeaker')).display==='none'&&getComputedStyle(panel).borderInlineStartWidth==='3px';
+    }));
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await page.locator('#cohabNextArrow').evaluate(el=>getComputedStyle(el).animationName),'none');
     console.log('PASS chapter-specific transition, narrow header and first-tap typewriter completion');
 
     await page.emulateMedia({reducedMotion:'reduce'});
