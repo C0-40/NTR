@@ -174,7 +174,7 @@ const server=http.createServer((request,response)=>{
       assert(!await progress.isVisible());
     }
     async function finishMorning(){
-      await page.clock.runFor(2400);
+      for(let checks=0;checks<50&&await intro();checks++)await page.clock.runFor(100);
       assert.equal(await intro(),undefined);
       assert(await progress.isVisible());
       assert.equal(await page.locator('#roomTripLabel').innerText(),'小紅已經出門了');
@@ -182,7 +182,7 @@ const server=http.createServer((request,response)=>{
       assert(await page.locator('#roomNap').isVisible());
     }
 
-    await fixture(25,10,.99,{outToday:true,earlyOutingSeen:true});
+    await fixture(25,10,.99,{outToday:true});
     await page.evaluate(()=>{
       delete S.nstory.read[100];delete S.nstory.milestones['10-return'];
       S.dEv=[{night:{day:S.day,aff:S.aff,lines:['前一日心聲'],beliefs:{}},id:0}];
@@ -203,6 +203,13 @@ const server=http.createServer((request,response)=>{
     await page.reload();
     assert.equal(await intro(),'call');
     await page.clock.runFor(1020);
+    assert.equal(await intro(),'notice');
+    assert.equal(await cue.innerText(),'你在家找不到小紅，她已經先出外了');
+    assert(!await card.isVisible()&&!await progress.isVisible());
+    await page.reload();
+    assert.equal(await intro(),'notice');
+    assert.equal(await page.evaluate(()=>S.morningOutingCount),1);
+    await page.clock.runFor(1750);
     assert.equal(await intro(),'card');
     assert(!await cue.isVisible()&&await card.isVisible()&&!await progress.isVisible());
     await page.reload();
@@ -227,14 +234,26 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.locator('#morningShade').evaluate(el=>getComputedStyle(el).animationName),'morningShadeIn');
     await page.clock.runFor(850);
     assert.equal(await cue.evaluate(el=>getComputedStyle(el).animationName),'morningCueIn');
-    await page.clock.runFor(950);
+    assert.equal(await cue.locator('span').innerText(),'……小紅？已經出外了嗎？');
+    await page.clock.runFor(1550);
+    assert.equal(await cue.innerText(),'你在家找不到小紅，她已經先出外了');
+    await page.clock.runFor(1450);
     assert.equal(await card.evaluate(el=>getComputedStyle(el).animationName),'morningCardIn');
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.clock.runFor(480);
     assert.equal(await progress.evaluate(el=>el.value),120);
     await returnHome();
     assert(await page.evaluate(()=>S.day===27&&S.trips===2&&S.outingMisses===0));
-    console.log('PASS full recurring dawn sequence for both miss and encounter, exact timer start, three reload points, no duplicate outing, and normal return');
+    for(const [number,line] of [[3,'……小紅，到底去了哪兒……'],[4,'……'],[5,'……']]){
+      await page.evaluate(()=>{Math.random=()=>.99});
+      await sleep();await nextDay();
+      await page.clock.runFor(850);
+      assert.equal(await cue.locator('span').innerText(),line);
+      assert.equal(await page.evaluate(()=>S.morningOutingCount),number);
+      await finishMorning();
+      await returnHome();
+    }
+    console.log('PASS five mornings, exact dialogue and narration rotation, countdown start and reload without replaying a beat');
 
     for(const random of [.1,.99]){
       await unlockLateOnDay29();

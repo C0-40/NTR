@@ -3522,7 +3522,8 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 .daySummary.has-aff .daySummaryGlow.warmth{display:block;background:radial-gradient(ellipse,#a5705f2c,transparent 66%);animation:recapWarmGlow 2.2s ease-out both}
 .daySummary.has-uncle .daySummaryGlow.secret{display:block;background:radial-gradient(ellipse,#824d6d3d,transparent 68%);animation:recapSecretGlow 2.7s .25s ease-out both}
 .daySummary.has-aff.has-uncle .daySummaryGlow.secret{animation-delay:.65s}
-.daySummary.is-leaving{animation:recapExit .16s ease-in both}
+.daySummary.is-leaving:not(.to-night-peek){animation:recapExit .16s ease-in both}
+.daySummary.to-night-peek{animation:none}
 .daySummary.is-leaving .daySummary-card{animation:recapCardExit .16s ease-in both}
 .daySummaryContinue:disabled{cursor:default}
 @keyframes recapEnter{from{opacity:0}to{opacity:1}}
@@ -4107,17 +4108,24 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
   display:block;inset:0;z-index:3;background:radial-gradient(ellipse at 48% 37%,transparent 16%,#2c243748 70%,#21172786);
 }
 #gameUI[data-morning-outing] .dock{visibility:hidden!important}
-#gameUI[data-morning-outing="empty"] #tripInspect,#gameUI[data-morning-outing="call"] #tripInspect{display:none}
+#gameUI[data-morning-outing]:not([data-morning-outing="card"]) #tripInspect{display:none}
 #gameUI[data-morning-outing="card"] #roomTripClock,#gameUI[data-morning-outing="card"] #roomTripProgress{visibility:hidden}
-#gameUI[data-morning-outing="call"] #morningCue{
+#gameUI:is([data-morning-outing="call"],[data-morning-outing="notice"]) #morningCue{
   display:block;z-index:7;inset:auto clamp(14px,5%,28px) clamp(100px,22%,160px);padding:12px 16px;
   border:1px solid #9c767a;border-radius:15px;background:linear-gradient(155deg,#4f3742,#36272f);
   box-shadow:0 6px 18px #25192345;color:#fcf0e5;text-align:left;font-size:clamp(16px,4.7vw,20px);line-height:1.5;
 }
 #morningCue b{display:block;color:#e5bfbe;font-size:12px;font-weight:600;margin-bottom:4px}
+#morningCue b[hidden]{display:none}
+#gameUI[data-morning-outing="notice"] #morningCue{
+  font-size:clamp(14px,4.2vw,17px);line-height:1.7;border-color:#a68b89;background:#3d3038;
+}
 @media(prefers-reduced-motion:no-preference){
   #gameUI[data-morning-outing="empty"] #morningShade{animation:morningShadeIn .8s ease-out both}
-  #gameUI[data-morning-outing="call"] #morningCue{animation:morningCueIn 1s ease both}
+  #gameUI[data-morning-outing="call"] #morningCue{animation:morningCueIn var(--morning-call-ms,950ms) ease both}
+  #gameUI[data-morning-outing="notice"] #morningCue{animation:morningCueIn 1.7s ease both}
+  #gameUI[data-morning-outing="notice"] #morningCue span{animation:morningNarrationIn .24s ease both}
+  @keyframes morningNarrationIn{from{opacity:0}to{opacity:1}}
   #gameUI[data-morning-outing="card"] #tripInspect{animation:morningCardIn .43s ease-out both}
   @keyframes morningShadeIn{from{opacity:.15}to{opacity:1}}
   @keyframes morningCueIn{
@@ -4371,7 +4379,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightPeek .privateThoughtChoices button:disabled{background:#3b302c;border-color:#66564c;color:#baa598}
 #nightPeek .privateThoughtChoices button:disabled{opacity:.65}
 @media(prefers-reduced-motion:no-preference){
-  #nightPeek[open],#nightPeek[open]::backdrop{animation:nightSettle .48s ease-out both}
+  #nightPeek[open]{animation:nightSettle .48s ease-out both}
   #nightLoading,#nightPeek.viewing-fragment .nightSheet{animation:nightSettle .28s ease-out both}
   #nightLoadingDaisy{animation:nightLoadingGlow 1.4s ease-in-out infinite alternate}
   .nightLoadingLine::before{animation:nightLoadingLine var(--night-load-duration) linear both}
@@ -4635,7 +4643,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
     <div id="morningShade" aria-hidden="true"></div>
-    <div id="morningCue" role="status"><b>阿祿</b><span>……小紅？</span></div>
+    <div id="morningCue" role="status"><b>阿祿</b><span></span></div>
     <div id="tripInspect" class="roomTripCard" role="group" aria-labelledby="roomTripLabel">
       <span class="roomTripFace"><svg class="roomTripFlower" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg><strong id="roomTripLabel"></strong><time id="roomTripClock"></time></span>
       <progress id="roomTripProgress" aria-label="外出剩餘時間"></progress>
@@ -6207,7 +6215,7 @@ function daySummaryTotals(){
 }
 function daySummaryOpen(){var el=$("daySummary");return !!(el&&!el.hidden)}
 function hideDaySummary(){
-  clearTimeout(daySummaryToneTimer);clearTimeout(daySummaryExitTimer);var el=$("daySummary");if(el){el.hidden=true;el.classList.remove("has-uncle","has-aff","is-leaving")}
+  clearTimeout(daySummaryToneTimer);clearTimeout(daySummaryExitTimer);var el=$("daySummary");if(el){el.hidden=true;el.classList.remove("has-uncle","has-aff","is-leaving","to-night-peek")}
   if($("gameUI"))$("gameUI").inert=false;
 }
 function showDaySummary(force,totals){
@@ -6230,11 +6238,17 @@ function continueDaySummary(){
   run.phase=nextPhase;save();clearTimeout(daySummaryToneTimer);
   function finish(){
     if(S.pendingDayEnd!==run||run.phase!==nextPhase)return;
-    hideDaySummary();
     if(nextPhase==="night-peek")showNightPeek();
-    else advanceAfterSleep(run.force,true);
+    hideDaySummary();
+    if(nextPhase==="advancing")advanceAfterSleep(run.force,true);
   }
-  if(prefersReducedMotion())finish();else{$("daySummary").classList.add("is-leaving");$("daySummaryContinue").disabled=true;daySummaryExitTimer=setTimeout(finish,160)}
+  if(prefersReducedMotion())finish();else{
+    var summary=$("daySummary");
+    summary.classList.add("is-leaving");
+    summary.classList.toggle("to-night-peek",nextPhase==="night-peek");
+    $("daySummaryContinue").disabled=true;
+    daySummaryExitTimer=setTimeout(finish,160);
+  }
 }
 function resumeDayEnd(){
   var run=S&&S.pendingDayEnd;if(!run)return false;
@@ -7031,12 +7045,28 @@ function prepareMorningOuting(){
   var trip=makeOutingTrip(notes.slots[notes.chosen],false);
   trip.leftEarly=true;trip.departureRead=true;trip.morningIntro="empty";
   S.trip=trip;S.outToday=true;
+  S.morningOutingCount=morningOutingCount()+1;
   addLog("🚪 小紅已經出門了。");
 }
-var MORNING_OUTING_STEPS={empty:{next:"call",ms:800},call:{next:"card",ms:1000},card:{next:null,ms:450}};
+var MORNING_OUTING_LINES=["……小紅？","……小紅？已經出外了嗎？","……小紅，到底去了哪兒……","……"];
+var MORNING_OUTING_STEPS={empty:{next:"call",ms:800},call:{next:"notice",ms:950},notice:{next:"card",ms:1700},card:{next:null,ms:450}};
+function morningOutingCount(){
+  if(S.morningOutingCount==null){
+    S.morningOutingCount=Math.max(S.earlyOutingSeen?1:0,S.log.filter(function(line){return line==="🚪 小紅已經出門了。"}).length);
+  }
+  return S.morningOutingCount;
+}
 function resumeMorningOuting(){
   var trip=S.trip,beat=trip&&MORNING_OUTING_STEPS[trip.morningIntro];
   if(!beat)return false;
+  var index=Math.max(0,Math.min(morningOutingCount()-1,MORNING_OUTING_LINES.length-1));
+  var duration=trip.morningIntro==="call"&&(index===1||index===2)?1400:beat.ms;
+  if(trip.morningIntro==="call"||trip.morningIntro==="notice"){
+    var cue=$("morningCue"),narrating=trip.morningIntro==="notice";
+    cue.querySelector("b").hidden=narrating;
+    cue.querySelector("span").textContent=narrating?"你在家找不到小紅，她已經先出外了":MORNING_OUTING_LINES[index];
+    cue.style.setProperty("--morning-call-ms",duration+"ms");
+  }
   scenePresentation.phase="morning-outing";
   updatePresentationState();render(false);
   clearTimeout(scenePresentation.timer);
@@ -7050,7 +7080,7 @@ function resumeMorningOuting(){
     delete trip.morningIntro;
     trip.end=Date.now()+OUTING_SECONDS*1000;
     scenePresentation.phase="";updatePresentationState();render(false);
-  },beat.ms);
+  },duration);
   return true;
 }
 document.addEventListener("visibilitychange",function(){

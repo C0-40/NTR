@@ -68,6 +68,26 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await fixture();await page.evaluate(()=>{window.__dark=0;window.__dayDone=0;playDayAdvance(9,()=>__dark++,()=>__dayDone++)});await settle();await page.clock.runFor(2500);assert.deepEqual(await page.evaluate(()=>[__dark,__dayDone]),[1,1]);
  await fixture({outToday:true});await page.evaluate(()=>sleepDay());await page.locator('#daySummaryContinue').click();await page.clock.runFor(180);await page.reload();assert.equal(await page.evaluate(()=>uiTransit.name),'day-advance');await settle();assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.lastDailyAffinityGrantedDay]),[5,62,4]);
  console.log('PASS opaque daily summary, clean calendar corners, automatic flip applies day/callback once and reload never grants a second bonus');
+ await fixture({outToday:true});
+ await page.evaluate(()=>{
+   S.dEv=[{id:0,night:{day:S.day,aff:S.aff,lines:['測試'],beliefs:{},approach:-1}}];
+   window.nightOpenedOverSummary=false;
+   const dialog=$('nightPeek'),open=dialog.showModal.bind(dialog);
+   dialog.showModal=function(){window.nightOpenedOverSummary=daySummaryOpen();open()};
+   sleepDay();
+ });
+ await page.locator('#daySummaryContinue').click();
+ assert(await page.evaluate(()=>{
+   const summary=$('daySummary');
+   return !summary.hidden&&summary.classList.contains('to-night-peek')&&getComputedStyle(summary).opacity==='1';
+ }));
+ await page.clock.runFor(180);
+ assert(await page.evaluate(()=>{
+   const dialog=$('nightPeek'),backdrop=getComputedStyle(dialog,'::backdrop');
+   return window.nightOpenedOverSummary&&!daySummaryOpen()&&dialog.open&&backdrop.opacity==='1'&&backdrop.animationName==='none';
+ }));
+ console.log('PASS opaque summary-to-night handoff with the full-screen dialog opened before the summary is removed');
+
  await fixture();await page.evaluate(()=>showCohabOffer(30));await page.locator('#cohabOfferPlay').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>uiTransit.name),'cohab-enter');assert.equal(await page.locator('#cohabOffer').evaluate(e=>e.open),false);assert(await page.locator('#transitionGhost').isVisible());assert.equal(await page.evaluate(()=>uiTransit.ghostAnimation.length),2);await settle();
  assert.equal(await page.evaluate(()=>S.cohabScene.index),0);assert.equal(await page.evaluate(()=>scenePresentation.phase),'cohab-reading');assert.equal(await page.locator('#transitionGhost').isVisible(),false);await page.evaluate(()=>stopTyping($('cohabText'),true));assert.equal(await page.locator('#cohabText').textContent(),await page.evaluate(()=>cohabTurns(STORY[0])[0].text));
  await page.evaluate(()=>finishCohabScene());assert.equal(await page.evaluate(()=>S.cohabScene),null);assert.equal(await page.evaluate(()=>uiTransit.name),'cohab-exit');assert(await page.locator('#cohabSceneCurtain').isVisible());assert.equal(await page.locator('#cohabSceneCurtain').evaluate(e=>getComputedStyle(e).animationName),'cohabTimeCut');const beforeCut=await page.evaluate(()=>[S.day,S.aff,S.trips]);await page.clock.runFor(700);assert.equal(await page.evaluate(()=>scenePresentation.phase),'cohab-exiting');await page.clock.runFor(100);assert.equal(await page.evaluate(()=>scenePresentation.phase),'cohab-returning');assert.equal(await page.locator('#cohabPlay').isVisible(),false);assert(await page.locator('#cohabSceneCurtain').isVisible());assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.trips]),beforeCut);await page.clock.runFor(650);assert.equal(await page.evaluate(()=>presentationHeld()),true);await page.clock.runFor(100);assert.equal(await page.evaluate(()=>presentationHeld()),false);assert.equal(await page.locator('#cohabSceneCurtain').isVisible(),false);await page.reload();assert.equal(await page.evaluate(()=>S.cohabScene),null);assert.equal(await page.locator('#cohabPlay').isVisible(),false);
