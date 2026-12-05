@@ -1,0 +1,203 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const http=require('node:http');
+const root=require('node:path').resolve(__dirname,'..');
+const handoff=fs.readFileSync(root+'/docs/status-thoughts-handoff-2026-12-03.md','utf8');
+const topics=['alu','uncle','intimacy'];
+const approved=Object.fromEntries(topics.map((topic,index)=>{
+  const section=handoff.split('\n## '+(index+3)+'. ')[1].split('\n## ')[0];
+  const entries={};
+  for(const [,first,last,text] of section.matchAll(/^【第(\d+)(?:至(\d+))?階段[^】]*】\n\n([^\n]+)/gm)){
+    for(let step=Number(first);step<=Number(last||first);step++)entries[step]=text;
+  }
+  assert.equal(Object.keys(entries).length,topic==='alu'?11:12);
+  return [topic,entries];
+}));
+const server=http.createServer((req,res)=>{
+  const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';
+  try {res.end(fs.readFileSync(root+'/'+name));} catch {res.writeHead(404);res.end();}
+});
+(async()=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+  try {
+    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.clock.install();await page.goto('http://127.0.0.1:'+server.address().port);
+    assert.deepEqual(await page.evaluate(()=>Object.fromEntries(PRIVATE_THOUGHTS.map(topic=>[topic.id,topic.entries]))),approved);
+    async function fixture(aff=55){
+      await page.evaluate(aff=>{
+        cancelScenePresentation();resetMomReading();closePane();hideSqOpts();
+        document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(el=>el.classList.remove('on'));
+        $('gameUI').inert=false;S=def();Object.assign(S,{day:4,aff,momIntroSeen:true,cohabToday:true});
+        S.seen=STORY.map(x=>x[0]).concat(NSTORY.map(x=>'n'+x[0]));
+        S.nstory.read=Object.fromEntries(NSTORY.map(x=>[x[0],true]));
+        S.memSeen=MEMORIES.map(x=>x[0]);mq=[];tab='';busy=backLock=mbLock=dayLock=0;
+        Object.assign(presentationPrefs,{textSpeed:0,music:0,sfx:0,ambient:0});
+        ensureDailyBase();render();
+      },aff);
+    }
+    await fixture();
+    assert.equal(await page.locator('#privateThoughts').isVisible(),false);
+    for(let place=0;place<5;place++){
+      await fixture(100);
+      const elapsed=await page.evaluate(place=>{goNow(place);return S.trip.end-Date.now()},place);
+      assert(elapsed<=120000&&elapsed>119000);
+    }
+    console.log('PASS all five destinations use 120 seconds');
+    assert.deepEqual(await page.evaluate(()=>PLACE_META.map(place=>place.tag)),[
+      '補些日用品，帶點喜歡的小點心','逛逛櫥窗，挑些日常小物','坐下歇歇，喝杯暖暖的飲品','沿著綠蔭散步，吹吹微風','聽聽海浪，看看遠方的天空'
+    ]);
+    await fixture(100);await page.evaluate(()=>{tab='go';render()});
+    assert((await page.locator('#pane').innerText()).includes('約 2 分鐘'));
+
+    assert.deepEqual(await page.evaluate(()=>PLACE_META.map(place=>[place.meet,place.mMul])),[[.32,.55],[.75,.95],[1.2,1.3],[.65,.85],[1.15,1.25]]);
+    await page.evaluate(()=>{S.uncleStarted=true;render()});
+    assert.equal(await page.locator('#mnum').innerText(),'不明');
+    console.log('PASS approved warm descriptions, hidden relationship label and unchanged outing probabilities');
+
+    async function openNight(aff,met=false,place=0,enter=true,{step=0,unread=[]}={}){
+      await fixture(aff);
+      await page.evaluate(({met,place,step,unread})=>{
+        S.uncleStep=step;
+        unread.forEach(id=>delete S.nstory.read[id]);
+        S.outToday=true;S.trip={id:place,place:PLACES[place][1],end:Date.now(),acts:[],metUncle:met};
+        back();render();
+      },{met,place,step,unread});
+      await page.clock.runFor(1100);
+      assert(await page.evaluate(()=>returnWindowOpen()));
+      assert(!await page.locator('#nightPeek').isVisible());
+      await page.locator('#mb').click();
+      await page.clock.runFor(500);
+      await page.locator('#sleepBtn').click();
+      assert.equal(await page.locator('#daySummaryTitle').innerText(),'第 4 天結束');
+      assert(await page.locator('#daySummary').isVisible());
+      assert(!await page.locator('#nightPeek').isVisible());
+      if(aff===100)assert(!await page.locator('#daySummaryKicker').isVisible());
+      await page.locator('#daySummaryContinue').click();
+      await page.clock.runFor(200);
+      assert(await page.locator('#nightPeek').isVisible());
+      assert(!await page.locator('#daySummary').isVisible());
+      assert(await page.getByRole('button',{name:'進入下一天',exact:true}).isVisible());
+      assert(!await page.locator('#nightWindow').isVisible());
+      if(enter){
+        await page.locator('#nightEnter').click();
+        if(await page.locator('#nightLoading').isVisible())await page.clock.runFor(1900);
+      }
+    }
+    for(const aff of [24,25,49,50,54,55,100,0]){
+      await openNight(aff);
+      assert.equal(await page.locator('#nightPortrait').evaluate(el=>getComputedStyle(el).filter),'none');
+      assert(await page.locator('#nightLine').isVisible());
+      const topics=await page.locator("[data-thought-topic]").all();
+      assert.equal(topics.length,3);
+      for(const topic of topics)assert(await topic.isEnabled());
+      assert(!await page.locator('#nightOther').isVisible());
+      assert(await page.evaluate(()=>PLACE_TH[0][0].includes($('nightLine').textContent)));
+    }
+    await page.locator('[data-thought-topic="alu"]').click();
+    const before=await page.evaluate(()=>[S.day,S.aff,S.m,S.trips,S.uncleStep,$('nightLine').textContent]);
+    assert.equal(await page.locator('#focusPad').count(),0);
+    await page.reload();
+    assert(await page.evaluate(()=>nightReading()));
+    assert.equal(await page.locator('#privateThoughtView').innerText(),'此項想法內容待補。');
+    assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.m,S.trips,S.uncleStep,$('nightLine').textContent]),before);
+    for(const [width,height] of [[320,568],[390,844],[844,390]]){
+      await page.setViewportSize({width,height});
+      assert(await page.locator('#nightPeek').evaluate(el=>el.offsetWidth===innerWidth&&el.offsetHeight===innerHeight));
+      await page.locator('#nightContinue').scrollIntoViewIfNeeded();
+      assert(await page.locator('#nightContinue').evaluate(el=>el.getBoundingClientRect().height>=44));
+      const heart=page.getByRole('region',{name:'小紅的心聲'});
+      const portrait=await heart.locator('#nightPortrait').boundingBox();
+      const card=await heart.locator('.nightVoice').boundingBox();
+      const label=await heart.getByRole('heading',{name:'小紅的心聲'}).boundingBox();
+      const line=await heart.locator('#nightLine').boundingBox();
+      assert.equal(portrait.height,portrait.width);
+      assert(portrait.width>=80&&portrait.width<=160);
+      assert(portrait.x<card.x&&portrait.x+portrait.width>card.x);
+      assert(label.x>portrait.x+portrait.width&&label.y<card.y&&label.y+label.height<line.y);
+      assert(line.x>=label.x&&line.x+line.width<card.x+card.width);
+      const date=await page.locator('#nightDate').boundingBox(),title=await page.locator('#nightTitle').boundingBox();
+      assert(date.x+date.width<title.x);
+    }
+    await page.getByRole('button',{name:'進入下一天',exact:true}).click();
+    await page.clock.runFor(350);
+    await page.reload();
+    assert(await page.evaluate(()=>S.day===5&&!daySummaryOpen()&&!nightReading()&&S.trips===1));
+    await page.setViewportSize({width:390,height:844});await openNight(60,true);
+    assert(await page.locator('#nightOther').isVisible());
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await openNight(60,false,0,false);
+    assert(await page.evaluate(()=>{
+      $('nightEnter').click();
+      const loading=$('nightLoading');
+      const box=loading.getBoundingClientRect();
+      return $('nightSheet').inert&&$('nightDetails').hidden&&document.activeElement===loading&&
+        box.width===innerWidth&&box.height===innerHeight&&!nightReading();
+    }));
+    await page.clock.runFor(850);
+    assert(await page.getByRole('status').filter({hasText:'正在讀取外出片段'}).isVisible());
+    assert(!await page.locator('#nightContinue').isVisible());
+    await page.keyboard.press('Escape');
+    await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click()});
+    assert(await page.evaluate(()=>S.day===4&&S.pendingDayEnd.phase==='night-peek'&&!$('nightLoading').hidden));
+    await page.clock.runFor(1150);
+    assert(!await page.locator('#nightLoading').isVisible());
+    assert(await page.locator('#nightWindow').isVisible());
+    assert(await page.evaluate(()=>!$('nightSheet').inert&&document.activeElement===$('nightTitle')));
+    assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).filter),'none');
+    assert.equal(await page.locator('#nightWindow').evaluate(el=>getComputedStyle(el,'::after').content),'none');
+    assert(await page.locator('#nightWindow').evaluate(el=>el.getBoundingClientRect().height>=innerHeight*.3));
+    assert.equal(await page.locator('#nightDate').textContent(),'第4天');
+    for(const place of [0,1,2,3,4]){
+      await openNight(60,true,place);
+      assert.equal(await page.locator('#nightPlace').innerText(),await page.evaluate(place=>'原定地點・'+PLACES[place][1],place));
+    }
+    await page.reload();
+    assert.equal(await page.locator('#nightPlace').innerText(),'原定地點・海邊');
+    assert.equal(await page.locator('#nightPeek').locator('.nightMoon,.nightShutters,#focusPad').count(),0);
+
+    await openNight(60,false,0,false);
+    await page.locator('#nightEnter').click();
+    assert(await page.locator('#nightLoading').isVisible());
+    await page.reload();
+    assert(await page.evaluate(()=>S.day===4&&nightReading()&&$('nightLoading').hidden&&S.trips===1));
+
+    await openNight(60,false,0,false);
+    await page.locator('#nightContinue').click();
+    await page.clock.runFor(850);
+    assert(!await page.locator('#nightPeek').isVisible());
+    assert(await page.evaluate(()=>S.day===5&&!daySummaryOpen()&&S.trips===1));
+
+    // A previous-version save taken while reading shows the summary before restoring the fragment.
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await openNight(60);
+    assert(await page.evaluate(()=>nightReading()&&$('nightLoading').hidden&&!nightLoadingTimer));
+    const legacyLine=await page.locator('#nightLine').innerText();
+    await page.evaluate(()=>{nightFragment().beliefs={};S.pendingDayEnd=null;S.sleepRun.phase='night-peek';save()});
+    await page.reload();
+    assert(await page.evaluate(()=>daySummaryOpen()&&!document.getElementById('nightPeek').open&&S.trips===1));
+    await page.locator('#daySummaryContinue').click();
+    assert(await page.evaluate(()=>nightReading()&&S.trips===1));
+    assert.equal(await page.locator('#nightLine').innerText(),legacyLine);
+    await page.locator('[data-thought-topic="uncle"]').click();
+    assert.equal(await page.locator('#privateThoughtView').innerText(),approved.uncle[0]);
+    await page.locator('#privateThoughtBack').click();
+    await page.locator('[data-thought-topic="intimacy"]').click();
+    assert.equal(await page.locator('#privateThoughtView').innerText(),approved.intimacy[0]);
+
+    for(const [step,unread,expected] of [[5,[45],4],[6,[45],4],[6,[],6],[10,[100],9],[11,[],11]]){
+      await openNight(60,false,0,true,{step,unread});
+      for(const topic of topics){
+        await page.locator('[data-thought-topic="'+topic+'"]').click();
+        assert.equal(await page.locator('#privateThoughtView').innerText(),approved[topic][expected]);
+        await page.locator('#privateThoughtBack').click();
+      }
+      assert.equal(await page.evaluate(()=>S.uncleStep),step);
+    }
+    assert.deepEqual(errors,[]);
+    console.log('PASS full-screen loading, locked advance, reload and reduced motion, same-day silhouette, thoughts, and mobile layouts');
+    console.log('PASS quoted thoughts at all mapped stages, old-fragment hydration, pending identity/promise/rain safeguards, and stage11');
+  } finally {await browser.close();server.close();}
+})().catch(error=>{console.error(error);process.exit(1)});
