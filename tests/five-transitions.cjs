@@ -31,7 +31,8 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   assert(await page.locator('#qHomeBtn').isVisible());
   assert(await page.evaluate(()=>{
    const question=$('qHomeBtn').getBoundingClientRect(),plain=$('navAsk').getBoundingClientRect(),dialogue=$('dlg').getBoundingClientRect();
-   return question.bottom<=dialogue.top&&dialogue.top-question.bottom<25&&question.right<plain.left&&question.left>=0;
+   const centerGap=Math.abs((question.left+question.right)/2-(dialogue.left+dialogue.right)/2);
+   return centerGap<=1&&question.bottom<=dialogue.top&&dialogue.top-question.bottom<25&&question.right<plain.left;
   }));
  }
  await page.setViewportSize({width:390,height:844});

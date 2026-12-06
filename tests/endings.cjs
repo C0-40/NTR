@@ -84,7 +84,7 @@ try{
  await page.evaluate(()=>{goNow(0)});await page.clock.runFor(900);await drainDayIfNoop();
  async function drainDayIfNoop(){for(let i=0;i<4;i++){if(await page.evaluate(()=>maskOpen())){await page.evaluate(()=>dismissMask());await page.clock.runFor(350);}}}
  assert(await page.evaluate(()=>!!S.trip),'confess normal outing');assert(!await page.locator('#nightPeek').isVisible());
- await page.evaluate(()=>{S.trip.showDetails=false;render(false);blankActNow('call')});await page.clock.runFor(1550);assert.equal(await page.locator('#roomActionText').textContent(),data.confessCall);await page.evaluate(()=>{closeRoomActionDialogue();blankActNow('jack')});assert.equal(await page.locator('#roomActionText').textContent(),data.confessBathroom);
+ await page.evaluate(()=>{S.trip.showDetails=false;render(false);blankActNow('call')});await page.clock.runFor(1550);assert.equal(await page.locator('#roomActionText').textContent(),data.confessCall);await page.evaluate(()=>{closeRoomActionDialogue();blankActNow('jack')});assert.equal(await page.locator('#roomActionText').textContent(),data.confessBathroom.split('。')[0]+'。');assert.equal(await page.evaluate(()=>S.trip.blankOnce.jack),data.confessBathroom);
  await page.evaluate(()=>{closeRoomActionDialogue();S.trip.end=Date.now()-1;maybeReturnHome()});await page.clock.runFor(1200);await drainDayIfNoop();
  for(let i=1;i<=3;i++){
    assert.equal((await state()).dayIndex,i);const current=(await state()).day;

@@ -125,6 +125,7 @@ const server = http.createServer((request, response) => {
       await page.evaluate(() => { if (S.uncleStep === 4) { S.nstory.read[45] = false; S.seen = S.seen.filter(id => id !== 80); } });
       await settle();
       assert.equal(await page.evaluate(() => S.uncleStep), step);
+      assert(await page.evaluate(step=>JSON.stringify(nightFragment().lines)===JSON.stringify(uncleArcByStep(step).th),step));
       await expectChapter(event);
       assert.equal(await page.evaluate(id => !!S.nstory.read[id], id), false);
       assert(!await page.locator('#obsBtn').isVisible());
@@ -151,6 +152,18 @@ const server = http.createServer((request, response) => {
         await page.clock.runFor(300);
         await page.locator('#daySummaryContinue').click();
         await page.locator('#nightEnter').click();
+        const lines=await page.evaluate(()=>uncleArcByStep(5).th);
+        assert.equal(await page.locator('#nightLineCount').innerText(),'第 1／3 句');
+        await page.clock.runFor(5500);
+        assert.equal(await page.locator('#nightLine').innerText(),lines[0]);
+        await page.locator('#nightNext').click();
+        await page.reload();
+        assert.equal(await page.locator('#nightLine').innerText(),lines[1]);
+        assert.equal(await page.locator('#nightLineCount').innerText(),'第 2／3 句');
+        await page.locator('#nightNext').click();
+        assert.equal(await page.locator('#nightLine').innerText(),lines[2]);
+        assert.equal(await page.locator('#nightLineCount').innerText(),'第 3／3 句');
+        assert(await page.locator('#nightNext').isHidden());
         await page.locator('[data-thought-topic="uncle"]').click();
         assert.equal(await page.locator('#privateThoughtView').innerText(),await page.evaluate(()=>PRIVATE_THOUGHTS.find(topic=>topic.id==='uncle').entries[5]));
         console.log('PASS stage 5 return completion is reflected in that night’s thoughts');
@@ -173,6 +186,7 @@ const server = http.createServer((request, response) => {
     console.log('PASS automatic outing delivers mandatory story without optional phone or observation');
     await fixture(10); await settle();
     assert(await page.evaluate(() => isStormNight() && S.pendingObs == null));
+    assert(await page.evaluate(()=>JSON.stringify(nightFragment().lines)===JSON.stringify(uncleArcByStep(10).th)));
     const rainChapter=actual.find(event=>event[0]===100);
     await expectChapter(rainChapter);
     assert(!await page.locator('#silPair').isVisible());

@@ -58,7 +58,7 @@ await p.locator('#roomActionDialogue').focus();await p.keyboard.down('Space');aw
 assert(await p.locator('#roomActionDialogue').isVisible());await p.keyboard.up('Space');
 await p.evaluate(()=>S.trip.end=Date.now()-1);await p.clock.runFor(600);
 assert(await p.locator('#roomActionDialogue').isVisible());assert.equal(await p.locator('#mask.on').count(),0);
-await p.clock.runFor(7200);assert(await p.locator('#mask.on.return-window').isVisible());
+await p.clock.runFor(16000);assert(await p.locator('#mask.on.return-window').isVisible());
 console.log('PASS keyboard hold and automatic return after feedback');
 await fixture();
 await p.emulateMedia({reducedMotion:'no-preference'});
@@ -69,7 +69,7 @@ await p.locator('#roomBathroom').click();
 assert(await p.locator('#roomActionText .typeInk').isVisible());
 assert.equal(await p.evaluate(()=>roomActionReading.deadline),0);
 assert.equal(await p.locator('#roomTripLabel span').first().evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
-await p.clock.runFor(12500);
+await p.clock.runFor(22000);
 assert(!(await p.locator('#roomActionDialogue').isVisible()));
 assert.equal(await p.locator('#roomTripLabel span').first().evaluate(e=>getComputedStyle(e).animationPlayState),'running');
 console.log('PASS progressive text, delayed auto-close, looping and paused title animation');
@@ -94,8 +94,15 @@ for(const [step,period,index] of [[3,'early',0],[0,'early',1],[3,'early',0],[4,'
   },{step,index});
   assert.equal(await p.evaluate(()=>S.trip.period),period);
   if(step===3)assert(await p.evaluate(()=>S.trip.metUncle&&!S.trip.outingText));
+  const sentences=expected[period][index].split('\n\n');
+  if(period==='late'&&index===1){
+    const [first,second]=sentences[1].split('。');
+    sentences.splice(1,1,first+'。',second+'。');
+  }
   await bathroom.click();
-  assert.equal(await bathroomText.textContent(),expected[period][index]);
+  assert.equal(await bathroomText.textContent(),sentences[0]);
+  assert.equal(await p.evaluate(()=>S.trip.blankOnce.jack),expected[period][index]);
+  assert.equal(await p.locator('#roomActionDialogue small').textContent(),'第 1／'+sentences.length+' 句・按住暫停');
   assert.deepEqual(await p.evaluate(()=>S.trip.acts),['jack']);
   assert.equal(await p.evaluate(period=>S.bathroomTextCycles[period],period),1-index);
   if(step===10){
@@ -103,8 +110,14 @@ for(const [step,period,index] of [[3,'early',0],[0,'early',1],[3,'early',0],[4,'
     await p.reload();
     await Promise.all([p.waitForNavigation(),p.evaluate(()=>loadSaveSlot(3))]);
     await bathroom.click();
-    assert.equal(await bathroomText.textContent(),expected[period][index]);
+    assert.equal(await bathroomText.textContent(),sentences[0]);
     assert.equal(await p.evaluate(period=>S.bathroomTextCycles[period],period),1-index);
+  }
+  for(let line=1;line<sentences.length;line++){
+    const wait=await p.evaluate(()=>roomActionReading.deadline-Date.now());
+    await p.clock.runFor(wait+30);
+    assert.equal(await bathroomText.textContent(),sentences[line]);
+    assert.equal(await p.locator('#roomActionDialogue small').textContent(),'第 '+(line+1)+'／'+sentences.length+' 句・按住暫停');
   }
 }
 await fixture();
@@ -117,7 +130,7 @@ await p.evaluate(()=>{
 await p.reload();await bathroom.click();
 assert.equal(await bathroomText.textContent(),'舊存檔已選定的原文');
 assert.equal(await p.evaluate(()=>S.bathroomTextCycles),undefined);
-console.log('PASS exact three-paragraph copy, outing-stage boundaries, independent rotation, reread, manual/autosave and old cached text');
+console.log('PASS exact copy and sentence-by-sentence playback, outing-stage boundaries, independent rotation, reread, manual/autosave and old cached text');
 assert.deepEqual(errors,[]);
 }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
