@@ -156,10 +156,10 @@ const server = http.createServer((request, response) => {
         assert.equal(await page.locator('#nightLineCount').count(),0);
         await page.clock.runFor(5500);
         assert.equal(await page.locator('#nightLine').innerText(),lines[0]);
-        await page.locator('#nightNext').click();
+        await page.locator('#nightLine').click();
         await page.reload();
         assert.equal(await page.locator('#nightLine').innerText(),lines[1]);
-        await page.locator('#nightNext').click();
+        await page.locator('#nightLine').click();
         assert.equal(await page.locator('#nightLine').innerText(),lines[2]);
         assert(await page.locator('#nightNext').isHidden());
         await page.locator('[data-thought-topic="uncle"]').click();
@@ -168,10 +168,11 @@ const server = http.createServer((request, response) => {
         await page.evaluate(()=>{presentationPrefs.textSpeed=30;S.sleepRun.nightLine=0;paintNightLine()});
         assert(await page.locator('#nightLine .typeInk').isVisible());
         assert.equal(await page.locator('#nightNext').innerText(),'▾');
-        assert.equal(await page.locator('#nightNext').getAttribute('aria-label'),'顯示全文');
-        await page.locator('#nightNext').click();
+        assert.equal(await page.locator('#nightNext').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+        assert.equal(await page.locator('#nightVoice').getAttribute('aria-label'),'小紅的心聲，顯示全文');
+        await page.locator('#nightLine').click();
         assert.equal(await page.locator('#nightLine').innerText(),lines[0]);
-        await page.locator('#nightNext').click();
+        await page.locator('#nightVoice').press('Enter');
         assert(await page.locator('#nightLine .typeInk').isVisible());
         await page.clock.runFor(3000);
         assert.equal(await page.locator('#nightLine').innerText(),lines[1]);

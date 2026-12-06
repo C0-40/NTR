@@ -102,7 +102,7 @@ try{
        assert.equal(await page.locator('#privateThoughtView').innerText(),data.confessBeliefs[topic]);
        await page.locator('#privateThoughtBack').click();
      }
-     for(let n=2;n<8;n++){await page.locator('#nightNext').click();assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[n]);}
+     for(let n=2;n<8;n++){await page.locator('#nightLine').click();assert.equal(await page.locator('#nightLine').innerText(),data.confessThoughts[n]);}
      assert(!await page.locator('#nightNext').isVisible());
      await page.locator('#nightContinue').click();
    }
