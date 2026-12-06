@@ -101,6 +101,10 @@ const server=http.createServer((request,response)=>{
     const hunch=retained.locator(':scope > span + .outingHunch');
     const hunchText='這個地方……………總有點不好的預感。【遭遇強叔機率大提升】';
     assert.equal(await retainedLabel.innerText(),'上次留下');
+    assert(await retainedLabel.evaluate(el=>{
+      const chip=el.getBoundingClientRect(),note=el.closest('.outingNote').getBoundingClientRect();
+      return chip.top-note.top<12&&note.right-chip.right<12;
+    }));
     assert.equal(await hunch.innerText(),hunchText);
     assert.equal(await notes.nth(1).locator('.outingCarriedLabel,.outingHunch').count(),0);
     assert(!(await notes.nth(0).innerText()).includes('%'));
@@ -117,6 +121,22 @@ const server=http.createServer((request,response)=>{
     assert.equal(await hunch.innerText(),hunchText);
     assert(await retained.locator('.outingRejectSeal').isVisible());
     console.log('PASS rejected and carried suggestions preserve their label, hunch and rejection seal through reload');
+
+    await fixture(6,0,.99);
+    await page.evaluate(()=>{S.outingNotes={day:6,slots:[0,3],risk:[1,0],carriedSlot:0};render()});
+    await page.locator('.dock [data-t="go"]').click();
+    assert.equal(await notes.nth(0).locator('.outingHunch').innerText(),'這個地方……………總有點不好的預感。');
+    await notes.nth(0).click();
+    assert(await page.locator('#dlg').isVisible());
+    assert(await page.locator('#av').isVisible());
+    assert(await page.locator('.topHud').isHidden());
+    assert(await page.locator('.dock').isHidden());
+    await page.reload();
+    assert(await page.locator('.topHud').isHidden());
+    await page.locator('#dlg').click();
+    await page.clock.runFor(800);
+    assert(await page.locator('.topHud').isVisible());
+    console.log('PASS Day 6 has no uncle label and departure hides controls until the exit transition completes');
 
     await page.emulateMedia({reducedMotion:'no-preference'});
     await fixture(15,4,.49);

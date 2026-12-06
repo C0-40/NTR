@@ -148,24 +148,34 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.evaluate(() => JSON.stringify([S.day, S.aff, S.m, S.uncleStep, S.trips, S.dEv, S.livingRoomEvent])), before);
       if(step===5){
         assert.deepEqual(await page.evaluate(()=>nightFragment().beliefs),{});
-        await page.evaluate(()=>sleepDay());
+        await page.evaluate(()=>{S.unease=50;sleepDay()});
         await page.clock.runFor(300);
         await page.locator('#daySummaryContinue').click();
         await page.locator('#nightEnter').click();
         const lines=await page.evaluate(()=>uncleArcByStep(5).th);
-        assert.equal(await page.locator('#nightLineCount').innerText(),'第 1／3 句');
+        assert.equal(await page.locator('#nightLineCount').count(),0);
         await page.clock.runFor(5500);
         assert.equal(await page.locator('#nightLine').innerText(),lines[0]);
         await page.locator('#nightNext').click();
         await page.reload();
         assert.equal(await page.locator('#nightLine').innerText(),lines[1]);
-        assert.equal(await page.locator('#nightLineCount').innerText(),'第 2／3 句');
         await page.locator('#nightNext').click();
         assert.equal(await page.locator('#nightLine').innerText(),lines[2]);
-        assert.equal(await page.locator('#nightLineCount').innerText(),'第 3／3 句');
         assert(await page.locator('#nightNext').isHidden());
         await page.locator('[data-thought-topic="uncle"]').click();
         assert.equal(await page.locator('#privateThoughtView').innerText(),await page.evaluate(()=>PRIVATE_THOUGHTS.find(topic=>topic.id==='uncle').entries[5]));
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        await page.evaluate(()=>{presentationPrefs.textSpeed=30;S.sleepRun.nightLine=0;paintNightLine()});
+        assert(await page.locator('#nightLine .typeInk').isVisible());
+        assert.equal(await page.locator('#nightNext').innerText(),'顯示全文');
+        await page.locator('#nightNext').click();
+        assert.equal(await page.locator('#nightLine').innerText(),lines[0]);
+        await page.locator('#nightNext').click();
+        assert(await page.locator('#nightLine .typeInk').isVisible());
+        await page.clock.runFor(3000);
+        assert.equal(await page.locator('#nightLine').innerText(),lines[1]);
+        await page.emulateMedia({reducedMotion:'reduce'});
+
         console.log('PASS stage 5 return completion is reflected in that night’s thoughts');
       }
       console.log('PASS stage ' + step + ' exact body, single return, explicit completion, reload and side-effect-free review');
@@ -184,7 +194,7 @@ const server = http.createServer((request, response) => {
     await dismiss();
     assert(await page.evaluate(()=>S.nstory.read[20]));
     console.log('PASS automatic outing delivers mandatory story without optional phone or observation');
-    await fixture(10); await settle();
+    await fixture(10); await page.evaluate(()=>S.unease=50); await settle();
     assert(await page.evaluate(() => isStormNight() && S.pendingObs == null));
     assert(await page.evaluate(()=>JSON.stringify(nightFragment().lines)===JSON.stringify(uncleArcByStep(10).th)));
     const rainChapter=actual.find(event=>event[0]===100);

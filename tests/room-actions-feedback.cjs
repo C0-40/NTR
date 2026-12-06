@@ -12,7 +12,7 @@ const server=http.createServer((request,response)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
 try {
-const p=await b.newPage({viewport:{width:360,height:740},reducedMotion:'reduce'});p.setDefaultTimeout(3000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+const p=await b.newPage({viewport:{width:360,height:740},hasTouch:true,reducedMotion:'reduce'});p.setDefaultTimeout(3000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.clock.install();await p.goto('http://127.0.0.1:'+server.address().port+'/xiaoying-tongju-riji.html');
 async function fixture(aff=60){await p.evaluate(aff=>{
 cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
@@ -54,14 +54,14 @@ for(const affinity of [25,60]){
 }
 await fixture();
 await p.evaluate(()=>goNow(0));
-assert.equal(await p.locator('#roomUneaseValue').textContent(),'15／30');
+assert.equal(await p.locator('#roomUneaseValue').textContent(),'15／50');
 await p.locator('#navChat').click();
 assert.equal(await p.evaluate(()=>S.unease),20);
 await p.locator('#chatClose').click();
 await p.locator('#navChat').click();
 await p.locator('#chatClose').click();
 await p.reload();
-assert.equal(await p.locator('#roomUneaseValue').textContent(),'20／30');
+assert.equal(await p.locator('#roomUneaseValue').textContent(),'20／50');
 await p.locator('#navChat').click();
 await p.locator('#chatClose').click();
 assert.equal(await p.evaluate(()=>S.unease),20);
@@ -70,13 +70,17 @@ await p.evaluate(()=>{S.trip.pendingCall={text:OUTING_CALL_TEXT[0].missed[1],unt
 await p.reload();
 assert.equal(await p.evaluate(()=>S.unease),20);
 await p.clock.runFor(1600);
-assert.equal(await p.locator('#roomUneaseValue').textContent(),'30／30');
+assert.equal(await p.locator('#roomUneaseValue').textContent(),'30／50');
 assert.equal(await p.evaluate(()=>S.trip.uneaseSources.call),true);
 await p.reload();
 await p.locator('#roomContact').click();
 assert.equal(await p.evaluate(()=>S.unease),30);
 assert.equal(await p.locator('#roomUneaseTrack').getAttribute('aria-valuenow'),'30');
-assert(await p.locator('#roomUnease').evaluate(e=>e.getBoundingClientRect().bottom<document.querySelector('.dock').getBoundingClientRect().top));
+assert(await p.locator('#roomUnease').evaluate(e=>{
+  const {top,bottom}=e.getBoundingClientRect();
+  return top>=Math.max($('dayClock').getBoundingClientRect().bottom,document.querySelector('.meterStack').getBoundingClientRect().bottom)&&
+    bottom<$('tripInspect').getBoundingClientRect().top;
+}));
 console.log('PASS visible outing unease, forum only once, missed reply after reload and capped reread');
 
 await fixture();
@@ -85,7 +89,7 @@ assert(await p.evaluate(()=>hasUncleOutingEvent(S.trip)));
 await p.locator('#roomContact').click();
 assert.equal(await p.evaluate(()=>S.unease),15);
 await p.clock.runFor(1600);
-assert.equal(await p.locator('#roomUneaseValue').textContent(),'25／30');
+assert.equal(await p.locator('#roomUneaseValue').textContent(),'25／50');
 assert(await p.evaluate(()=>S.trip.blankOnce.call.startsWith('接通。')));
 await p.locator('#roomContact').click();
 assert.equal(await p.evaluate(()=>S.unease),25);
@@ -109,6 +113,12 @@ assert.equal(await p.locator('#roomTripLabel span').first().evaluate(e=>getCompu
 await p.locator('#roomBathroom').click();
 assert(await p.locator('#roomActionText .typeInk').isVisible());
 assert.equal(await p.evaluate(()=>roomActionReading.deadline),0);
+await p.locator('#roomActionNext').tap();
+assert.equal(await p.evaluate(()=>roomActionReading.index),0);
+assert.equal(await p.evaluate(()=>isTyping($('roomActionText'))),false);
+await p.locator('#roomActionNext').tap();
+assert.equal(await p.evaluate(()=>roomActionReading.index),1);
+assert(await p.locator('#roomActionText .typeInk').isVisible());
 assert.equal(await p.locator('#roomTripLabel span').first().evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
 await p.clock.runFor(22000);
 assert(!(await p.locator('#roomActionDialogue').isVisible()));
@@ -143,7 +153,7 @@ for(const [step,period,index] of [[3,'early',0],[0,'early',1],[3,'early',0],[4,'
   await bathroom.click();
   assert.equal(await bathroomText.textContent(),sentences[0]);
   assert.equal(await p.evaluate(()=>S.trip.blankOnce.jack),expected[period][index]);
-  assert.equal(await p.locator('#roomActionDialogue small').textContent(),'第 1／'+sentences.length+' 句・按住暫停');
+  assert.equal(await p.locator('#roomActionNext').innerText(),'下一句');
   assert.deepEqual(await p.evaluate(()=>S.trip.acts),['jack']);
   assert.equal(await p.evaluate(period=>S.bathroomTextCycles[period],period),1-index);
   if(step===10){
@@ -158,7 +168,7 @@ for(const [step,period,index] of [[3,'early',0],[0,'early',1],[3,'early',0],[4,'
     const wait=await p.evaluate(()=>roomActionReading.deadline-Date.now());
     await p.clock.runFor(wait+30);
     assert.equal(await bathroomText.textContent(),sentences[line]);
-    assert.equal(await p.locator('#roomActionDialogue small').textContent(),'第 '+(line+1)+'／'+sentences.length+' 句・按住暫停');
+    assert.equal(await p.locator('#roomActionNext').innerText(),line===sentences.length-1?'關閉':'下一句');
   }
 }
 await fixture();

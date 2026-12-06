@@ -60,7 +60,7 @@ const server=http.createServer((req,res)=>{
     async function openNight(aff,met=false,place=0,enter=true,{step=1,unread=[]}={}){
       await fixture(aff);
       await page.evaluate(({met,place,step,unread})=>{
-        S.uncleStep=step;
+        S.uncleStep=step;S.unease=50;
         unread.forEach(id=>delete S.nstory.read[id]);
         S.outToday=true;S.trip={id:place,place:PLACES[place][1],end:Date.now(),acts:[],metUncle:met};
         back();render();
@@ -211,9 +211,9 @@ const server=http.createServer((req,res)=>{
     assert(await page.evaluate(()=>S.day===7&&!$('nightPeek').open));
     assert(await page.locator('#roomUnease').isHidden());
     await page.evaluate(()=>goNow(0));
-    assert.equal(await page.locator('#roomUneaseValue').textContent(),'15／30');
+    assert.equal(await page.locator('#roomUneaseValue').textContent(),'15／50');
     await page.reload();
-    assert.equal(await page.locator('#roomUneaseValue').textContent(),'15／30');
+    assert.equal(await page.locator('#roomUneaseValue').textContent(),'15／50');
     assert(await page.evaluate(()=>S.aff===100&&S.unease===15));
 
     await reachUneaseSummary(98,30);
@@ -221,9 +221,26 @@ const server=http.createServer((req,res)=>{
     await page.reload();
     await page.locator('#daySummaryContinue').click();
     assert(await page.locator('#nightPeek').isVisible());
+    await page.locator('#nightEnter').click();
+    assert(await page.locator('#privateThoughtLock').isVisible());
+    assert(await page.locator('[data-thought-topic="alu"]').isDisabled());
+    await page.evaluate(()=>selectThoughtTopic('alu'));
+    assert(await page.locator('#privateThoughtView').isHidden());
     await page.locator('#nightContinue').click();
     await page.clock.runFor(450);
     assert(await page.evaluate(()=>S.day===7&&S.unease===0));
+
+    await reachUneaseSummary(98,50);
+    await page.reload();
+    await page.locator('#daySummaryContinue').click();
+    await page.locator('#nightEnter').click();
+    assert(await page.locator('[data-thought-topic="alu"]').isEnabled());
+    await page.locator('#nightContinue').click();
+    await page.clock.runFor(450);
+    await reachUneaseSummary(100,49);
+    await page.locator('#daySummaryContinue').click();
+    await page.locator('#nightEnter').click();
+    assert(await page.locator('[data-thought-topic="alu"]').isDisabled());
 
     await reachUneaseSummary(60,15,{first:true});
     assert(await page.evaluate(()=>S.uneaseIntroduced&&S.unease===30));
