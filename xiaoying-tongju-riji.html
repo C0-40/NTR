@@ -4057,13 +4057,15 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 .outingNote strong{font-size:1.13rem}.outingNote span{font-size:.86rem;line-height:1.5}.outingNote small{color:#76523b;font-size:.72rem;margin-top:auto}
 .outingNote.is-carried{background-color:#f4e4cb}.outingNote.is-carried::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 58%,#946a4526 59%,#fff6e3 59.5%,transparent 61%);pointer-events:none}
 .outingNote.has-hunch{border-color:#a97977;background-color:#efdad1}
-.outingNote .outingHunch{color:#794a52;font-size:.76rem}
+.outingNote .outingHunch{color:#794a52;font-size:.76rem;margin-top:0}
+.outingNoteFooter{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;width:100%;margin-top:auto}
+.outingNoteFooter .outingCarriedLabel{margin-top:0}
 .outingNote.is-rejected{
   background-color:#e7d9d0;color:#6a534d;border-color:#b5988e;
   box-shadow:inset 0 0 12px #71535316;cursor:default;
 }
 .outingNote .outingRejectSeal{
-  align-self:flex-end;margin-top:auto;padding:1px 6px;
+  margin-inline-start:auto;padding:1px 6px;
   border:1px solid #9b6263;border-radius:3px;color:#87484f;
   font:600 .79rem/1.6 var(--game-font);letter-spacing:.13em;
   transform:rotate(-7deg);
@@ -6054,9 +6056,12 @@ function outingNoteMenu(){
   var cards=notes.slots.map(function(id,slot){
     var carried=notes.carriedSlot===slot,hunch=!!notes.risk[slot],rejected=notes.rejectedSlot===slot;
     var refusalClass=notes.rejectedSlot==null?"":rejected?" is-rejected":" is-alternative";
+    var footer=(carried?'<small class="outingCarriedLabel">上次留下</small>':'')+
+      (rejected?'<span class="outingRejectSeal">婉拒</span>':'');
     return '<button type="button" data-note-slot="'+slot+'" class="outingNote'+(carried?' is-carried':'')+(hunch?' has-hunch':'')+refusalClass+'" onclick="go('+id+',this)"'+(rejected?' disabled':'')+'>'+
       '<strong>'+PLACES[id][1]+'</strong><span>'+placeMeta(id).tag+'</span>'+
-      (rejected?'<span class="outingRejectSeal">婉拒</span>':hunch?'<small class="outingHunch">這個地方……總有點不好的預感。</small>':carried?'<small>上次留下的便條</small>':'')+'</button>';
+      (hunch?'<small class="outingHunch">這個地方……總有點不好的預感。</small>':'')+
+      (footer?'<span class="outingNoteFooter">'+footer+'</span>':'')+'</button>';
   });
   var reply=notes.rejectedSlot!=null?'<div class="outingNoteReply" role="status"><strong>小紅婉拒了你的提議</strong><span class="outingNoteSpeech">小紅：唔……今天不太想去那邊。你再挑一個嘛。</span><small>選另一張便條繼續。</small></div>':'';
   return '<div class="outingNoteSelection"><p class="outingNoteCaption">約 '+(OUTING_SECONDS/60)+' 分鐘</p>'+reply+'<div class="outingNotes">'+cards.join('')+'</div></div>';
