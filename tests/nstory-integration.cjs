@@ -119,12 +119,30 @@ const server = http.createServer((request, response) => {
       await page.evaluate(()=>{const active=S.nstory.active;active.view='full';showNstoryText(active.id,active.kind)});
       assert.equal(await page.locator('#mp').innerText(),event[2].split('\n\n').slice(index).join('\n\n'));
     }
+    const uncleDesire={value:0,awarded:[]};
+    for(const [step,points] of [[3,5],[4,10],[7,15],[8,15],[9,0],[10,20],[11,25]]){
+      await fixture(step);
+      if(step===11)await page.evaluate(()=>S.nstory.milestones['10-return']=true);
+      await page.evaluate(desire=>{S.desire=desire},uncleDesire);
+      await settle();
+      assert.equal(await page.evaluate(()=>S.uncleStep),step);
+      uncleDesire.value+=points;
+      if(points)uncleDesire.awarded.push('uncle-'+step);
+      assert.deepEqual(await page.evaluate(()=>S.desire),uncleDesire);
+      await page.reload();
+      assert.deepEqual(await page.evaluate(()=>S.desire),uncleDesire);
+    }
+    assert.equal(uncleDesire.value,90);
+    console.log('PASS all six awards, their 90-point total, the unscored stage 9, and reload after settlement');
+
     for (const [step, id] of [[1, 1], [2, 20], [5, 45], [8, 70]]) {
       const event=actual.find(event=>event[0]===id);
       await fixture(step);
       await page.evaluate(() => { if (S.uncleStep === 4) { S.nstory.read[45] = false; S.seen = S.seen.filter(id => id !== 80); } });
       await settle();
       assert.equal(await page.evaluate(() => S.uncleStep), step);
+      const desire={value:step===8?15:0,awarded:step===8?['uncle-8']:[]};
+      assert.deepEqual(await page.evaluate(()=>S.desire),desire);
       assert(await page.evaluate(step=>JSON.stringify(nightFragment().lines)===JSON.stringify(uncleArcByStep(step).th),step));
       await expectChapter(event);
       assert.equal(await page.evaluate(id => !!S.nstory.read[id], id), false);
@@ -146,6 +164,7 @@ const server = http.createServer((request, response) => {
       await page.evaluate(id => replayN(NSTORY.findIndex(event => event[0] === id)), id);
       await dismiss();
       assert.equal(await page.evaluate(() => JSON.stringify([S.day, S.aff, S.m, S.uncleStep, S.trips, S.dEv, S.livingRoomEvent])), before);
+      assert.deepEqual(await page.evaluate(()=>S.desire),desire);
       if(step===5){
         assert.deepEqual(await page.evaluate(()=>nightFragment().beliefs),{});
         await page.evaluate(()=>{S.unease=50;sleepDay()});
@@ -198,6 +217,7 @@ const server = http.createServer((request, response) => {
     console.log('PASS automatic outing delivers mandatory story without optional phone or observation');
     await fixture(10); await page.evaluate(()=>S.unease=50); await settle();
     assert(await page.evaluate(() => isStormNight() && S.pendingObs == null));
+    assert.deepEqual(await page.evaluate(()=>S.desire),{value:20,awarded:['uncle-10']});
     assert(await page.evaluate(()=>JSON.stringify(nightFragment().lines)===JSON.stringify(uncleArcByStep(10).th)));
     const rainChapter=actual.find(event=>event[0]===100);
     await expectChapter(rainChapter);
@@ -245,6 +265,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#mt').innerText(), '她回來了');
     await dismiss();
     assert(await page.evaluate(() => !isStormNight() && S.nstory.milestones['10-return'] && canAdvanceUncle() && livingRoomNTStep()===10));
+    assert.deepEqual(await page.evaluate(()=>S.desire),{value:20,awarded:['uncle-10']});
     console.log('PASS single approved rain scene, side-effect-free review, sleep-only day advance, original return and step11 gate');
 
     await fixture(6);

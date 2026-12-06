@@ -64,7 +64,11 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  await p.locator('#mp').click();check('Tapping memory text does not count as confirmation',await p.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));
  await p.locator('#mask').click({position:{x:2,y:2}});await p.clock.runFor(100);check('Closing via backdrop does not confirm the memory',await p.evaluate(()=>!maskOpen()&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
  await p.evaluate(()=>replayMem(5));await p.locator('#mb').click();await p.clock.runFor(100);check('A real Continue confirms memory and unlocks hair at affinity100',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabToday&&document.querySelector('#cohabOfferTitle').textContent.includes('替她整理頭髮')));
+ check('Hair scores at the first offer, before playback or skip',await p.evaluate(()=>S.desire.value===10&&S.desire.awarded.join()==='hair'));
  await p.evaluate(()=>{S.uncleStep=9;S.m=69});check('Unlocked cohabitation counts as complete before its own Continue',await p.evaluate(()=>storyComplete()&&canAdvanceUncle()&&document.querySelector('#cohabOffer').open));await dismiss(p);
+ await p.reload();check('Skipping and reloading preserve the one hair award',await p.evaluate(()=>S.desire.value===10&&!S.cohabOffer));
+ await p.evaluate(()=>replay(STORY.findIndex(event=>event[0]===100)));await dismiss(p);
+ check('Reviewing hair cannot pay again',await p.evaluate(()=>S.desire.value===10&&S.desire.awarded.length===1));
  await p.evaluate(()=>replayMem(5));await p.locator('#mb').click();await p.clock.runFor(100);check('Reconfirmation cannot duplicate the unlocked event',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.filter(x=>x===100).length===1&&mq.length===0));
  await hair();await p.evaluate(()=>replayMem(0));await p.locator('#mb').click();await p.clock.runFor(100);check('Another memory cannot satisfy the last-memory prerequisite',await p.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));
  await hair({aff:99});await p.evaluate(()=>replayMem(5));await p.locator('#mb').click();await p.clock.runFor(100);check('Confirmed last memory still requires affinity100 for hair',await p.evaluate(()=>S.finalMemoryConfirmed&&!S.seen.includes(100)));await p.evaluate(()=>{S.aff=100;queueCohabUnlock()});check('Reaching affinity100 after confirmation unlocks hair',await p.evaluate(()=>S.seen.includes(100)));
@@ -73,6 +77,17 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  await hair();await p.evaluate(()=>{delete S.finalMemoryConfirmed;save()});await p.reload();check('Old seen95 flag is not silently promoted into a read confirmation',await p.evaluate(()=>S.memSeen.includes(95)&&S.finalMemoryConfirmed===false&&!S.seen.includes(100)));
  await p.evaluate(()=>replayMem(5));await p.reload();check('Refresh during reading does not fake completion',await p.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));await p.evaluate(()=>replayMem(5));await p.locator('#mb').click();await p.clock.runFor(100);check('An old save can replay and confirm the required memory',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)));
  await fixture(p,{day:25,aff:100,step:10,m:76});await p.evaluate(()=>{delete S.finalMemoryConfirmed;save()});await p.reload();check('Existing unlocked hair and progressed stage are not revoked',await p.evaluate(()=>S.seen.includes(100)&&S.uncleStep===10&&S.m===76&&!S.finalMemoryConfirmed));
+ await fixture(p,{day:25,aff:100,step:11,m:90});
+ await p.evaluate(()=>{delete S.desire;S.morningCohab=[{id:100,day:26}];save()});
+ await p.reload();
+ check('Legacy stage 11 backfills 90, with queued hair unscored',await p.evaluate(()=>S.desire.value===90&&S.desire.awarded.length===6&&!S.desire.awarded.includes('hair')));
+ await p.evaluate(()=>{S.day=26;enqueueMorningCohab();nextPop()});
+ check('A queued hair event reaches 100 only once it appears',await p.evaluate(()=>S.desire.value===100&&$('cohabOffer').open));
+ await p.reload();
+ check('Reloading the first offer cannot pay again',await p.evaluate(()=>S.desire.value===100&&S.desire.awarded.length===7));
+ await dismiss(p);await p.evaluate(()=>{delete S.desire;save()});await p.reload();
+ check('Legacy stage and hair trigger records backfill all 100 points',await p.evaluate(()=>S.desire.value===100&&S.desire.awarded.length===7));
+
  // Favorable actual-trip simulation: every possible encounter succeeds, and all cohab is ready.
  await fixture(p,{day:1,aff:100,step:0,m:0});await p.evaluate(()=>S.finalMemoryConfirmed=true);const timeline=[];
  for(let day=1;day<=25;day++){

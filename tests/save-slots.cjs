@@ -26,7 +26,7 @@ const server=http.createServer((request,response)=>{
       S.outingNotes={day:4,slots:[1,0],lastChosenSlot:1,chosen:null};
       ensureDailyBase();render();
       const old=JSON.parse(localStorage.getItem('sakura_v1'));
-      delete old.savedAt;localStorage.setItem('sakura_v1',JSON.stringify(old));
+      delete old.savedAt;delete old.desire;localStorage.setItem('sakura_v1',JSON.stringify(old));
     });
     const menu=page.locator('#saveMenu');
     const slot=index=>menu.locator('.saveSlot').nth(index);
@@ -49,6 +49,7 @@ const server=http.createServer((request,response)=>{
     assert(await button(1,'load').isDisabled());
     assert(await button(0,'store').isHidden());
     assert(!await button(0,'load').isDisabled());
+    await page.evaluate(()=>grantDesire('uncle-3'));
     await button(1,'store').click();
     assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'第 4 天・客廳');
     assert(await slot(1).locator('time').getAttribute('datetime'));
@@ -72,10 +73,15 @@ const server=http.createServer((request,response)=>{
     const download=await downloading;
     const backup=fs.readFileSync(await download.path());
     assert.equal(download.suggestedFilename(),'fading-daisy-day-4.json');
+    assert.deepEqual(JSON.parse(backup).state.desire,{value:5,awarded:['uncle-3']});
     const importFile=buffer=>page.locator('#saveFile').setInputFiles({name:'backup.json',mimeType:'application/json',buffer});
     await importFile(Buffer.from('{"format":false}'));
     await page.getByRole('status').filter({hasText:'無法讀取備份'}).waitFor();
     assert(await button(3,'load').isDisabled());
+    const invalidDesire=JSON.parse(backup);
+    invalidDesire.state.desire.awarded.push('uncle-3');
+    await importFile(Buffer.from(JSON.stringify(invalidDesire)));
+    await page.getByRole('status').filter({hasText:'無法讀取備份'}).waitFor();
     await importFile(backup);
     await page.locator('#saveImportForm').waitFor();
     assert.equal(await page.locator('#saveImportTarget').inputValue(),'3');
@@ -89,6 +95,8 @@ const server=http.createServer((request,response)=>{
     page.once('dialog',dialog=>dialog.accept());
     await Promise.all([page.waitForNavigation(),button(3,'load').click()]);
     assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.m,S.outingNotes.slots]),[4,48,0,[1,0]]);
+    await page.evaluate(()=>grantDesire('uncle-3'));
+    assert.deepEqual(await page.evaluate(()=>S.desire),{value:5,awarded:['uncle-3']});
     await openMenu();
     assert.equal(await slot(2).locator('.saveSlotScene').innerText(),'第 5 天・客廳');
     await closeMenu();

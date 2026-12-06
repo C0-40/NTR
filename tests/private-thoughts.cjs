@@ -241,6 +241,21 @@ const server=http.createServer((req,res)=>{
     await page.clock.runFor(450);
     assert(await page.evaluate(()=>S.day===7&&S.unease===0));
 
+    await openNight(60,false,0,false);
+    await page.evaluate(()=>{S.unease=30;save()});
+    await page.locator('#nightEnter').click();
+    assert(await page.locator('[data-thought-topic="alu"]').isDisabled());
+    const meter=page.locator('#nightDesireTrack');
+    for(const [value,title] of [[0,'清純'],[24,'清純'],[25,'悶騷'],[49,'悶騷'],[50,'飢渴'],[74,'飢渴'],[75,'放蕩'],[100,'放蕩']]){
+      await page.evaluate(value=>{S.desire.value=value;paintNightDesire()},value);
+      assert.equal(await page.locator('#nightDesireTitle').innerText(),title);
+      assert.equal(await page.locator('#nightDesireValue').innerText(),value+' / 100');
+      assert.equal(await meter.getAttribute('aria-valuenow'),String(value));
+      assert.deepEqual(await meter.locator('span').evaluateAll(spans=>spans.map(span=>span.style.getPropertyValue('--desire-fill'))),
+        [0,25,50,75].map(start=>Math.min(100,Math.max(0,(value-start)*4))+'%'));
+    }
+    console.log('PASS four exact desire bands and segment fills are visible while private thoughts are locked');
+
     await reachUneaseSummary(98,50);
     await page.reload();
     await page.locator('#daySummaryContinue').click();

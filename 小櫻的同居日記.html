@@ -4415,6 +4415,21 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightVoice[data-advance]{padding-bottom:29px}
 #nightNext{position:absolute;right:12px;bottom:9px}
 #nightLine{margin:0;line-height:1.65;font-size:clamp(14px,3.8vw,16px);white-space:pre-line;overflow-wrap:anywhere;user-select:text}
+.nightDesire{
+  margin:12px 0 0;padding:10px 12px;border:1px solid #966d66;border-radius:12px;
+  background:linear-gradient(120deg,#4b3033,#39282a);color:#f8e5d7;
+}
+.nightDesireHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.nightDesireHead h3{display:flex;align-items:baseline;gap:8px;margin:0;font-size:15px;font-weight:600}
+#nightDesireTitle{color:#e5afb4;font-size:13px;font-weight:500}
+#nightDesireValue{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nightDesireTrack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:9px}
+#nightDesireTrack span{height:6px;border-radius:3px;overflow:hidden;background:#261a1d;box-shadow:inset 0 0 0 1px #c196861f}
+#nightDesireTrack span::before{content:"";display:block;width:var(--desire-fill,0%);height:100%;background:var(--desire-color)}
+#nightDesireTrack span:nth-child(1){--desire-color:#d6b492}
+#nightDesireTrack span:nth-child(2){--desire-color:#d59a9c}
+#nightDesireTrack span:nth-child(3){--desire-color:#c47e92}
+#nightDesireTrack span:nth-child(4){--desire-color:#be627f}
 #nightPeek #privateThoughts:not([hidden]){display:block}
 #privateThoughtLock{margin:0;color:#e8c1bf;font-size:12px;white-space:nowrap}
 #nightPeek .privateThoughtChoices button:disabled{opacity:.57;cursor:default}
@@ -4668,6 +4683,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3 class="nightVoiceHead" id="nightVoiceTitle">小紅的心聲</h3>
           <p id="nightLine" aria-live="polite"></p>
           <span id="nightNext" class="dialogueArrow" aria-hidden="true" hidden>▾</span>
+        </div>
+      </section>
+      <section id="nightDesire" class="nightDesire" aria-labelledby="nightDesireLabel">
+        <div class="nightDesireHead">
+          <h3 id="nightDesireLabel">情欲度 <span id="nightDesireTitle">清純</span></h3>
+          <strong id="nightDesireValue">0 / 100</strong>
+        </div>
+        <div id="nightDesireTrack" role="meter" aria-label="情欲度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
         </div>
       </section>
   <section id="privateThoughts" aria-label="小紅的想法" hidden>
@@ -6199,6 +6223,39 @@ function settleAutomaticOuting(){
   else{queueAutomaticReturnStory();rememberSleepQueue(null)}
   save();render(false);syncSleepLock();return true;
 }
+var DESIRE_POINTS={hair:10,"uncle-3":5,"uncle-4":10,"uncle-7":15,"uncle-8":15,"uncle-10":20,"uncle-11":25};
+var DESIRE_TITLES=["清純","悶騷","飢渴","放蕩"];
+function grantDesire(event){
+  if(!Object.hasOwn(DESIRE_POINTS,event))return;
+  if(S.desire.awarded.includes(event))return;
+  S.desire.awarded.push(event);
+  S.desire.value=Math.min(100,S.desire.value+DESIRE_POINTS[event]);
+}
+function migrateDesire(){
+  if(validDesireState(S.desire))return;
+  var legacy=S.desire===undefined;
+  S.desire={value:0,awarded:[]};
+  if(!legacy)return;
+  for(let step=3;step<=Math.min(11,S.uncleStep|0);step++)grantDesire("uncle-"+step);
+
+  // A queued morning or sleep offer can already be in seen before it has appeared.
+  var queued=[...(S.morningCohab||[]),...(S.sleepRun?.queued||[]),...(S.pendingDayEnd?.queued||[]),S.sleepRun?.active];
+  var hairPending=queued.some(entry=>entry&&(entry.id===100||entry.morningCohab===100||entry.cohabOffer===100));
+  if(S.cohabOffer===100||S.cohabScene?.id===100||S.sleepRun?.active?.cohabScene===100||
+    (!hairPending&&S.seen?.includes(100)))grantDesire("hair");
+}
+function paintNightDesire(){
+  var value=S.desire.value,title=DESIRE_TITLES[Math.min(3,Math.floor(value/25))];
+  $("nightDesireTitle").textContent=title;
+  $("nightDesireValue").textContent=value+" / 100";
+  var track=$("nightDesireTrack");
+  track.setAttribute("aria-valuenow",value);
+  track.setAttribute("aria-valuetext",value+" / 100，"+title);
+  Array.from(track.children).forEach(function(segment,index){
+    var fill=Math.max(0,Math.min(100,(value-index*25)*4));
+    segment.style.setProperty("--desire-fill",fill+"%");
+  });
+}
 var UNEASE={peek:30,thoughts:50,outing:15,leftEarly:10,forum:5,call:10};
 function uneaseValue(value){
   return Math.max(0,Math.min(UNEASE.thoughts,Math.trunc(Number(value)||0)));
@@ -6276,7 +6333,7 @@ function showNightPeek(){
     resolveNightBeliefs(fragment);
     el.querySelector(".outingSceneBody").scrollTop=0;
     thT=Date.now();
-    paintNightLine();
+    paintNightLine();paintNightDesire();
   }
   paintThoughtTopics();
   (reading?$("nightTitle"):$("nightEnter")).focus({preventScroll:true});
@@ -6513,7 +6570,7 @@ advanceAfterSleep(!!force)}
 function sleepDay(){if(sleepFlowHeld()||presentationHeld()||busy||S.taken||S.endingDone||dayLock||maskOpen())return;if(S.trip){say("（她還在外面。等她回來，或先點「打瞌睡」再睡。）","pout");return}if(endingMode()&&endingSleep())return;withBusy(function(){startSleepRun(true);render(false)})}
 function releaseDayLock(){if(!maskOpen()&&!mq.length){dayLock=0;try{flushCohabQueue()}catch(e){}}}
 var S,tab="",mq=[],thT=0,busy=0,backLock=0,mbLock=0,dayLock=0;
-function def(){return {unease:0,uneaseIntroduced:false,uneaseMaxAffinitySeen:false,roomTransit:null,opening:null,endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
+function def(){return {desire:{value:0,awarded:[]},unease:0,uneaseIntroduced:false,uneaseMaxAffinitySeen:false,roomTransit:null,opening:null,endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
 function load(){try{var r=localStorage.getItem(GAME_PROGRESS_KEY);S=r?JSON.parse(r):def()}catch(e){S=def()}if(!S)S=def();
 S.unease=uneaseValue(S.unease);
 if(typeof S.uneaseMaxAffinitySeen!=="boolean")S.uneaseMaxAffinitySeen=(+S.aff||0)>=100;
@@ -6689,6 +6746,7 @@ function migrateNstory(){
 function registerNstoryReturn(arc){
   if(!arc)return;
   S.nstory.milestones[arc.step]=true;
+  grantDesire("uncle-"+arc.step);
   if(arc.storm)return;
   var event=NSTORY.find(function(entry){return NSTORY_STEPS[entry[0]]===arc.step});
   if(event&&nstoryCanPlay(event[0])&&S.pendingObs){
@@ -7614,7 +7672,9 @@ var memoryMotionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");if(m
 function showCohabOffer(id){
   var event=STORY.find(function(entry){return entry[0]===id});
   if(!event)return;
-  S.cohabOffer=id;$("cohabOfferTitle").textContent=event[1];save();
+  S.cohabOffer=id;
+  if(id===100)grantDesire("hair");
+  $("cohabOfferTitle").textContent=event[1];save();
   if(!$("cohabOffer").open)$("cohabOffer").showModal();
   $("cohabOfferPlay").focus({preventScroll:true});
 }
@@ -7715,6 +7775,7 @@ function showCohabScene(id){
   var event=STORY.find(function(entry){return entry[0]===id});
   if(!event)return;
   if(!S.cohabScene)S.cohabScene={id:id,index:0};
+  if(id===100)grantDesire("hair");
   scenePresentation.phase="cohab-reading";
   $("cohabPlay").hidden=false;
   $("cohabTitle").textContent=event[1];
@@ -8517,6 +8578,12 @@ function validSaveTrip(trip){
     (trip.uneaseSources==null||saveRecordObject(trip.uneaseSources)&&Object.values(trip.uneaseSources).every(value=>typeof value==="boolean"))&&
     (!trip.pendingCall||saveRecordObject(trip.pendingCall)&&validSaveTime(trip.pendingCall.until));
 }
+function validDesireState(desire){
+  return saveRecordObject(desire)&&Array.isArray(desire.awarded)&&
+    new Set(desire.awarded).size===desire.awarded.length&&
+    desire.awarded.every(event=>typeof event==="string"&&Object.hasOwn(DESIRE_POINTS,event))&&
+    desire.value===desire.awarded.reduce((sum,event)=>sum+DESIRE_POINTS[event],0);
+}
 function validSaveState(state){
   if(!saveRecordObject(state)||!validSaveDay(state.day)||
     !Number.isFinite(state.aff)||state.aff<0||state.aff>100||
@@ -8528,9 +8595,11 @@ function validSaveState(state){
 
   var defaults=def();
   for(const [key,initial] of Object.entries(defaults)){
+    if(key==="desire"&&state.desire===undefined)continue;
     if(Array.isArray(initial)&&!Array.isArray(state[key]))return false;
     if(saveRecordObject(initial)&&!saveRecordObject(state[key]))return false;
   }
+  if(state.desire!==undefined&&!validDesireState(state.desire))return false;
   if(!saveRecordObject(state.nstory.read)||!saveRecordObject(state.nstory.milestones))return false;
   if(state.trip!=null&&!validSaveTrip(state.trip))return false;
   if(state.outingNotes&&(!saveRecordObject(state.outingNotes)||!Array.isArray(state.outingNotes.slots)||
@@ -8978,6 +9047,7 @@ var windowSkinObserver=new MutationObserver(skinWindowUi);["mt","thbox","outingA
 
 function syncUpdatedEarlyThoughts(){var a=uncleArcByStep(S.uncleStep|0);if(a&&a.step>=1&&a.step<=11)S.uncleTh=(a.th||[]).slice()}
 load();
+migrateDesire();
 ensureOpeningState();
 migrateEndingFlow();
 migrateNstory();
