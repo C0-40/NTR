@@ -2522,6 +2522,9 @@ body:has(#gameUI.outing-shell) .settingsAction,body:has(#gameUI.outing-shell) .s
 #gameUI.homeui .collectionNav #settingsBtn{min-width:44px!important;width:44px!important;height:44px!important;min-height:44px!important;border-width:1.5px!important;border-radius:13px!important;box-shadow:inset 0 1px 0 #fff,0 2px 0 #c6aa9677,0 3px 5px #69433312!important}
 /* The toolbar and dialogue share a real layout, with no fixed-height assumption. */
 #gameUI.homeui .dialogueZone{position:absolute;left:12px;right:12px;bottom:106px;z-index:8;display:flex;flex-direction:column;align-items:stretch;gap:12px;pointer-events:none}
+#gameUI.homeui .dialogueTools{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+#gameUI.homeui .dialogueTools .contextActions{position:static;transform:none;max-width:none}
+#gameUI.homeui.room-trip .dialogueTools,#gameUI.homeui.cohab-playing .dialogueTools{display:none}
 #gameUI.homeui .dialogueZone .dlg{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%;box-sizing:border-box;margin:0!important;pointer-events:auto}
 #gameUI.homeui:not(.outing-shell) .dialogueZone .sideNav.right{
  position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
@@ -4596,7 +4599,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="automaticReviewContent">
     <svg class="automaticReviewEmblem" viewBox="0 0 32 38" aria-hidden="true"><path d="M5 34h23M8 34V6l15-2v30M23 8h4v26M18 19v3"/></svg>
     <h2 class="automaticReviewDay" id="automaticReviewDay">準備休息</h2>
-    <div class="automaticReviewCopy"><p class="automaticReviewLine" id="automaticReviewReturn">她自行出門了一趟,傍晚才回到家中。</p><p class="automaticReviewLine missed" id="automaticReviewMissed">你沒有查看她外出期間的心聲及剪影。</p></div>
+    <div class="automaticReviewCopy"><p class="automaticReviewLine" id="automaticReviewReturn">她自行出門了一趟,傍晚才回到家中。</p><p class="automaticReviewLine missed" id="automaticReviewMissed">你無法查看她外出期間的心聲及剪影。</p></div>
   </div>
   <button type="button" class="automaticReviewContinue" id="automaticReviewContinue" aria-label="繼續日結"><span id="automaticReviewHint">輕觸繼續</span></button>
 </section>
@@ -4733,13 +4736,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
       </div>
     </div>
+    <div class="dialogueZone">
+    <div class="dialogueTools">
     <div class="contextActions" aria-label="情境互動">
     <button type="button" class="qHomeBtn" id="qHomeBtn" aria-label="小紅有問題要問你" onclick="openPendingSq()"><svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 8a4 4 0 1 1 6.6 3c-1.6 1.2-2.6 1.5-2.6 4"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg><span>她想問你</span></button>
     </div>
-    <div class="dialogueZone">
 <nav class="sideNav right" aria-label="聊天與提問">
       <button type="button" class="bubble" data-t="ask" id="navAsk"><svg class="uiIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 16a8 8 0 1 0-5 3l6 2-1-5Z"/><path d="M9 8a3 3 0 0 1 6 0c0 2-3 2-3 4"/><path d="M12 15h.01"/></svg><span>提問</span></button>
     </nav>
+    </div>
 
     <section id="roomActionDialogue" tabindex="0" aria-label="行動回覆，按住暫停收起"><b>阿祿</b><span id="roomActionText" aria-live="polite"></span><small>按住暫停收起</small></section>
       <div id="cohabDialogue" role="button" tabindex="0" aria-label="輕觸對話繼續" onclick="continueCohabScene()">
@@ -6063,7 +6068,7 @@ function outingNoteMenu(){
       (rejected?'<span class="outingRejectSeal">婉拒</span>':'');
     return '<button type="button" data-note-slot="'+slot+'" class="outingNote'+(carried?' is-carried':'')+(hunch?' has-hunch':'')+refusalClass+'" onclick="go('+id+',this)"'+(rejected?' disabled':'')+'>'+
       '<strong>'+PLACES[id][1]+'</strong><span>'+placeMeta(id).tag+'</span>'+
-      (hunch?'<small class="outingHunch">這個地方……總有點不好的預感。</small>':'')+
+      (hunch?'<small class="outingHunch">這個地方……………總有點不好的預感。【遭遇強叔機率大提升】</small>':'')+
       (footer?'<span class="outingNoteFooter">'+footer+'</span>':'')+'</button>';
   });
   var reply=notes.rejectedSlot!=null?'<div class="outingNoteReply" role="status"><strong>小紅婉拒了你的提議</strong><span class="outingNoteSpeech">小紅：唔……今天不太想去那邊。你再挑一個嘛。</span><small>選另一張便條繼續。</small></div>':'';
@@ -6161,7 +6166,7 @@ function nightFragment(){
   return event?event.night:null;
 }
 function hasNightPeek(){
-  return outingsOpen()&&sleepFlowHeld()&&!S.sleepRun.nightDone&&!!nightFragment()&&
+  return outingsOpen()&&sleepFlowHeld()&&!S.sleepRun.autoTrip&&!S.sleepRun.nightDone&&!!nightFragment()&&
     (endingMode()||((S.uncleStep|0)>=1&&nstorySatisfied(1)));
 }
 function nightReading(){
@@ -6568,6 +6573,11 @@ function registerNstoryReturn(arc){
 function completeNstory(){
   var active=S.nstory.active;if(!active)return;
   S.nstory.read[active.id]=true;
+  if(active.kind==="home"){
+    var step=S.pendingObs&&S.pendingObs.homeStep;
+    if(step&&step!==10)S.livingRoomEvent={day:S.day,step:step};
+    S.pendingObs=null;setObsBtn(false);
+  }
   if(active.id===100&&active.kind==="night"&&isStormNight())S.stormStay.nightShown=true;
   if(S.seen.indexOf("n"+active.id)<0)S.seen.push("n"+active.id);
   S.nstory.active=null;
@@ -6584,15 +6594,10 @@ function showNstoryText(id,kind){
   }
   if(kind==="home")mq=mq.filter(function(entry){return !entry.returnHome});
   if(sleepFlowHeld())rememberSleepQueue({nstory:id,kind:kind});
-  if(active.view){
+  if(active.view==="tail"||active.view==="skip"){finishNstoryScene();return true;}
+  if(active.view==="full"){
     clearNstoryStage();
-    var text="";
-    if(active.view!=="skip"){
-      var paragraphs=event[2].split("\n\n");
-      text=active.view==="tail"?paragraphs[paragraphs.length-1]:paragraphs.slice(active.index|0).join("\n\n");
-    }
-    if(kind==="home")return showReturnWindow(text,event);
-    $("mt").textContent=event[1];$("mp").textContent=text;paintMaskChrome(event[1]);
+    $("mt").textContent=event[1];$("mp").textContent=event[2].split("\n\n").slice(active.index|0).join("\n\n");paintMaskChrome(event[1]);
     $("mask").classList.add("on");$("modalReading").scrollTop=0;
     save();syncSleepLock();$("mb").focus({preventScroll:true});return true;
   }
@@ -7267,19 +7272,16 @@ function toggleReturnView(){
   var run=returnReading;if(!run||!run.observed||!run.nightTxt||run.switching||!returnWindowOpen())return;
   switchReturnView(run.view==="trace"?"night":"trace");
 }
-function showReturnWindow(nightTxt,chapter){
+function showReturnWindow(nightTxt){
   mergeQueuedEvening();
   if(!S||S.trip||S.taken||(!hasReturnObservation()&&typeof nightTxt!=="string"))return false;
   var nstoryId=S.pendingObs&&S.pendingObs.nstoryId;
-  if(!chapter&&nstoryId&&nstoryCanPlay(nstoryId))return showNstoryText(nstoryId,"home");
+  if(nstoryId&&nstoryCanPlay(nstoryId))return showNstoryText(nstoryId,"home");
   if(typeof nightTxt!=="string")nightTxt=S.pendingObs.nightTxt;
   closePane();finishMemoryReveal();hideSqOpts();
-  var observedTrace=chapter&&S.nstory.active&&S.nstory.active.observedTrace;
-  var observed=typeof observedTrace==="string";
-  resetReturnReading();returnReading={nightTxt:typeof nightTxt==="string"?nightTxt:"",trTxt:observed?observedTrace:S.pendingObs?S.pendingObs.trTxt:"",observed:observed,view:observed?"trace":"night",switching:false,timer:0};
+  resetReturnReading();returnReading={nightTxt:typeof nightTxt==="string"?nightTxt:"",trTxt:S.pendingObs?S.pendingObs.trTxt:"",observed:false,view:"night",switching:false,timer:0};
   $("mt").textContent="她回來了";
   renderReturnContent();paintMaskChrome("她回來了");
-  if(chapter)$("mt").textContent=chapter[1];
   $("mask").classList.add("on");paintReturnDialogue();$("mp").scrollTop=0;$("gameUI").inert=true;setObsBtn(hasReturnObservation());save();
   ($("obsBtn").disabled?$("mb"):$("obsBtn")).focus({preventScroll:true});
   return true;
@@ -7292,7 +7294,6 @@ function observeTraces(){if(presentationHeld()||busy||!hasReturnObservation())re
     S.pendingObs=null;setObsBtn(false);
     if(S.dEv.length&&observation.met)S.dEv[S.dEv.length-1].fr=observation.trTxt;
     addLog("🔍 起疑｜"+(observation.trTxt||"").slice(0,48));
-    if(S.nstory.active&&S.nstory.active.kind==="home"&&S.nstory.active.view)S.nstory.active.observedTrace=observation.trTxt;
     returnReading.observed=true;returnReading.trTxt=observation.trTxt;
     switchReturnView("trace","mb");save();render(false);
   });
@@ -7516,20 +7517,16 @@ function skipNstoryScene(){
   var active=S.nstory.active;
   if(!active||active.view||!$("gameUI").classList.contains("nstory-playing"))return;
   playUiSound("click");
-  finishNstoryScene("skip");
+  finishNstoryScene();
 }
 function continueNstoryScene(){
   var active=S.nstory.active,event=nstoryById(active.id);
   playUiSound("click");
   if(stopTyping($("cohabText"),true))return;
   if(active.index+1<nstoryTurns(event).length){active.index++;showNstoryScene(event,active);return}
-  finishNstoryScene("tail");
+  finishNstoryScene();
 }
-function finishNstoryScene(returnView){
-  var active=S.nstory.active;
-  if(active.kind==="home"&&hasReturnObservation()){
-    active.view=returnView;showNstoryText(active.id,active.kind);return;
-  }
+function finishNstoryScene(){
   clearNstoryStage();completeNstory();
   if(sleepFlowHeld())acknowledgeSleepEntry();
   save();nextPop();render(false);

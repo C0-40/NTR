@@ -99,7 +99,7 @@ const server=http.createServer((request,response)=>{
     const retained=notes.nth(0);
     const retainedLabel=retained.locator('.outingCarriedLabel');
     const hunch=retained.locator(':scope > span + .outingHunch');
-    const hunchText='這個地方……總有點不好的預感。';
+    const hunchText='這個地方……………總有點不好的預感。【遭遇強叔機率大提升】';
     assert.equal(await retainedLabel.innerText(),'上次留下');
     assert.equal(await hunch.innerText(),hunchText);
     assert.equal(await notes.nth(1).locator('.outingCarriedLabel,.outingHunch').count(),0);

@@ -132,24 +132,14 @@ const server = http.createServer((request, response) => {
       await page.locator('#cohabDialogue').press('Enter');
       await page.reload();
       await expectChapter(event,1);
-      if(id===1){
-        for(let index=1;index<event[2].split('\n\n').length;index++){
-          await expectChapter(event,index);
-          await page.evaluate(()=>continueCohabScene());
-        }
-        assert(await page.evaluate(()=>returnWindowOpen()&&S.nstory.active.view==='tail'));
-      }else await readRemainder(event,1);
-      await page.evaluate(()=>$('mask').click());
-      assert.equal(await page.evaluate(id => !!S.nstory.read[id], id), false);
-      await page.evaluate(() => observeTraces());
-      await page.clock.runFor(400);
-      assert.equal(await page.evaluate(id => !!S.nstory.read[id], id), false);
-      const trace=await page.locator('.returnObservationText').innerText();
+      for(let index=1;index<event[2].split('\n\n').length;index++){
+        await expectChapter(event,index);
+        await page.evaluate(()=>continueCohabScene());
+      }
+      assert(await page.evaluate(id=>S.nstory.read[id]&&!S.nstory.active&&!S.pendingObs&&!returnWindowOpen(),id));
+      assert(!await page.locator('#obsBtn').isVisible());
       await page.reload();
-      assert.equal(await page.locator('.returnObservationText').innerText(),trace);
-      await dismiss();
-      assert(await page.evaluate(id => S.nstory.read[id], id));
-      assert.equal(await page.locator('#mask.on').count(), 0);
+      assert(await page.evaluate(id=>S.nstory.read[id]&&!maskOpen()&&!presentationHeld(),id));
       if (step === 5) assert(await page.evaluate(() => canAdvanceUncle()&&livingRoomNTStep()===5));
       const before = await page.evaluate(() => JSON.stringify([S.day, S.aff, S.m, S.uncleStep, S.trips, S.dEv, S.livingRoomEvent]));
       await page.evaluate(id => replayN(NSTORY.findIndex(event => event[0] === id)), id);
@@ -337,17 +327,15 @@ const server = http.createServer((request, response) => {
     await expectChapter(firstChapter);
     assert.equal(await skip.innerText(),'跳過');
     await skip.click();
-    assert(await page.evaluate(()=>returnWindowOpen()&&S.nstory.active.view==='skip'));
-    assert.equal(await page.locator('#mp').innerText(),'選擇「起疑」查看本次觀察。');
-    assert(await page.locator('#obsBtn').isVisible());
-    await page.reload();
-    assert(await page.evaluate(()=>returnWindowOpen()&&S.nstory.active.view==='skip'));
-    await page.locator('#obsBtn').click();await page.clock.runFor(350);
-    assert(await page.locator('.returnObservationText').isVisible());
-    await dismiss();
-    assert(await page.evaluate(()=>S.nstory.read[1]&&!S.nstory.active));
+    assert(await page.evaluate(()=>S.nstory.read[1]&&!S.nstory.active&&!S.pendingObs&&!maskOpen()));
     await page.reload();
     assert(await page.evaluate(()=>!maskOpen()&&!S.nstory.active));
+    for(const view of ['tail','skip']){
+      await fixture(1);await settle();
+      await page.evaluate(view=>{S.nstory.active.view=view;save()},view);
+      await page.reload();
+      assert(await page.evaluate(()=>S.nstory.read[1]&&!returnWindowOpen()&&!S.nstory.active&&!S.pendingObs));
+    }
 
     await fixture(10);await settle();
     await expectChapter(rainChapter);
@@ -355,7 +343,7 @@ const server = http.createServer((request, response) => {
     assert(await page.evaluate(()=>isStormNight()&&S.nstory.read[100]&&S.stormStay.nightShown&&!S.nstory.active));
     await page.reload();
     assert(await page.evaluate(()=>isStormNight()&&!maskOpen()&&!S.nstory.active));
-    console.log('PASS skipping a return chapter preserves observation and completion, old autoplay does not resume, rain skip preserves the overnight stay');
+    console.log('PASS skipping a return chapter completes without a second modal, old autoplay does not resume, rain skip preserves the overnight stay');
 
     assert.deepEqual(errors, []);
   } finally { await browser.close(); server.close(); }

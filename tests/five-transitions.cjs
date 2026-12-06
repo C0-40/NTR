@@ -25,6 +25,16 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   S.memPending=[];mq=[];tab='';busy=backLock=mbLock=dayLock=0;Math.random=()=>.99;ensureDailyBase();render(false);save();
  },extra);}
  const settle=async()=>{const name=await page.evaluate(()=>uiTransit.name);const delay={departure:700,returning:800,'cohab-enter':420,'cohab-exit':1600,'memory-enter':250,'memory-exit':250,'day-advance':1500}[name]||80;await page.clock.runFor(delay);};
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:740});
+  await fixture({pendingSq:0});
+  assert(await page.locator('#qHomeBtn').isVisible());
+  assert(await page.evaluate(()=>{
+   const question=$('qHomeBtn').getBoundingClientRect(),plain=$('navAsk').getBoundingClientRect(),dialogue=$('dlg').getBoundingClientRect();
+   return question.bottom<=dialogue.top&&dialogue.top-question.bottom<25&&question.right<plain.left&&question.left>=0;
+  }));
+ }
+ await page.setViewportSize({width:390,height:844});
  assert.equal(await page.locator('#transitionContinue').count(),0);
  async function close(){await page.locator('#mb').click();await page.clock.runFor(80);}
  async function readDeparture(){
