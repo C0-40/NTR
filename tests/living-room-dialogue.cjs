@@ -73,7 +73,7 @@ const server=http.createServer((request,response)=>{
 
     await fixture(2,60,16);
     await page.evaluate(()=>{
-      S.nstory.read[20]=true;
+      S.nstory.read[1]=S.nstory.read[20]=true;
       S.outingNotes={day:S.day,slots:[0,1],risk:[0,0],chosen:null};
       S.outingTextCycles={'0:early':1};
       Math.random=()=>.1;

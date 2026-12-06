@@ -30,7 +30,7 @@ const server=http.createServer((req,res)=>{
       await page.evaluate(aff=>{
         cancelScenePresentation();resetMomReading();closePane();hideSqOpts();
         document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(el=>el.classList.remove('on'));
-        $('gameUI').inert=false;S=def();Object.assign(S,{day:4,aff,momIntroSeen:true,cohabToday:true});
+        $('gameUI').inert=false;S=def();Object.assign(S,{day:6,aff,momIntroSeen:true,cohabToday:true});
         S.seen=STORY.map(x=>x[0]).concat(NSTORY.map(x=>'n'+x[0]));
         S.nstory.read=Object.fromEntries(NSTORY.map(x=>[x[0],true]));
         S.memSeen=MEMORIES.map(x=>x[0]);mq=[];tab='';busy=backLock=mbLock=dayLock=0;
@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('#mnum').innerText(),'不明');
     console.log('PASS approved warm descriptions, hidden relationship label and unchanged outing probabilities');
 
-    async function openNight(aff,met=false,place=0,enter=true,{step=0,unread=[]}={}){
+    async function openNight(aff,met=false,place=0,enter=true,{step=1,unread=[]}={}){
       await fixture(aff);
       await page.evaluate(({met,place,step,unread})=>{
         S.uncleStep=step;
@@ -71,7 +71,7 @@ const server=http.createServer((req,res)=>{
       await page.locator('#mb').click();
       await page.clock.runFor(500);
       await page.locator('#sleepBtn').click();
-      assert.equal(await page.locator('#daySummaryTitle').innerText(),'第 4 天結束');
+      assert.equal(await page.locator('#daySummaryTitle').innerText(),'第 6 天結束');
       assert(await page.locator('#daySummary').isVisible());
       assert(!await page.locator('#nightPeek').isVisible());
       if(aff===100)assert(!await page.locator('#daySummaryKicker').isVisible());
@@ -101,7 +101,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('#focusPad').count(),0);
     await page.reload();
     assert(await page.evaluate(()=>nightReading()));
-    assert.equal(await page.locator('#privateThoughtView').innerText(),'此項想法內容待補。');
+    assert.equal(await page.locator('#privateThoughtView').innerText(),approved.alu[1]);
     assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.m,S.trips,S.uncleStep,$('nightLine').textContent]),before);
     for(const [width,height] of [[320,568],[390,844],[844,390]]){
       await page.setViewportSize({width,height});
@@ -124,7 +124,7 @@ const server=http.createServer((req,res)=>{
     await page.getByRole('button',{name:'進入下一天',exact:true}).click();
     await page.clock.runFor(350);
     await page.reload();
-    assert(await page.evaluate(()=>S.day===5&&!daySummaryOpen()&&!nightReading()&&S.trips===1));
+    assert(await page.evaluate(()=>S.day===7&&!daySummaryOpen()&&!nightReading()&&S.trips===1));
     await page.setViewportSize({width:390,height:844});await openNight(60,true);
     assert(await page.locator('#nightOther').isVisible());
     await page.emulateMedia({reducedMotion:'no-preference'});
@@ -141,7 +141,7 @@ const server=http.createServer((req,res)=>{
     assert(!await page.locator('#nightContinue').isVisible());
     await page.keyboard.press('Escape');
     await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click()});
-    assert(await page.evaluate(()=>S.day===4&&S.pendingDayEnd.phase==='night-peek'&&!$('nightLoading').hidden));
+    assert(await page.evaluate(()=>S.day===6&&S.pendingDayEnd.phase==='night-peek'&&!$('nightLoading').hidden));
     await page.clock.runFor(1150);
     assert(!await page.locator('#nightLoading').isVisible());
     assert(await page.locator('#nightWindow').isVisible());
@@ -149,7 +149,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).filter),'none');
     assert.equal(await page.locator('#nightWindow').evaluate(el=>getComputedStyle(el,'::after').content),'none');
     assert(await page.locator('#nightWindow').evaluate(el=>el.getBoundingClientRect().height>=innerHeight*.3));
-    assert.equal(await page.locator('#nightDate').textContent(),'第4天');
+    assert.equal(await page.locator('#nightDate').textContent(),'第6天');
     for(const place of [0,1,2,3,4]){
       await openNight(60,true,place);
       assert.equal(await page.locator('#nightPlace').innerText(),await page.evaluate(place=>'原定地點・'+PLACES[place][1],place));
@@ -162,13 +162,13 @@ const server=http.createServer((req,res)=>{
     await page.locator('#nightEnter').click();
     assert(await page.locator('#nightLoading').isVisible());
     await page.reload();
-    assert(await page.evaluate(()=>S.day===4&&nightReading()&&$('nightLoading').hidden&&S.trips===1));
+    assert(await page.evaluate(()=>S.day===6&&nightReading()&&$('nightLoading').hidden&&S.trips===1));
 
     await openNight(60,false,0,false);
     await page.locator('#nightContinue').click();
     await page.clock.runFor(850);
     assert(!await page.locator('#nightPeek').isVisible());
-    assert(await page.evaluate(()=>S.day===5&&!daySummaryOpen()&&S.trips===1));
+    assert(await page.evaluate(()=>S.day===7&&!daySummaryOpen()&&S.trips===1));
 
     // A previous-version save taken while reading shows the summary before restoring the fragment.
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -182,10 +182,10 @@ const server=http.createServer((req,res)=>{
     assert(await page.evaluate(()=>nightReading()&&S.trips===1));
     assert.equal(await page.locator('#nightLine').innerText(),legacyLine);
     await page.locator('[data-thought-topic="uncle"]').click();
-    assert.equal(await page.locator('#privateThoughtView').innerText(),approved.uncle[0]);
+    assert.equal(await page.locator('#privateThoughtView').innerText(),approved.uncle[1]);
     await page.locator('#privateThoughtBack').click();
     await page.locator('[data-thought-topic="intimacy"]').click();
-    assert.equal(await page.locator('#privateThoughtView').innerText(),approved.intimacy[0]);
+    assert.equal(await page.locator('#privateThoughtView').innerText(),approved.intimacy[1]);
 
     for(const [step,unread,expected] of [[5,[45],4],[6,[45],4],[6,[],6],[10,[100],9],[11,[],11]]){
       await openNight(60,false,0,true,{step,unread});

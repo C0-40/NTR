@@ -68,7 +68,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await fixture();await page.evaluate(()=>{window.__dark=0;window.__dayDone=0;playDayAdvance(9,()=>__dark++,()=>__dayDone++)});await settle();await page.clock.runFor(2500);assert.deepEqual(await page.evaluate(()=>[__dark,__dayDone]),[1,1]);
  await fixture({outToday:true});await page.evaluate(()=>sleepDay());await page.locator('#daySummaryContinue').click();await page.clock.runFor(180);await page.reload();assert.equal(await page.evaluate(()=>uiTransit.name),'day-advance');await settle();assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.lastDailyAffinityGrantedDay]),[5,62,4]);
  console.log('PASS opaque daily summary, clean calendar corners, automatic flip applies day/callback once and reload never grants a second bonus');
- await fixture({outToday:true});
+ await fixture({outToday:true,day:7,uncleStep:1});
  await page.evaluate(()=>{
    S.dEv=[{id:0,night:{day:S.day,aff:S.aff,lines:['測試'],beliefs:{},approach:-1}}];
    window.nightOpenedOverSummary=false;

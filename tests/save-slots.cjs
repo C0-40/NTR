@@ -119,6 +119,7 @@ const server=http.createServer((request,response)=>{
     const recapBackup=await page.evaluate(()=>{
       const state=structuredClone(S);
       state.trip=null;state.day=8;state.aff=60;state.outToday=true;
+      state.uncleStep=1;state.nstory.read[1]=true;
       state.dEv=[{id:1,night:{day:8,aff:60,approach:-1,lines:["當天心聲"],beliefs:{}}}];
       state.sleepRun={day:8,phase:"ready",force:true,nightReading:true,queued:[]};
       state.pendingDayEnd={day:8,force:true,phase:"night-peek",aff:2,uncle:0,queued:[]};

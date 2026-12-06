@@ -3953,6 +3953,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #openingChapter.is-label small{margin:0 0 3px;font-size:10px}
 #openingChapter.is-label strong{font-size:18px}
 #openingHint{position:absolute;right:22px;bottom:80px;font-size:11px;color:#f9eedf;padding:4px 10px;border-radius:10px;background:#644b3a99;text-shadow:0 1px #493325}
+#gameUI .outingUnlockDay{display:block;font-size:.75em;line-height:1.35;white-space:nowrap}
 #openingSkip{position:fixed;z-index:180;right:max(16px,calc((100vw - 460px)/2 + 16px));top:calc(env(safe-area-inset-top,0px) + 16px);min-height:44px;padding:8px 12px;border:1px solid #bc9684;border-radius:20px;background:#fff1dfed;color:#886068;font:inherit;font-size:12px;box-shadow:0 2px 5px #35241b18;cursor:pointer}
 #openingGuide{position:absolute;bottom:76px;left:20px;right:20px;z-index:18;text-align:center;padding:4px 8px;border:1px solid #b58a78;border-radius:12px;background:#fff0ddeb;color:#895965;font-size:11px;pointer-events:none}
 #gameUI.opening-active .topHud,#gameUI.opening-active .dock,#gameUI.opening-active .sideNav,#gameUI.opening-active .contextActions,#gameUI.opening-active #pane{visibility:hidden!important;pointer-events:none!important}
@@ -6040,6 +6041,8 @@ function outingSlotForHer(notes){
   if(notes.rejectedSlot===0||notes.rejectedSlot===1)return 1-notes.rejectedSlot;
   return pick([0,1]);
 }
+var OUTING_OPEN_DAY=4;
+function outingsOpen(){return !!S&&(S.day|0)>=OUTING_OPEN_DAY}
 function canArrangeOwnOuting(){
   return !endingMode()&&(S.uncleStep|0)>=10;
 }
@@ -6118,7 +6121,7 @@ function queueAutomaticReturnStory(){
 function startSleepRun(force){
   if(sleepFlowHeld()||S.endingDone||S.trip)return;
   ensureDailyBase();closePane();S.sleepRun={day:S.day|0,force:!!force,phase:"events",active:null,queued:[],autoTrip:null};
-  if(!S.outToday&&!(S.dEv&&S.dEv.length)&&!isStormNight()){
+  if(outingsOpen()&&!S.outToday&&!(S.dEv&&S.dEv.length)&&!isStormNight()){
     var id=autoOutingPlace();
     S.sleepRun.autoTrip=makeOutingTrip(id,true);
     S.sleepRun.phase="auto-settle";
@@ -6158,7 +6161,8 @@ function nightFragment(){
   return event?event.night:null;
 }
 function hasNightPeek(){
-  return sleepFlowHeld()&&!S.sleepRun.nightDone&&!!nightFragment();
+  return outingsOpen()&&sleepFlowHeld()&&!S.sleepRun.nightDone&&!!nightFragment()&&
+    (endingMode()||((S.uncleStep|0)>=1&&nstorySatisfied(1)));
 }
 function nightReading(){
   return !!(hasNightPeek()&&S.pendingDayEnd&&S.pendingDayEnd.phase==="night-peek"&&
@@ -6361,7 +6365,12 @@ function playDayAdvance(newDay,onDark,done){
 function finishDayArrival(){
   dayLock=0;S._dayAdvancing=false;S.pendingDayEnd=null;$("gameUI").inert=false;save();
   if(resumeStormStay()||resumeMorningOuting())return;
-  try{render()}catch(e){}nextPop();
+  try{render()}catch(e){}
+  if(S.day===OUTING_OPEN_DAY){
+    var button=$("gameUI").querySelector('.dock button[data-t="go"]:not(:disabled)');
+    if(button)pulsePresentation(button,"nav-unlock",700);
+  }
+  nextPop();
 }
 function advanceAfterSleep(force,skipSummary){if(!S||S._dayAdvancing)return;ensureDailyBase();if(!skipSummary&&showDaySummary(force,daySummaryTotals()))return;if(endingDays()){advanceEndingDay();return}if(S.sleepRun&&S.sleepRun.phase==="ending-four"){finishEndingFour();return}var stormReturn=isStormNight()?S.stormStay:null;if(!S.pendingDayEnd)S.pendingDayEnd={day:S.day|0,force:!!force,phase:"advancing",queued:mq.slice()};S.pendingDayEnd.phase="advancing";S._dayAdvancing=true;$("gameUI").inert=true;save();S.sleepAwaitClose=false;S.pendingYesterdayUnsaid=null;
 var newDay=(S.day|0)+1;
@@ -7099,7 +7108,7 @@ function dismissMask(ev){
 }
 
 function runSceneFx(name,ms){if(name==="fx-leave")playUiSound("leave");else if(name==="fx-return")playUiSound("return");var hu=document.querySelector(".homeui");if(!hu)return;hu.classList.remove("fx-leave","fx-return","fx-sleep");if(!name)return;hu.classList.add(name);clearTimeout(runSceneFx._t);runSceneFx._t=setTimeout(function(){hu.classList.remove("fx-leave","fx-return","fx-sleep")},ms||520)}
-function go(i,button){if(sleepFlowHeld()||presentationHeld()||busy||S.trip||S.taken||S.endingDone||S.outToday||isStormNight()||maskOpen())return;
+function go(i,button){if(!outingsOpen()||sleepFlowHeld()||presentationHeld()||busy||S.trip||S.taken||S.endingDone||S.outToday||isStormNight()||maskOpen())return;
   var notes=todaysOutingNotes(),period=endingMode()?null:outingPeriod();
   if(notes.chosen!=null)return;
   var own=canArrangeOwnOuting();
@@ -7175,7 +7184,7 @@ document.addEventListener("visibilitychange",function(){
   if(scenePresentation.phase==="morning-outing")resumeMorningOuting();
 });
 function goNow(i,prepared){
-  if(sleepFlowHeld()||S.trip||S.taken||S.outToday||isStormNight())return;
+  if(!outingsOpen()||sleepFlowHeld()||S.trip||S.taken||S.outToday||isStormNight())return;
   var place=PLACES[i];
   var trip=prepared||makeOutingTrip(i,false);
   if(!trip.depart)trip.depart=outingDeparture(trip);
@@ -8181,8 +8190,9 @@ function paintDock(){
   dock.setAttribute("aria-label","主要行動");
   var ended=!!(S.endingDone), homeUsed=!!S.homeActToday, outUsed=!!S.outToday;
   function mkDock(t,ico,lab,used){
-    var dead=ended||used;
-    var label=used?completedActionLabel(lab+"已完成"):homeUiIcon(t)+'<span class="homeActionLabel">'+lab+'</span>';
+    var locked=t==="go"&&!outingsOpen(),dead=ended||used||locked;
+    var label=used?completedActionLabel(lab+"已完成"):homeUiIcon(t)+'<span class="homeActionLabel">'+lab+
+      (locked?'<small class="outingUnlockDay">第 '+OUTING_OPEN_DAY+' 天開放</small>':'')+'</span>';
     return '<button type="button" data-t="'+t+'"'+(used?' class="dock-used"':'')+(dead?' disabled aria-disabled="true"':'')+'>'+label+'</button>';
   }
   var canSleep=!ended&&!S.trip&&!dayLock&&!S.taken;
@@ -8196,7 +8206,7 @@ function paintDock(){
   paintAskTab();
 }
 function closePane(){S.journalOpen=null;if(tab)setTab(tab);else syncMoodDim()}
-function setTab(t){if(!t||t==="log"||isStormNight())return;if(S.endingDone&&(t==="home"||t==="go"||t==="ask"||t==="herq")){openEndingReview();return}if(t==="ask"&&!askNavUnlocked()){say("（阿祿親密度到 15 以後，才能提問。）","pout");return}if(t==="story"&&!storyNavUnlocked()){say("（還沒有日常可以看。親密再高一點吧。）","pout");return}if(t==="mem"&&!memNavUnlocked()){say("（回憶還沒浮現。再相處一會兒吧。）","pout");return}if(t==="journal"){return}if(tab===t){tab="";document.querySelectorAll(".dock button,.tabs button,.bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(x){x.classList.remove("on")});var pn0=$("pane");if(pn0){pn0.innerHTML="";pn0.classList.add("is-empty");pn0.classList.remove("is-open")}syncMoodDim();return}tab=t;document.querySelectorAll(".dock button,.tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});document.querySelectorAll(".bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});pane();var pn=$("pane");if(pn){var empty=!(pn.innerHTML&&pn.innerHTML.trim());pn.classList.toggle("is-empty",empty);pn.classList.toggle("is-open",!empty&&!!tab);syncMoodDim();
+function setTab(t){if(!t||t==="log"||isStormNight()||(t==="go"&&!outingsOpen()))return;if(S.endingDone&&(t==="home"||t==="go"||t==="ask"||t==="herq")){openEndingReview();return}if(t==="ask"&&!askNavUnlocked()){say("（阿祿親密度到 15 以後，才能提問。）","pout");return}if(t==="story"&&!storyNavUnlocked()){say("（還沒有日常可以看。親密再高一點吧。）","pout");return}if(t==="mem"&&!memNavUnlocked()){say("（回憶還沒浮現。再相處一會兒吧。）","pout");return}if(t==="journal"){return}if(tab===t){tab="";document.querySelectorAll(".dock button,.tabs button,.bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(x){x.classList.remove("on")});var pn0=$("pane");if(pn0){pn0.innerHTML="";pn0.classList.add("is-empty");pn0.classList.remove("is-open")}syncMoodDim();return}tab=t;document.querySelectorAll(".dock button,.tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});document.querySelectorAll(".bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});pane();var pn=$("pane");if(pn){var empty=!(pn.innerHTML&&pn.innerHTML.trim());pn.classList.toggle("is-empty",empty);pn.classList.toggle("is-open",!empty&&!!tab);syncMoodDim();
 if(t==="go"){
   var first=pn.querySelector(".outingNoteSelection button:not(:disabled)");
   if(first)first.focus({preventScroll:true});

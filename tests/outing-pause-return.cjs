@@ -17,7 +17,7 @@ await p.clock.install();await p.goto('http://127.0.0.1:'+server.address().port+'
 async function fixture(aff=60){await p.evaluate(aff=>{
 cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
 document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(e=>e.classList.remove('on'));
-$('gameUI').inert=false;S=def();Object.assign(S,{day:4,aff,momIntroSeen:true,cohabToday:true,heroIntroPending:false});
+$('gameUI').inert=false;S=def();Object.assign(S,{day:4,uncleStep:1,aff,momIntroSeen:true,cohabToday:true,heroIntroPending:false});
 S.seen=STORY.map(x=>x[0]).concat(NSTORY.map(x=>'n'+x[0]));S.memSeen=MEMORIES.map(x=>x[0]);S.memPending=[];tab='';mq=[];busy=backLock=mbLock=dayLock=0;
   S.nstory.read=Object.fromEntries(NSTORY.map(event=>[event[0],true]));
 Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDailyBase();render();
@@ -83,22 +83,22 @@ await fixture();await p.evaluate(()=>{S.trip={id:0,place:'超市',end:Date.now()
 await p.clock.runFor(2000);assert(await p.locator('#mask.on.return-window').isVisible());
 console.log('PASS automatic return from status screen');
 await fixture(8);
-await p.evaluate(()=>{S.day=2;S.seen=NSTORY.map(x=>'n'+x[0]);S.cohabToday=true;S.memSeen=MEMORIES.map(x=>x[0]);S.outToday=false;Math.random=()=>.99;ensureDailyBase();save();sleepDay()});
+await p.evaluate(()=>{S.day=6;S.seen=NSTORY.map(x=>'n'+x[0]);S.cohabToday=true;S.memSeen=MEMORIES.map(x=>x[0]);S.outToday=false;Math.random=()=>.99;ensureDailyBase();save();sleepDay()});
 for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
 await p.clock.runFor(150);
 await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(automaticReviewOpen())continueAutomaticReview();else if(maskOpen())dismissMask()});
 }
-assert(await p.evaluate(()=>daySummaryOpen()));assert(await p.evaluate(()=>S.aff===10&&S.morningCohab.some(x=>x.id===30&&x.day===3)));
+assert(await p.evaluate(()=>daySummaryOpen()));assert(await p.evaluate(()=>S.aff===10&&S.morningCohab.some(x=>x.id===30&&x.day===7)));
 await p.reload();assert(await p.evaluate(()=>daySummaryOpen()&&S.morningCohab.length===1));
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
 await p.locator('#nightContinue').click();await p.clock.runFor(1600);
-assert(await p.locator('#cohabOffer[open]').isVisible());await p.locator('#cohabOfferPlay').click();assert(await p.locator('#cohabPlay').isVisible());assert(await p.evaluate(()=>S.day===3&&S.activeMorningCohab===30&&!S.cohabToday));
+assert(await p.locator('#cohabOffer[open]').isVisible());await p.locator('#cohabOfferPlay').click();assert(await p.locator('#cohabPlay').isVisible());assert(await p.evaluate(()=>S.day===7&&S.activeMorningCohab===30&&!S.cohabToday));
 await p.reload();assert(await p.evaluate(()=>S.activeMorningCohab===30&&!S.cohabToday));
 await p.locator('#cohabSkip').click();await p.clock.runFor(300);assert(await p.evaluate(()=>!S.morningCohab.length&&!S.cohabToday));
 await p.reload();assert(await p.evaluate(()=>!S.morningCohab.length&&!maskOpen()));
 console.log('PASS sleep bonus unlock saved, delivered tomorrow, no quota consumption or duplicate replay');
 await fixture(33);
-await p.evaluate(()=>{S.day=2;S.memSeen=[20];S.memPending=[];S.outToday=false;Math.random=()=>.99;ensureDailyBase();save();sleepDay()});
+await p.evaluate(()=>{S.day=6;S.memSeen=[20];S.memPending=[];S.outToday=false;Math.random=()=>.99;ensureDailyBase();save();sleepDay()});
 for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
   await p.clock.runFor(150);
   await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(automaticReviewOpen())continueAutomaticReview();else if(maskOpen())dismissMask()});
@@ -106,7 +106,7 @@ for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
 assert(await p.evaluate(()=>daySummaryOpen()&&S.aff===35&&S.memPending.includes(35)&&!S.memSeen.includes(35)));
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
 await p.locator('#nightContinue').click();await p.clock.runFor(1600);
-assert(await p.evaluate(()=>S.day===3&&!S.memSeen.includes(35)&&S.memoryReading.phase==='notice'&&maskOpen()));
+assert(await p.evaluate(()=>S.day===7&&!S.memSeen.includes(35)&&S.memoryReading.phase==='notice'&&maskOpen()));
 await p.locator('#mb').click();await p.clock.runFor(300);
 assert(await p.evaluate(()=>S.memSeen.includes(35)&&S.memoryReading.phase==='body'));
 console.log('PASS memory unlocked by sleep bonus appears the next morning');

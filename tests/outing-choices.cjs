@@ -48,8 +48,8 @@ const server=http.createServer((request,response)=>{
     }
     async function nextDay(){
       if(await page.locator('#automaticReview').isVisible())await page.locator('#automaticReviewContinue').click();
-      await page.locator('#daySummaryContinue').click();
-      await page.locator('#nightContinue').click();
+      if(await page.locator('#daySummary').isVisible())await page.locator('#daySummaryContinue').click();
+      if(await page.locator('#nightPeek').isVisible())await page.locator('#nightContinue').click();
       await page.clock.runFor(450);
     }
     async function sleep(){

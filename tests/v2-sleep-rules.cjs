@@ -64,15 +64,44 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
 }
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});const url='http://127.0.0.1:'+server.address().port+'/';await p.goto(url);
- await fixture(p,{day:1,aff:0,step:0,m:0});
+ await fixture(p,{day:6,aff:0,step:1,m:0});await p.evaluate(()=>{Math.random=()=>.99});
  check('All five actions now give five with unchanged thresholds',await p.evaluate(()=>HOME_ACTS.every(a=>a[4]===5)&&HOME_ACTS.map(a=>a[3]).join(',')==='0,10,30,70,90'));
- await sleep(p);check('Automatic events settle on the same day without the old departure prompt',await p.evaluate(()=>S.day===1&&S.aff<=2&&S.trips===1&&!returnWindowOpen()));
- await drainNight(p,1,{stopReview:true});check('Exact user text appears after events and before nightly results',await p.evaluate(()=>S.day===1&&S.aff===2&&S.trips===1&&!daySummaryOpen()&&[...document.querySelectorAll('.automaticReviewLine:not([hidden])')].map(x=>x.textContent).join('\n')==='她自行出門了一趟,傍晚才回到家中。\n你沒有查看她外出期間的心聲及剪影。'));
- await p.reload();check('Unread review survives reload without another outing or grant',await p.evaluate(()=>S.day===1&&S.aff===2&&S.trips===1&&S.sleepRun.phase==='outing-review'&&automaticReviewOpen()&&document.querySelector('#automaticReviewReturn').textContent.startsWith('她自行出門了一趟,')));
- await dismiss(p);check('The automatic outing notice leads to the results once',await p.evaluate(()=>daySummaryOpen()&&!$('nightPeek').open&&S.sleepRun.outingReviewSeen&&S.day===1&&S.trips===1));
- await drainNight(p,1,{stopSummary:true});check('Automatic outing settles once on original day, then daily +2',await p.evaluate(()=>S.day===1&&S.aff===2&&S.trips===1&&S.dEv.length===1&&S.dEv[0].auto&&S.lastDailyAffinityGrantedDay===1&&daySummaryOpen()&&S.pendingDayEnd.aff===2));
- await p.reload();check('Reloaded daily summary does not reroll or duplicate bonus',await p.evaluate(()=>daySummaryOpen()&&S.day===1&&S.aff===2&&S.trips===1));await continueSummary(p);check('Confirmed sleep advances once and clears sleep transaction',await p.evaluate(()=>S.day===2&&!S.sleepRun&&!S.pendingDayEnd&&!document.querySelector('#gameUI').inert));
+ await sleep(p);check('Automatic events settle on the same day without the old departure prompt',await p.evaluate(()=>S.day===6&&S.aff<=2&&S.trips===1&&!returnWindowOpen()));
+ await drainNight(p,6,{stopReview:true});check('Exact user text appears after events and before nightly results',await p.evaluate(()=>S.day===6&&S.aff===2&&S.trips===1&&!daySummaryOpen()&&[...document.querySelectorAll('.automaticReviewLine:not([hidden])')].map(x=>x.textContent).join('\n')==='她自行出門了一趟,傍晚才回到家中。\n你沒有查看她外出期間的心聲及剪影。'));
+ await p.reload();check('Unread review survives reload without another outing or grant',await p.evaluate(()=>S.day===6&&S.aff===2&&S.trips===1&&S.sleepRun.phase==='outing-review'&&automaticReviewOpen()&&document.querySelector('#automaticReviewReturn').textContent.startsWith('她自行出門了一趟,')));
+ await dismiss(p);check('The automatic outing notice leads to the results once',await p.evaluate(()=>daySummaryOpen()&&!$('nightPeek').open&&S.sleepRun.outingReviewSeen&&S.day===6&&S.trips===1));
+ await drainNight(p,6,{stopSummary:true});check('Automatic outing settles once on original day, then daily +2',await p.evaluate(()=>S.day===6&&S.aff===2&&S.trips===1&&S.dEv.length===1&&S.dEv[0].auto&&S.lastDailyAffinityGrantedDay===6&&daySummaryOpen()&&S.pendingDayEnd.aff===2));
+ await p.reload();check('Reloaded daily summary does not reroll or duplicate bonus',await p.evaluate(()=>daySummaryOpen()&&S.day===6&&S.aff===2&&S.trips===1));await continueSummary(p);check('Confirmed sleep advances once and clears sleep transaction',await p.evaluate(()=>S.day===7&&!S.sleepRun&&!S.pendingDayEnd&&!document.querySelector('#gameUI').inert));
  await fixture(p,{day:1,aff:0,step:0,m:0});await p.evaluate(()=>{homeActNow(0);homeActNow(0)});check('Interaction is optional, once, +5',await p.evaluate(()=>S.aff===5&&S.homeActToday));await sleep(p);await drainNight(p,1,{stopSummary:true});check('Interaction plus daily life totals seven',await p.evaluate(()=>S.aff===7&&S.pendingDayEnd.aff===7));await continueSummary(p);
+ await fixture(p,{day:1,aff:0,step:0,m:0});
+ for(let day=1;day<=3;day++){
+  const outing=p.locator('.dock [data-t="go"]');
+  check('Day '+day+' shows the Day 4 lock',await outing.isDisabled()&&(await outing.innerText()).includes('第 4 天開放'));
+  await p.evaluate(()=>{setTab('go');go(0);goNow(0)});
+  check('Day '+day+' blocks attempts to start an outing',await p.evaluate(()=>tab===''&&!S.trip&&!S.outingNotes));
+  await sleep(p);await drainNight(p,day,{stopSummary:true});
+  check('Day '+day+' settles +2 with no outing or recap',await p.evaluate(d=>S.day===d&&S.aff===d*2&&!S.trips&&!S.sleepRun.autoTrip&&!hasNightPeek(),day));
+  await continueSummary(p);
+ }
+ check('Day 4 unlocks normal outing selection',await p.locator('.dock [data-t="go"]').isEnabled());
+ await p.evaluate(()=>{goNow(0);S.trip.end=Date.now();back();render()});await p.clock.runFor(900);await dismiss(p);
+ await sleep(p);await drainNight(p,4,{stopSummary:true});
+ check('Day 4 settles a real trip without the preview',await p.evaluate(()=>S.trips===1&&!hasNightPeek()));
+ await continueSummary(p);
+ check('Day 4 summary advances directly to Day 5',await p.evaluate(()=>S.day===5&&!$('nightPeek').open));
+
+ await fixture(p,{day:6,aff:100,step:0,m:0});
+ await p.evaluate(()=>{delete S.nstory.read[1];Math.random=()=>0;goNow(0);back();render()});
+ await p.clock.runFor(1000);
+ check('First encounter requires the return chapter before night preview',await p.evaluate(()=>S.uncleStep===1&&S.nstory.active?.id===1&&!nstorySatisfied(1)&&!hasNightPeek()));
+ for(let turn=0;turn<45&&await p.evaluate(()=>!!S.nstory.active);turn++){
+  await p.evaluate(()=>{if(returnWindowOpen())$('mb').click();else continueCohabScene()});await p.clock.runFor(350);
+ }
+ check('First return chapter was completed',await p.evaluate(()=>nstorySatisfied(1)));
+ await sleep(p);await drainNight(p,6,{stopSummary:true});await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
+ check('Night preview opens on the first completed encounter day',await p.locator('#nightPeek').isVisible());
+ await p.reload();check('First night preview restores on reload',await p.locator('#nightPeek').isVisible());
+ await p.locator('#nightContinue').click();await p.clock.runFor(1600);
  await fixture(p,{day:20,aff:93,step:0,m:0});await p.evaluate(()=>homeActNow(0));check('Day20 remains playable before final check',await p.evaluate(()=>S.aff===98&&!S.endingDone&&S.day20Check===null));await sleep(p);await drainNight(p,20);check('Day20 twelfth interaction and final daily +2 can pass',await p.evaluate(()=>S.aff===100&&S.day===21&&S.day20Check==='passed'&&!S.endingDone));
  await fixture(p,{day:20,aff:93,step:0,m:0});await sleep(p);await drainNight(p,20);check('Day20 95 goes to ending four after final bonus',await p.evaluate(()=>S.aff===95&&S.day===21&&S.endingDone&&S.ending===4&&S.day20Check==='failed'&&!S.stormStay));
  check('Ending four uses approved farewell and remains terminal',await p.evaluate(()=>S.endingFlow.stage==='complete'&&S.endingFlow.route==='early'&&S.m<100&&!ENDING_SCRIPT.early.includes('阿姨')));
@@ -89,7 +118,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   }
   const got=await p.evaluate(()=>({aff:S.aff,day:S.day,ending:S.ending,checked:S.day20Check,trips:S.trips,last:S.lastDailyAffinityGrantedDay}));
   const expected=Math.min(100,40+activeDays.length*5);
-  check(`20 days / ${activeDays.length} interactions: exact accounting and correct branch`,got.aff===expected&&got.last===20&&got.trips===20&&(expected===100?got.day===21&&got.checked==='passed'&&!got.ending:got.day===21&&got.ending===4),got);
+  check(`20 days / ${activeDays.length} interactions: exact accounting and correct branch`,got.aff===expected&&got.last===20&&got.trips===17&&(expected===100?got.day===21&&got.checked==='passed'&&!got.ending:got.day===21&&got.ending===4),got);
  }
  // Old saves preserve their earned total and their in-progress old-rule day.
  await fixture(p,{day:10,aff:35,step:0,m:0});await p.evaluate(()=>{delete S.affinityRulesVersion;delete S.affinityRulesStartDay;delete S.lastDailyAffinityGrantedDay;S.outToday=true;save()});await p.reload();
