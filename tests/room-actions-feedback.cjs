@@ -36,6 +36,7 @@ for(const affinity of [25,60]){
   assert(await p.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-phone-call')));
   assert.equal(await p.locator('.dock').evaluate(e=>e.inert),false);
   assert(!(await p.locator('#roomActionDialogue').innerText()).includes('輕觸繼續'));
+  assert(!(await p.locator('#roomActionDialogue').innerText()).includes('按住暫停'));
   const text=await p.locator('#roomActionText').innerText();
   await p.locator('#roomActionDialogue').hover();await p.mouse.down();await p.clock.runFor(9000);
   assert(await p.locator('#roomActionDialogue').isVisible());
@@ -43,8 +44,12 @@ for(const affinity of [25,60]){
   assert(!(await p.locator('#roomActionDialogue').isVisible()));
   await p.locator('#roomContact').click();await p.clock.runFor(300);
   assert.equal(await p.locator('#roomActionText').innerText(),text);
+  await p.locator('#roomActionText').tap();
+  await p.clock.runFor(220);
+  assert(await p.locator('#roomActionDialogue').isHidden());
   await p.locator('#roomBathroom').click();await p.clock.runFor(300);
   assert.equal(await p.locator('#roomActionDialogue b').innerText(),'阿祿');
+  assert(!(await p.locator('#roomActionDialogue').innerText()).includes('按住暫停'));
   assert(await p.evaluate(()=>roomActionReading.active));
   await p.locator('#navChat').click();await p.clock.runFor(300);
   assert(await p.locator('#chatRoom.on').isVisible());
@@ -173,6 +178,8 @@ for(const [step,period,index] of [[3,'early',0],[0,'early',1],[3,'early',0],[4,'
     assert.equal(await bathroomText.textContent(),sentences[line]);
     assert.equal(await p.locator('#roomActionDialogue').getAttribute('aria-label'),line===sentences.length-1?'去廁所，關閉':'去廁所，下一句');
   }
+  await bathroomText.tap();await p.clock.runFor(220);
+  assert(await p.locator('#roomActionDialogue').isHidden());
 }
 await fixture();
 await p.evaluate(()=>{

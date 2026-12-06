@@ -3711,9 +3711,9 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI.room-trip.reading-room-action #roomActionDialogue{display:grid;gap:4px;width:100%;box-sizing:border-box;pointer-events:auto;text-align:left;font:inherit;color:#513b32;background:#fff0da;border:1.5px solid #936f59;border-radius:6px 14px;padding:9px 14px;box-shadow:0 2px 0 #67493c44}
 #roomActionDialogue b{justify-self:start;background:#86545c;color:#fff2dc;padding:2px 9px;border-radius:4px;font-size:13px}
 #roomActionText{max-height:22vh;overflow:auto;white-space:pre-wrap;line-height:1.55}
-#roomActionDialogue small{color:#79594c;font-size:11px}
-.roomActionFooter{display:flex;align-items:center;justify-content:flex-end;gap:10px}
 #roomActionNext,#nightNext{color:#f3d9c9;font-size:15px;line-height:1;pointer-events:none}
+#gameUI.room-trip #roomActionDialogue[data-advance]{position:relative;padding-bottom:23px}
+#roomActionNext{position:absolute;right:13px;bottom:6px}
 #roomActionDialogue[data-advance],#nightVoice[data-advance]{cursor:pointer}
 #roomActionDialogue[data-advance]:focus-visible,#nightVoice[data-advance]:focus-visible{outline:2px solid #f7d5c2;outline-offset:-3px}
 #gameUI.room-trip .dock.tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;height:auto!important;margin-top:-142px!important}
@@ -3778,7 +3778,6 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 @media(prefers-reduced-motion:reduce){#gameUI.room-trip #roomActionDialogue{transition:none}}
 #gameUI.room-trip.reading-room-action #roomActionDialogue{background:#432f28;color:#fff1dd;border-color:#aa8769}
 #gameUI.room-trip #roomActionDialogue b{color:#ffe9d3;background:#6d4e41}
-#gameUI.room-trip #roomActionDialogue small{color:#d3bca4}
 #roomTripLabel span{display:inline-block}
 @keyframes outingLetterHop{0%,8%,100%{transform:translateY(0)}3%{transform:translateY(-3px)}6%{transform:translateY(.5px)}}
 @keyframes outingDaisyNod{0%,12%,24%,100%{transform:rotate(0)}16%{transform:rotate(3deg)}20%{transform:rotate(-2deg)}}
@@ -4052,10 +4051,9 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #gameUI[data-transition='status-enter'] #tripRoomBack{visibility:hidden!important;pointer-events:none!important}
 #gameUI[data-transition='status-enter'] #heartRow,#gameUI[data-transition='status-enter'] #privateThoughts{pointer-events:none!important}
 #gameUI[data-transition='status-return'] .scene,#gameUI[data-transition='status-return'] .dock{animation:statusRoomReveal .2s ease-out both}
-#gameUI.room-trip #roomActionDialogue.is-phone-call{height:128px;grid-template-rows:22px minmax(0,1fr) 14px}
+#gameUI.room-trip #roomActionDialogue.is-phone-call{height:128px;grid-template-rows:22px minmax(0,1fr);padding-bottom:23px}
 #gameUI.room-trip #roomActionDialogue.is-phone-call #roomActionText{max-height:none;min-height:0;overflow-y:auto}
 #roomActionDialogue.is-dialing #roomActionText{display:flex;align-items:center;letter-spacing:.08em;color:#edd9c4;animation:phoneWaitPulse .9s ease-in-out infinite}
-#roomActionDialogue.is-dialing small{opacity:.7}
 #gameUI.phone-waiting .roomTripCard *{animation-play-state:paused!important}
 @keyframes statusInfoReveal{0%,12%{opacity:0;translate:0 4px}35%,100%{opacity:1;translate:0 0}}
 @keyframes statusHeartReveal{0%,35%{opacity:0;translate:0 4px}60%,100%{opacity:1;translate:0 0}}
@@ -4064,8 +4062,8 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 @keyframes phoneWaitPulse{0%,100%{opacity:.65}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#gameUI[data-transition='status-enter'] *,#gameUI[data-transition='status-return'] *,#roomActionDialogue.is-dialing #roomActionText{animation:none!important}}
 
-.outingNoteCaption{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#674936;font-size:.86rem;margin:8px 4px}
-.outingNoteCaption span{white-space:nowrap;font-size:.76rem}
+.outingNoteCaption{color:#674936;font-size:.86rem;margin:8px 4px}
+.outingEncounterHint{margin:10px 4px 0;color:#67434b;font-size:.82rem;line-height:1.5}
 .outingNotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 4px 8px}
 .outingNote{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;box-sizing:border-box;min-height:108px;padding:17px 12px 9px;text-align:start;color:#563829;font:inherit;border:1px solid #c09870;border-radius:3px 4px 9px 3px;background:repeating-linear-gradient(transparent 0 21px,#bc977c24 21px 22px),#fff4dd;box-shadow:1px 3px 5px #60382433;cursor:pointer}
 .outingNote::before{content:"";position:absolute;top:-5px;left:37%;width:26%;height:10px;background:#c98f80c9;transform:rotate(-4deg)}
@@ -4075,10 +4073,13 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 .outingNote .outingHunch{color:#794a52;font-size:.76rem;margin-top:0}
 .outingNoteFooter{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;width:100%;margin-top:auto}
 .outingNote .outingCarriedLabel{
-  position:absolute;top:7px;right:6px;z-index:1;margin:0;padding:1px 5px;
+  flex:none;margin:0 0 0 auto;padding:1px 3px;
   border:1px solid #b99378;border-radius:4px;background:#f6e5ca;color:#674536;font-size:.65rem;white-space:nowrap;
 }
-.outingNote.is-carried{padding-top:30px}
+.outingNoteTitle{display:flex;align-items:center;gap:4px;width:100%;line-height:1.35}
+.outingNoteName{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.outingNoteName .uiIcon{flex:none;width:15px;height:15px;color:#865b55}
+@media(max-width:360px){.outingNoteName .uiIcon{width:13px;height:13px}}
 .outingNote.is-rejected{
   background-color:#e7d9d0;color:#6a534d;border-color:#b5988e;
   box-shadow:inset 0 0 12px #71535316;cursor:default;
@@ -4485,10 +4486,9 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #gameUI.homeui #pane:has(.outingNoteSelection) .paneHead{
   margin-bottom:0;background:#f7e8d3!important;border-bottom-color:#c9ab8a!important;
 }
-.outingNoteSelection .outingNoteCaption{justify-content:flex-end;color:#775942;font-size:.77rem;margin:9px 4px 1px}
 .outingNoteSelection .outingNotes{gap:clamp(8px,3vw,13px);padding-top:11px}
 .outingNoteSelection .outingNote{
-  min-height:116px;border-radius:5px 7px 12px 5px;
+  min-height:116px;padding:11px 7px 9px;border-radius:5px 7px 12px 5px;
   background-color:#fff3dc;box-shadow:0 3px 8px #60382424;
 }
 .outingNoteSelection .outingNote strong{font-size:clamp(16px,5vw,20px);line-height:1.35}
@@ -4789,7 +4789,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </nav>
     </div>
 
-    <section id="roomActionDialogue" tabindex="0" aria-label="行動回覆，按住暫停收起"><b>阿祿</b><span id="roomActionText" aria-live="polite"></span><div class="roomActionFooter"><small>按住暫停收起</small><span id="roomActionNext" class="dialogueArrow" aria-hidden="true" hidden>▾</span></div></section>
+    <section id="roomActionDialogue" tabindex="0" aria-label="行動回覆"><b>阿祿</b><span id="roomActionText" aria-live="polite"></span><span id="roomActionNext" class="dialogueArrow" aria-hidden="true" hidden>▾</span></section>
       <div id="cohabDialogue" role="button" tabindex="0" aria-label="輕觸對話繼續" onclick="continueCohabScene()">
         <b id="cohabSpeaker"></b><span id="cohabText"></span><small id="cohabNext"><span id="cohabNextText"></span> <span id="cohabNextArrow" class="dialogueArrow" aria-hidden="true">▾</span></small>
       </div>
@@ -4928,7 +4928,15 @@ function guardPresentationInput(e){if(!presentationHeld())return;if(openingActiv
 document.addEventListener("click",guardPresentationInput,true);document.addEventListener("keydown",guardPresentationInput,true);
 var navigationFeedback={};function refreshPresentationFeedback(){var unlocked=false;["navAsk","navStory","navMem","navChat"].forEach(function(id){var el=$(id);if(!el)return;var next=!el.disabled;if(navigationFeedback[id]===false&&next){pulsePresentation(el,"nav-unlock",700);unlocked=true}navigationFeedback[id]=next});if(unlocked)playUiSound("unlock");syncSceneAudio()}
 
-function homeUiIcon(name){var paths={"home": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "go": "<path d=\"M4 21V3l11-1v20L4 21ZM15 4h5v16h-5\"/><circle cx=\"11.5\" cy=\"12\" r=\".8\" fill=\"currentColor\" stroke=\"none\"/>", "sleep": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/><path d=\"M17 3v4m-2-2h4\"/>", "chat": "<path d=\"M15 16H8l-4 3v-4a7 7 0 0 1 3-13h7a7 7 0 0 1 1 14Z\"/><path d=\"M19 8a6 6 0 0 1 1 10v3l-4-2h-4\"/><path d=\"M7 9h.01M11 9h.01M15 9h.01\"/>", "ask": "<path d=\"M19 16a8 8 0 1 0-5 3l6 2-1-5Z\"/><path d=\"M9 8a3 3 0 0 1 6 0c0 2-3 2-3 4\"/><path d=\"M12 15h.01\"/>", "daily": "<path d=\"m2 11 10-9 10 9M5 9v12h14V9M9 21v-7h6v7\"/>", "memory": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "msg": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"3\"/><path d=\"M9 5h6m-4 14h2\"/>", "call": "<path d=\"m7 3 3 5-2 2c2 3 3 4 6 6l2-2 5 3c-1 4-3 5-6 3C8 17 4 13 2 7 1 4 3 2 7 3Z\"/>", "jack": "<path d=\"M9 7c-1 3-5 5-5 8a3 3 0 0 0 6 0c0-3-1-5-1-8Z\"/><path d=\"M18 3c-1 2-4 4-4 6a2.5 2.5 0 0 0 5 0c0-2-1-4-1-6Z\"/><path d=\"M19 14c-1 2-3 3-3 5a2 2 0 0 0 4 0c0-2-1-3-1-5Z\"/>", "nap": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/>", "speed": "<path d=\"m3 5 8 7-8 7V5Zm10 0 8 7-8 7V5Z\"/>", "thought": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "lock": "<rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"2\"/><path d=\"M8 10V6a4 4 0 0 1 8 0v4m-4 5v2\"/>", "eye": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "care": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "tv": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"m8 2 4 4 4-4M8 22h8\"/>", "game": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><circle cx=\"8\" cy=\"8\" r=\"1\"/><circle cx=\"16\" cy=\"8\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"8\" cy=\"16\" r=\"1\"/><circle cx=\"16\" cy=\"16\" r=\"1\"/>", "stars": "<path d=\"m12 2 2.8 6 6.7.8-4.9 4.6 1.3 6.6-5.9-3.2L6.1 20l1.3-6.6L2.5 8.8l6.7-.8L12 2Z\"/>", "sweets": "<path d=\"M20 10a5 5 0 0 1-5-7A9 9 0 1 0 21 12a5 5 0 0 1-1-2Z\"/><circle cx=\"8\" cy=\"9\" r=\"1\"/><circle cx=\"7\" cy=\"15\" r=\"1\"/><circle cx=\"13\" cy=\"16\" r=\"1\"/>", "hobby": "<path d=\"M8 5h12v12a3 3 0 1 1-3-3V3M8 8v11a3 3 0 1 1-3-3V5h3\"/>", "bond": "<circle cx=\"8\" cy=\"7\" r=\"3\"/><path d=\"M2 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m1 4c3 0 4 2 4 5\"/>", "encounter": "<path d=\"M12 22s8-7 8-13a8 8 0 1 0-16 0c0 6 8 13 8 13Z\"/><circle cx=\"12\" cy=\"9\" r=\"3\"/>", "regret": "<path d=\"M4 4v6h6M4 10a9 9 0 1 1 0 7M12 6v6l4 2\"/>", "future": "<path d=\"M3 18h18M5 18V9m14 9V9M9 14l3-3 3 3m-3-3v10M3 5h6m-3-3v6m13-6v4m-2-2h4\"/>", "uncle": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 22v-3a8 8 0 0 1 16 0v3M9 16l3 5 3-5\"/>"};paths.memory="<g class=\"memoryDaisy\" stroke-width=\"1.25\"><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(0 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(30 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(90 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(120 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(150 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(180 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(210 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(240 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(270 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(300 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(330 12 12)\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/></g>";return '<svg class="uiIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(paths[name]||paths.home)+'</svg>';}
+var OUTING_PLACE_ICONS=["market","mall","cafe","park","seaside"];
+var OUTING_ICON_PATHS={
+  market:'<path d="M4 9h16l-1.5 11h-13L4 9Zm4 0 4-6 4 6M9 13v3m6-3v3"/>',
+  mall:'<path d="M5 8h14l2 13H3L5 8Zm4 2V6a3 3 0 0 1 6 0v4"/>',
+  cafe:'<path d="M3 9h13v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V9Zm13 1h2a3 3 0 0 1 0 6h-2M3 22h17M7 6V3m5 3V3"/>',
+  park:'<path d="M12 2 6 10h3l-6 7h18l-6-7h3l-6-8Zm0 15v5"/>',
+  seaside:'<path d="M2 13c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="16" cy="6" r="2.5"/>'
+};
+function homeUiIcon(name){var paths={"home": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "go": "<path d=\"M4 21V3l11-1v20L4 21ZM15 4h5v16h-5\"/><circle cx=\"11.5\" cy=\"12\" r=\".8\" fill=\"currentColor\" stroke=\"none\"/>", "sleep": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/><path d=\"M17 3v4m-2-2h4\"/>", "chat": "<path d=\"M15 16H8l-4 3v-4a7 7 0 0 1 3-13h7a7 7 0 0 1 1 14Z\"/><path d=\"M19 8a6 6 0 0 1 1 10v3l-4-2h-4\"/><path d=\"M7 9h.01M11 9h.01M15 9h.01\"/>", "ask": "<path d=\"M19 16a8 8 0 1 0-5 3l6 2-1-5Z\"/><path d=\"M9 8a3 3 0 0 1 6 0c0 2-3 2-3 4\"/><path d=\"M12 15h.01\"/>", "daily": "<path d=\"m2 11 10-9 10 9M5 9v12h14V9M9 21v-7h6v7\"/>", "memory": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "msg": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"3\"/><path d=\"M9 5h6m-4 14h2\"/>", "call": "<path d=\"m7 3 3 5-2 2c2 3 3 4 6 6l2-2 5 3c-1 4-3 5-6 3C8 17 4 13 2 7 1 4 3 2 7 3Z\"/>", "jack": "<path d=\"M9 7c-1 3-5 5-5 8a3 3 0 0 0 6 0c0-3-1-5-1-8Z\"/><path d=\"M18 3c-1 2-4 4-4 6a2.5 2.5 0 0 0 5 0c0-2-1-4-1-6Z\"/><path d=\"M19 14c-1 2-3 3-3 5a2 2 0 0 0 4 0c0-2-1-3-1-5Z\"/>", "nap": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/>", "speed": "<path d=\"m3 5 8 7-8 7V5Zm10 0 8 7-8 7V5Z\"/>", "thought": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "lock": "<rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"2\"/><path d=\"M8 10V6a4 4 0 0 1 8 0v4m-4 5v2\"/>", "eye": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "care": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "tv": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"m8 2 4 4 4-4M8 22h8\"/>", "game": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><circle cx=\"8\" cy=\"8\" r=\"1\"/><circle cx=\"16\" cy=\"8\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"8\" cy=\"16\" r=\"1\"/><circle cx=\"16\" cy=\"16\" r=\"1\"/>", "stars": "<path d=\"m12 2 2.8 6 6.7.8-4.9 4.6 1.3 6.6-5.9-3.2L6.1 20l1.3-6.6L2.5 8.8l6.7-.8L12 2Z\"/>", "sweets": "<path d=\"M20 10a5 5 0 0 1-5-7A9 9 0 1 0 21 12a5 5 0 0 1-1-2Z\"/><circle cx=\"8\" cy=\"9\" r=\"1\"/><circle cx=\"7\" cy=\"15\" r=\"1\"/><circle cx=\"13\" cy=\"16\" r=\"1\"/>", "hobby": "<path d=\"M8 5h12v12a3 3 0 1 1-3-3V3M8 8v11a3 3 0 1 1-3-3V5h3\"/>", "bond": "<circle cx=\"8\" cy=\"7\" r=\"3\"/><path d=\"M2 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m1 4c3 0 4 2 4 5\"/>", "encounter": "<path d=\"M12 22s8-7 8-13a8 8 0 1 0-16 0c0 6 8 13 8 13Z\"/><circle cx=\"12\" cy=\"9\" r=\"3\"/>", "regret": "<path d=\"M4 4v6h6M4 10a9 9 0 1 1 0 7M12 6v6l4 2\"/>", "future": "<path d=\"M3 18h18M5 18V9m14 9V9M9 14l3-3 3 3m-3-3v10M3 5h6m-3-3v6m13-6v4m-2-2h4\"/>", "uncle": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 22v-3a8 8 0 0 1 16 0v3M9 16l3 5 3-5\"/>"};paths.memory="<g class=\"memoryDaisy\" stroke-width=\"1.25\"><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(0 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(30 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(90 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(120 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(150 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(180 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(210 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(240 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(270 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(300 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(330 12 12)\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/></g>";return '<svg class="uiIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(paths[name]||OUTING_ICON_PATHS[name]||paths.home)+'</svg>';}
 
 
 var TIERS=[[0,"重逢的青梅竹馬"],[30,"漸漸熟稔"],[100,"無話不談的夥伴"],[250,"值得信賴的人"],[500,"特別的人"],[1000,"一輩子的家人"]];
@@ -6102,21 +6110,24 @@ function autoOutingPlace(){
 function outingNoteMenu(){
   var notes=todaysOutingNotes();
   save();
-  if(canArrangeOwnOuting())return '<p class="outingNoteCaption">小紅會自行決定去處。<span>約 '+(OUTING_SECONDS/60)+' 分鐘</span></p>'+
+  if(canArrangeOwnOuting())return '<p class="outingNoteCaption">小紅會自行決定去處。</p>'+
     '<button type="button" class="outingNote outingNoteOwn" onclick="go(null,this)"><strong>讓小紅出門</strong></button>';
+  var uncleKnown=(S.uncleStep|0)>0;
   var cards=notes.slots.map(function(id,slot){
     var carried=notes.carriedSlot===slot,hunch=!!notes.risk[slot],rejected=notes.rejectedSlot===slot;
     var refusalClass=notes.rejectedSlot==null?"":rejected?" is-rejected":" is-alternative";
     var label=carried?'<small class="outingCarriedLabel">上次留下</small>':'';
     var footer=rejected?'<span class="outingRejectSeal">婉拒</span>':'';
-    var riskText=(S.day|0)>6?'【遭遇強叔機率大提升】':'';
+    var riskText=uncleKnown&&(S.day|0)>6?'【遭遇強叔機率大提升】':'';
     return '<button type="button" data-note-slot="'+slot+'" class="outingNote'+(carried?' is-carried':'')+(hunch?' has-hunch':'')+refusalClass+'" onclick="go('+id+',this)"'+(rejected?' disabled':'')+'>'+
-      label+'<strong>'+PLACES[id][1]+'</strong><span>'+placeMeta(id).tag+'</span>'+
+      '<span class="outingNoteTitle"><strong class="outingNoteName">'+homeUiIcon(OUTING_PLACE_ICONS[id])+PLACES[id][1]+'</strong>'+label+'</span>'+
+      '<span>'+placeMeta(id).tag+'</span>'+
       (hunch?'<small class="outingHunch">這個地方……………總有點不好的預感。'+riskText+'</small>':'')+
       (footer?'<span class="outingNoteFooter">'+footer+'</span>':'')+'</button>';
   });
   var reply=notes.rejectedSlot!=null?'<div class="outingNoteReply" role="status"><strong>小紅婉拒了你的提議</strong><span class="outingNoteSpeech">小紅：唔……今天不太想去那邊。你再挑一個嘛。</span><small>選另一張便條繼續。</small></div>':'';
-  return '<div class="outingNoteSelection"><p class="outingNoteCaption">約 '+(OUTING_SECONDS/60)+' 分鐘</p>'+reply+'<div class="outingNotes">'+cards.join('')+'</div></div>';
+  var warning=uncleKnown?'<p class="outingEncounterHint">小紅外出時，有機會遇見強叔。</p>':'';
+  return '<div class="outingNoteSelection">'+warning+reply+'<div class="outingNotes">'+cards.join('')+'</div></div>';
 }
 function liftOutingNote(button){
   if(!button||prefersReducedMotion())return;
@@ -6222,7 +6233,7 @@ function grantDailyAffinity(){
 function makeNightFragment(trip,locationText,arc){
   var confession=endingDays("confess");
   var lines=confession?ENDING_SCRIPT.confessThoughts:arc?arc.th:null;
-  return {day:S.day|0,aff:S.aff,approach:trip.metUncle?Math.max(0,silApproach()):-1,
+  return {day:S.day|0,aff:S.aff,uncleEvent:!!arc,approach:arc?Math.max(0,silApproach()):-1,
     lines:lines?lines.slice():[locationText?locationText.thought:pick(outingThoughtPool(trip))],
     beliefs:confession?Object.assign({},ENDING_SCRIPT.confessBeliefs):{}};
 }
@@ -6256,7 +6267,10 @@ function showNightPeek(){
   el.classList.toggle("viewing-fragment",reading);
   $("nightOffer").hidden=reading;$("nightDetails").hidden=!reading;
   $("nightWindow").style.setProperty("--other-position",([76,67,58,50][fragment.approach]||76)+"%");
-  $("nightOther").hidden=fragment.approach<0;
+  // Older saves saved a silhouette distance for every encounter. Check the same-day event record.
+  var sameDayStory=S.livingRoomEvent?.day===fragment.day&&S.livingRoomEvent.step!==10;
+  var uncleEvent=fragment.uncleEvent??(sameDayStory||S.stormStay?.day===fragment.day);
+  $("nightOther").hidden=!uncleEvent||!(fragment.approach>=0);
   if(!el.open)el.showModal();
   if(reading){
     resolveNightBeliefs(fragment);
@@ -6806,7 +6820,7 @@ function closeRoomActionDialogue(){
   panel.removeAttribute("data-advance");
   panel.removeAttribute("role");
   panel.removeAttribute("aria-describedby");
-  panel.setAttribute("aria-label","行動回覆，按住暫停收起");
+  panel.setAttribute("aria-label","行動回覆");
   $("roomActionNext").hidden=true;
   updatePresentationState();
 }
@@ -6887,8 +6901,9 @@ function showOutingActLine(title,msg){
   var panel=$("roomActionDialogue");
   var isCall=/電話/.test(title),bathroom=/去廁所/.test(title);
   panel.classList.toggle("is-phone-call",isCall);
-  panel.toggleAttribute("data-advance",bathroom);
-  if(bathroom){
+  var ready=!callWaitActive();
+  panel.toggleAttribute("data-advance",ready);
+  if(ready){
     panel.setAttribute("role","button");panel.setAttribute("aria-describedby","roomActionText");
     $("roomActionNext").hidden=false;
   }
@@ -6902,12 +6917,12 @@ function showOutingActLine(title,msg){
 function paintRoomActionSentence(){
   var reading=roomActionReading,msg=reading.sentences[reading.index],total=reading.sentences.length;
   var panel=$("roomActionDialogue"),advances=panel.hasAttribute("data-advance");
-  if(advances)panel.setAttribute("aria-label","去廁所，顯示全文");
-  panel.querySelector("small").textContent=advances?"按住暫停":"按住暫停收起";
+  var label=panel.classList.contains("is-phone-call")?"電話回覆":"去廁所";
+  if(advances)panel.setAttribute("aria-label",label+"，顯示全文");
   $("roomActionText").scrollTop=0;reading.deadline=0;
   reading.remaining=Math.max(3000,Math.min(7000,2200+Array.from(msg).length*70));
   typeDialogue($("roomActionText"),msg,function(){
-    if(advances)panel.setAttribute("aria-label","去廁所，"+(reading.index+1<total?"下一句":"關閉"));
+    if(advances)panel.setAttribute("aria-label",label+"，"+(reading.index+1<total?"下一句":"關閉"));
     scheduleRoomActionClose();
   });
 }
@@ -8269,7 +8284,7 @@ function resumeCallWait(){
   scenePresentation.phase="phone-wait";
   showOutingActLine("📞 打電話","撥號中…");stopTyping($("roomActionText"),false);$("roomActionText").textContent="撥號中…";
   clearTimeout(roomActionReading.timer);roomActionReading.deadline=0;
-  var panel=$("roomActionDialogue");panel.classList.add("is-dialing");panel.querySelector("b").textContent="電話";panel.querySelector("small").textContent="請稍候";
+  var panel=$("roomActionDialogue");panel.classList.add("is-dialing");panel.querySelector("b").textContent="電話";
   updatePresentationState();render(false);save();callWaitRuntime.timer=setTimeout(finishCallWait,Math.max(0,pending.until-Date.now()));return true;
 }
 function resumeOutingPresentation(){
@@ -8529,6 +8544,7 @@ function validSaveState(state){
       typeof notes.ownPlan.metUncle!=="boolean")))return false;
   if(state.dEv.some(event=>!saveRecordObject(event)||!validSavePlace(event.id)||
     event.night&&(!saveRecordObject(event.night)||!validSaveDay(event.night.day)||
+      (event.night.uncleEvent!=null&&typeof event.night.uncleEvent!=="boolean")||
       !Array.isArray(event.night.lines)||!event.night.lines.every(line=>typeof line==="string")||
       !saveRecordObject(event.night.beliefs))))return false;
   if(state.sleepRun&&(!saveRecordObject(state.sleepRun)||!validSaveDay(state.sleepRun.day)||

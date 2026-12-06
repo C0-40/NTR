@@ -50,21 +50,21 @@ const server=http.createServer((req,res)=>{
       '補些日用品，帶點喜歡的小點心','逛逛櫥窗，挑些日常小物','坐下歇歇，喝杯暖暖的飲品','沿著綠蔭散步，吹吹微風','聽聽海浪，看看遠方的天空'
     ]);
     await fixture(100);await page.evaluate(()=>{tab='go';render()});
-    assert((await page.locator('#pane').innerText()).includes('約 2 分鐘'));
+    assert(!/約.*分鐘/.test(await page.locator('#pane').innerText()));
 
     assert.deepEqual(await page.evaluate(()=>PLACE_META.map(place=>[place.meet,place.mMul])),[[.32,.55],[.75,.95],[1.2,1.3],[.65,.85],[1.15,1.25]]);
     await page.evaluate(()=>{S.uncleStarted=true;render()});
     assert.equal(await page.locator('#mnum').innerText(),'不明');
     console.log('PASS approved warm descriptions, hidden relationship label and unchanged outing probabilities');
 
-    async function openNight(aff,met=false,place=0,enter=true,{step=1,unread=[]}={}){
+    async function openNight(aff,met=false,place=0,enter=true,{step=1,unread=[],event=false}={}){
       await fixture(aff);
-      await page.evaluate(({met,place,step,unread})=>{
-        S.uncleStep=step;S.unease=50;
+      await page.evaluate(({met,place,step,unread,event})=>{
+        S.uncleStep=step;S.unease=50;S.m=event?100:0;
         unread.forEach(id=>delete S.nstory.read[id]);
         S.outToday=true;S.trip={id:place,place:PLACES[place][1],end:Date.now(),acts:[],metUncle:met};
         back();render();
-      },{met,place,step,unread});
+      },{met,place,step,unread,event});
       await page.clock.runFor(1100);
       assert(await page.evaluate(()=>returnWindowOpen()));
       assert(!await page.locator('#nightPeek').isVisible());
@@ -126,6 +126,17 @@ const server=http.createServer((req,res)=>{
     await page.reload();
     assert(await page.evaluate(()=>S.day===7&&!daySummaryOpen()&&!nightReading()&&S.trips===1));
     await page.setViewportSize({width:390,height:844});await openNight(60,true);
+    assert(await page.evaluate(()=>S.dEv[0].met&&!S.dEv[0].night.uncleEvent));
+    assert(await page.locator('#nightOther').isHidden());
+    // Older saves used the raw encounter to choose a pair even without a story event.
+    await page.evaluate(()=>{delete nightFragment().uncleEvent;nightFragment().approach=0;save()});
+    await page.reload();
+    assert(await page.locator('#nightOther').isHidden());
+    await openNight(60,true,0,true,{event:true});
+    assert(await page.evaluate(()=>S.dEv[0].night.uncleEvent&&S.uncleStep===2));
+    assert(await page.locator('#nightOther').isVisible());
+    await page.evaluate(()=>{delete nightFragment().uncleEvent;save()});
+    await page.reload();
     assert(await page.locator('#nightOther').isVisible());
     await page.emulateMedia({reducedMotion:'no-preference'});
     await openNight(60,false,0,false);

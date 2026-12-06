@@ -68,6 +68,11 @@ const server=http.createServer((request,response)=>{
     await page.locator('.dock [data-t="go"]').click();
     const notes=page.locator('.outingNote');
     assert.equal(await page.locator('#pane h2').innerText(),'想提議去哪裡？');
+    assert.equal(await page.locator('.outingEncounterHint').innerText(),'小紅外出時，有機會遇見強叔。');
+    assert(!/約.*分鐘/.test(await page.locator('#pane').innerText()));
+    assert.equal(await notes.locator('.outingNoteName .uiIcon').count(),2);
+    assert.notEqual(await notes.nth(0).locator('.outingNoteName path').first().getAttribute('d'),
+      await notes.nth(1).locator('.outingNoteName path').first().getAttribute('d'));
     assert(await page.locator('#outingChoiceShade').isVisible());
     assert(await page.evaluate(()=>{
       const pane=$('pane').getBoundingClientRect();
@@ -103,7 +108,8 @@ const server=http.createServer((request,response)=>{
     assert.equal(await retainedLabel.innerText(),'上次留下');
     assert(await retainedLabel.evaluate(el=>{
       const chip=el.getBoundingClientRect(),note=el.closest('.outingNote').getBoundingClientRect();
-      return chip.top-note.top<12&&note.right-chip.right<12;
+      const name=el.parentElement.querySelector('.outingNoteName').getBoundingClientRect();
+      return name.right<chip.left&&chip.top<name.bottom&&chip.bottom>name.top&&chip.top-note.top<22&&note.right-chip.right<12;
     }));
     assert.equal(await hunch.innerText(),hunchText);
     assert.equal(await notes.nth(1).locator('.outingCarriedLabel,.outingHunch').count(),0);
@@ -126,6 +132,8 @@ const server=http.createServer((request,response)=>{
     await page.evaluate(()=>{S.outingNotes={day:6,slots:[0,3],risk:[1,0],carriedSlot:0};render()});
     await page.locator('.dock [data-t="go"]').click();
     assert.equal(await notes.nth(0).locator('.outingHunch').innerText(),'這個地方……………總有點不好的預感。');
+    assert(await page.locator('.outingEncounterHint').isHidden());
+    assert(!/約.*分鐘/.test(await page.locator('#pane').innerText()));
     await notes.nth(0).click();
     assert(await page.locator('#dlg').isVisible());
     assert(await page.locator('#av').isVisible());
