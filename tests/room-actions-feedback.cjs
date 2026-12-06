@@ -113,6 +113,8 @@ assert.equal(await p.locator('#roomTripLabel span').first().evaluate(e=>getCompu
 await p.locator('#roomBathroom').click();
 assert(await p.locator('#roomActionText .typeInk').isVisible());
 assert.equal(await p.evaluate(()=>roomActionReading.deadline),0);
+assert.equal(await p.locator('#roomActionNext').innerText(),'▾');
+assert.equal(await p.locator('#roomActionNext').getAttribute('aria-label'),'顯示全文');
 await p.locator('#roomActionNext').tap();
 assert.equal(await p.evaluate(()=>roomActionReading.index),0);
 assert.equal(await p.evaluate(()=>isTyping($('roomActionText'))),false);
@@ -153,7 +155,7 @@ for(const [step,period,index] of [[3,'early',0],[0,'early',1],[3,'early',0],[4,'
   await bathroom.click();
   assert.equal(await bathroomText.textContent(),sentences[0]);
   assert.equal(await p.evaluate(()=>S.trip.blankOnce.jack),expected[period][index]);
-  assert.equal(await p.locator('#roomActionNext').innerText(),'下一句');
+  assert.equal(await p.locator('#roomActionNext').getAttribute('aria-label'),'下一句');
   assert.deepEqual(await p.evaluate(()=>S.trip.acts),['jack']);
   assert.equal(await p.evaluate(period=>S.bathroomTextCycles[period],period),1-index);
   if(step===10){
@@ -168,7 +170,7 @@ for(const [step,period,index] of [[3,'early',0],[0,'early',1],[3,'early',0],[4,'
     const wait=await p.evaluate(()=>roomActionReading.deadline-Date.now());
     await p.clock.runFor(wait+30);
     assert.equal(await bathroomText.textContent(),sentences[line]);
-    assert.equal(await p.locator('#roomActionNext').innerText(),line===sentences.length-1?'關閉':'下一句');
+    assert.equal(await p.locator('#roomActionNext').getAttribute('aria-label'),line===sentences.length-1?'關閉':'下一句');
   }
 }
 await fixture();

@@ -43,6 +43,9 @@ const server=http.createServer((request,response)=>{
     await openMenu();
     assert.equal(await slot(0).locator('.saveSlotScene').innerText(),'第 4 天・客廳');
     assert.equal(await slot(0).locator('time').innerText(),'時間未記錄');
+    assert.equal(await menu.locator('.saveSlot').count(),7);
+    assert.equal(await slot(6).locator('h3').innerText(),'手動存檔 6');
+    assert(await button(6,'load').isDisabled());
     assert(await button(1,'load').isDisabled());
     assert(await button(0,'store').isHidden());
     assert(!await button(0,'load').isDisabled());
@@ -56,6 +59,14 @@ const server=http.createServer((request,response)=>{
     await button(1,'store').click();
     assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'第 4 天・客廳');
     await button(2,'store').click();
+    for(const index of [4,5,6]){
+      await button(index,'store').click();
+      assert.equal(await slot(index).locator('.saveSlotScene').innerText(),'第 5 天・客廳');
+    }
+    const extraBackup=page.waitForEvent('download');
+    await button(6,'export').click();
+    const exportedSix=JSON.parse(fs.readFileSync(await (await extraBackup).path(),'utf8'));
+    assert.equal(exportedSix.state.day,5);
     const downloading=page.waitForEvent('download');
     await button(1,'export').click();
     const download=await downloading;
@@ -68,6 +79,7 @@ const server=http.createServer((request,response)=>{
     await importFile(backup);
     await page.locator('#saveImportForm').waitFor();
     assert.equal(await page.locator('#saveImportTarget').inputValue(),'3');
+    assert.deepEqual(await page.locator('#saveImportTarget option').evaluateAll(options=>options.map(option=>option.value)),['1','2','3','4','5','6']);
     await page.getByRole('button',{name:'存入指定位置'}).click();
     assert.equal(await slot(3).locator('.saveSlotScene').innerText(),'第 4 天・客廳');
     assert.equal(await page.evaluate(()=>S.day),5);
@@ -128,11 +140,13 @@ const server=http.createServer((request,response)=>{
     await openMenu();
     await importFile(Buffer.from(recapBackup));
     await page.locator('#saveImportForm').waitFor();
-    await page.locator('#saveImportTarget').selectOption('1');
+    await page.locator('#saveImportTarget').selectOption('6');
     page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'存入指定位置'}).click();
+    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'第 4 天・客廳');
+    assert.equal(await slot(6).locator('.saveSlotScene').innerText(),'第 8 天・日結');
     page.once('dialog',dialog=>dialog.accept());
-    await Promise.all([page.waitForNavigation(),button(1,'load').click()]);
+    await Promise.all([page.waitForNavigation(),button(6,'load').click()]);
     assert(await page.locator('#nightPeek').isVisible());
     assert.equal(await page.locator('#nightLine').innerText(),'當天心聲');
     assert(await page.evaluate(()=>S.day===8&&S.aff===60&&!daySummaryOpen()));
@@ -142,8 +156,8 @@ const server=http.createServer((request,response)=>{
     await page.locator('#settingsBtn').click();
     await page.locator('#rs').click();
     await page.locator('#rs').click();
-    assert(await page.evaluate(()=>S.day===1&&[1,2,3].every(index=>readSaveSlot(index).record)));
+    assert(await page.evaluate(()=>S.day===1&&[1,2,3,4,5,6].every(index=>readSaveSlot(index).record)));
     assert.deepEqual(errors,[]);
-    console.log('PASS legacy autosave, three independent slots, confirmations, export and import, preserved trip countdown and narrow viewport');
+    console.log('PASS legacy autosave, six independent slots, confirmations, export and import, preserved trip countdown and narrow viewport');
   }finally{await browser.close();server.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

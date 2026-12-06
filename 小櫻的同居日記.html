@@ -3713,8 +3713,12 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #roomActionText{max-height:22vh;overflow:auto;white-space:pre-wrap;line-height:1.55}
 #roomActionDialogue small{color:#79594c;font-size:11px}
 .roomActionFooter{display:flex;align-items:center;justify-content:flex-end;gap:10px}
-#roomActionNext{background:#65454b;color:#fff0dc;border:1px solid #b88d82;border-radius:7px;padding:4px 10px;min-height:38px;font:inherit;font-size:13px;cursor:pointer}
-#roomActionNext:focus-visible{outline:2px solid #f7d5c2;outline-offset:2px}
+#roomActionNext,#nightNext{
+  width:44px;min-height:44px;padding:0;border:0;border-radius:6px;background:transparent;
+  color:#f3d9c9;font:inherit;font-size:21px;line-height:1;cursor:pointer;touch-action:manipulation;
+}
+#roomActionNext:not([hidden]),#nightNext:not([hidden]){display:grid;place-items:center}
+#roomActionNext:focus-visible,#nightNext:focus-visible{outline:2px solid #f7d5c2;outline-offset:-3px}
 #gameUI.room-trip .dock.tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;height:auto!important;margin-top:-142px!important}
 #gameUI.room-trip .dock.tabs>button{min-width:0!important;min-height:60px!important}
 #gameUI.room-trip .dock.tabs #roomNap{grid-column:1 / -1;min-height:44px!important;display:flex!important;flex-direction:row!important;justify-content:center;align-items:center;gap:9px}
@@ -4409,7 +4413,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
   font-weight:600;
   line-height:1.2;
 }
-#nightNext{display:flex;width:max-content;margin:8px 0 0 auto;align-items:center;gap:4px;min-height:44px;padding:4px 9px;background:#49312d;color:#f4ded1;border:1px solid #9c7869;border-radius:12px;font-size:13px;cursor:pointer;user-select:none}
+#nightNext{margin:0 0 0 auto}
 #nightLine{margin:0;line-height:1.65;font-size:clamp(14px,3.8vw,16px);white-space:pre-line;overflow-wrap:anywhere;user-select:text}
 #nightPeek #privateThoughts:not([hidden]){display:block}
 #privateThoughtLock{margin:0;color:#e8c1bf;font-size:12px;white-space:nowrap}
@@ -4498,7 +4502,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 .dialogueArrow[hidden]{display:none}
 #gameUI.presentation-reading #dlgNext .dialogueArrow{font-size:11px}
 @media(prefers-reduced-motion:no-preference){
-  #gameUI .dialogueArrow{animation:dialogueArrowFloat 1.2s ease-in-out infinite}
+  #gameUI .dialogueArrow,#nightNext .dialogueArrow{animation:dialogueArrowFloat 1.2s ease-in-out infinite}
   @keyframes dialogueArrowFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
 }
 
@@ -4664,7 +4668,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="nightVoice">
           <h3 class="nightVoiceHead" id="nightVoiceTitle">小紅的心聲</h3>
           <p id="nightLine" aria-live="polite"></p>
-          <button type="button" id="nightNext" onclick="continueNightLine()" hidden>下一句</button>
+          <button type="button" id="nightNext" onclick="continueNightLine()" aria-label="下一句" hidden><span class="dialogueArrow" aria-hidden="true">▾</span></button>
         </div>
       </section>
   <section id="privateThoughts" aria-label="小紅的想法" hidden>
@@ -4786,7 +4790,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </nav>
     </div>
 
-    <section id="roomActionDialogue" tabindex="0" aria-label="行動回覆，按住暫停收起"><b>阿祿</b><span id="roomActionText" aria-live="polite"></span><div class="roomActionFooter"><small>按住暫停收起</small><button type="button" id="roomActionNext" onclick="continueRoomAction()" hidden>下一句</button></div></section>
+    <section id="roomActionDialogue" tabindex="0" aria-label="行動回覆，按住暫停收起"><b>阿祿</b><span id="roomActionText" aria-live="polite"></span><div class="roomActionFooter"><small>按住暫停收起</small><button type="button" id="roomActionNext" onclick="continueRoomAction()" aria-label="下一句" hidden><span class="dialogueArrow" aria-hidden="true">▾</span></button></div></section>
       <div id="cohabDialogue" role="button" tabindex="0" aria-label="輕觸對話繼續" onclick="continueCohabScene()">
         <b id="cohabSpeaker"></b><span id="cohabText"></span><small id="cohabNext"><span id="cohabNextText"></span> <span id="cohabNextArrow" class="dialogueArrow" aria-hidden="true">▾</span></small>
       </div>
@@ -6294,9 +6298,9 @@ function enterNightPeek(){
 function paintNightLine(){
   var lines=nightFragment().lines,index=S.sleepRun.nightLine||0;
   var last=index>=lines.length-1,next=$("nightNext");
-  next.hidden=false;next.textContent="顯示全文";
+  next.hidden=false;next.setAttribute("aria-label","顯示全文");
   typeDialogue($("nightLine"),lines[index],function(){
-    thT=Date.now();next.hidden=last;next.textContent="下一句";
+    thT=Date.now();next.hidden=last;next.setAttribute("aria-label","下一句");
   });
 }
 function continueNightLine(){
@@ -6858,11 +6862,14 @@ function showOutingActLine(title,msg){
 function paintRoomActionSentence(){
   var reading=roomActionReading,msg=reading.sentences[reading.index],total=reading.sentences.length;
   var next=$("roomActionNext");
-  next.hidden=total<=1;next.textContent=reading.index+1<total?"下一句":"關閉";
+  next.hidden=total<=1;next.setAttribute("aria-label","顯示全文");
   $("roomActionDialogue").querySelector("small").textContent=total>1?"按住暫停":"按住暫停收起";
   $("roomActionText").scrollTop=0;reading.deadline=0;
   reading.remaining=Math.max(3000,Math.min(7000,2200+Array.from(msg).length*70));
-  typeDialogue($("roomActionText"),msg,scheduleRoomActionClose);
+  typeDialogue($("roomActionText"),msg,function(){
+    next.setAttribute("aria-label",reading.index+1<total?"下一句":"關閉");
+    scheduleRoomActionClose();
+  });
 }
 function pickCallText(trip,answered){
   if(endingDays("confess"))return ENDING_SCRIPT.confessCall;
@@ -8423,6 +8430,7 @@ $("gameSettings").addEventListener("click",function(e){if(e.target!==this)return
 $("gameSettings").addEventListener("close",function(){clearTimeout(rt);rc=0;$("rs").textContent="重置目前進度";render(false)});
 var SAVE_FORMAT="fading-daisy";
 var SAVE_VERSION=1;
+var MANUAL_SAVE_SLOTS=[1,2,3,4,5,6];
 var MAX_SAVE_BYTES=512*1024;
 var saveImportRecord=null;
 var saveSlotCards=[];
@@ -8560,7 +8568,7 @@ function openSaveMenu(){
   dialog.showModal();
 }
 function writeManualSave(index,record){
-  if(![1,2,3].includes(index))return false;
+  if(!MANUAL_SAVE_SLOTS.includes(index))return false;
   if(readSaveSlot(index).occupied&&!confirm("要覆蓋「"+saveSlotName(index)+"」嗎？"))return false;
   try{localStorage.setItem(saveSlotKey(index),JSON.stringify(record))}
   catch(e){showSaveFeedback("儲存失敗。請確認瀏覽器容許儲存，並且有足夠空間。",true);return false}
@@ -8616,7 +8624,7 @@ async function readSaveImport(){
     if(!validSaveRecord(record))throw new Error("format");
     saveImportRecord=record;
     $("saveImportPreview").textContent=savePreview(record.state);
-    var choices=[1,2,3].map(index=>{
+    var choices=MANUAL_SAVE_SLOTS.map(index=>{
       var slot=readSaveSlot(index);
       return new Option(saveSlotName(index)+(slot.occupied?"・已有存檔":"・空白"),index);
     });
@@ -8633,7 +8641,7 @@ async function readSaveImport(){
 }
 function bindSaveMenu(){
   var list=$("saveSlots");
-  for(let index=0;index<4;index++){
+  for(const index of [0,...MANUAL_SAVE_SLOTS]){
     var card=$("saveSlotTemplate").content.firstElementChild.cloneNode(true),name=saveSlotName(index);
     card.querySelector("h3").textContent=name;
     var actions={store:storeManualSave,load:loadSaveSlot,export:downloadSaveSlot};

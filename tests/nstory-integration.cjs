@@ -167,7 +167,8 @@ const server = http.createServer((request, response) => {
         await page.emulateMedia({reducedMotion:'no-preference'});
         await page.evaluate(()=>{presentationPrefs.textSpeed=30;S.sleepRun.nightLine=0;paintNightLine()});
         assert(await page.locator('#nightLine .typeInk').isVisible());
-        assert.equal(await page.locator('#nightNext').innerText(),'顯示全文');
+        assert.equal(await page.locator('#nightNext').innerText(),'▾');
+        assert.equal(await page.locator('#nightNext').getAttribute('aria-label'),'顯示全文');
         await page.locator('#nightNext').click();
         assert.equal(await page.locator('#nightLine').innerText(),lines[0]);
         await page.locator('#nightNext').click();
