@@ -31,6 +31,7 @@ for(const affinity of [25,60]){
   });
   await p.locator('#roomContact').click();await p.clock.runFor(1800);
   assert(await p.locator('#roomActionDialogue').isVisible());
+  assert.equal(await p.evaluate(()=>S.unease),0);
   assert.equal(await p.evaluate(()=>isTyping($('roomActionText'))),false);
   assert(await p.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-phone-call')));
   assert.equal(await p.locator('.dock').evaluate(e=>e.inert),false);
@@ -51,6 +52,46 @@ for(const affinity of [25,60]){
   await p.locator('#chatClose').click();await p.clock.runFor(300);
   console.log('PASS full text, timed dismissal, hold, cached reread and direct actions at affinity '+affinity);
 }
+await fixture();
+await p.evaluate(()=>goNow(0));
+assert.equal(await p.locator('#roomUneaseValue').textContent(),'15／30');
+await p.locator('#navChat').click();
+assert.equal(await p.evaluate(()=>S.unease),20);
+await p.locator('#chatClose').click();
+await p.locator('#navChat').click();
+await p.locator('#chatClose').click();
+await p.reload();
+assert.equal(await p.locator('#roomUneaseValue').textContent(),'20／30');
+await p.locator('#navChat').click();
+await p.locator('#chatClose').click();
+assert.equal(await p.evaluate(()=>S.unease),20);
+// Restore a saved pending call with the approved missed-call copy.
+await p.evaluate(()=>{S.trip.pendingCall={text:OUTING_CALL_TEXT[0].missed[1],until:Date.now()+1500};resumeCallWait()});
+await p.reload();
+assert.equal(await p.evaluate(()=>S.unease),20);
+await p.clock.runFor(1600);
+assert.equal(await p.locator('#roomUneaseValue').textContent(),'30／30');
+assert.equal(await p.evaluate(()=>S.trip.uneaseSources.call),true);
+await p.reload();
+await p.locator('#roomContact').click();
+assert.equal(await p.evaluate(()=>S.unease),30);
+assert.equal(await p.locator('#roomUneaseTrack').getAttribute('aria-valuenow'),'30');
+assert(await p.locator('#roomUnease').evaluate(e=>e.getBoundingClientRect().bottom<document.querySelector('.dock').getBoundingClientRect().top));
+console.log('PASS visible outing unease, forum only once, missed reply after reload and capped reread');
+
+await fixture();
+await p.evaluate(()=>{S.day=6;goNow(0);S.trip.metUncle=true;render()});
+assert(await p.evaluate(()=>hasUncleOutingEvent(S.trip)));
+await p.locator('#roomContact').click();
+assert.equal(await p.evaluate(()=>S.unease),15);
+await p.clock.runFor(1600);
+assert.equal(await p.locator('#roomUneaseValue').textContent(),'25／30');
+assert(await p.evaluate(()=>S.trip.blankOnce.call.startsWith('接通。')));
+await p.locator('#roomContact').click();
+assert.equal(await p.evaluate(()=>S.unease),25);
+assert.equal(await p.evaluate(()=>S.uncleStep),0);
+console.log('PASS connected uncle-event reply adds once and does not advance the event');
+
 await fixture();
 await p.evaluate(()=>{S.trip={id:0,place:'超市',showDetails:false,end:Date.now()+60000,acts:[],metUncle:false};S.outToday=true;S.optSeen.blank.jack='old';render()});
 await p.locator('#roomBathroom').click();await p.clock.runFor(300);

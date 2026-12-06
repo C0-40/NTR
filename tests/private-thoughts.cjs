@@ -187,6 +187,54 @@ const server=http.createServer((req,res)=>{
     await page.locator('[data-thought-topic="intimacy"]').click();
     assert.equal(await page.locator('#privateThoughtView').innerText(),approved.intimacy[1]);
 
+    async function reachUneaseSummary(aff,unease,{first=false,auto=false}={}){
+      await fixture(aff);
+      await page.evaluate(({unease,first,auto})=>{
+        S.unease=unease;S.uneaseIntroduced=!first;S.uncleStep=1;S.outToday=!auto;
+        if(!auto)S.dEv=[{id:0,night:{day:S.day,aff:S.aff,lines:['測試'],beliefs:{},approach:-1}}];
+        sleepDay();
+      },{unease,first,auto});
+      if(auto){
+        for(let i=0;i<20&&!await page.locator('#daySummary').isVisible();i++){
+          await page.clock.runFor(200);
+          if(await page.locator('#automaticReview').isVisible())await page.evaluate(()=>continueAutomaticReview());
+        }
+      }
+      assert(await page.locator('#daySummary').isVisible());
+    }
+    await reachUneaseSummary(98,20);
+    assert.equal(await page.locator('#daySummaryUnease').textContent(),'不安度不足（20／30）');
+    assert(await page.evaluate(()=>S.aff===100&&S.unease===0&&S.uneaseMaxAffinitySeen));
+    await page.reload();
+    await page.getByRole('button',{name:'進入下一天',exact:true}).click();
+    await page.clock.runFor(450);
+    assert(await page.evaluate(()=>S.day===7&&!$('nightPeek').open));
+    assert(await page.locator('#roomUnease').isHidden());
+    await page.evaluate(()=>goNow(0));
+    assert.equal(await page.locator('#roomUneaseValue').textContent(),'15／30');
+    await page.reload();
+    assert.equal(await page.locator('#roomUneaseValue').textContent(),'15／30');
+    assert(await page.evaluate(()=>S.aff===100&&S.unease===15));
+
+    await reachUneaseSummary(98,30);
+    assert(await page.evaluate(()=>S.aff===100&&S.unease===0&&hasNightPeek()));
+    await page.reload();
+    await page.locator('#daySummaryContinue').click();
+    assert(await page.locator('#nightPeek').isVisible());
+    await page.locator('#nightContinue').click();
+    await page.clock.runFor(450);
+    assert(await page.evaluate(()=>S.day===7&&S.unease===0));
+
+    await reachUneaseSummary(60,15,{first:true});
+    assert(await page.evaluate(()=>S.uneaseIntroduced&&S.unease===30));
+    await page.locator('#daySummaryContinue').click();
+    assert(await page.locator('#nightPeek').isVisible());
+
+    await reachUneaseSummary(60,15,{auto:true});
+    assert(await page.evaluate(()=>S.unease===15&&!hasNightPeek()));
+    assert(await page.locator('#daySummaryUnease').isHidden());
+    console.log('PASS unease threshold, first opportunity, daily cap snapshot, fresh accumulation at affinity 100, reload and sleep-settled outing');
+
     for(const [step,unread,expected] of [[5,[45],4],[6,[45],4],[6,[],6],[10,[100],9],[11,[],11]]){
       await openNight(60,false,0,true,{step,unread});
       for(const topic of topics){

@@ -4152,6 +4152,17 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #roomTripProgress::-webkit-progress-bar{background:#d9bdaa;border-radius:6px}
 #roomTripProgress::-webkit-progress-value{background:linear-gradient(90deg,#a65e69,#c88e89);border-radius:6px}
 #roomTripProgress::-moz-progress-bar{background:#ac6973;border-radius:6px}
+#roomUnease{width:96%;margin:8px auto 0;padding:6px 0 2px;border-top:1px solid #9b716a4d;color:#65463f}
+#roomUnease[hidden]{display:none}
+.roomUneaseLabel{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;line-height:1.4}
+#roomUneaseValue{font-variant-numeric:tabular-nums}
+.roomUneaseTrack{height:5px;margin-top:4px;overflow:hidden;border-radius:8px;background:#d6b9a5}
+#roomUneaseFill{display:block;height:100%;width:0;transition:width .26s ease-out;border-radius:inherit;background:#8b5467}
+#roomUnease.is-ready{color:#763d55}
+#roomUnease.is-ready #roomUneaseFill{background:#9b506e}
+@media(prefers-reduced-motion:no-preference){#roomUnease.unease-ready{animation:uneaseReady .55s ease-out}}
+@keyframes uneaseReady{45%{filter:brightness(1.22)}}
+#daySummaryUnease{margin:16px 0 0;color:#e6c5cd;font-size:14px;line-height:1.55}
 /* Full-screen outing fragments with warm cocoa surfaces and clear reading hierarchy. */
 #nightPeek{box-sizing:border-box;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;padding:0;overflow:hidden;overscroll-behavior:contain;border:0;border-radius:0;background:radial-gradient(ellipse at 78% 8%,#5e433640 0,transparent 48%),linear-gradient(155deg,#47332d,#2a211e 54%,#3d2927);color:#f8ecde;font:inherit;font-family:var(--game-font);box-shadow:none;color-scheme:dark}
 #nightPeek::backdrop{background:#2a211e}
@@ -4663,6 +4674,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <p class="daySummary-kicker" id="daySummaryKicker">今日合計</p><h2 id="daySummaryTitle"></h2>
     <div id="daySummaryAff" class="daySummary-aff"><span>小紅與阿祿的親密度</span><strong id="daySummaryAffValue"></strong></div>
     <p id="daySummaryUncle" class="daySummary-uncle"><em>小紅與強叔</em>的關係，又近了一些。</p>
+    <p id="daySummaryUnease" hidden></p>
     <button type="button" id="daySummaryContinue" class="daySummaryContinue">輕觸繼續</button>
   </div>
 </div>
@@ -4722,6 +4734,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="tripInspect" class="roomTripCard" role="group" aria-labelledby="roomTripLabel">
       <span class="roomTripFace"><svg class="roomTripFlower" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg><strong id="roomTripLabel"></strong><time id="roomTripClock"></time></span>
       <progress id="roomTripProgress" aria-label="外出剩餘時間"></progress>
+      <div id="roomUnease" hidden>
+        <div class="roomUneaseLabel"><span>不安度</span><span id="roomUneaseValue"></span></div>
+        <div id="roomUneaseTrack" class="roomUneaseTrack" role="progressbar" aria-label="不安度" aria-valuemin="0"><span id="roomUneaseFill"></span></div>
+      </div>
     </div>
     <div id="cohabSceneCurtain" aria-hidden="true"></div>
     <div id="openingChrome" hidden><div id="openingChapter" role="button" tabindex="0" aria-label="不請自來的同居，輕觸繼續"><span id="openingFlower" aria-hidden="true"></span><small>第一章</small><strong>不請自來的同居</strong></div><span id="openingHint" hidden>輕觸對話繼續</span></div><div id="openingGuide" hidden>試試和小紅互動</div>
@@ -6022,9 +6038,9 @@ function todaysOutingNotes(){
   S.outingNotes={day:S.day,slots:slots,carriedSlot:carriedSlot,risk:risk,chosen:null};
   return S.outingNotes;
 }
+function hasUncleOutingEvent(trip){return !!(trip.metUncle&&canAdvanceUncle())}
 function usesOrdinaryOutingText(trip){
-  return Object.hasOwn(OUTING_LOCATION_TEXT,trip.id)&&!endingMode()&&
-    !(trip.metUncle&&canAdvanceUncle());
+  return Object.hasOwn(OUTING_LOCATION_TEXT,trip.id)&&!endingMode()&&!hasUncleOutingEvent(trip);
 }
 function outingPeriod(){
   var step=S.uncleStep|0;
@@ -6155,11 +6171,31 @@ function settleAutomaticOuting(){
   else{queueAutomaticReturnStory();rememberSleepQueue(null)}
   save();render(false);syncSleepLock();return true;
 }
+var UNEASE={target:30,outing:15,leftEarly:10,forum:5,call:10};
+function uneaseValue(value){
+  return Math.max(0,Math.min(UNEASE.target,Math.trunc(Number(value)||0)));
+}
+function addOutingUnease(trip,source){
+  if(!trip||trip.auto)return;
+  if(!trip.uneaseSources)trip.uneaseSources={};
+  if(trip.uneaseSources[source])return;
+  trip.uneaseSources[source]=true;
+  S.unease=uneaseValue(uneaseValue(S.unease)+UNEASE[source]);
+}
+function initializeNightUnease(){
+  if(!nightPeekAvailable()||endingMode()||S.uneaseIntroduced)return;
+  S.uneaseIntroduced=true;
+  if(S.sleepRun.uneaseBeforeAffinityReset!=null)S.sleepRun.uneaseBeforeAffinityReset=UNEASE.target;
+  else S.unease=UNEASE.target;
+}
 function grantDailyAffinity(){
   var run=S.sleepRun;run.phase="bonus-events";run.deferUnlocks=!!run.autoTrip;ensureDailyBase();
+  initializeNightUnease();
   var before=S.aff,previousTier=tier();if(run.dailyBefore==null)run.dailyBefore=before;
   if(newAffinityRulesToday()&&(S.lastDailyAffinityGrantedDay|0)<(S.day|0)){
     S.lastDailyAffinityGrantedDay=S.day|0;S.aff=Math.min(100,S.aff+DAILY_AFFINITY);run.dailyGain=S.aff-before;
+    if(before<100&&S.aff===100&&!S.uneaseMaxAffinitySeen)run.uneaseBeforeAffinityReset=uneaseValue(S.unease);
+    clampAff();
     save();if(run.dailyGain>0)addLog("🏠 共同生活・親密 +"+run.dailyGain);
     afterAffTier(previousTier);
   }
@@ -6177,9 +6213,15 @@ function nightFragment(){
   var event=S&&S.dEv&&S.dEv.find(function(item){return item.night&&item.night.day===(S.day|0)});
   return event?event.night:null;
 }
-function hasNightPeek(){
+function nightPeekAvailable(){
   return outingsOpen()&&sleepFlowHeld()&&!S.sleepRun.autoTrip&&!S.sleepRun.nightDone&&!!nightFragment()&&
     (endingMode()||((S.uncleStep|0)>=1&&nstorySatisfied(1)));
+}
+function nightPeekUnease(){
+  return uneaseValue(S.sleepRun.uneaseBeforeAffinityReset??S.unease);
+}
+function hasNightPeek(){
+  return nightPeekAvailable()&&(S.pendingDayEnd?.phase==="night-peek"||nightPeekUnease()>=UNEASE.target);
 }
 function nightReading(){
   return !!(hasNightPeek()&&S.pendingDayEnd&&S.pendingDayEnd.phase==="night-peek"&&
@@ -6320,11 +6362,16 @@ function hideDaySummary(){
   if($("gameUI"))$("gameUI").inert=false;
 }
 function showDaySummary(force,totals){
-  if(!totals.aff&&!totals.uncle&&!hasNightPeek())return false;
+  initializeNightUnease();
+  var available=nightPeekAvailable(),locked=available&&!hasNightPeek();
+  if(!totals.aff&&!totals.uncle&&!available)return false;
   if(!S.pendingDayEnd||S.pendingDayEnd.day!==(S.day|0))S.pendingDayEnd={day:S.day|0,force:!!force,phase:"summary",aff:totals.aff,uncle:totals.uncle,queued:mq.slice()};
   var el=$("daySummary"),run=S.pendingDayEnd;dayLock=1;
   $("daySummaryTitle").textContent="第 "+run.day+" 天結束";
   $("daySummaryKicker").hidden=!(run.aff>0||run.uncle>0);
+  $("daySummaryUnease").hidden=!locked;
+  if(locked)$("daySummaryUnease").textContent="不安度不足（"+nightPeekUnease()+"／"+UNEASE.target+"）";
+  $("daySummaryContinue").textContent=locked?"進入下一天":"輕觸繼續";
   $("daySummaryAff").hidden=!(run.aff>0);$("daySummaryAffValue").textContent="＋"+run.aff;
   $("daySummaryUncle").hidden=!(run.uncle>0);el.classList.toggle("has-uncle",run.uncle>0);el.classList.toggle("has-aff",run.aff>0);el.classList.remove("is-leaving");$("daySummaryContinue").disabled=false;
   el.hidden=false;$("gameUI").inert=true;save();$("daySummaryContinue").focus({preventScroll:true});
@@ -6413,8 +6460,15 @@ advanceAfterSleep(!!force)}
 function sleepDay(){if(sleepFlowHeld()||presentationHeld()||busy||S.taken||S.endingDone||dayLock||maskOpen())return;if(S.trip){say("（她還在外面。等她回來，或先點「打瞌睡」再睡。）","pout");return}if(endingMode()&&endingSleep())return;withBusy(function(){startSleepRun(true);render(false)})}
 function releaseDayLock(){if(!maskOpen()&&!mq.length){dayLock=0;try{flushCohabQueue()}catch(e){}}}
 var S,tab="",mq=[],thT=0,busy=0,backLock=0,mbLock=0,dayLock=0;
-function def(){return {roomTransit:null,opening:null,endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
+function def(){return {unease:0,uneaseIntroduced:false,uneaseMaxAffinitySeen:false,roomTransit:null,opening:null,endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
 function load(){try{var r=localStorage.getItem(GAME_PROGRESS_KEY);S=r?JSON.parse(r):def()}catch(e){S=def()}if(!S)S=def();
+S.unease=uneaseValue(S.unease);
+if(typeof S.uneaseMaxAffinitySeen!=="boolean")S.uneaseMaxAffinitySeen=(+S.aff||0)>=100;
+if(S.uneaseIntroduced==null)S.uneaseIntroduced=S.pendingDayEnd?.phase==="night-peek";
+if(S.trip&&!S.trip.auto){
+  addOutingUnease(S.trip,"outing");
+  if(S.trip.leftEarly)addOutingUnease(S.trip,"leftEarly");
+}
 if(!S.forumRead||typeof S.forumRead!=="object"||Array.isArray(S.forumRead))S.forumRead={};
 if(!S.forumLiked||typeof S.forumLiked!=="object"||Array.isArray(S.forumLiked))S.forumLiked={};
 if(S.finalMemoryConfirmed==null)S.finalMemoryConfirmed=false;migrateAffinityRules();if(!S.sleepRun)S.sleepRun=null;if(!S.stormStay)S.stormStay=null;if(S.uncleCuePending==null)S.uncleCuePending=false;if(S.focusHintSeen==null)S.focusHintSeen=false;if(S.thoughtFocusHintSeen==null)S.thoughtFocusHintSeen=false;if(!S.forumPublishDays)S.forumPublishDays={};if(!S.pendingDayEnd)S.pendingDayEnd=null;if(S.trip&&S.trip.id===0)S.trip.place=PLACES[0][1];try{delete S.coin;delete S.sta}catch(e){}if(S.homeActToday==null)S.homeActToday=false;if(!S.cohabSeen)S.cohabSeen=[];if(!S.cohabPending)S.cohabPending=[];if(S.cohabToday==null)S.cohabToday=false;if(S.chatSeen==null)S.chatSeen=false;if(S.chatNotice==null)S.chatNotice=false;if(S.pendingYesterdayUnsaid==null)S.pendingYesterdayUnsaid=null;if(S.pendingSq===undefined)S.pendingSq=null;if(S.chatOpenStep===undefined)S.chatOpenStep=null;if(!S.chatUnlocked)S.chatUnlocked=[];
@@ -6436,7 +6490,11 @@ S.dsec=0;S.pendingSq=null;S.pendingObs=null;S.sqDone=false;S.sqToday=[];S.sleepA
 function resetAll(){var el=$("rs");if(!rc){rc=1;el.textContent="再按一次，重置目前進度";rt=setTimeout(function(){rc=0;el.textContent="重置目前進度"},4000);return}clearTimeout(rt);rc=0;el.textContent="重置目前進度";closeSettings();doReset()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function withBusy(fn){if(busy)return;busy=1;try{fn()}finally{setTimeout(function(){busy=0},280)}}
-function clampAff(){S.aff=Math.max(0,Math.min(100,+(S.aff)||0));return S.aff}
+function clampAff(){
+  S.aff=Math.max(0,Math.min(100,+(S.aff)||0));
+  if(S.aff===100&&!S.uneaseMaxAffinitySeen){S.unease=0;S.uneaseMaxAffinitySeen=true;}
+  return S.aff;
+}
 function tier(){var t=0;for(var i=0;i<TIERS.length;i++)if(S.aff>=TIERS[i][0])t=i;return t}
 var affFxT=0;
 function flashAffTierFx(){
@@ -6807,7 +6865,7 @@ function blankActNow(id){
   var msg;
   if(id==="call"){
     if(!S.trip.pendingCall){
-      // A normal outing call currently always connects. Only special scenes have a missed result.
+      // Preserve the current call outcome rules. Only the delivered reply affects unease.
       msg=pickCallText(S.trip,true);
       if(!msg)return;
       S.trip.pendingCall={text:msg,until:Date.now()+1500};
@@ -6815,6 +6873,9 @@ function blankActNow(id){
     }
     if(Date.now()<S.trip.pendingCall.until){resumeCallWait();return;}
     msg=S.trip.pendingCall.text;delete S.trip.pendingCall;
+    var missed=msg===ENDING_SCRIPT.confessCall||OUTING_CALL_TEXT[S.trip.id]?.missed.includes(msg);
+    var uncleReply=!endingMode()&&hasUncleOutingEvent(S.trip)&&BLANK_TXT.call.some(row=>row.some(lines=>lines.includes(msg)));
+    if(missed||uncleReply)addOutingUnease(S.trip,"call");
   }else msg=pickBathroomText(S.trip);
   if(!msg)return;S.trip.blankOnce[id]=msg;
   if(!S.trip.acts)S.trip.acts=[];if(S.trip.acts.indexOf(id)<0)S.trip.acts.push(id);
@@ -7169,6 +7230,7 @@ function prepareMorningOuting(){
   var trip=makeOutingTrip(notes.slots[notes.chosen],false);
   trip.leftEarly=true;trip.departureRead=true;trip.morningIntro="empty";
   S.trip=trip;S.outToday=true;
+  addOutingUnease(trip,"outing");addOutingUnease(trip,"leftEarly");
   S.morningOutingCount=morningOutingCount()+1;
   addLog("🚪 小紅已經出門了。");
 }
@@ -7216,7 +7278,7 @@ function goNow(i,prepared){
   var trip=prepared||makeOutingTrip(i,false);
   if(!trip.depart)trip.depart=outingDeparture(trip);
   trip.departureRead=true;trip.end=Date.now()+OUTING_SECONDS*1000;
-  S.trip=trip;S.outToday=true;updatePresentationState();
+  S.trip=trip;S.outToday=true;addOutingUnease(trip,"outing");updatePresentationState();
   closePane();
   addLog("🚪 外出："+place[1]+"｜"+trip.depart.replace(/\n/g," "));
   save();nextPop();render();
@@ -7753,6 +7815,7 @@ function paintChatNotice(){var b=$("navChat");if(!b)return;var on=!!(S&&S.chatNo
 function markChatThreadsNotice(){if(!S||typeof chatThreadList!=="function")return;var n=chatThreadList().length;if(S._chatThreadCount==null){S._chatThreadCount=n;return}if(n>(S._chatThreadCount|0))S.chatNotice=true;S._chatThreadCount=n}
 function openChatRoom(){if(!chatAvailable()){say(S.trip?"（她出門了。等她回來再滑手機吧。）":(chatNavUnlocked()?"（現在不方便看討論區。）":"（討論區還沒開放。）"),"pout");return}
 if(maskOpen()||($("momPhone")&&$("momPhone").classList.contains("on"))){say("（先看完眼前的事。）","pout");return}
+if(S.trip&&!tripDue())addOutingUnease(S.trip,"forum");
 pauseForumTrip();$("forumPauseHint").hidden=!(S.trip&&S.trip.forumRemaining!=null);S.chatOpenStep=null;S.chatNotice=false;paintChatNotice();paintChatFeed();var el=$("chatRoom");if(!el)return;el.classList.add("on");el.setAttribute("aria-hidden","false");$("chatClose").focus({preventScroll:true});
 if(!S.chatSeen){S.chatSeen=true;addLog("💬 打開匿名討論區・看見一個愛抱怨的匿名路人");try{save()}catch(e){}}}
 function closeChatRoom(){
@@ -7763,6 +7826,7 @@ function closeChatRoom(){
   el.classList.remove("on");
   el.setAttribute("aria-hidden","true");
   resumeForumTrip();
+  if(S.trip)paintRoomTrip();
   S.chatOpenStep=null;
   if(endingMode()&&S.endingFlow.stage==="post"){setEndingStage("prelude");return;}
   var nav=$("navChat");
@@ -8181,6 +8245,19 @@ function paintRoomTrip(){
   meter.max=OUTING_SECONDS;meter.value=Math.min(seconds,OUTING_SECONDS);
   meter.setAttribute("aria-valuetext","剩餘 "+seconds+" 秒");
   $("tripInspect").classList.toggle("is-due",seconds===0);
+  var unease=$("roomUnease");
+  unease.hidden=!seconds||!!S.trip.morningIntro;
+  if(!unease.hidden&&!$("chatRoom").classList.contains("on")){
+    var value=uneaseValue(S.unease),ready=value>=UNEASE.target;
+    var track=$("roomUneaseTrack");
+    if(track.getAttribute("aria-valuenow")!==String(value)){
+      if(ready&&!unease.classList.contains("is-ready"))pulsePresentation(unease,"unease-ready",550);
+      unease.classList.toggle("is-ready",ready);
+      $("roomUneaseValue").textContent=value+"／"+UNEASE.target;
+      $("roomUneaseFill").style.width=value/UNEASE.target*100+"%";
+      track.setAttribute("aria-valuemax",UNEASE.target);track.setAttribute("aria-valuenow",value);
+    }
+  }
 }
 function completedActionLabel(label){return '<svg class="statusMark" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 3.1 3.1L13 4.5"/></svg><span class="statusText">'+(label||"今日已完成")+'</span>'}
 function forumDockButton(){
@@ -8339,6 +8416,7 @@ function validSaveTrip(trip){
     (trip.place==null||typeof trip.place==="string")&&
     (trip.viewTransit==null||saveRecordObject(trip.viewTransit)&&validSaveTime(trip.viewTransit.remaining))&&
     (trip.forumRemaining==null||validSaveTime(trip.forumRemaining))&&
+    (trip.uneaseSources==null||saveRecordObject(trip.uneaseSources)&&Object.values(trip.uneaseSources).every(value=>typeof value==="boolean"))&&
     (!trip.pendingCall||saveRecordObject(trip.pendingCall)&&validSaveTime(trip.pendingCall.until));
 }
 function validSaveState(state){
@@ -8346,6 +8424,9 @@ function validSaveState(state){
     !Number.isFinite(state.aff)||state.aff<0||state.aff>100||
     !Number.isFinite(state.m)||state.m<0||state.m>100||
     !Number.isFinite(state.dsec)||state.dsec<0||!validSaveTree(state))return false;
+  if((state.unease!=null&&state.unease!==uneaseValue(state.unease))||
+    (state.uneaseIntroduced!=null&&typeof state.uneaseIntroduced!=="boolean")||
+    (state.uneaseMaxAffinitySeen!=null&&typeof state.uneaseMaxAffinitySeen!=="boolean"))return false;
 
   var defaults=def();
   for(const [key,initial] of Object.entries(defaults)){
