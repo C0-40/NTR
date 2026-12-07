@@ -104,7 +104,7 @@ const server=http.createServer((request,response)=>{
     const retained=notes.nth(0);
     const retainedLabel=retained.locator('.outingCarriedLabel');
     const hunch=retained.locator(':scope > span + .outingHunch');
-    const hunchText='這個地方……………總有點不好的預感。【遭遇強叔機率大提升】';
+    const hunchText='這個地方……總有點不好的預感。【遭遇強叔機率提升】';
     assert.equal(await retainedLabel.innerText(),'上次留下');
     assert(await retainedLabel.evaluate(el=>{
       const chip=el.getBoundingClientRect(),note=el.closest('.outingNote').getBoundingClientRect();
@@ -131,7 +131,7 @@ const server=http.createServer((request,response)=>{
     await fixture(6,0,.99);
     await page.evaluate(()=>{S.outingNotes={day:6,slots:[0,3],risk:[1,0],carriedSlot:0};render()});
     await page.locator('.dock [data-t="go"]').click();
-    assert.equal(await notes.nth(0).locator('.outingHunch').innerText(),'這個地方……………總有點不好的預感。');
+    assert.equal(await notes.nth(0).locator('.outingHunch').innerText(),'這個地方……總有點不好的預感。');
     assert(await page.locator('.outingEncounterHint').isHidden());
     assert(!/約.*分鐘/.test(await page.locator('#pane').innerText()));
     await notes.nth(0).click();

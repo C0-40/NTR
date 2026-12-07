@@ -106,8 +106,14 @@ const server=http.createServer((req,res)=>{
     for(const [width,height] of [[320,568],[390,844],[844,390]]){
       await page.setViewportSize({width,height});
       assert(await page.locator('#nightPeek').evaluate(el=>el.offsetWidth===innerWidth&&el.offsetHeight===innerHeight));
-      await page.locator('#nightContinue').scrollIntoViewIfNeeded();
-      assert(await page.locator('#nightContinue').evaluate(el=>el.getBoundingClientRect().height>=44));
+      const advance=page.getByRole('button',{name:'進入下一天',exact:true});
+      const button=await advance.boundingBox();
+      assert(button.width>=44&&button.height>=44&&button.y<26);
+      assert.equal(await advance.innerText(),'');
+      const scene=page.locator('#nightSheet .outingSceneBody');
+      await scene.evaluate(el=>el.scrollTop=el.scrollHeight);
+      assert.deepEqual(await advance.boundingBox(),button);
+      await scene.evaluate(el=>el.scrollTop=0);
       const heart=page.getByRole('region',{name:'小紅的心聲'});
       const portrait=await heart.locator('#nightPortrait').boundingBox();
       const card=await heart.locator('.nightVoice').boundingBox();
@@ -119,7 +125,7 @@ const server=http.createServer((req,res)=>{
       assert(label.x>portrait.x+portrait.width&&label.y<card.y&&label.y+label.height<line.y);
       assert(line.x>=label.x&&line.x+line.width<card.x+card.width);
       const date=await page.locator('#nightDate').boundingBox(),title=await page.locator('#nightTitle').boundingBox();
-      assert(date.x+date.width<title.x);
+      assert(date.x+date.width<title.x&&title.x+title.width<button.x);
     }
     await page.getByRole('button',{name:'進入下一天',exact:true}).click();
     await page.clock.runFor(350);
@@ -159,7 +165,7 @@ const server=http.createServer((req,res)=>{
     assert(await page.evaluate(()=>!$('nightSheet').inert&&document.activeElement===$('nightTitle')));
     assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).filter),'none');
     assert.equal(await page.locator('#nightWindow').evaluate(el=>getComputedStyle(el,'::after').content),'none');
-    assert(await page.locator('#nightWindow').evaluate(el=>el.getBoundingClientRect().height>=innerHeight*.3));
+    assert(await page.locator('#nightWindow').evaluate(el=>el.getBoundingClientRect().height>=innerHeight*.38));
     assert.equal(await page.locator('#nightDate').textContent(),'第6天');
     for(const place of [0,1,2,3,4]){
       await openNight(60,true,place);

@@ -172,6 +172,8 @@ const server = http.createServer((request, response) => {
         await page.locator('#daySummaryContinue').click();
         await page.locator('#nightEnter').click();
         const lines=await page.evaluate(()=>uncleArcByStep(5).th);
+        const voice=page.locator('#nightVoice');
+        const voiceHeight=(await voice.boundingBox()).height;
         assert.equal(await page.locator('#nightLineCount').count(),0);
         await page.clock.runFor(5500);
         assert.equal(await page.locator('#nightLine').innerText(),lines[0]);
@@ -181,6 +183,7 @@ const server = http.createServer((request, response) => {
         await page.locator('#nightLine').click();
         assert.equal(await page.locator('#nightLine').innerText(),lines[2]);
         assert(await page.locator('#nightNext').isHidden());
+        assert.equal((await voice.boundingBox()).height,voiceHeight);
         await page.locator('[data-thought-topic="uncle"]').click();
         assert.equal(await page.locator('#privateThoughtView').innerText(),await page.evaluate(()=>PRIVATE_THOUGHTS.find(topic=>topic.id==='uncle').entries[5]));
         await page.emulateMedia({reducedMotion:'no-preference'});

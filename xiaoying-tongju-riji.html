@@ -4185,7 +4185,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightPeek{box-sizing:border-box;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;padding:0;overflow:hidden;overscroll-behavior:contain;border:0;border-radius:0;background:radial-gradient(ellipse at 78% 8%,#5e433640 0,transparent 48%),linear-gradient(155deg,#47332d,#2a211e 54%,#3d2927);color:#f8ecde;font:inherit;font-family:var(--game-font);box-shadow:none;color-scheme:dark}
 #nightPeek::backdrop{background:#2a211e}
 #nightPeek [hidden]{display:none!important}
-.nightSheet{box-sizing:border-box;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;text-align:center}
+.nightSheet{position:relative;box-sizing:border-box;height:100%;display:grid;grid-template-rows:minmax(0,1fr);text-align:center}
 .nightSheet[inert]{visibility:hidden}
 #nightLoading{
   position:absolute;
@@ -4221,7 +4221,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
   background:linear-gradient(90deg,#a4777b,#eed0bd);
   transform-origin:left;
 }
-.outingSceneBody{overflow:auto;overscroll-behavior:contain;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left))}
+.outingSceneBody{overflow:auto;overscroll-behavior:contain;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .nightLead,#nightDetails{width:min(100%,600px);margin-inline:auto}
 .nightLead{
   --paper:#d9adab;
@@ -4300,7 +4300,8 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
   grid-template-areas:"date title" "date place";
   align-items:center;
   gap:1px 14px;
-  padding-bottom:10px;
+  min-height:54px;
+  padding:0 54px 10px 0;
   border-bottom:1px solid #bd878766;
 }
 #nightPeek.viewing-fragment #nightDate{
@@ -4317,48 +4318,32 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 }
 #nightPeek.viewing-fragment #nightTitle{grid-area:title;color:#ffeddb;font-size:clamp(21px,5.9vw,28px)}
 #nightPeek.viewing-fragment #nightPlace{grid-area:place;color:#d4b9a8}
+@media(max-width:360px){
+  #nightPeek.viewing-fragment .nightHead{column-gap:8px}
+  #nightPeek.viewing-fragment #nightDate{min-width:56px;padding-inline:6px}
+  #nightPeek.viewing-fragment #nightTitle{font-size:20px;letter-spacing:.035em}
+}
 #nightPeek button{font-family:inherit;touch-action:manipulation}
 #nightEnter{min-height:44px;padding:9px 22px;border-radius:22px;font-size:16px;cursor:pointer}
 #nightEnter{width:100%;border-radius:8px;background:#723f47;color:#fff2df;border:1px solid #5c3037;font-weight:500}
 #nightPeek #nightEnter:focus-visible{outline-color:#63353b}
-#nightPeek footer{padding:10px max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom));background:#2a201d;border-top:1px solid #85635433}
 #nightContinue{
-  box-sizing:border-box;
-  display:inline-grid;
-  grid-template-columns:1fr auto 1fr;
-  align-items:center;
-  width:min(100%,320px);
-  min-height:50px;
-  padding:7px 13px;
-  border:1px solid #c48d92;
-  border-radius:12px;
-  background:linear-gradient(160deg,#965e66,#713f49);
-  color:#fff1e3;
-  box-shadow:0 3px 10px #140c0c50;
-  font-size:16px;
-  cursor:pointer;
+  position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));
+  right:max(18px,env(safe-area-inset-right),calc((100% - 600px) / 2));
+  display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;
+  border:1px solid #bb8c8d;border-radius:11px;background:linear-gradient(150deg,#8a555e,#57343d);
+  color:#ffeadc;box-shadow:inset 0 1px 0 #f6c3b94d,0 3px 8px #180f1060;cursor:pointer;
 }
-#nightContinue span:first-child{grid-column:2}
-#nightContinue span:last-child{
-  justify-self:end;
-  display:grid;
-  place-items:center;
-  width:29px;
-  height:29px;
-  border:1px solid #f3c5c27a;
-  border-radius:50%;
-  background:#f3c5c215;
-  font:18px/1 system-ui,sans-serif;
-}
-#nightContinue:active{background:#683742}
+#nightContinue svg{width:24px;height:24px}
+#nightContinue:active{background:#683742;transform:translateY(1px)}
 #nightPeek :focus-visible{outline:2px solid #f4c5a8;outline-offset:3px}
 #nightTitle:focus{outline:none}
-#nightDetails{margin-top:14px;text-align:left}
-#nightWindow{position:relative;isolation:isolate;overflow:hidden;height:clamp(150px,32dvh,320px);border:1px solid #9b7f6e;border-radius:14px;background:radial-gradient(ellipse at 42% 32%,#b3a294,#82756a 48%,#51463f);box-shadow:inset 0 0 28px #30231e80}
+#nightDetails{margin-top:12px;text-align:left}
+#nightWindow{position:relative;isolation:isolate;overflow:hidden;height:clamp(168px,39dvh,372px);border:1px solid #9b7f6e;border-radius:14px;background:radial-gradient(ellipse at 42% 32%,#b3a294,#82756a 48%,#51463f);box-shadow:inset 0 0 28px #30231e80}
 #nightWindow img{position:absolute;bottom:-42%;left:34%;height:127%;width:auto;transform:translateX(-50%);opacity:.65;filter:brightness(.3) saturate(.6) blur(3px)}
 #nightWindow:has(#nightOther[hidden]) img:first-child{left:49%}
 #nightWindow #nightOther{left:var(--other-position);height:135%}
-.nightHeart,#nightPeek #privateThoughts{box-sizing:border-box;position:relative;margin:12px 0 0;width:100%;height:auto;color:#f9e7dd}
+.nightHeart,#nightPeek #privateThoughts{box-sizing:border-box;position:relative;margin:10px 0 0;width:100%;height:auto;color:#f9e7dd}
 #nightPeek #privateThoughts{padding:4px 0 0;background:transparent;border:0;border-radius:0;box-shadow:none}
 .nightHeart{
   --portrait-size:clamp(80px,25vw,160px);
@@ -4388,9 +4373,11 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 .nightVoice{
   position:relative;
   box-sizing:border-box;
-  min-height:calc(var(--portrait-size) - 24px);
-  margin-block:12px;
-  padding:22px var(--voice-padding) 11px calc(var(--portrait-overlap) + var(--voice-padding));
+  display:grid;grid-template-rows:minmax(0,1fr);
+  font-size:clamp(14px,3.8vw,16px);
+  height:max(calc(var(--portrait-size) - 18px),calc(41px + 4.95em));
+  margin-block:12px 0;
+  padding:22px var(--voice-padding) 17px calc(var(--portrait-overlap) + var(--voice-padding));
   border:1px solid #926963;
   border-radius:clamp(14px,4vw,24px);
   background:linear-gradient(150deg,#493234,#322425 72%);
@@ -4412,11 +4399,10 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
   line-height:1.2;
 }
 #nightPortrait{pointer-events:none}
-#nightVoice[data-advance]{padding-bottom:29px}
-#nightNext{position:absolute;right:12px;bottom:9px}
-#nightLine{margin:0;line-height:1.65;font-size:clamp(14px,3.8vw,16px);white-space:pre-line;overflow-wrap:anywhere;user-select:text}
+#nightNext{position:absolute;right:12px;bottom:5px}
+#nightLine{min-height:0;margin:0;overflow:auto;scrollbar-width:thin;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;user-select:text}
 .nightDesire{
-  margin:12px 0 0;padding:10px 12px;border:1px solid #966d66;border-radius:12px;
+  margin:9px 0 0;padding:10px 12px;border:1px solid #966d66;border-radius:12px;
   background:linear-gradient(120deg,#4b3033,#39282a);color:#f8e5d7;
 }
 .nightDesireHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -4663,7 +4649,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <p>正在讀取外出片段…</p>
     <span class="nightLoadingLine" aria-hidden="true"></span>
   </div>
-  <div id="nightSheet" class="nightSheet"><div class="outingSceneBody">
+  <div id="nightSheet" class="nightSheet">
+    <button type="button" id="nightContinue" onclick="finishNightPeek()" aria-label="進入下一天" title="進入下一天">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 6h13a2 2 0 0 1 2 2v3M20 17v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm2-3v5m8-5v5M3 10h17m-9 5h10m-3-3 3 3-3 3"/>
+      </svg>
+    </button>
+    <div class="outingSceneBody">
     <div class="nightLead">
       <header class="nightHead">
         <small id="nightDate">第<strong id="nightDayNumber"></strong>天</small>
@@ -4705,7 +4697,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="privateThoughtView" role="region" aria-labelledby="privateThoughtTitle" tabindex="0" hidden></div>
   </section>
     </div>
-    </div><footer><button type="button" id="nightContinue" onclick="finishNightPeek()"><span>進入下一天</span><span aria-hidden="true">→</span></button></footer>
+    </div>
   </div>
 </dialog>
 <div id="daySummary" class="daySummary" role="dialog" aria-modal="true" aria-labelledby="daySummaryTitle" hidden>
@@ -6143,11 +6135,11 @@ function outingNoteMenu(){
     var refusalClass=notes.rejectedSlot==null?"":rejected?" is-rejected":" is-alternative";
     var label=carried?'<small class="outingCarriedLabel">上次留下</small>':'';
     var footer=rejected?'<span class="outingRejectSeal">婉拒</span>':'';
-    var riskText=uncleKnown&&(S.day|0)>6?'【遭遇強叔機率大提升】':'';
+    var riskText=uncleKnown&&(S.day|0)>6?'【遭遇強叔機率提升】':'';
     return '<button type="button" data-note-slot="'+slot+'" class="outingNote'+(carried?' is-carried':'')+(hunch?' has-hunch':'')+refusalClass+'" onclick="go('+id+',this)"'+(rejected?' disabled':'')+'>'+
       '<span class="outingNoteTitle"><strong class="outingNoteName">'+homeUiIcon(OUTING_PLACE_ICONS[id])+PLACES[id][1]+'</strong>'+label+'</span>'+
       '<span>'+placeMeta(id).tag+'</span>'+
-      (hunch?'<small class="outingHunch">這個地方……………總有點不好的預感。'+riskText+'</small>':'')+
+      (hunch?'<small class="outingHunch">這個地方……總有點不好的預感。'+riskText+'</small>':'')+
       (footer?'<span class="outingNoteFooter">'+footer+'</span>':'')+'</button>';
   });
   var reply=notes.rejectedSlot!=null?'<div class="outingNoteReply" role="status"><strong>小紅婉拒了你的提議</strong><span class="outingNoteSpeech">小紅：唔……今天不太想去那邊。你再挑一個嘛。</span><small>選另一張便條繼續。</small></div>':'';
@@ -6379,7 +6371,9 @@ function paintNightLine(){
   var lines=nightFragment().lines,index=S.sleepRun.nightLine||0;
   var last=index>=lines.length-1;
   setNightVoiceAction("顯示全文");
-  typeDialogue($("nightLine"),lines[index],function(){
+  var line=$("nightLine");
+  line.scrollTop=0;
+  typeDialogue(line,lines[index],function(){
     thT=Date.now();setNightVoiceAction(last?"":"下一句");
   });
 }
