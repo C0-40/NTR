@@ -19,7 +19,7 @@ const server=http.createServer((request,response)=>{
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.clock.install();
-    await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.goto('http://127.0.0.1:'+server.address().port+'/?test=1');
 
     async function fixture(day,step,random=.99,extra={}){
       await page.evaluate(({day,step,random,extra})=>{
@@ -41,9 +41,12 @@ const server=http.createServer((request,response)=>{
       await page.clock.runFor(850);
     }
     async function returnHome(){
-      await page.locator('#roomNap').click();
+      await page.locator('#roomNap').click();await page.locator('#outingNapSkip').click();
       await page.clock.runFor(1100);
-      await page.locator('#mb').click();
+      const chapter=page.locator('#nstorySkip');
+      if(await chapter.isVisible())await chapter.click();
+      else if(await page.locator('#mask.return-window').isVisible())await page.locator('#mb').click();
+      else assert(await page.evaluate(()=>!S.trip&&!S.pendingObs&&!S.roomTransit));
       await page.clock.runFor(350);
     }
     async function nextDay(){

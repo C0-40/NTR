@@ -4530,7 +4530,38 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 }
 #endingPhone .msgHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #endingSkip:focus-visible,#endingPhoneSkip:focus-visible{outline:2px solid #8c5e65;outline-offset:2px}
-html:has(#homeQte[open]), html:has(#homeQte[open]) body { overflow: hidden; overscroll-behavior: none; }
+html:has(:is(#homeQte,#outingNapQte)[open]), html:has(:is(#homeQte,#outingNapQte)[open]) body { overflow: hidden; overscroll-behavior: none; }
+.nap-qte{width:min(calc(100% - 28px),420px);max-height:calc(100dvh - 20px);padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #bb8a70;border-radius:21px;background:#3a2a27f2;color:#f9e7cf;font-family:var(--game-font);box-shadow:0 12px 40px #1b0d0db3,inset 0 1px #e6a78338}
+.nap-qte::backdrop{background:#20141165}
+.nap-qte__body{padding:19px clamp(14px,4vw,24px) 15px}
+.nap-qte__heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nap-qte__heading h2{margin:0;font-size:26px;line-height:1.2}
+.nap-qte__clock{font:650 16px system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#edceae}
+.nap-qte__hint{margin:9px 0 22px;color:#f1d8c2;font-size:15px}
+.nap-qte__rail{position:relative;width:calc((100% - 10px) * var(--rail-scale));margin-inline:auto;height:23px}
+.nap-qte__track{position:absolute;inset:0;overflow:hidden;background:#898088;border-radius:5px;outline:1px solid #efd3b881}
+.nap-qte__track span{position:absolute;height:100%}
+.nap-qte [data-zone=left],.nap-qte [data-zone=right],.nap-qte .is-good{background:#89b599}
+.nap-qte [data-zone=great],.nap-qte .is-great{background:#f0c368}
+.nap-qte__pointer{position:absolute;top:-7px;bottom:-6px;left:0;width:3px;transform:translateX(-50%);background:#fff1de;box-shadow:0 0 0 1px #472e28,0 0 7px #180e0b}
+.nap-qte__pointer::before,.nap-qte__pointer::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:5px solid transparent}
+.nap-qte__pointer::before{top:-2px;border-top-color:#fff1de}
+.nap-qte__pointer::after{bottom:-2px;border-bottom-color:#fff1de}
+.nap-qte__legend{margin:13px 0 0;display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:#efd6bf}
+.nap-qte__legend span{display:inline-flex;align-items:center;gap:5px}
+.nap-qte__legend i{width:9px;height:9px;border-radius:2px;background:#898088}
+.nap-qte__action{margin-top:14px;min-height:49px;display:grid;align-items:center}
+.nap-qte button{font:inherit;touch-action:manipulation;cursor:pointer}
+.nap-qte button:focus-visible{outline:2px solid #ffdb9c;outline-offset:3px}
+.nap-qte__confirm{min-height:46px;padding:8px 16px;color:#fff1de;border:1px solid #d59999;border-radius:13px;background:#9d545b;box-shadow:0 3px #522f36}
+.nap-qte__confirm:active{transform:translateY(2px);box-shadow:0 1px #522f36}
+.nap-qte__skip{display:block;margin:5px auto -4px;min-height:44px;padding:5px 12px;border:0;background:transparent;color:#f0d9bd;font-size:14px}
+.nap-qte__skip:disabled{visibility:hidden}
+.nap-qte__result{min-height:46px;display:grid;align-content:center;text-align:center;color:#f1ded1;line-height:1.3}
+.nap-qte__result strong{font-size:23px}
+.nap-qte__result[data-result=good] strong{color:#acf0b8}
+.nap-qte__result[data-result=great] strong{color:#f0c368}
+.nap-qte [hidden]{display:none!important}
 .direction-qte { width: min(442px, calc(100% - 26px)); max-width: none; max-height: calc(100dvh - 20px); padding: 0; border: 1px solid #c09876; border-radius: 22px; color: #513627; font-family: var(--game-font); background: #fbebd4ed; box-shadow: inset 0 0 0 4px #fff7e5df, 0 20px 60px #3f252968; overflow: auto; overscroll-behavior: contain; touch-action: none; -webkit-user-select: none; user-select: none; }
 .direction-qte::backdrop { background: #38272c50; }
 .qte-content { position: relative; padding: clamp(13px, 3.8vw, 26px); text-align: center; }
@@ -5022,6 +5053,31 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="qte-done" hidden aria-hidden="true"><span>✓</span></div>
     </div>
   </dialog>
+<dialog class="nap-qte" id="outingNapQte" aria-labelledby="outingNapTitle" aria-describedby="outingNapHint">
+  <div class="nap-qte__body">
+    <header class="nap-qte__heading">
+      <h2 id="outingNapTitle">打瞌睡</h2>
+      <span id="outingNapClock" class="nap-qte__clock" aria-label="外出剩餘時間"></span>
+    </header>
+    <p class="nap-qte__hint" id="outingNapHint">看準時機，點「入睡」或按空白鍵。</p>
+    <div class="nap-qte__rail" aria-hidden="true">
+      <div class="nap-qte__track">
+        <span data-zone="left"></span>
+        <span data-zone="great"></span>
+        <span data-zone="right"></span>
+      </div>
+      <span class="nap-qte__pointer"></span>
+    </div>
+    <div class="nap-qte__legend" aria-hidden="true">
+      <span><i></i>失敗</span><span><i class="is-good"></i>成功</span><span><i class="is-great"></i>大成功</span>
+    </div>
+    <div class="nap-qte__action">
+      <button type="button" id="outingNapConfirm" class="nap-qte__confirm" autofocus>入睡</button>
+      <div id="outingNapResult" class="nap-qte__result" role="status" hidden><strong></strong><span></span></div>
+    </div>
+    <button type="button" id="outingNapSkip" class="nap-qte__skip" hidden>測試用・跳過小遊戲並結束外出</button>
+  </div>
+</dialog>
 <dialog class="gameSettings" id="gameSettings" aria-labelledby="settingsTitle">
   <div class="settingsHead"><h2 id="settingsTitle">設定</h2><button type="button" class="settingsClose" onclick="closeSettings()" aria-label="關閉設定">×</button></div>
   <div class="settingsBody">
@@ -5128,7 +5184,7 @@ function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hi
 root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
 }
-function cancelScenePresentation(){homeDirectionQte.close(false,false);if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiSound("click");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
@@ -6131,7 +6187,7 @@ var DEPART_P=[["超市・補貨","缺牛奶。……真的只是短途。"],["�
 var BLANK_ACT=[
 ["call","📞","打電話","本次外出一句"],
 ["jack","💦","去廁所","本次外出一則"],
-["nap","😴","打瞌睡","跳過等待"]
+["nap","😴","打瞌睡","看準時機入睡"]
 ];
 var BLANK_TXT={"msg": [[["你傳：「在哪？」已讀很久。她才回：「在{place}。」中間刪過一行，沒提別處。"], ["你傳：「在哪？」已讀很久。她才回：「在{place}。」中間刪過一行，沒提別處。"], ["你傳：「在哪？」已讀很久。她才回：「在{place}。」中間刪過一行，沒提別處。"]], [["已讀很久。她回得晚，刪掉一句後只留下：「還在{place}。別擔心。」"], ["已讀很久。她回得晚，刪掉一句後只留下：「還在{place}。別擔心。」"], ["已讀很久。她回得晚，刪掉一句後只留下：「還在{place}。別擔心。」"]], [["你傳：「在哪？」很久才回。你只看見地點「{place}」——她沒說自己在哪裡坐著。"], ["你傳：「在哪？」很久才回。你只看見地點「{place}」——她沒說自己在哪裡坐著。"], ["你傳：「在哪？」很久才回。你只看見地點「{place}」——她沒說自己在哪裡坐著。"]]], "call": [[["接通。她聲音壓得很低。背景不像店裡。她輕輕說「馬上回來……對不起」，不像在生氣。"], ["接通。她聲音壓得很低。背景不像店裡。她輕輕說「馬上回來……對不起」，不像在生氣。"], ["接通。她聲音壓得很低。背景不像店裡。她輕輕說「馬上回來……對不起」，不像在生氣。"]], [["接通。聲音很輕，沒有店內廣播。她重複「別擔心」，比較像內疚。"], ["接通。聲音很輕，沒有店內廣播。她重複「別擔心」，比較像內疚。"], ["接通。聲音很輕，沒有店內廣播。她重複「別擔心」，比較像內疚。"]], [["響很久才接。幾乎耳語。背景不是店。她說「對不起……還在外面」，很快掛斷。"], ["響很久才接。幾乎耳語。背景不是店。她說「對不起……還在外面」，很快掛斷。"], ["響很久才接。幾乎耳語。背景不是店。她說「對不起……還在外面」，很快掛斷。"]]]};
 var OUTING_BATHROOM_TEXT={
@@ -6663,7 +6719,7 @@ function ask(i){if(endingMode()||busy||S.endingDone||isStormNight())return;var q
 askOptNew(i);var x=qaAnswer(q),st=effM()|0;
 say("「"+x+"」",st>=70?"shy":st>=30?"pout":["joy","wink","shy","calm","joy","shy","calm","wink","joy","sad"][i%10],function(){markAskOptSeen(i,x)});
 addLog("💬 "+q[1]+"→「"+x+"」");if(S.qa.indexOf(i)<0){S.qa.push(i);/* 首次提問不加親密度 */try{save()}catch(e){}}closePane();render()}
-function maskOpen(){if($("homeQte").open||$("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open||$("cohabOffer").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
+function maskOpen(){if($("homeQte").open||$("outingNapQte").open||$("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open||$("cohabOffer").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
 function prefersReducedMotion(){try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)}catch(e){return false}}
 function ensureDayFade(){var ov=$("dayFade");if(ov)return ov;ov=document.createElement("div");ov.id="dayFade";ov.className="dayFade";ov.setAttribute("aria-live","polite");ov.setAttribute("aria-hidden","true");var host=document.querySelector(".homeui")||document.body;host.appendChild(ov);return ov}
 var daySummaryToneTimer=0,daySummaryExitTimer=0;
@@ -7087,7 +7143,7 @@ function paintSideBadges(){}
 
 var OUTING_CALL_AFFINITY=25;
 function blankActUnlocked(id){return id==="call"?!!S&&(S.aff|0)>=OUTING_CALL_AFFINITY:id==="jack"||id==="nap"}
-function blankAct(id){if(tripDue()||(id==="jack"&&maskOpen()))return;if(presentationHeld()||busy||!S.trip||S.taken)return;if(!blankActUnlocked(id))return;if(maskOpen()){if(sqOptsOn())return;var mask=$("mask");if(mask)mask.classList.remove("on");if(!moodPeekOn){try{mask&&mask.classList.remove("mood-chrome")}catch(e){}}}withBusy(function(){blankActNow(id)});}
+function blankAct(id){if(id==="nap"){openOutingNap();return}if(tripDue()||(id==="jack"&&maskOpen()))return;if(presentationHeld()||busy||!S.trip||S.taken)return;if(!blankActUnlocked(id))return;if(maskOpen()){if(sqOptsOn())return;var mask=$("mask");if(mask)mask.classList.remove("on");if(!moodPeekOn){try{mask&&mask.classList.remove("mood-chrome")}catch(e){}}}withBusy(function(){blankActNow(id)});}
 var ROOM_ACTION_TAP_MS=400;
 var roomActionReading={active:false,timer:0,deadline:0,remaining:0,pointer:null,key:null,sentences:[],index:0};
 function closeRoomActionDialogue(){
@@ -7236,7 +7292,6 @@ function pickBathroomText(trip){
 }
 function blankActNow(id){
   if(!S.trip||S.taken||!blankActUnlocked(id))return;
-  if(id==="nap"){skipTrip();return;}
   var titles={call:"📞 打電話",jack:"💦 去廁所"},title=titles[id]||id;
   if(!S.trip.blankOnce)S.trip.blankOnce={};
   if(S.trip.blankOnce[id]){showOutingActLine(title,S.trip.blankOnce[id]);if(tab==="go")closePane();render(false);return;}
@@ -7469,6 +7524,124 @@ class DirectionQte {
 }
 
 const homeDirectionQte = new DirectionQte($("homeQte"), { sound: kind => playUiSound(kind === "complete" ? "qte-complete" : "qte-step") });
+
+const OUTING_NAP = {
+  legMs:750, railScale:.5, goodWidth:.20, greatWidth:.05, resultMs:520,
+  results:{
+    miss:{label:"失敗",seconds:0},
+    good:{label:"成功",seconds:20},
+    great:{label:"大成功",seconds:40}
+  }
+};
+const outingNapTestMode = new URLSearchParams(location.search).get("test")==="1";
+
+class TimingQte {
+  constructor(dialog, config, random = () => Math.random(), now = () => performance.now()) {
+    this.dialog = dialog;
+    this.config = config;
+    this.random = random;
+    this.now = now;
+    this.confirm = dialog.querySelector(".nap-qte__confirm");
+    this.skip = dialog.querySelector(".nap-qte__skip");
+    this.result = dialog.querySelector(".nap-qte__result");
+    this.pointer = dialog.querySelector(".nap-qte__pointer");
+    this.zones = [...dialog.querySelectorAll("[data-zone]")];
+    dialog.style.setProperty("--rail-scale",config.railScale);
+    this.run = null;
+  }
+
+  open({onJudge,onCancel,onSkip}) {
+    if(this.run)return;
+    const listeners = new AbortController();
+    const options = {signal:listeners.signal};
+    this.run = {listeners,onJudge,frame:0,timer:0,locked:false};
+    this.skip.hidden = !onSkip;
+    if(onSkip)this.skip.addEventListener("click",onSkip,options);
+    this.confirm.addEventListener("click",() => this.judge(),options);
+    this.dialog.addEventListener("cancel",event => {
+      event.preventDefault();
+      if(!this.run.locked)onCancel();
+    },options);
+    this.dialog.addEventListener("keydown",event => {
+      if((event.code!=="Space"&&event.key!==" ")||event.target===this.skip)return;
+      event.preventDefault();
+      if(!event.repeat)this.judge();
+    },options);
+    this.startRound();
+    this.dialog.showModal();
+  }
+
+  startRound() {
+    const run = this.run;
+    const {goodWidth,greatWidth,railScale} = this.config;
+    const sideWidth = goodWidth / railScale / 2;
+    const middleWidth = greatWidth / railScale;
+    let start = this.random() * (1 - 2 * sideWidth - middleWidth);
+    // Screen widths stay fixed against the full rail. The centre sits between two green halves.
+    run.zones = this.zones.map((element,index) => {
+      const width = index===1 ? middleWidth : sideWidth;
+      const zone = {start,end:start+width,result:index===1 ? "great" : "good"};
+      element.style.left = start * 100 + "%";
+      element.style.width = width * 100 + "%";
+      start = zone.end;
+      return zone;
+    });
+    run.locked = false;
+    this.confirm.hidden = false;
+    this.skip.disabled = false;
+    this.result.hidden = true;
+    this.paint(0);
+    if(this.dialog.open)this.confirm.focus();
+    run.startedAt = this.now();
+    const step = () => {
+      this.paint(this.position());
+      run.frame = requestAnimationFrame(step);
+    };
+    run.frame = requestAnimationFrame(step);
+  }
+
+  position() {
+    const progress = ((this.now() - this.run.startedAt) / this.config.legMs) % 2;
+    return progress <= 1 ? progress : 2 - progress;
+  }
+
+  paint(position) {
+    this.pointer.style.left = position * 100 + "%";
+  }
+
+  judge() {
+    const run = this.run;
+    if(!run||run.locked)return;
+    run.locked = true;
+    const position = this.position();
+    cancelAnimationFrame(run.frame);
+    this.paint(position);
+    const key = run.zones.find(zone => position >= zone.start && position < zone.end)?.result ?? "miss";
+    this.confirm.hidden = true;
+    this.skip.disabled = true;
+    run.onJudge(key,this.config.results[key]);
+  }
+
+  showResult(key,label,detail,afterResult) {
+    this.result.dataset.result = key;
+    this.result.querySelector("strong").textContent = label;
+    this.result.querySelector("span").textContent = detail;
+    this.result.hidden = false;
+    this.run.timer = setTimeout(afterResult,this.config.resultMs);
+  }
+
+  close() {
+    const run = this.run;
+    if(!run)return;
+    this.run = null;
+    run.listeners.abort();
+    cancelAnimationFrame(run.frame);
+    clearTimeout(run.timer);
+    if(this.dialog.open)this.dialog.close();
+  }
+}
+
+const outingNapQte = new TimingQte($("outingNapQte"),OUTING_NAP);
 
 function homeActCount(act){return S.homeActCounts?.[act[0]]||0}
 function homeQteCount(act){return S.homeQteCounts?.[act[0]]||0}
@@ -8850,6 +9023,7 @@ function resumeForumTrip(){
   S.trip.end=Date.now()+S.trip.forumRemaining;delete S.trip.forumRemaining;save();
 }
 function maybeReturnHome(){
+  if(tripDue()&&outingNapQte.run)outingNapQte.close();
   if(roomActionReading.active||!tripDue()||S.trip.auto||sleepFlowHeld()||busy||backLock||mbLock||dayLock||maskOpen()||presentationHeld()||$("chatRoom").classList.contains("on"))return;
   var result=$("outingActLine");if(result&&!result.hidden)return;
   var panel=$("pane");if(panel&&panel.classList.contains("is-open"))return;
@@ -8875,7 +9049,9 @@ function paintRoomTrip(){
     }));
     else label.textContent=title;
   }
-  $("roomTripClock").textContent=seconds?String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"):"";
+  var clock=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+  $("roomTripClock").textContent=seconds?clock:"";
+  if(outingNapQte.run)$("outingNapClock").textContent=clock;
   var nap=$("roomNap");if(nap)nap.disabled=seconds===0;
   var contact=$("roomContact");if(contact)contact.disabled=callWaitActive()||!seconds||!blankActUnlocked("call");
   if(contact&&callWaitActive()){var caption=contact.querySelector("span");if(caption)caption.textContent="撥號中…";}
@@ -8917,7 +9093,7 @@ function paintDock(){
     dock.classList.remove("is-places","is-blank-acts");
     dock.setAttribute("aria-label","客廳行動");
     var open=blankActUnlocked("call");
-    dock.innerHTML='<button type="button" id="roomContact" onclick="blankAct(\'call\')"'+(open?'':' disabled aria-disabled="true"')+'>'+homeUiIcon("call")+'<span>打電話'+(open?'':'<small>親密度 '+OUTING_CALL_AFFINITY+' 解鎖</small>')+'</span></button><button type="button" id="roomBathroom" onclick="blankAct(\'jack\')">'+homeUiIcon("jack")+'<span>去廁所</span>'+(blankOptNew("jack")?optNewBadge():"")+'</button>'+forumDockButton()+'<button type="button" class="dockSleep" id="roomNap" onclick="skipTrip()">'+homeUiIcon("sleep")+'<span>打瞌睡<small>跳過等待</small></span></button>';
+    dock.innerHTML='<button type="button" id="roomContact" onclick="blankAct(\'call\')"'+(open?'':' disabled aria-disabled="true"')+'>'+homeUiIcon("call")+'<span>打電話'+(open?'':'<small>親密度 '+OUTING_CALL_AFFINITY+' 解鎖</small>')+'</span></button><button type="button" id="roomBathroom" onclick="blankAct(\'jack\')">'+homeUiIcon("jack")+'<span>去廁所</span>'+(blankOptNew("jack")?optNewBadge():"")+'</button>'+forumDockButton()+'<button type="button" class="dockSleep" id="roomNap" onclick="openOutingNap()">'+homeUiIcon("sleep")+'<span>打瞌睡<small>看準時機入睡</small></span></button>';
     if(open&&!S.callUpgradeShown){S.callUpgradeShown=true;pulsePresentation($("roomContact"),"nav-unlock",700);save()}
     paintRoomTrip();return;
   }
@@ -9041,8 +9217,8 @@ status();maybeUncleUneaseCue()}
 function render(doPane){paintStats();paintDock();if(doPane!==false)pane();paintAskTab();paintQBtn();paintSideBadges();markChatThreadsNotice();paintChatNotice();try{queueCohabUnlock();checkMemories()}catch(e){}var pn=$("pane");if(pn){var empty=!(pn.innerHTML&&pn.innerHTML.trim());pn.classList.toggle("is-empty",empty);pn.classList.toggle("is-open",!empty&&!!tab)}syncMoodDim();syncSilhouette();paintStormStay();refreshPresentationFeedback();updatePresentationState();syncSleepLock();paintEndingState();paintOpeningPresentation();save()}
 
 var last=Date.now();
-setInterval(function(){var now=Date.now(),dt=(now-last)/1000;last=now;var paused=dayLock||maskOpen()||presentationHeld();
-if(!S.taken){if(!paused)S.dsec=Math.min(DL,S.dsec+dt*DAY_RATE)}
+setInterval(function(){var now=Date.now(),dt=(now-last)/1000;last=now;var scenePaused=dayLock||presentationHeld(),paused=scenePaused||maskOpen();
+if(!S.taken&&!scenePaused&&(!paused||outingNapQte.run))S.dsec=Math.min(DL,S.dsec+dt*DAY_RATE);
 
 maybeReturnHome();
 if(endingDays("confess")&&nightReading()&&!isTyping($("nightLine"))&&!document.hidden&&now-thT>5000)nextNightLine();
@@ -9319,7 +9495,47 @@ el.addEventListener("click",function(e){e.preventDefault();e.stopPropagation()})
 document.addEventListener("pointerdown",function(e){if(!mOn||!bgm.paused)return;if(e.target&&e.target.closest&&e.target.closest(".chips,.chip,#mus,#sp,#sleepBtn,#obsBtn,#sceneActs,.sideNav,.bubble,.dock,#av,#skip,#mb"))return;if(Date.now()<chipGuardUntil)return;playBgm()},{passive:true});
 document.addEventListener("visibilitychange",function(){if(document.hidden)bgm.pause();else if(mOn)playBgm()});
 musLabel();
-function skipTrip(){if(busy||tripDue()||maskOpen()||presentationHeld()||$("chatRoom").classList.contains("on")||!(S.trip&&!S.taken))return;closePane();withBusy(function(){if(!(S.trip&&!S.taken))return;if(!S.trip.acts)S.trip.acts=[];if(!S.trip.acts.length)addLog("⏳ 空白：跳過等待・未行動");S.trip.skipped=true;S.dsec+=Math.max(0,(S.trip.end-Date.now())/1000);S.trip.end=Date.now()-1;back();render()})}
+function openOutingNap(){
+  const trip=S.trip;
+  if(!trip||S.taken||trip.auto||trip.morningIntro||trip.viewTransit||trip.forumRemaining!=null||
+    tripDue()||busy||backLock||mbLock||dayLock||maskOpen()||presentationHeld()||sleepFlowHeld()||
+    roomActionReading.active||callWaitActive()||$("chatRoom").classList.contains("on"))return;
+  closePane();
+  outingNapQte.open({
+    onJudge:(key,result)=>resolveOutingNap(trip,key,result),
+    onCancel:()=>{outingNapQte.close();maybeReturnHome()},
+    onSkip:outingNapTestMode?()=>settleOutingNap(trip,Infinity):null
+  });
+  paintRoomTrip();
+}
+function resolveOutingNap(trip,key,result){
+  if(S.trip!==trip||tripDue()){
+    outingNapQte.close();
+    maybeReturnHome();
+    return;
+  }
+  const leftMs=trip.end-Date.now();
+  const seconds=Math.min(result.seconds,Math.ceil(leftMs/1000));
+  const prefix=leftMs<result.seconds*1000+OUTING_NAP.resultMs?"最多減少 ":"減少 ";
+  const detail=seconds>0?prefix+seconds+" 秒":"未縮短外出時間";
+  outingNapQte.showResult(key,result.label,detail,()=>settleOutingNap(trip,result.seconds));
+}
+function settleOutingNap(trip,seconds){
+  if(S.trip!==trip){
+    outingNapQte.close();
+    return;
+  }
+  if(seconds>0&&!tripDue()){
+    trip.end=Math.max(Date.now(),trip.end-seconds*1000);
+    save();
+  }
+  if(tripDue()){
+    maybeReturnHome();
+    return;
+  }
+  paintRoomTrip();
+  outingNapQte.startRound();
+}
 
 var HERO_ARRIVAL_TEXT="玄關傳來拖行李箱的輪聲。多年沒見的青梅竹馬站在門口，給人一種不好相處的感覺。";
 var HERO_OPENING_LINES=[

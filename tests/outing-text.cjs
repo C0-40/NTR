@@ -42,7 +42,7 @@ const server=http.createServer((request,response)=>{
     const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.clock.install();
-    await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.goto('http://127.0.0.1:'+server.address().port+'/?test=1');
     assert.deepEqual(await page.evaluate(()=>OUTING_LOCATION_TEXT),expected);
     assert.deepEqual(await page.evaluate(()=>ACTIVE_OUTING_PLACES),placeIds);
     assert.deepEqual(await page.evaluate(()=>ACTIVE_OUTING_PLACES.map(id=>PLACES[id][3])),[0,0,0,0]);
@@ -90,7 +90,7 @@ const server=http.createServer((request,response)=>{
       await page.reload();
       assert.equal(await page.locator('#say').innerText(),copy.departure);
       await page.locator('#dlg').click();await page.clock.runFor(500);
-      await page.locator('#roomNap').click();await page.clock.runFor(1100);
+      await page.locator('#roomNap').click();await page.locator('#outingNapSkip').click();await page.clock.runFor(1100);
       assert.equal(await page.locator('#mp').innerText(),copy.home);
       const returnBox=page.locator('#mask .box');
       const returnColor=selector=>page.locator('#mask '+selector).evaluate(el=>getComputedStyle(el).color);
@@ -127,14 +127,14 @@ const server=http.createServer((request,response)=>{
     await fixture({step:3,m:18,notes:{day:8,slots:[0,1],chosen:null,lastChosenSlot:null}});
     await page.evaluate(()=>{Math.random=()=>.1;goNow(0)});
     assert(await page.evaluate(()=>S.trip.metUncle&&!S.trip.outingText));
-    await page.locator('#roomNap').click();await page.clock.runFor(1100);
+    await page.locator('#roomNap').click();await page.locator('#outingNapSkip').click();await page.clock.runFor(1100);
     assert(await page.evaluate(()=>S.uncleStep===4&&$('mp').innerText===UNCLE_ROUTE_RETURNS[4].home&&!S.outingTextCycles));
 
     // An encounter after the final step continues to use the ordinary outing copy.
     await fixture({day:21,step:11,m:90,notes:{day:21,slots:[1,4],chosen:null,lastChosenSlot:null}});
     await page.evaluate(()=>{Math.random=()=>.1;goNow(4)});
     assert(await page.evaluate(()=>S.trip.metUncle&&S.trip.outingText.period==='late'));
-    await page.locator('#roomNap').click();await page.clock.runFor(1100);
+    await page.locator('#roomNap').click();await page.locator('#outingNapSkip').click();await page.clock.runFor(1100);
     assert.equal(await page.locator('#mp').innerText(),expected[4].late[0].home);
     assert.deepEqual(await page.evaluate(()=>S.dEv[0].night.lines),[expected[4].late[0].thought]);
 

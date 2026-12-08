@@ -13,7 +13,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
 try {
 const p=await b.newPage({viewport:{width:360,height:740},reducedMotion:'reduce'});p.setDefaultTimeout(3000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
-await p.clock.install();await p.goto('http://127.0.0.1:'+server.address().port+'/xiaoying-tongju-riji.html');
+await p.clock.install();await p.goto('http://127.0.0.1:'+server.address().port+'/xiaoying-tongju-riji.html?test=1');
 async function fixture(aff=60){await p.evaluate(aff=>{
 cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
 document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(e=>e.classList.remove('on'));
@@ -57,7 +57,7 @@ console.log('PASS room entry, mobile layout, forum pause/reload, deferred automa
 await fixture(60);await openNotes();
 const firstPair=await p.evaluate(()=>S.outingNotes.slots);
 await p.locator('.outingNote').nth(0).click();await p.locator('#dlg').click();await p.clock.runFor(600);
-await p.locator('#roomNap').click();await p.clock.runFor(1200);
+await p.locator('#roomNap').click();await p.locator('#outingNapSkip').click();await p.clock.runFor(1200);
 await p.locator('#mb').click();await p.clock.runFor(300);
 await p.reload();await p.clock.runFor(500);await p.locator('#sleepBtn').click();
 for(let i=0;i<15&&!await p.evaluate(()=>daySummaryOpen());i++){

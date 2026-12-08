@@ -45,7 +45,7 @@ const server=http.createServer((request,response)=>{
     page.on('dialog',dialog=>dialog.accept());
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.clock.install();
-    await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.goto('http://127.0.0.1:'+server.address().port+'/?test=1');
     assert.deepEqual(await page.evaluate(()=>[NT,FLAT_TALK,TALK]),[nt,flat,talk]);
 
     async function fixture(step=0,aff=60,m=0){
@@ -99,7 +99,7 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.locator('#say').innerText(),departure);
     await page.locator('#dlg').click();await page.clock.runFor(500);
     assert.equal(await page.evaluate(()=>S.trip.depart),departure);
-    await page.locator('#roomNap').click();await page.clock.runFor(1100);
+    await page.locator('#roomNap').click();await page.locator('#outingNapSkip').click();await page.clock.runFor(1100);
     assert(await page.evaluate(()=>returnWindowOpen()&&S.uncleStep===3&&S.pendingObs.homeStep===3&&S.outingTextCycles['0:early']===1));
     assert.equal(await page.locator('#mp').innerText(),await page.evaluate(()=>OUTING_LOCATION_TEXT[3].early[1].home));
     assert(await page.evaluate(()=>nightFragment().uncleEvent&&nightFragment().lines.join('')===uncleArcByStep(3).th.join('')&&S.dEv[0].id===0));
