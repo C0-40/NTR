@@ -4,6 +4,8 @@
 
 Source mirror: also in the repo as `docs/game-script.md`.
 
+2026-12-08 雨夜補充：〈沒有回音的雨夜〉（程式 ID 100）中，小紅改稱雨勢太大，今晚在花店留宿。批准版訊息見本篇正文。
+
 2026-11-27 最新補充：告白結局第三天睡覺後改播 [第三夜定稿](./confession-third-night-approved-2026-11-27.md)，讀完接原結局完成流程，不增加第四天；此規則優先於下方較早的三天收尾限制。
 
 2026-11-27 結局已依 [最新結局定稿](./endings-approved-2026-11-27.md) 及 [補齊主帖](./ending-final-post-approved-2026-11-27.md) 更新，實作與存檔說明見 [整合紀錄](./ending-integration-notes.md)。以下較早批次的「結局沿用」只表示當時範圍，不凌駕本輪結局定稿。
@@ -2240,7 +2242,7 @@ Source mirror: also in the repo as `docs/game-script.md`.
 
 稍後，手機屏幕終於亮起。
 
-『不好意思，外面雨太大了，所以今晚會在朋友家住。不用擔心我，記得早點睡。』
+『不好意思，外面雨太大了，我現在走不了，今晚就先在花店住一晚。不用擔心我，記得早點睡。』
 
 你見狀鬆了口氣。
 

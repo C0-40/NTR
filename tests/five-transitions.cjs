@@ -1,11 +1,16 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),vm=require('node:vm'),cp=require('node:child_process');
+const {applyApprovedRainMessage}=require('./approved-rain-message.cjs');
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'xiaoying-tongju-riji.html'),'utf8');
 const prior=cp.execFileSync('git',['show','97a55f8:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
 assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buffer.from(source)));
 for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','HOME_ACTS','PLACE_TH','FLAT_NIGHT','NIGHT']){
  const data=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
  const previousData=data(prior);
+ if(name==='NSTORY'){
+  const rain=previousData.find(event=>event[0]===100);
+  rain[2]=applyApprovedRainMessage(rain[2]);
+ }
  if(name==='STORY'){
   const florist=fs.readFileSync(path.join(root,'docs/uncle-route-text-handoff-2026-12-08.md'),'utf8').match(/^小紅：花店的老闆娘說.+$/m)[0];
   const scene=previousData.find(event=>event[0]===40),anchor='小紅：當然，既然帶來了，就要好好照顧啊。';

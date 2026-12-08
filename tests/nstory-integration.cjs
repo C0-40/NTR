@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const vm = require('node:vm');
+const {applyApprovedRainMessage}=require('./approved-rain-message.cjs');
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'xiaoying-tongju-riji.html'), 'utf8');
 const approved = fs.readFileSync(path.join(root, 'docs/nstory-approved-2026-11-21.md'), 'utf8');
@@ -23,7 +24,7 @@ const daisyAnchor='小紅：當然，既然帶來了，就要好好照顧啊。'
 revisedStory[40][1]=revisedStory[40][1].replace(daisyAnchor,daisyAnchor+'\n\n'+florist);
 const overnightHome=routeApproved.match(/^### 她回來了｜翌日\n\n([^\n]+)/m)[1];
 const overnightTrace=routeApproved.match(/^### 起疑觀察｜翌日返家後\n\n([^\n]+)/m)[1];
-expected[4]=['沒有回音的雨夜',daisyBody('NSTORY 5：沒有回音的雨夜')];
+expected[4]=['沒有回音的雨夜',applyApprovedRainMessage(daisyBody('NSTORY 5：沒有回音的雨夜'))];
 function arrayData(text,name){
   text=text.replaceAll('龜頭孛力介','龜頭孛力丸');
   const match=new RegExp('\\b'+name+'\\s*=\\s*\\[').exec(text);
@@ -46,6 +47,10 @@ function arrayData(text,name){
 }
 assert(!source.includes('龜頭孛力介'),'Old forum alias remains in the game');
 const actual=arrayData(source,'NSTORY');
+const script=fs.readFileSync(path.join(root,'docs/game-script.md'),'utf8');
+const rainScript=script.split('## 日常 / NSTORY-4\n')[1].split(/^## /m)[0].split('標題：沒有回音的雨夜\n\n')[1].trim();
+assert.equal(rainScript,expected[4][1]);
+
 const previous=require('node:child_process').execFileSync('git',['show','5a06d6b:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
 for(const name of ['CHAT_THREADS','STORY','MEMORIES','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','PLACES','PLACE_TH']){
  if(name==='CHAT_THREADS')continue; // Full final-post/afterword and earlier-post preservation checks live in endings.cjs.
