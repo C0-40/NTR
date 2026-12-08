@@ -13,7 +13,7 @@ const acts=[
 const server=http.createServer((request,response)=>{
   try{
     const file=decodeURIComponent(new URL(request.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';
-    response.setHeader('Content-Type',file.endsWith('.woff2')?'font/woff2':'text/html; charset=utf-8');
+    response.setHeader('Content-Type',file.endsWith('.woff2')?'font/woff2':file.endsWith('.webp')?'image/webp':'text/html; charset=utf-8');
     response.end(fs.readFileSync(path.join(root,file)));
   }catch{response.writeHead(404);response.end();}
 });
@@ -92,7 +92,10 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),0);
     assert.equal(await page.locator('.homeActCard').count(),6);
     assert.match(await page.locator('.homeActSummary').innerText(),/每日一次/);
-    assert.match(await page.locator('.homeActCard').first().innerText(),/首次完成可解鎖回憶.*實玩 1 次後可直接完成/);
+    const firstCard=page.locator('.homeActCard').first();
+    assert.equal(await firstCard.locator('.homeActReward').getAttribute('title'),'首次完成可解鎖回憶');
+    assert.match(await firstCard.locator('.homeActMain').getAttribute('aria-describedby'),/homeActReward-care/);
+    assert.match(await firstCard.innerText(),/實玩 1 次後可直接完成/);
     console.log('PASS maximum affinity alone awards no memory, and cannot skip a first interaction');
 
     for(const [index,[key,title,threshold,memory,text]] of acts.entries()){
@@ -150,7 +153,7 @@ const server=http.createServer((request,response)=>{
     await menu();
     assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),0);
     assert.match(await page.locator('#pane .homeActCard').filter({hasText:'看電視'}).innerText(),/實玩 0／3 次/);
-    assert.match(await page.locator('.homeActSummary').innerText(),/看電視再實玩 3 次/);
+    assert.match(await page.locator('.homeActSummary').innerText(),/還差看電視 3 次/);
     assert.doesNotMatch(await page.locator('#pane .homeActCard').first().innerText(),/實玩|解鎖回憶/);
     await fixture({aff:34,homeActCounts:{care:3},homeQteCounts:{care:3},memSeen:[20]});
     await menu();
@@ -163,11 +166,23 @@ const server=http.createServer((request,response)=>{
     assert(await careCard.evaluate(card=>{
       const [main,skip]=card.querySelectorAll('button');
       const a=main.getBoundingClientRect(),b=skip.getBoundingClientRect(),pane=card.closest('#pane');
+      const cards=[...pane.querySelectorAll('.homeActCard')].map(el=>el.getBoundingClientRect());
       return main.parentElement===skip.parentElement&&a.height>=44&&b.height>=44&&b.width>=44&&
-        a.left>=0&&a.right<=b.left&&b.right<=innerWidth&&pane.scrollWidth<=pane.clientWidth&&
-        pane.querySelector('.homeActCard:last-child').getBoundingClientRect().bottom<=pane.getBoundingClientRect().bottom;
+        a.left>=0&&a.bottom<=b.top&&b.right<=innerWidth&&pane.scrollWidth<=pane.clientWidth&&
+        cards[0].top===cards[1].top&&cards[2].top===cards[3].top&&cards[4].top===cards[5].top&&
+        cards[0].left<cards[1].left&&cards[5].bottom<=pane.getBoundingClientRect().bottom;
     }));
-    await careCard.locator('.homeActIcon').click();
+    assert(await page.evaluate(async()=>{
+      const image=new Image();
+      image.src=getComputedStyle(document.querySelector('.homeActProp')).backgroundImage.slice(5,-2);
+      await image.decode();
+      return image.naturalWidth===576;
+    }));
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await careCard.locator('.homeActProp').click();
+    assert(await page.evaluate(()=>uiTransit.name==='home-act-select'&&!$('homeQte').open));
+    await page.clock.runFor(170);
+    await page.emulateMedia({reducedMotion:'reduce'});
     assert(await page.locator('#homeQte').isVisible());
     await page.keyboard.press('Escape');
     assert(await careCard.locator('.homeActMain:focus').count());
@@ -186,6 +201,14 @@ const server=http.createServer((request,response)=>{
     await page.getByRole('button',{name:'開始互動：關心對方'}).click();
     await page.keyboard.press('Escape');
     assert(await page.evaluate(()=>!S.homeActToday&&!S.homeQte&&S.homeActCounts.care===7&&!S.homeQteCounts.care));
+    await fixture({aff:100,homeQteCounts:Object.fromEntries(acts.map(([id])=>[id,1])),memSeen:acts.map(act=>act[3])});
+    await menu();
+    assert.equal(await page.locator('.homeActSkip').count(),6);
+    assert(await page.locator('#pane').evaluate(pane=>{
+      const bounds=pane.getBoundingClientRect(),last=pane.querySelector('.homeActCard:last-child').getBoundingClientRect();
+      return bounds.top>=innerHeight*.29&&last.bottom<=bounds.bottom&&pane.scrollWidth<=pane.clientWidth;
+    }));
+
     console.log('PASS card layout and touch targets at 320px, skip controls, specific progress, 100-affinity exception, and saved counters');
 
     await fixture({day:24,aff:95,uncleStep:9,m:69},true);

@@ -4574,131 +4574,138 @@ html:has(#homeQte[open]), html:has(#homeQte[open]) body { overflow: hidden; over
 }
 .qte-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .direction-qte button:focus-visible{outline:3px solid #8b4757;outline-offset:2px}
-/* The primary button fills each interaction card. Its optional shortcut is a separate target. */
-#gameUI.homeui #pane.is-open[data-panel-kind="home"] {
-  max-height:min(82svh,620px)!important;
-  padding-bottom:11px!important;
+/* Compact prop cards leave the character's expression above the selection. */
+#gameUI.homeui #pane.is-open[data-panel-kind="home"]:has(.homeActList) {
+  width:min(calc(100vw - 24px),438px)!important;
+  max-height:min(78svh,520px)!important;
+  padding:0 9px 9px!important;
+  border:1px solid #9c7256!important;
+  border-radius:18px!important;
+  background:linear-gradient(155deg,#f9ead3,#eed6ba)!important;
+  box-shadow:0 9px 26px #40271f48,inset 0 0 0 3px #fff3de80!important;
   scrollbar-width:thin;
   scrollbar-color:#b99679 transparent;
+  animation:homePropTrayIn .21s ease-out;
 }
-#gameUI.homeui #pane[data-panel-kind="home"] .paneHead {
-  margin-bottom:8px;
-  padding-top:7px;
-  padding-bottom:7px;
-}
-.homeActSummary {
-  margin:0 0 8px;
-  padding:6px 9px;
-  border-inline-start:2px solid #ba8b8b;
-  border-radius:0 6px 6px 0;
-  background:#fff4e28c;
-  color:#694c3b;
-  font-size:12px;
-  line-height:1.45;
-}
-.homeActList { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
-.homeActCard {
-  border:1px solid #cfb398;
-  border-radius:12px;
-  background:#fff4e4;
-  color:#573b33;
-  box-shadow:inset 0 1px 0 #fffbf4;
-}
-.homeActMain {
-  display:flex;
+@keyframes homePropTrayIn { from { opacity:0; translate:0 12px; } to { opacity:1; translate:0 0; } }
+#gameUI.homeui #pane:has(.homeActList) .paneHead {
+  margin:0 -9px 5px;
+  padding:2px 9px 3px;
+  gap:7px;
   align-items:center;
-  gap:9px;
+  background:#f2dfc4!important;
+  border-color:#d7b99b!important;
+}
+.homeActHeading { min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:1px 8px; }
+#gameUI.homeui #pane .homeActHeading .collectionTitle { font-size:18px; white-space:nowrap; }
+.homeActSummary { margin:0; color:#765344; font-size:11px; line-height:1.35; }
+.homeActList { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0; padding:0; list-style:none; }
+.homeActCard {
+  --prop-glow:#f3d5c2;
+  --prop-x:0%;
+  --prop-y:0%;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  border:1px solid #cbaa8c;
+  border-radius:11px 11px 10px 10px;
+  background:radial-gradient(ellipse at 50% 36%,var(--prop-glow) 0%,transparent 63%),linear-gradient(#fff7ea,#fff0db);
+  color:#57382e;
+  box-shadow:inset 0 0 0 2px #fff8ebaf,0 2px 2px #59361912;
+}
+.homeActCard[data-prop="tv"] { --prop-x:50%; --prop-glow:#ead0b2; }
+.homeActCard[data-prop="cook"] { --prop-x:100%; --prop-glow:#f4d2ae; }
+.homeActCard[data-prop="game"] { --prop-y:100%; --prop-glow:#eee0b8; }
+.homeActCard[data-prop="video"] { --prop-x:50%; --prop-y:100%; --prop-glow:#f1d1cc; }
+.homeActCard[data-prop="hair"] { --prop-x:100%; --prop-y:100%; --prop-glow:#edd8bc; }
+.homeActMain {
+  position:relative;
+  display:grid;
+  flex:1;
+  align-content:center;
+  justify-items:center;
+  min-height:71px;
   width:100%;
-  min-height:51px;
-  padding:7px 10px;
+  padding:3px 4px 5px;
   border:0;
   border-radius:inherit;
-  background:none;
+  background:transparent;
   color:inherit;
   font:inherit;
-  text-align:start;
+  text-align:center;
 }
 button.homeActMain,.homeActSkip { cursor:pointer; touch-action:manipulation; }
-.homeActMain:focus-visible,.homeActSkip:focus-visible {
-  outline:2px solid #925762;
-  outline-offset:-2px;
+.homeActMain:focus-visible,.homeActSkip:focus-visible { outline:2px solid #925762; outline-offset:-2px; }
+.homeActProp {
+  display:block;
+  height:clamp(37px,7.4svh,62px);
+  aspect-ratio:192/148;
+  margin:0 auto 1px;
+  background:url("home-interaction-props.webp") var(--prop-x) var(--prop-y) / 300% 200% no-repeat;
 }
-.homeActCard.has-skip {
+.homeActCopy { display:grid; justify-items:center; min-width:0; }
+.homeActTitle { font-size:15px; font-weight:600; line-height:1.22; white-space:nowrap; }
+.homeActDetail,.homeActGate { font-size:10px; line-height:1.3; color:#705344; }
+.homeActReward {
+  position:absolute;
+  top:4px;
+  inset-inline-end:4px;
   display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:center;
-}
-.homeActCard.has-skip .homeActMain {
-  align-self:stretch;
-  padding-inline-end:5px;
-  border-start-end-radius:0;
-  border-end-end-radius:0;
-}
-.homeActIcon {
-  display:grid;
-  flex:0 0 34px;
   place-items:center;
-  height:34px;
-  border:1px solid #d7bba6;
-  border-radius:8px;
-  background:#f1dfca;
-  color:#895e46;
+  width:23px;
+  height:23px;
+  border:1px solid #c5908e;
+  border-radius:50%;
+  background:#fff4e3;
+  color:#955969;
 }
-.homeActIcon .uiIcon { width:21px; height:21px; }
-.homeActCopy { flex:1; min-width:0; display:grid; gap:1px; }
-.homeActCopy strong { font-size:16px; font-weight:600; line-height:1.23; }
-.homeActDetail { font-size:12px; line-height:1.32; color:#785644; }
-.homeActReward { color:#81505c; }
-.homeActArrow {
-  flex:none;
-  width:7px;
-  height:7px;
-  margin-inline:4px 2px;
-  border-block-start:1.5px solid #9b626c;
-  border-inline-end:1.5px solid #9b626c;
-  transform:rotate(45deg);
-}
+.homeActReward svg { width:15px; height:15px; }
 .homeActSkip {
-  margin-inline-end:6px;
+  display:block;
+  width:calc(100% - 8px);
   min-height:44px;
-  padding:0 9px;
+  margin:0 4px 4px;
+  padding:0 5px;
   border:1px solid #bd8d98;
-  border-radius:8px;
-  background:#f9e8e7;
-  color:#71444d;
+  border-radius:7px;
+  background:#fae7e7;
+  color:#754652;
   font:inherit;
   font-size:12px;
-  white-space:nowrap;
 }
 @media (hover:hover) {
-  button.homeActMain:hover { background:#f8e2d6; }
-  .homeActSkip:hover { background:#f2d6d9; }
+  button.homeActMain:hover { background:#d493831a; }
+  .homeActSkip:hover { background:#f3d6dc; }
 }
-button.homeActMain:active { background:#f3d9cd; }
-.homeActSkip:active { background:#ebc9cd; }
+button.homeActMain:active { background:#d493832a; }
+.homeActSkip:active { background:#ecc9d1; }
 .homeActCard[data-state="locked"],.homeActCard[data-state="used"] {
-  border-color:#d3c2ae;
-  background:#efe5d8;
-  color:#715b4b;
+  background:radial-gradient(ellipse at 50% 38%,#fff4e3,transparent 62%),#eadccd;
+  border-color:#cdbba5;
+  color:#705947;
 }
-.homeActCard[data-state="locked"] .homeActIcon,.homeActCard[data-state="used"] .homeActIcon {
-  border-color:#d7c5b3;
-  background:#e9dbcb;
-  color:#806959;
+.homeActCard[data-state="locked"] .homeActProp,.homeActCard[data-state="used"] .homeActProp {
+  filter:saturate(.38);
+  opacity:.7;
 }
-.homeActGate {
-  flex:none;
-  max-width:53%;
-  font-size:11px;
-  color:#6d5541;
-  line-height:1.25;
-  text-align:end;
+@media (max-height:650px) and (orientation:portrait) {
+  .homeActList:has(.homeActSkip) .homeActMain {
+    grid-template-columns:37px minmax(0,1fr);
+    align-items:center;
+    gap:3px;
+    min-height:47px;
+    padding:4px 5px;
+    text-align:start;
+  }
+  .homeActList:has(.homeActSkip) .homeActCopy { justify-items:start; }
+  .homeActList:has(.homeActSkip) .homeActProp { height:28px; margin-bottom:0; }
+  .homeActList:has(.homeActSkip) .homeActReward { top:3px; inset-inline-end:3px; width:19px; height:19px; }
+  .homeActList:has(.homeActSkip) .homeActReward svg { width:13px; height:13px; }
 }
-@media (max-width:360px) {
-  .homeActList { gap:5px; }
-  .homeActMain { min-height:47px; padding:5px 8px; }
-  .homeActIcon { flex-basis:31px; height:31px; }
-  .homeActSummary { padding:5px 8px; }
+@media (max-height:680px) and (orientation:portrait) {
+  #gameUI.homeui:not(.outing-shell):has(#pane.is-open .homeActList) #av:not(.away) {
+    bottom:clamp(17px,calc(116px - 13svh),43px)!important;
+  }
 }
 </style>
 <!-- Zen Maru Gothic title subset
@@ -7491,16 +7498,22 @@ function canSkipHomeAct(act){
   if(S.aff>=100&&homeQteCount(act)>0)return true;
   return HOME_ACTS.every(entry=>S.aff<entry[3]||homeQteCount(entry)>=3);
 }
-function homeAct(i,skip){
+function homeAct(i,skip,button){
   if(presentationHeld()||busy||maskOpen()||dayLock||S.taken||S.endingDone||isStormNight())return;
   if(S.trip){say("（她出門了，現在做不了室內互動。）","pout");return}
   if(S.homeActToday){say("（今天的室內互動用過了。睡一覺，明天再陪她。）","pout");return}
   if(endingDays()||skip){withBusy(function(){homeActNow(i,skip)});return;}
   const act=HOME_ACTS[i];
   if(!act||S.aff<act[3]||openingActive()||sleepFlowHeld()||S.homeQte)return;
-  closePane();
   S.homeQte={id:act[0],sequence:homeDirectionQte.createSequence(act[7]),index:0};
-  save();resumeHomeQte();
+  save();
+  const start=()=>{closePane();resumeHomeQte();};
+  if(!button?.animate||prefersReducedMotion()){start();return;}
+  startUiTransition("home-act-select",145,start,"home-act-select");
+  uiTransit.ghostAnimation=[button.animate(
+    [{transform:"translateY(0)",filter:"brightness(1)"},{transform:"translateY(-5px)",filter:"brightness(1.05)"}],
+    {duration:145,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"}
+  )];
 }
 function resumeHomeQte(){
   const run=S.homeQte;
@@ -8941,43 +8954,43 @@ document.addEventListener("keydown",function(event){
 document.querySelectorAll(".bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(a){a.onclick=function(e){e.preventDefault();if(a.disabled||a.classList.contains("is-off"))return;setTab(a.dataset.t)}});
 function homeActMenu(){
   const used=!!S.homeActToday;
-  const gain=Math.min(100-S.aff,homeAffinityGain(HOME_ACTS[0]));
   const waiting=S.aff>=100?[]:HOME_ACTS.filter(act=>S.aff>=act[3]&&homeQteCount(act)<3);
-  let summary=used?"今日互動已完成":"每日一次"+(gain>0?"・完成 +"+gain+" 親密度":"");
+  let summary=used?"今日互動已完成":"每日一次";
   if(!used&&waiting.length===1){
     const act=waiting[0];
-    summary=act[1]+"再實玩 "+(3-homeQteCount(act))+" 次，已開放項目即可直接完成。";
-  }else if(!used&&waiting.length>1){
-    summary="還有 "+waiting.length+" 項未滿 3 次。全部達標後可直接完成。";
-  }
-  const cards=HOME_ACTS.map(function(act,index){
-    const locked=S.aff<act[3],state=locked?"locked":used?"used":"ready";
-    const start=state==="ready",skip=start&&canSkipHomeAct(act);
-    const detail=[];
-    if(start&&!memoryUnlocked(memByAff(act[5])))detail.push('<span class="homeActReward">首次完成可解鎖回憶</span>');
-    if(start&&waiting.includes(act))detail.push("實玩 "+homeQteCount(act)+"／3 次");
-    if(start&&S.aff>=100&&!skip)detail.push("實玩 1 次後可直接完成");
+    summary="還差"+act[1]+" "+(3-homeQteCount(act))+" 次";
+  }else if(!used&&waiting.length>1)summary="還有 "+waiting.length+" 項未滿 3 次";
 
-    const descriptionId="homeActDetail-"+act[0];
-    const icon='<span class="homeActIcon" aria-hidden="true">'+homeUiIcon(act[0])+'</span>';
-    const copy='<span class="homeActCopy"><strong>'+act[1]+'</strong>'+
-      (detail.length?'<span class="homeActDetail" id="'+descriptionId+'">'+detail.join("・")+'</span>':"")+'</span>';
-    const trailing=locked?'<span class="homeActGate">親密度 '+act[3]+' 開放</span>':
-      start&&!skip?'<span class="homeActArrow" aria-hidden="true"></span>':"";
-    const contents=icon+copy+trailing;
-    const primary=start?'<button type="button" class="homeActMain" data-home-act="'+act[0]+
-      '" aria-label="開始互動：'+act[1]+'" '+(detail.length?'aria-describedby="'+descriptionId+'" ':"")+
-      'onclick="homeAct('+index+')">'+contents+'</button>':'<div class="homeActMain">'+contents+'</div>';
+  const daisy=$("navMem").querySelector(".uiIcon").outerHTML;
+  const cards=HOME_ACTS.map(function(act,index){
+    const id=act[0],locked=S.aff<act[3],state=locked?"locked":used?"used":"ready";
+    const start=state==="ready",skip=start&&canSkipHomeAct(act);
+    const reward=start&&!memoryUnlocked(memByAff(act[5]));
+    let detail="";
+    if(locked)detail="親密度 "+act[3]+" 開放";
+    else if(start&&waiting.includes(act))detail="實玩 "+homeQteCount(act)+"／3 次";
+    else if(start&&S.aff>=100&&!skip)detail="實玩 1 次後可直接完成";
+
+    const descriptions=[];
+    if(detail)descriptions.push("homeActDetail-"+id);
+    if(reward)descriptions.push("homeActReward-"+id);
+    const flower=reward?'<span class="homeActReward" title="首次完成可解鎖回憶" aria-hidden="true">'+daisy+'</span>'+
+      '<span id="homeActReward-'+id+'" hidden>首次完成可解鎖回憶</span>':"";
+    const contents='<span class="homeActProp" aria-hidden="true"></span>'+flower+'<span class="homeActCopy"><strong class="homeActTitle">'+act[1]+'</strong>'+
+      (detail?'<span class="'+(locked?"homeActGate":"homeActDetail")+'" id="homeActDetail-'+id+'">'+detail+'</span>':"")+'</span>';
+    const primary=start?'<button type="button" class="homeActMain" data-home-act="'+id+'" aria-label="開始互動：'+act[1]+'"'+
+      (descriptions.length?' aria-describedby="'+descriptions.join(" ")+'"':"")+
+      ' onclick="homeAct('+index+',false,this)">'+contents+'</button>':'<div class="homeActMain">'+contents+'</div>';
     const shortcut=skip?'<button type="button" class="homeActSkip" onclick="homeAct('+index+',true)" aria-label="直接完成：'+act[1]+'">直接完成</button>':"";
-    return '<li class="homeActCard'+(skip?" has-skip":"")+'" data-state="'+state+'">'+primary+shortcut+'</li>';
+    return '<li class="homeActCard" data-prop="'+id+'" data-state="'+state+'">'+primary+shortcut+'</li>';
   });
-  return '<p class="homeActSummary">'+summary+'</p><ul class="homeActList">'+cards.join("")+'</ul>';
+  return {summary:summary,cards:'<ul class="homeActList">'+cards.join("")+'</ul>'};
 }
-function pane(){var y=window.scrollY||document.documentElement.scrollTop||0,h="";
+function pane(){var y=window.scrollY||document.documentElement.scrollTop||0,h="",homeSummary="";
 if((S.taken||(S.endingDone&&(S.ending|0)===2))&&(tab=="home"||tab=="go"||tab=="ask"||tab=="herq")){h='<div class="row"><span class="i">🗝️</span><div class="m"><b>女主已搬走</b><div class="sm">小紅搬去強叔那裡了。房間裡只剩下她搬走後空掉的位置。</div></div><button class="btn" onclick="doReset()">重新開始</button></div>'}
 else if(S.endingDone&&(tab=="home"||tab=="go"||tab=="ask"||tab=="herq")){h='<div class="row"><span class="i">📜</span><div class="m"><b>結局已定</b><div class="sm">互動／外出／提問已關閉。討論區仍可回看。</div></div><button class="btn" onclick="doReset()">重新開始</button></div>'}
 else if(tab=="home"){if(S.trip&&!S.taken){h+='<div class="row"><span class="i">🛋️</span><div class="m"><b>她出門了</b><div class="sm">小紅在外面時不能做室內互動。你留在家等她回來。</div></div></div>'}
-else h+=homeActMenu()}
+else{const menu=homeActMenu();h+=menu.cards;homeSummary=menu.summary;}}
 else if(tab=="go"){
 if(S.trip&&!S.taken){var tripCaption=S.trip.leftEarly?"小紅已經出門了":"她去了"+(S.trip.place||PLACES[S.trip.id][1]);h+='<div class="blankbox"><div class="beat">'+tripCaption+'・<span id="tripCd">倒數 -- 秒</span></div><div class="sm" style="margin-top:6px">外出行動已在底欄：打電話／去廁所／打瞌睡。</div></div>'}
 else if(S.outToday){h+='<div class="sm" style="margin-bottom:8px">今天已經外出過一次。只有睡覺日結後，明天才能再外出。</div>'}
@@ -8992,7 +9005,9 @@ NSTORY.forEach(function(s,k){if(S.seen.indexOf("n"+s[0])<0)return;h+='<div class
 else{h=""}
 var panelNames={home:"互動",go:"外出",ask:"提問",mem:"回憶",story:"日常",journal:"日記",herq:"她想問你"};var side=!!panelNames[tab];
 if(side){var heading=tab==="go"&&h.includes('class="outingNoteSelection"')?"想提議去哪裡？":panelNames[tab];
-h='<div class="paneHead"><h2 class="collectionTitle">'+heading+'</h2><button type="button" class="pane-x" aria-label="關閉" onclick="closePane()">×</button></div>'+h}
+const title='<h2 class="collectionTitle">'+heading+'</h2>';
+h='<div class="paneHead">'+(homeSummary?'<div class="homeActHeading">'+title+'<p class="homeActSummary">'+homeSummary+'</p></div>':title)+
+'<button type="button" class="pane-x" aria-label="關閉" onclick="closePane()">×</button></div>'+h}
 $("pane").innerHTML=h;var pn=$("pane");if(pn){pn.classList.toggle("has-x",!!side);pn.dataset.panelKind=tab;pn.dataset.panelSize=pn.querySelectorAll(".row,.homeActCard").length<=3?"compact":"long";}requestAnimationFrame(function(){window.scrollTo(0,y)})}
 function status(){
 $("affn").textContent=fmt(S.aff);var away=!!S.trip||S.taken;paintRoomTrip();
