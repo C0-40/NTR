@@ -4574,8 +4574,11 @@ html:has(#homeQte[open]), html:has(#homeQte[open]) body { overflow: hidden; over
 }
 .qte-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .direction-qte button:focus-visible{outline:3px solid #8b4757;outline-offset:2px}
-/* Compact prop cards leave the character's expression above the selection. */
+/* The illustrated interaction picker opens in the centre of the game. */
 #gameUI.homeui #pane.is-open[data-panel-kind="home"]:has(.homeActList) {
+  top:50%!important;
+  bottom:auto!important;
+  transform:translate(-50%,-50%);
   width:min(calc(100vw - 24px),438px)!important;
   max-height:min(78svh,520px)!important;
   padding:0 9px 9px!important;
@@ -7494,9 +7497,7 @@ function migrateHomeActs(){
     S.aff<HOME_ACTS.find(act=>act[0]===S.homeQte.id)[3])S.homeQte=null;
 }
 function canSkipHomeAct(act){
-  if(S.aff<act[3])return false;
-  if(S.aff>=100&&homeQteCount(act)>0)return true;
-  return HOME_ACTS.every(entry=>S.aff<entry[3]||homeQteCount(entry)>=3);
+  return S.aff>=act[3]&&homeQteCount(act)>0;
 }
 function homeAct(i,skip,button){
   if(presentationHeld()||busy||maskOpen()||dayLock||S.taken||S.endingDone||isStormNight())return;
@@ -8954,12 +8955,7 @@ document.addEventListener("keydown",function(event){
 document.querySelectorAll(".bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(a){a.onclick=function(e){e.preventDefault();if(a.disabled||a.classList.contains("is-off"))return;setTab(a.dataset.t)}});
 function homeActMenu(){
   const used=!!S.homeActToday;
-  const waiting=S.aff>=100?[]:HOME_ACTS.filter(act=>S.aff>=act[3]&&homeQteCount(act)<3);
-  let summary=used?"今日互動已完成":"每日一次";
-  if(!used&&waiting.length===1){
-    const act=waiting[0];
-    summary="還差"+act[1]+" "+(3-homeQteCount(act))+" 次";
-  }else if(!used&&waiting.length>1)summary="還有 "+waiting.length+" 項未滿 3 次";
+  const summary=used?"今日互動已完成":"每日一次";
 
   const daisy=$("navMem").querySelector(".uiIcon").outerHTML;
   const cards=HOME_ACTS.map(function(act,index){
@@ -8968,8 +8964,7 @@ function homeActMenu(){
     const reward=start&&!memoryUnlocked(memByAff(act[5]));
     let detail="";
     if(locked)detail="親密度 "+act[3]+" 開放";
-    else if(start&&waiting.includes(act))detail="實玩 "+homeQteCount(act)+"／3 次";
-    else if(start&&S.aff>=100&&!skip)detail="實玩 1 次後可直接完成";
+    else if(start&&!skip)detail="實玩 1 次後可直接完成";
 
     const descriptions=[];
     if(detail)descriptions.push("homeActDetail-"+id);

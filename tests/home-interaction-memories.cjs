@@ -141,24 +141,22 @@ const server=http.createServer((request,response)=>{
     }
     console.log('PASS all six first responses, affinity thresholds, memory IDs and exact memory reading, with reload and reread');
 
-    await fixture({aff:30,homeActCounts:{care:2},homeQteCounts:{care:2},memSeen:[20]});
+    await fixture({aff:30,homeActCounts:{care:2},memSeen:[20]});
     await menu();
     assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),0);
     await page.getByRole('button',{name:'開始互動：關心對方'}).click();
     await playQte(3);
-    assert(await page.evaluate(()=>S.aff===35&&S.homeActCounts.care===3&&S.homeQteCounts.care===3&&S.homeActToday));
+    assert(await page.evaluate(()=>S.aff===35&&S.homeActCounts.care===3&&S.homeQteCounts.care===1&&S.homeActToday));
     await page.evaluate(()=>{busy=0;sleepDay()});
     await page.locator('#daySummaryContinue').click();await page.clock.runFor(400);
     assert(await page.evaluate(()=>S.day===2&&S.aff===37&&!S.homeActToday));
     await menu();
-    assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),0);
-    assert.match(await page.locator('#pane .homeActCard').filter({hasText:'看電視'}).innerText(),/實玩 0／3 次/);
-    assert.match(await page.locator('.homeActSummary').innerText(),/還差看電視 3 次/);
-    assert.doesNotMatch(await page.locator('#pane .homeActCard').first().innerText(),/實玩|解鎖回憶/);
-    await fixture({aff:34,homeActCounts:{care:3},homeQteCounts:{care:3},memSeen:[20]});
-    await menu();
+    assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),1);
     assert(await page.getByRole('button',{name:'直接完成：關心對方'}).isVisible());
-    await fixture({aff:37,homeActCounts:{care:3,tv:3},homeQteCounts:{care:3,tv:3},memSeen:[20,35]});
+    assert.match(await page.locator('#pane .homeActCard').filter({hasText:'看電視'}).innerText(),/實玩 1 次後可直接完成/);
+    assert.equal(await page.getByRole('button',{name:'直接完成：看電視'}).count(),0);
+    assert.doesNotMatch(await page.locator('#pane .homeActCard').first().innerText(),/實玩|解鎖回憶/);
+    await fixture({aff:37,homeActCounts:{care:3,tv:1},homeQteCounts:{care:1,tv:1},memSeen:[20,35]});
     await page.setViewportSize({width:320,height:568});
     await menu();
     assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),2);
@@ -188,12 +186,12 @@ const server=http.createServer((request,response)=>{
     assert(await careCard.locator('.homeActMain:focus').count());
     assert(await page.evaluate(()=>!S.homeActToday));
     await page.getByRole('button',{name:'直接完成：關心對方'}).click();
-    assert(await page.evaluate(()=>S.aff===42&&S.homeActCounts.care===4&&S.homeQteCounts.care===3&&S.homeActToday&&!S.homeQte));
+    assert(await page.evaluate(()=>S.aff===42&&S.homeActCounts.care===4&&S.homeQteCounts.care===1&&S.homeActToday&&!S.homeQte));
     await page.clock.runFor(350);
     await page.evaluate(()=>storeManualSave(2));
-    assert(await page.evaluate(()=>readSaveSlot(2).record.state.homeQteCounts.care===3));
+    assert(await page.evaluate(()=>readSaveSlot(2).record.state.homeQteCounts.care===1));
     await Promise.all([page.waitForNavigation(),page.evaluate(()=>loadSaveSlot(2))]);
-    assert(await page.evaluate(()=>S.homeActCounts.care===4&&S.homeQteCounts.care===3&&S.aff===42&&S.homeActToday&&!S.memoryReading));
+    assert(await page.evaluate(()=>S.homeActCounts.care===4&&S.homeQteCounts.care===1&&S.aff===42&&S.homeActToday&&!S.memoryReading));
     await fixture({aff:100,homeActCounts:{tv:1,care:7},homeQteCounts:{tv:1},memSeen:[20,35]});
     await menu();
     assert(await page.getByRole('button',{name:'直接完成：看電視'}).isVisible());
@@ -206,10 +204,12 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.locator('.homeActSkip').count(),6);
     assert(await page.locator('#pane').evaluate(pane=>{
       const bounds=pane.getBoundingClientRect(),last=pane.querySelector('.homeActCard:last-child').getBoundingClientRect();
-      return bounds.top>=innerHeight*.29&&last.bottom<=bounds.bottom&&pane.scrollWidth<=pane.clientWidth;
+      return Math.abs((bounds.top+bounds.bottom)/2-innerHeight/2)<1&&
+        Math.abs((bounds.left+bounds.right)/2-innerWidth/2)<1&&
+        last.bottom<=bounds.bottom&&pane.scrollWidth<=pane.clientWidth;
     }));
 
-    console.log('PASS card layout and touch targets at 320px, skip controls, specific progress, 100-affinity exception, and saved counters');
+    console.log('PASS centred cards and touch targets at 320px, independent shortcuts after one QTE, and saved counters');
 
     await fixture({day:24,aff:95,uncleStep:9,m:69},true);
     await page.evaluate(()=>{S.nstory.read[70]=true;save()});
