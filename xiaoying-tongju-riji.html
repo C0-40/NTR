@@ -3298,9 +3298,6 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI.homeui #pane:is([data-panel-kind="home"],[data-panel-kind="go"]) .row[data-action-state="locked"] b{color:#8a7763!important}
 #gameUI.homeui #pane:is([data-panel-kind="home"],[data-panel-kind="go"]) .row[data-action-state="locked"] .sm{color:#927d65!important}
 /* A reading marker belongs to the dialogue; its body remains exactly 104 pixels high. */
-#gameUI .readingBadge{display:none}
-#gameUI.presentation-reading #dlg .readingBadge{position:absolute;display:inline-flex;align-items:center;gap:5px;right:14px;top:-13px;min-height:24px;padding:2px 9px;border:1px solid #b59778;border-radius:8px;background:#f5e7d7;color:#795b45;font-size:11px;font-weight:500;line-height:1.4;box-shadow:none}
-#gameUI.presentation-reading #dlg .readingBadge svg{width:13px;height:13px;flex:none}
 #gameUI.presentation-reading #dlgNext::before{content:"輕觸繼續"!important;font-weight:500!important;color:#8d5e65!important;background:#fff2e2!important}
 #gameUI.presentation-reading:has(#say.is-typing) #dlgNext::before{content:"輕觸補全文"!important}
 #gameUI.presentation-reading .topHud,#gameUI.presentation-reading .dock,#gameUI.presentation-reading .sideNav{opacity:1!important}
@@ -3329,41 +3326,30 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
   --return-muted:#d8bfa5;--return-line:#87674e88;--return-shadow:inset 0 0 42px #08050444,0 12px 32px #160f0b99;
   --return-continue:#e9cdaa;--return-continue-ink:#573b33;
 }
-#mask.mask #obsBtn,#mask.mask .returnMeta{display:none!important}
+#mask.mask #obsBtn{display:none!important}
 #mask.mask.return-window::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,#0b070622 0%,#08050499 100%);opacity:0;transition:opacity .18s ease}
 #mask.mask.return-window.return-observing::before{opacity:1}
-#mask.mask.return-window .box{z-index:1;width:min(92vw,380px)!important;max-width:380px!important;height:clamp(280px,52svh,340px)!important;max-height:85svh!important;padding:16px 18px 14px!important;border:1.5px solid var(--return-edge)!important;border-radius:16px!important;background:var(--return-surface)!important;box-shadow:var(--return-shadow)!important;grid-template-columns:48px minmax(0,1fr)!important;grid-template-rows:72px minmax(0,1fr) 16px 50px!important;gap:8px 12px!important;transition:background-color .18s ease,box-shadow .18s ease}
+#mask.mask.return-window .box{z-index:1;width:min(92vw,356px)!important;max-width:356px!important;height:auto!important;min-height:0!important;max-height:min(70dvh,320px)!important;padding:12px 14px 13px!important;border:1.5px solid var(--return-edge)!important;border-radius:16px!important;background:var(--return-surface)!important;box-shadow:var(--return-shadow)!important;grid-template-columns:38px minmax(0,1fr) auto!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;gap:7px 9px!important;transition:background-color .18s ease,box-shadow .18s ease}
 #mask.mask.return-window #mt{color:var(--return-ink)!important;font-weight:600!important}
 #mask.mask.return-window #mt.uiIconLabel::after{font-weight:600!important}
 #mask.mask.return-window #mp{font-size:16px!important;font-weight:400!important;line-height:1.8!important;color:var(--return-ink)!important}
 #mask.mask.return-window .modalReading{display:contents!important}
-#mask.mask.return-window .modalReading>.face{grid-column:1;grid-row:1;width:48px!important;height:48px!important;margin:0!important;align-self:center;border:1px solid #a18366!important;box-shadow:none!important}
+#mask.mask.return-window .modalReading>.face{grid-column:1;grid-row:1;width:38px!important;height:38px!important;margin:0!important;align-self:center;border:1px solid #a18366!important;box-shadow:none!important}
 #mask.mask.return-window #mt{grid-column:2;grid-row:1;align-self:center;margin:0!important;padding:0!important;border:0!important;line-height:1.4!important;gap:0!important}
 #mask.mask.return-window #mt.uiIconLabel::before{display:none!important}
 #mask.mask.return-window #mt.uiIconLabel::after{font-size:18px!important}
 #mask.mask.return-window #memoryEventTitle,#mask.mask.return-window .sqopts{display:none!important}
 #mask.mask.return-window #mp{grid-column:1 / -1;grid-row:2;position:relative;min-height:0!important;margin:0!important;padding:12px 2px 8px 0!important;border-top:1px solid var(--return-line);overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a58465 transparent;white-space:normal!important;opacity:1;transition:opacity .14s ease}
 #mask.mask.return-window.return-fading #mp{opacity:0}
-#mask.mask.return-window.return-observed #mt{align-self:start;padding-top:0!important}
-#mask.mask.return-window .returnMeta:not([hidden]){display:flex!important;grid-column:2;grid-row:1;align-self:end;align-items:center;justify-content:space-between;gap:8px;min-width:0;height:44px}
-#mask.mask.return-window .returnBack{min-height:44px;padding:0 4px 0 0;border:0;background:transparent;color:var(--return-ink);font:inherit;font-size:12px;font-weight:400;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
-#mask.mask.return-window .returnBack[hidden]{display:none!important}
-#mask.mask.return-window .returnBack:disabled{opacity:.6;cursor:wait}
-#mask.mask.return-window .returnBack:focus-visible{outline:2px solid #d5ac88;outline-offset:2px;border-radius:4px}
-#mask.mask.return-window .returnStatus{color:var(--return-muted);font-size:12px;line-height:1.5;white-space:nowrap}
 #mask.mask.return-window .returnNarrative,#mask.mask.return-window .returnObservationText{display:block;white-space:pre-wrap}
 #mask.mask.return-window .returnObservation{display:block}
 #mask.mask.return-window .readingHint{grid-column:1 / -1;grid-row:3;color:var(--return-muted)!important}
-#mask.mask.return-window .tl{grid-column:1 / -1;grid-row:4;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#mask.mask.return-window .tl{grid-column:1 / -1;grid-row:4;display:grid!important}
 #mask.mask.return-window .tl .btn{min-width:0!important;min-height:44px!important;width:100%;padding:8px 10px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px!important;font-size:14px!important;font-weight:500!important;white-space:nowrap}
-#mask.mask.return-window #obsBtn{display:inline-flex!important;background:#81583d!important;border:1.5px solid #b08a68!important;color:#fff2df!important;box-shadow:0 2px 0 #24170e!important}
+#mask.mask.return-window #obsBtn:not([hidden]){grid-column:3;grid-row:1;align-self:center;display:inline-flex!important;align-items:center;gap:4px;min-height:44px;padding:4px 9px!important;font-size:13px!important;white-space:nowrap;background:#81583d!important;border:1.5px solid #b08a68!important;color:#fff2df!important;box-shadow:0 2px 0 #24170e!important}
 #mask.mask.return-window #obsBtn .uiIcon{width:20px;height:20px}
-#mask.mask.return-window #obsBtn:disabled{background:#4b3a2d!important;border:1px solid #84694f!important;color:#c9af92!important;box-shadow:none!important;opacity:1!important}
-#mask.mask.return-window #obsBtn .statusMark{width:14px;height:14px;flex:none}
-#mask.mask.return-window.return-single-action #obsBtn{display:none!important}
-#mask.mask.return-window.return-single-action .tl{grid-template-columns:minmax(0,1fr)}
 #mask.mask.return-window #mb{background:var(--return-continue)!important;border:1.5px solid #b08a68!important;color:var(--return-continue-ink)!important;box-shadow:0 2px 0 #725039!important}
-#mask.mask.return-window .tl .btn:focus-visible{outline:2px solid #d5ac88;outline-offset:2px}
+#mask.mask.return-window :is(.tl .btn,#obsBtn):focus-visible{outline:2px solid #d5ac88;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#mask.mask.return-window::before,#mask.mask.return-window .box,#mask.mask.return-window #mp{transition:none!important}}
 #gameUI.homeui:not(.outing-shell) .dock.tabs .dock-return{gap:6px!important}
 #gameUI.homeui:not(.outing-shell) .dock.tabs .dock-return .uiIcon{width:18px;height:18px;flex:none}
@@ -3814,16 +3800,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #cohabSpeaker{position:absolute;top:-14px;left:18px;min-height:22px;line-height:22px;padding:1px 12px;border:1px solid #74434d;box-sizing:border-box}
 #cohabText{max-width:none;font-size:14px;line-height:1.5}
 #cohabNext{font-size:10px;line-height:12px}
-#cohabOffer{width:min(84vw,330px);box-sizing:border-box;padding:22px 20px 18px;border:2px solid #997057;border-radius:24px 10px;background:radial-gradient(ellipse at top,#fff9e8,#f5e1c9);color:#644437;box-shadow:0 10px 35px #36231d55;text-align:center}
-#cohabOffer::backdrop{background:#30221f80}
-.cohabOfferFlower{font-size:30px;color:#a97670;line-height:1}
-#cohabOffer p{font-size:12px;letter-spacing:.12em;color:#95695d;margin:10px 0 6px}
-#cohabOffer h2{font:600 24px var(--game-font);margin:0 0 22px;color:#774c4b}
-.cohabOfferActions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cohabOfferActions button{min-height:44px;border:1px solid #ab8370;border-radius:12px;background:#f8ecdc;font:inherit;color:#795e4e}
-#cohabOfferPlay{background:#914d5b;color:#fff1db;border-color:#743943;box-shadow:0 2px 0 #713a4333}
 #gameUI.homeui.cohab-playing:not(.outing-shell) .dialogueZone .sideNav.right,#gameUI.cohab-playing #navAsk,#gameUI.cohab-playing #qHomeBtn,#gameUI.cohab-playing #obsBtn{display:none!important}
-#cohabOffer button:focus-visible{outline:2px solid #be9079;outline-offset:3px}
 #gameUI.homeui:not(.outing-shell) #dlg #say{font-size:14px!important;line-height:1.65!important;letter-spacing:0!important;padding:0!important}
 /* Daisy stationery for cohabitation scenes. */
 .cohabHeading{border-radius:20px 12px 20px 12px}
@@ -3838,14 +3815,6 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #cohabDialogue[data-speaker="小紅"] #cohabSpeaker{background:#a46b76;border-color:#80515b}
 #gameUI.cohab-playing #av{filter:brightness(1) drop-shadow(0 6px 10px #5a3b422e)!important;transition:filter .2s ease}
 #gameUI.cohab-playing[data-cohab-speaker="阿祿"] #av{filter:brightness(.9) drop-shadow(0 6px 10px #5a3b422e)!important}
-.cohabOfferFlower{display:grid;place-items:center;width:50px;height:50px;margin:0 auto;border-radius:50%;border:1px solid #c49c80;background:#f2ddc2;box-shadow:inset 0 1px 0 #fff8e7}
-.cohabOfferFlower .cohabDaisy{width:35px;height:35px}
-#cohabOffer{border-radius:26px;border-color:#ac8167;box-shadow:inset 0 0 0 4px #fff1da,0 10px 35px #36231d55}
-#cohabOfferSkip{background:#edddc6;color:#7c5b49}
-#cohabOfferPlay{background:#a36b78;border-color:#83515f}
-@keyframes cohabCardIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
-@keyframes cohabDaisyHello{0%,100%{transform:rotate(0)}45%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}}
-@media(prefers-reduced-motion:no-preference){#cohabOffer[open]{animation:cohabCardIn .3s ease-out}#cohabOffer[open] .cohabDaisy{animation:cohabDaisyHello .3s ease-out}}
 @media(prefers-reduced-motion:reduce){#gameUI.cohab-playing #av{transition:none}}
 
 /* Main-story chapters use the room stage with their own lighting and reading cues. */
@@ -3987,11 +3956,6 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 @media(prefers-reduced-motion:reduce){#momPhone *,#openingChrome *,#gameUI.opening-active #av,#gameUI.opening-active .topHud,#gameUI.opening-active .dock{animation:none!important;scroll-behavior:auto!important}}
 
 /* Five presentation flows share short, interruptible transitions and the existing warm palette. */
-#transitionGhost[hidden]{display:none!important}
-#transitionGhost{position:fixed;inset:0;z-index:180;pointer-events:none;color:#754a50;font:600 24px var(--game-font)}
-#transitionGhost .uiMorphFlower{position:fixed;display:grid;place-items:center;box-sizing:border-box;border:1px solid #bf9979;border-radius:50%;background:#f6e4c9;box-shadow:inset 0 1px #fff8e7}
-#transitionGhost .uiMorphFlower svg{width:74%;height:74%;color:#a17758}
-#transitionGhost .uiMorphTitle{position:fixed;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1.4;color:#754a50}
 
 #gameUI.homeui.fx-leave .scene,#gameUI.homeui.fx-return .scene{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
 #gameUI.homeui.fx-leave #av:not(.away){animation:roomDeparture .65s ease-in forwards!important}
@@ -4016,7 +3980,9 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI .dayCalendar{border-radius:19px 9px 19px 9px;border-color:#b18870;box-shadow:inset 0 0 0 4px #fff9ea66,0 5px 0 #8e6854,0 14px 30px #1c111a55}
 #gameUI .dayCalendar::before{border-radius:17px 7px 0 0}
 #gameUI .dayCalendar::after{content:none!important;display:none!important}
-#gameUI[data-transition='cohab-enter'] .cohabHeading,#gameUI[data-transition='cohab-enter'] #cohabDialogue{opacity:0!important;pointer-events:none!important}
+#gameUI[data-transition='cohab-enter'] .cohabHeading{animation:cohabHeadingIn .38s ease-out both;pointer-events:none!important}
+#gameUI[data-transition='cohab-enter'] #cohabDialogue{opacity:0!important;pointer-events:none!important}
+@keyframes cohabHeadingIn{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 #gameUI[data-transition='cohab-exit'] .cohabHeading,#gameUI[data-transition='cohab-exit'] #cohabDialogue{animation:sceneReadingOut .18s ease-in both!important;pointer-events:none!important}
 #gameUI[data-transition='cohab-enter'] #cohabSkip,#gameUI[data-transition='cohab-exit'] #cohabSkip{visibility:hidden!important}
 #gameUI.memory-framing .scene{filter:blur(1.2px) saturate(.84);transition:filter .26s ease}
@@ -4032,7 +3998,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 @keyframes summaryWarm{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 @keyframes summarySecret{0%{opacity:0;filter:blur(2px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;filter:none}}
 @keyframes sceneReadingOut{to{opacity:0;translate:0 -3px}}
-@media(prefers-reduced-motion:reduce){#gameUI.fx-leave #av,#gameUI.fx-return #av,.roomTripCard,#mask.return-window .box,#daySummary *,#gameUI .dayCalendar{animation:none!important;translate:none!important}#gameUI.memory-framing .scene{filter:none!important;transition:none!important}#mask.memory-window{backdrop-filter:none!important}#transitionGhost{display:none!important}}
+@media(prefers-reduced-motion:reduce){#gameUI.fx-leave #av,#gameUI.fx-return #av,.roomTripCard,#mask.return-window .box,#daySummary *,#gameUI .dayCalendar{animation:none!important;translate:none!important}#gameUI.memory-framing .scene{filter:none!important;transition:none!important}#mask.memory-window{backdrop-filter:none!important}}
 
 
 #gameUI.return-reading #dlg,#gameUI.departure-reading #dlg{visibility:hidden!important;pointer-events:none!important}
@@ -4232,6 +4198,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
   text-align:left;
 }
 #nightPeek:not(.viewing-fragment) .outingSceneBody{display:flex;flex-direction:column}
+#nightPeek:not(.viewing-fragment) .nightSheet{grid-template-rows:minmax(0,1fr) auto}
 #nightPeek:not(.viewing-fragment) .nightLead{
   --fold-size:30px;
   width:min(100%,356px);
@@ -4328,13 +4295,19 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightEnter{width:100%;border-radius:8px;background:#723f47;color:#fff2df;border:1px solid #5c3037;font-weight:500}
 #nightPeek #nightEnter:focus-visible{outline-color:#63353b}
 #nightContinue{
-  position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));
-  right:max(18px,env(safe-area-inset-right),calc((100% - 600px) / 2));
-  display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;
+  display:flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;
+  width:min(calc(100% - 36px),356px);min-height:46px;padding:6px 14px;
+  margin:0 auto max(18px,env(safe-area-inset-bottom));font-size:16px;
   border:1px solid #bb8c8d;border-radius:11px;background:linear-gradient(150deg,#8a555e,#57343d);
   color:#ffeadc;box-shadow:inset 0 1px 0 #f6c3b94d,0 3px 8px #180f1060;cursor:pointer;
 }
-#nightContinue svg{width:24px;height:24px}
+#nightContinue svg{display:block;flex:none;width:24px;height:24px}
+#nightPeek.viewing-fragment #nightContinue{
+  position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));
+  right:max(18px,env(safe-area-inset-right),calc((100% - 600px) / 2));
+  width:44px;height:44px;min-height:44px;padding:0;margin:0;
+}
+#nightPeek.viewing-fragment .nightContinueLabel{display:none}
 #nightContinue:active{background:#683742;transform:translateY(1px)}
 #nightPeek :focus-visible{outline:2px solid #f4c5a8;outline-offset:3px}
 #nightTitle:focus{outline:none}
@@ -4531,13 +4504,11 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #endingPhone .msgHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #endingSkip:focus-visible,#endingPhoneSkip:focus-visible{outline:2px solid #8c5e65;outline-offset:2px}
 html:has(:is(#homeQte,#outingNapQte)[open]), html:has(:is(#homeQte,#outingNapQte)[open]) body { overflow: hidden; overscroll-behavior: none; }
-.nap-qte{width:min(calc(100% - 28px),420px);max-height:calc(100dvh - 20px);padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #bb8a70;border-radius:21px;background:#3a2a27f2;color:#f9e7cf;font-family:var(--game-font);box-shadow:0 12px 40px #1b0d0db3,inset 0 1px #e6a78338}
-.nap-qte::backdrop{background:#20141165}
-.nap-qte__body{padding:19px clamp(14px,4vw,24px) 15px}
-.nap-qte__heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.nap-qte__heading h2{margin:0;font-size:26px;line-height:1.2}
-.nap-qte__clock{font:650 16px system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#edceae}
-.nap-qte__hint{margin:9px 0 22px;color:#f1d8c2;font-size:15px}
+.nap-qte{position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));margin:0 auto;width:min(calc(100% - 28px),420px);max-height:calc(100dvh - 24px);padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #bb8a70;border-radius:18px;background:#3a2a27f2;color:#f9e7cf;font-family:var(--game-font);box-shadow:0 8px 24px #1b0d0d85,inset 0 1px #e6a78338}
+.nap-qte::backdrop{background:linear-gradient(transparent 38%,#20141158 100%)}
+.nap-qte__body{padding:11px clamp(14px,4vw,24px) 12px}
+.nap-qte__title{margin:0;font-size:22px;line-height:1.2}
+.nap-qte__hint{margin:3px 0 16px;color:#f1d8c2;font-size:14px}
 .nap-qte__rail{position:relative;width:calc((100% - 10px) * var(--rail-scale));margin-inline:auto;height:23px}
 .nap-qte__track{position:absolute;inset:0;overflow:hidden;background:#898088;border-radius:5px;outline:1px solid #efd3b881}
 .nap-qte__track span{position:absolute;height:100%}
@@ -4547,10 +4518,10 @@ html:has(:is(#homeQte,#outingNapQte)[open]), html:has(:is(#homeQte,#outingNapQte
 .nap-qte__pointer::before,.nap-qte__pointer::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:5px solid transparent}
 .nap-qte__pointer::before{top:-2px;border-top-color:#fff1de}
 .nap-qte__pointer::after{bottom:-2px;border-bottom-color:#fff1de}
-.nap-qte__legend{margin:13px 0 0;display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:#efd6bf}
+.nap-qte__legend{margin:9px 0 0;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#efd6bf}
 .nap-qte__legend span{display:inline-flex;align-items:center;gap:5px}
 .nap-qte__legend i{width:9px;height:9px;border-radius:2px;background:#898088}
-.nap-qte__action{margin-top:14px;min-height:49px;display:grid;align-items:center}
+.nap-qte__action{margin-top:7px;min-height:49px;display:grid;align-items:center}
 .nap-qte button{font:inherit;touch-action:manipulation;cursor:pointer}
 .nap-qte button:focus-visible{outline:2px solid #ffdb9c;outline-offset:3px}
 .nap-qte__confirm{min-height:46px;padding:8px 16px;color:#fff1de;border:1px solid #d59999;border-radius:13px;background:#9d545b;box-shadow:0 3px #522f36}
@@ -4562,6 +4533,19 @@ html:has(:is(#homeQte,#outingNapQte)[open]), html:has(:is(#homeQte,#outingNapQte
 .nap-qte__result[data-result=good] strong{color:#acf0b8}
 .nap-qte__result[data-result=great] strong{color:#f0c368}
 .nap-qte [hidden]{display:none!important}
+@media(max-height:520px){
+  .nap-qte__body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;padding-block:8px}
+  .nap-qte__title{grid-area:1/1;font-size:18px}
+  .nap-qte__hint{grid-area:2/1/auto/-1;margin:0 0 11px;font-size:12px}
+  .nap-qte__rail{grid-area:3/1/auto/-1;height:17px}
+  .nap-qte__legend{grid-area:1/2;justify-content:flex-end;align-self:center;gap:5px;margin:0;font-size:11px}
+  .nap-qte__action{grid-area:4/1/auto/-1}
+  .nap-qte__body:has(.nap-qte__skip:not([hidden])) .nap-qte__action{grid-column:1}
+  .nap-qte__skip{grid-area:4/2;align-self:end;width:100%;margin:0;padding-inline:4px;font-size:12px;line-height:1.25}
+}
+@media(min-width:600px) and (max-height:520px){
+  body:has(#outingNapQte[open]) #gameUI.room-trip .roomTripCard{top:min(43%,30dvh)}
+}
 .direction-qte { width: min(442px, calc(100% - 26px)); max-width: none; max-height: calc(100dvh - 20px); padding: 0; border: 1px solid #c09876; border-radius: 22px; color: #513627; font-family: var(--game-font); background: #fbebd4ed; box-shadow: inset 0 0 0 4px #fff7e5df, 0 20px 60px #3f252968; overflow: auto; overscroll-behavior: contain; touch-action: none; -webkit-user-select: none; user-select: none; }
 .direction-qte::backdrop { background: #38272c50; }
 .qte-content { position: relative; padding: clamp(13px, 3.8vw, 26px); text-align: center; }
@@ -4840,11 +4824,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
 <body>
-<dialog id="cohabOffer" aria-labelledby="cohabOfferTitle">
-  <div class="cohabOfferFlower" aria-hidden="true"><svg class="cohabDaisy" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg></div>
-  <p>新同居事件</p><h2 id="cohabOfferTitle"></h2>
-  <div class="cohabOfferActions"><button type="button" id="cohabOfferSkip" onclick="chooseCohabOffer(false)">跳過</button><button type="button" id="cohabOfferPlay" onclick="chooseCohabOffer(true)">播放</button></div>
-</dialog>
 
 <section id="automaticReview" class="automaticReview" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="automaticReviewDay" aria-describedby="automaticReviewReturn automaticReviewMissed" hidden>
   <div class="automaticReviewContent">
@@ -4861,11 +4840,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <span class="nightLoadingLine" aria-hidden="true"></span>
   </div>
   <div id="nightSheet" class="nightSheet">
-    <button type="button" id="nightContinue" onclick="finishNightPeek()" aria-label="進入下一天" title="進入下一天">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 6h13a2 2 0 0 1 2 2v3M20 17v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm2-3v5m8-5v5M3 10h17m-9 5h10m-3-3 3 3-3 3"/>
-      </svg>
-    </button>
     <div class="outingSceneBody">
     <div class="nightLead">
       <header class="nightHead">
@@ -4909,6 +4883,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </section>
     </div>
     </div>
+    <button type="button" id="nightContinue" onclick="finishNightPeek()" aria-label="進入下一天" title="進入下一天">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <rect x="3.5" y="5.5" width="17" height="15" rx="3"/>
+        <path d="M8 3.5v4M16 3.5v4M3.5 10h17M8 15.5h8m-3-3 3 3-3 3"/>
+      </svg>
+      <span class="nightContinueLabel">進入下一天</span>
+    </button>
   </div>
 </dialog>
 <div id="daySummary" class="daySummary" role="dialog" aria-modal="true" aria-labelledby="daySummaryTitle" hidden>
@@ -5021,7 +5002,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div id="cohabDialogue" role="button" tabindex="0" aria-label="輕觸對話繼續" onclick="continueCohabScene()">
         <b id="cohabSpeaker"></b><span id="cohabText"></span><small id="cohabNext"><span id="cohabNextText"></span> <span id="cohabNextArrow" class="dialogueArrow" aria-hidden="true">▾</span></small>
       </div>
-    <div class="dlg" id="dlg" role="button" tabindex="0" aria-label="和她聊天（點一下對話）"><span class="diaryPaperEdge" aria-hidden="true"></span><span class="dlgAv" id="dlgAv" aria-hidden="true"></span><div class="dlgBody"><b id="nm">小紅</b><span id="say">哼！才不要多想，只是當初口快答應了而已！</span></div><span class="dlgNext" id="dlgNext" aria-hidden="true"><span class="dialogueArrow">▼</span></span><span class="readingBadge" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4C6 2.5 3 2.5 1.5 3v10C3 12.5 6 12.5 8 14c2-1.5 5-1.5 6.5-1V3C13 2.5 10 2.5 8 4Zm0 0v10"/></svg><span>閱讀中</span></span></div>
+    <div class="dlg" id="dlg" role="button" tabindex="0" aria-label="和她聊天（點一下對話）"><span class="diaryPaperEdge" aria-hidden="true"></span><span class="dlgAv" id="dlgAv" aria-hidden="true"></span><div class="dlgBody"><b id="nm">小紅</b><span id="say">哼！才不要多想，只是當初口快答應了而已！</span></div><span class="dlgNext" id="dlgNext" aria-hidden="true"><span class="dialogueArrow">▼</span></span></div>
     </div>
   </div>
   <div class="heartRow" id="heartRow" aria-label="外出心聲" hidden>
@@ -5055,10 +5036,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </dialog>
 <dialog class="nap-qte" id="outingNapQte" aria-labelledby="outingNapTitle" aria-describedby="outingNapHint">
   <div class="nap-qte__body">
-    <header class="nap-qte__heading">
-      <h2 id="outingNapTitle">打瞌睡</h2>
-      <span id="outingNapClock" class="nap-qte__clock" aria-label="外出剩餘時間"></span>
-    </header>
+    <h2 class="nap-qte__title" id="outingNapTitle">打瞌睡</h2>
     <p class="nap-qte__hint" id="outingNapHint">看準時機，點「入睡」或按空白鍵。</p>
     <div class="nap-qte__rail" aria-hidden="true">
       <div class="nap-qte__track">
@@ -5139,7 +5117,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="chatFeed" id="chatFeed" tabindex="-1"></div>
   </div>
 </div>
-<div id="transitionGhost" hidden aria-hidden="true"></div>
 <button type="button" id="openingSkip" hidden>跳過開場</button>
 <div class="momPhone on mom-notice" id="momPhone" aria-hidden="false" role="dialog" aria-modal="true" aria-label="未讀訊息" tabindex="0">
   <div class="chromeWin phone" role="document">
@@ -5160,7 +5137,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="chromeFoot"><span id="momReadHint" role="status">輕觸接收訊息</span><span id="momProgress" aria-label="訊息閱讀進度"></span></div>
   </div>
 </div>
-<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><div class="box"><div class="modalReading" id="modalReading"><div class="face"></div><h3 id="mt"></h3><div class="returnMeta" id="returnMeta" hidden><button type="button" class="returnBack" id="returnBack" onclick="toggleReturnView()" hidden>返回敘述</button><span class="returnStatus" id="returnStatus" role="status" aria-live="polite"></span></div><p id="memoryEventTitle" hidden></p><p id="mp"></p></div><div class="readingHint" id="readingHint" aria-hidden="true">向下捲動閱讀 ↓</div><div class="sqopts" id="sqopts"></div><div class="tl"><button type="button" class="btn returnObsButton" id="obsBtn" aria-label="起疑，觀察本次回家的痕跡" onclick="observeTraces()">起疑</button><button type="button" class="btn" id="mb">繼續</button></div></div></div>
+<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><div class="box"><div class="modalReading" id="modalReading"><div class="face"></div><h3 id="mt"></h3><button type="button" class="btn returnObsButton" id="obsBtn" aria-label="起疑，觀察本次回家的痕跡" hidden onclick="observeTraces()">起疑</button><p id="memoryEventTitle" hidden></p><p id="mp"></p></div><div class="readingHint" id="readingHint" aria-hidden="true">向下捲動閱讀 ↓</div><div class="sqopts" id="sqopts"></div><div class="tl"><button type="button" class="btn" id="mb">繼續</button></div></div></div>
 <div id="endingPhone" class="momPhone" aria-hidden="true"><div class="chromeWin phone" role="dialog" aria-modal="true" aria-labelledby="endingPhoneTitle"><div class="msgHead"><strong id="endingPhoneTitle">小紅</strong><button type="button" id="endingPhoneSkip" onclick="skipEndingScene()" hidden>跳過</button></div><div id="endingMessages" class="msgThread"></div><button id="endingPhoneNext" type="button" class="btn" onclick="continueEndingScene()">輕觸繼續</button></div></div>
 <script>
 
@@ -5184,7 +5161,7 @@ function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hi
 root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
 }
-function cancelScenePresentation(){homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiSound("click");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
@@ -6382,7 +6359,7 @@ function outingSlotForHer(notes){
   if(notes.rejectedSlot===0||notes.rejectedSlot===1)return 1-notes.rejectedSlot;
   return pick([0,1]);
 }
-var OUTING_OPEN_DAY=4;
+var OUTING_OPEN_DAY=3;
 function outingsOpen(){return !!S&&(S.day|0)>=OUTING_OPEN_DAY}
 function canArrangeOwnOuting(){
   return !endingMode()&&(S.uncleStep|0)>=10;
@@ -6501,8 +6478,8 @@ function migrateDesire(){
 
   // A queued morning or sleep offer can already be in seen before it has appeared.
   var queued=[...(S.morningCohab||[]),...(S.sleepRun?.queued||[]),...(S.pendingDayEnd?.queued||[]),S.sleepRun?.active];
-  var hairPending=queued.some(entry=>entry&&(entry.id===100||entry.morningCohab===100||entry.cohabOffer===100));
-  if(S.cohabOffer===100||S.cohabScene?.id===100||S.sleepRun?.active?.cohabScene===100||
+  var hairPending=queued.some(entry=>entry&&(entry.id===100||entry.morningCohab===100||entry.cohabScene===100||entry.cohabOffer===100));
+  if(S.cohabOffer===100||S.cohabScene?.id===100||S.sleepRun?.active?.cohabScene===100||S.sleepRun?.active?.cohabOffer===100||
     (!hairPending&&S.seen?.includes(100)))grantDesire("hair");
 }
 function paintNightDesire(){
@@ -6719,7 +6696,7 @@ function ask(i){if(endingMode()||busy||S.endingDone||isStormNight())return;var q
 askOptNew(i);var x=qaAnswer(q),st=effM()|0;
 say("「"+x+"」",st>=70?"shy":st>=30?"pout":["joy","wink","shy","calm","joy","shy","calm","wink","joy","sad"][i%10],function(){markAskOptSeen(i,x)});
 addLog("💬 "+q[1]+"→「"+x+"」");if(S.qa.indexOf(i)<0){S.qa.push(i);/* 首次提問不加親密度 */try{save()}catch(e){}}closePane();render()}
-function maskOpen(){if($("homeQte").open||$("outingNapQte").open||$("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open||$("cohabOffer").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
+function maskOpen(){if($("homeQte").open||$("outingNapQte").open||$("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
 function prefersReducedMotion(){try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)}catch(e){return false}}
 function ensureDayFade(){var ov=$("dayFade");if(ov)return ov;ov=document.createElement("div");ov.id="dayFade";ov.className="dayFade";ov.setAttribute("aria-live","polite");ov.setAttribute("aria-hidden","true");var host=document.querySelector(".homeui")||document.body;host.appendChild(ov);return ov}
 var daySummaryToneTimer=0,daySummaryExitTimer=0;
@@ -6806,10 +6783,7 @@ function finishDayArrival(){
   dayLock=0;S._dayAdvancing=false;S.pendingDayEnd=null;$("gameUI").inert=false;save();
   if(resumeStormStay()||resumeMorningOuting())return;
   try{render()}catch(e){}
-  if(S.day===OUTING_OPEN_DAY){
-    var button=$("gameUI").querySelector('.dock button[data-t="go"]:not(:disabled)');
-    if(button)pulsePresentation(button,"nav-unlock",700);
-  }
+
   nextPop();
 }
 function advanceAfterSleep(force,skipSummary){if(!S||S._dayAdvancing)return;ensureDailyBase();if(!skipSummary&&showDaySummary(force,daySummaryTotals()))return;if(endingDays()){advanceEndingDay();return}if(S.sleepRun&&S.sleepRun.phase==="ending-four"){finishEndingFour();return}var stormReturn=isStormNight()?S.stormStay:null;if(!S.pendingDayEnd)S.pendingDayEnd={day:S.day|0,force:!!force,phase:"advancing",queued:mq.slice()};S.pendingDayEnd.phase="advancing";S._dayAdvancing=true;$("gameUI").inert=true;save();S.sleepAwaitClose=false;S.pendingYesterdayUnsaid=null;
@@ -7874,8 +7848,7 @@ var uiTransit={name:"",done:null,timer:0,midTimer:0,phase:"",ghostAnimation:null
 function cancelUiTransition(){
   if(uiTransit.name==="day-advance"){clearTimeout(playDayAdvance._t1);clearTimeout(playDayAdvance._t2);clearTimeout(playDayAdvance._t3);var fade=$("dayFade");if(fade){fade.classList.remove("on","hold","out","reduced");fade.setAttribute("aria-hidden","true")}}
   clearTimeout(uiTransit.timer);clearTimeout(uiTransit.midTimer);if(uiTransit.ghostAnimation)uiTransit.ghostAnimation.forEach(function(animation){animation.cancel()});
-  uiTransit.name="";uiTransit.done=null;uiTransit.phase="";uiTransit.ghostAnimation=null;
-  if($("transitionGhost")){$("transitionGhost").hidden=true;$("transitionGhost").replaceChildren();}
+  uiTransit.name="";uiTransit.done=null;uiTransit.phase="";
   if($("gameUI"))delete $("gameUI").dataset.transition;
 }
 function finishUiTransition(){
@@ -7889,28 +7862,10 @@ function startUiTransition(name,duration,done,phase){
   if(phase){scenePresentation.phase=phase;updatePresentationState()}
   if(duration!=null)uiTransit.timer=setTimeout(finishUiTransition,prefersReducedMotion()?0:duration);
 }
-function morphSceneEmblem(from,to,title){
-  if(!from||!to||!from.width||!to.width||prefersReducedMotion())return;
-  var ghost=$("transitionGhost");ghost.hidden=false;ghost.replaceChildren();
-  var flower=document.createElement("span");flower.className="uiMorphFlower";flower.innerHTML=document.querySelector("#cohabOffer .cohabOfferFlower").innerHTML;
-  var text=document.createElement("span");text.className="uiMorphTitle";text.textContent=title;ghost.append(flower,text);
-  var animations=[];
-  function move(el,start,end,startSize,endSize){
-    if(!start||!start.width)return;
-    var first={left:start.left+"px",top:start.top+"px",width:start.width+"px",height:start.height+"px",fontSize:startSize};
-    Object.assign(el.style,first);
-    animations.push(el.animate([first,{left:end.left+"px",top:end.top+"px",width:end.width+"px",height:end.height+"px",fontSize:endSize}],{duration:360,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"}));
-  }
-  move(flower,from.flower,document.querySelector(".cohabHeadingDaisy").getBoundingClientRect(),"24px","23px");
-  move(text,from,$("cohabTitle").getBoundingClientRect(),getComputedStyle($("cohabOfferTitle")).fontSize,getComputedStyle($("cohabTitle")).fontSize);
-  uiTransit.ghostAnimation=animations;
-}
-function enterCohabPresentation(id,from){
-  if(prefersReducedMotion()){showCohabScene(id);return;}
+function enterCohabPresentation(id){
+  if(prefersReducedMotion()){showCohabScene(id);return}
   showCohabScene(id);stopTyping($("cohabText"),false);$("cohabText").textContent="";
-  var target=document.querySelector(".cohabHeading").getBoundingClientRect();
   startUiTransition("cohab-enter",380,function(){showCohabScene(id)},"cohab-entering");
-  morphSceneEmblem(from,target,STORY.find(function(event){return event[0]===id})[1]);
 }
 function startCohabExit(){
   startUiTransition("cohab-exit",null,function(){$("cohabPlay").hidden=true;render(false);nextPop()},"cohab-exiting");
@@ -8074,12 +8029,11 @@ function hasReturnObservation(){return !!(S&&S.pendingObs&&!S.trip&&!S.taken)}
 function returnWindowOpen(){var mask=$("mask");return !!(mask&&mask.classList.contains("on")&&mask.classList.contains("return-window"))}
 function setObsBtn(on){
   var button=$("obsBtn");if(!button)return;
-  var state=on?"ready":"used";
+  var state=on?"ready":"used";button.hidden=!on;
   button.classList.toggle("on",!!on);button.disabled=!on;button.style.pointerEvents=on?"":"none";button.setAttribute("aria-disabled",on?"false":"true");
   if(button.dataset.observationState===state)return;
   button.dataset.observationState=state;
-  button.innerHTML=on?homeUiIcon("eye")+'<span>起疑</span>':completedActionLabel("今日已觀察");
-  button.setAttribute("aria-label",on?"起疑，觀察本次回家的痕跡":"今日已觀察");
+  if(on)button.innerHTML=homeUiIcon("eye")+'<span>起疑</span>';
 }
 function mergeQueuedEvening(){
   if(!S||!S.pendingObs)return;
@@ -8091,21 +8045,10 @@ function mergeQueuedEvening(){
 }
 var returnReading=null;
 function resetReturnReading(){
-  if(returnReading){clearTimeout(returnReading.timer);clearMoodPeek()}
+  if(returnReading){clearTimeout(returnReading.timer);clearMoodPeek();$("mp").removeAttribute("tabindex")}
   returnReading=null;
-  var mask=$("mask");if(mask)mask.classList.remove("return-fading","return-observed","return-observing","return-single-action");
-  $("mp").removeAttribute("aria-busy");$("mb").disabled=false;$("returnMeta").hidden=true;$("returnBack").hidden=true;$("returnBack").disabled=false;$("returnStatus").textContent="";
-}
-function paintReturnControls(){
-  var run=returnReading;if(!run)return;
-  var mask=$("mask"),back=$("returnBack");
-  mask.classList.toggle("return-observed",run.observed);
-  mask.classList.toggle("return-single-action",!hasReturnObservation());
-  $("returnMeta").hidden=!run.observed;
-  back.hidden=!run.observed||!run.nightTxt;
-  back.textContent=run.view==="trace"?"返回敘述":"查看痕跡";
-  back.disabled=!!run.switching;$("mb").disabled=!!run.switching;
-  $("returnStatus").textContent=run.observed?"今日已觀察":"";
+  var mask=$("mask");if(mask)mask.classList.remove("return-fading","return-observing");
+  $("mp").removeAttribute("aria-busy");$("mb").disabled=false;
 }
 function renderReturnContent(){
   var run=returnReading;if(!run)return;
@@ -8120,28 +8063,24 @@ function renderReturnContent(){
   }else{body.textContent="選擇「起疑」查看本次觀察。";}
   body.scrollTop=0;
   $("mask").classList.toggle("return-observing",trace);
-  moodPeekOn=trace?1:0;syncMoodDim();paintReturnControls();
+  moodPeekOn=trace?1:0;syncMoodDim();
   requestAnimationFrame(updateReadingHint);
 }
-function switchReturnView(view,focusId){
-  var run=returnReading;if(!run||run.switching||!returnWindowOpen()||!run.observed)return;
-  run.switching=true;paintReturnControls();$("mp").setAttribute("aria-busy","true");
+function revealReturnTrace(){
+  var run=returnReading;if(!run||run.switching||!returnWindowOpen())return;
+  run.switching=true;$("mb").disabled=true;$("mp").setAttribute("aria-busy","true");
   function finish(){
     if(returnReading!==run||!returnWindowOpen())return;
-    run.switching=false;run.timer=0;$("mp").removeAttribute("aria-busy");paintReturnControls();
-    $(focusId||"returnBack").focus({preventScroll:true});
+    run.switching=false;run.timer=0;$("mp").removeAttribute("aria-busy");$("mb").disabled=false;
+    $("mb").focus({preventScroll:true});
   }
   function replace(){
     if(returnReading!==run||!returnWindowOpen())return;
-    run.view=view;renderReturnContent();$("mask").classList.remove("return-fading");
+    run.view="trace";renderReturnContent();$("mask").classList.remove("return-fading");
     if(prefersReducedMotion())finish();else run.timer=setTimeout(finish,140);
   }
-  $("mask").classList.toggle("return-observing",view==="trace");
+  $("mask").classList.add("return-observing");
   if(prefersReducedMotion())replace();else{$("mask").classList.add("return-fading");run.timer=setTimeout(replace,140)}
-}
-function toggleReturnView(){
-  var run=returnReading;if(!run||!run.observed||!run.nightTxt||run.switching||!returnWindowOpen())return;
-  switchReturnView(run.view==="trace"?"night":"trace");
 }
 function showReturnWindow(nightTxt){
   mergeQueuedEvening();
@@ -8150,11 +8089,12 @@ function showReturnWindow(nightTxt){
   if(nstoryId&&nstoryCanPlay(nstoryId))return showNstoryText(nstoryId,"home");
   if(typeof nightTxt!=="string")nightTxt=S.pendingObs.nightTxt;
   closePane();finishMemoryReveal();hideSqOpts();
-  resetReturnReading();returnReading={nightTxt:typeof nightTxt==="string"?nightTxt:"",trTxt:S.pendingObs?S.pendingObs.trTxt:"",observed:false,view:"night",switching:false,timer:0};
+  resetReturnReading();returnReading={nightTxt:typeof nightTxt==="string"?nightTxt:"",trTxt:S.pendingObs?S.pendingObs.trTxt:"",view:"night",switching:false,timer:0};
   $("mt").textContent="她回來了";
   renderReturnContent();paintMaskChrome("她回來了");
+  $("mp").tabIndex=0;
   $("mask").classList.add("on");paintReturnDialogue();$("mp").scrollTop=0;$("gameUI").inert=true;setObsBtn(hasReturnObservation());save();
-  ($("obsBtn").disabled?$("mb"):$("obsBtn")).focus({preventScroll:true});
+  $("mb").focus({preventScroll:true});
   return true;
 }
 function openReturnWindow(){if(presentationHeld()||busy||maskOpen()||dayLock||!hasReturnObservation())return;showReturnWindow()}
@@ -8165,8 +8105,8 @@ function observeTraces(){if(presentationHeld()||busy||!hasReturnObservation())re
     S.pendingObs=null;setObsBtn(false);
     if(S.dEv.length&&observation.met)S.dEv[S.dEv.length-1].fr=observation.trTxt;
     addLog("🔍 起疑｜"+(observation.trTxt||"").slice(0,48));
-    returnReading.observed=true;returnReading.trTxt=observation.trTxt;
-    switchReturnView("trace","mb");save();render(false);
+    returnReading.trTxt=observation.trTxt;
+    revealReturnTrace();save();render(false);
   });
 }
 /* Stage 10 is settled once at countdown end; only the existing sleep action advances its night. */
@@ -8308,33 +8248,11 @@ Array.from(el.children).forEach(function(line){run.observer.observe(line)});
 $("mp").addEventListener("click",function(){finishMemoryReveal()});
 $("mp").addEventListener("keydown",function(e){if(memoryReveal&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();finishMemoryReveal()}});
 var memoryMotionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");if(memoryMotionQuery.addEventListener)memoryMotionQuery.addEventListener("change",function(e){if(e.matches){finishMemoryReveal();finishAutomaticReviewReveal()}});
-function showCohabOffer(id){
-  var event=STORY.find(function(entry){return entry[0]===id});
-  if(!event)return;
-  S.cohabOffer=id;
-  if(id===100)grantDesire("hair");
-  $("cohabOfferTitle").textContent=event[1];save();
-  if(!$("cohabOffer").open)$("cohabOffer").showModal();
-  $("cohabOfferPlay").focus({preventScroll:true});
+function startCohabEvent(id){
+  if(!STORY.some(function(event){return event[0]===id})){nextPop();return}
+  if(sleepFlowHeld())rememberSleepQueue({cohabScene:id});
+  enterCohabPresentation(id);
 }
-function chooseCohabOffer(play){
-  var from=$("cohabOfferTitle").getBoundingClientRect();from.flower=document.querySelector("#cohabOffer .cohabOfferFlower").getBoundingClientRect();
-  var id=S.cohabOffer;
-  if(id==null)return;
-  S.cohabOffer=null;$("cohabOffer").close();
-  if(play){
-    if(sleepFlowHeld())rememberSleepQueue({cohabScene:id});
-    enterCohabPresentation(id,from);return;
-  }else{
-    if(S.activeMorningCohab===id){
-      S.morningCohab=(S.morningCohab||[]).filter(function(item){return item.id!==id});
-      S.activeMorningCohab=null;
-    }
-    if(sleepFlowHeld())acknowledgeSleepEntry();
-  }
-  save();nextPop();render(false);
-}
-$("cohabOffer").addEventListener("cancel",function(event){event.preventDefault()});
 function cohabTurns(event){
   return event[2].split(/\n+/).filter(function(line){return line.trim()}).map(function(line){
     var match=line.match(/^(小紅|阿祿)[：:](.*)$/);
@@ -8451,8 +8369,18 @@ function finishCohabScene(){
 $("cohabDialogue").addEventListener("keydown",function(event){
   if(event.key==="Enter"||event.key===" "){event.preventDefault();continueCohabScene()}
 });
+function showOutingUnlockNotice(){
+  if(S.day!==OUTING_OPEN_DAY||S.outingUnlockSeen||S.outToday||S.trip||S.taken||sleepFlowHeld()||endingMode())return;
+  var button=$("gameUI").querySelector('.dock button[data-t="go"]:not(:disabled)');
+  if(!button)return;
+  S.outingUnlockSeen=true;
+  say("這幾天都待在家裡，也差不多該出去走走、透透氣了。","calm");
+  playUiSound("unlock");
+  pulsePresentation(button,"nav-unlock",700);
+  save();
+}
 function nextPop(){if(openingActive())return;if(maskOpen()||presentationHeld()||S.trip&&S.trip.leftEarly)return;
-if(resumeMemoryReading()||resumeNstoryPresentation())return;if(playHomeHairFollowup())return;if(!mq.length){if(S.endingPreludePending&&endingReady()){showEndingPrep();return;}dayLock=0;hideSqOpts();if(moodPeekOn)clearMoodPeek();if(sleepFlowHeld()){rememberSleepQueue(null);resumeSleepRun()}return}var m=mq.shift();if(!m){releaseDayLock();hideSqOpts();if(moodPeekOn)clearMoodPeek();return}
+if(resumeMemoryReading()||resumeNstoryPresentation())return;if(playHomeHairFollowup())return;if(!mq.length){if(S.endingPreludePending&&endingReady()){showEndingPrep();return;}dayLock=0;hideSqOpts();if(moodPeekOn)clearMoodPeek();if(sleepFlowHeld()){rememberSleepQueue(null);resumeSleepRun()}else showOutingUnlockNotice();return}var m=mq.shift();if(!m){releaseDayLock();hideSqOpts();if(moodPeekOn)clearMoodPeek();return}
 if(Array.isArray(m)&&m[0]==="🩺 石膏拆了"){nextPop();return;}
 if(Array.isArray(m)&&m[0]==="暴風雨之夜")m={stormNight:true};
 if(Array.isArray(m)&&typeof m[0]==="string"&&m[0].indexOf("📌 同居事件：")===0){mq=mq.filter(function(entry){return !Array.isArray(entry)||entry[0]!==m[0]||entry[1]!==m[1]})}
@@ -8460,10 +8388,9 @@ if(sleepFlowHeld())rememberSleepQueue(m);
 if(m.morningCohab!=null){
   var morning=STORY.find(function(event){return event[0]===m.morningCohab});
   if(!morning){nextPop();return}
-  S.activeMorningCohab=m.morningCohab;save();m={cohabOffer:morning[0]};
+  S.activeMorningCohab=m.morningCohab;m={cohabScene:morning[0]};
 }
-if(m.cohabOffer!=null){showCohabOffer(m.cohabOffer);return}
-if(m.cohabScene!=null){showCohabScene(m.cohabScene);return}
+if(m.cohabScene!=null||m.cohabOffer!=null){startCohabEvent(m.cohabScene??m.cohabOffer);return}
 if(m.nstory!=null){if(!showNstoryText(m.nstory,m.kind||"automatic-home"))nextPop();return}
 if(m.automaticOutingNotice){rememberSleepQueue(null);settleAutomaticOuting();return}
 if(m.automaticOutingReview){showAutomaticOutingNotice();return}
@@ -8681,7 +8608,7 @@ if(deferSleepUnlocks()){
   S.morningCohab.push({id:s[0],day:(S.day|0)+1});save();return;
 }
 S.cohabToday=true;
-mq.push({cohabOffer:s[0]});addLog("📌 同居事件・"+s[1]);if(!maskOpen())nextPop()}
+mq.push({cohabScene:s[0]});addLog("📌 同居事件・"+s[1]);if(!maskOpen())nextPop()}
 function uncleArcByStep(n){for(var i=0;i<UNCLE_ARC.length;i++)if(UNCLE_ARC[i].step===n)return UNCLE_ARC[i];return null}
 function canAdvanceUncle(){if(endingMode())return false;if(isStormNight())return false;var next=(S.uncleStep|0)+1;if(next>11)return false;
 if(next===6&&!nstorySatisfied(45))return false;
@@ -9049,9 +8976,7 @@ function paintRoomTrip(){
     }));
     else label.textContent=title;
   }
-  var clock=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
-  $("roomTripClock").textContent=seconds?clock:"";
-  if(outingNapQte.run)$("outingNapClock").textContent=clock;
+  $("roomTripClock").textContent=seconds?String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"):"";
   var nap=$("roomNap");if(nap)nap.disabled=seconds===0;
   var contact=$("roomContact");if(contact)contact.disabled=callWaitActive()||!seconds||!blankActUnlocked("call");
   if(contact&&callWaitActive()){var caption=contact.querySelector("span");if(caption)caption.textContent="撥號中…";}
@@ -9787,8 +9712,10 @@ if(S.cohabScene){
   showCohabScene(S.cohabScene.id);
 }
 if(S.cohabOffer!=null){
-  mq=mq.filter(function(entry){return entry.cohabOffer!==S.cohabOffer&&entry.morningCohab!==S.cohabOffer});
-  showCohabOffer(S.cohabOffer);
+  var legacyCohab=S.cohabOffer;
+  S.cohabOffer=null;
+  mq=mq.filter(function(entry){return entry.cohabOffer!==legacyCohab&&entry.cohabScene!==legacyCohab&&entry.morningCohab!==legacyCohab});
+  if(!S.cohabScene)startCohabEvent(legacyCohab);
 }
 enqueueMorningCohab();
 if(!S.pendingDayEnd)S._dayAdvancing=false;

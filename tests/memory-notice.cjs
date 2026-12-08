@@ -65,8 +65,8 @@ const server=http.createServer((request,response)=>{
     await advance();
     assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
     await advance();
-    assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabOffer===100));
-    await page.locator('#cohabOfferSkip').click();
+    assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabScene?.id===100));
+    await page.locator('#cohabSkip').click();
     console.log('PASS final-memory notice and body opening cannot confirm hair prerequisite, body Continue can');
     await fixture(50,[20,35,50]);
     for(const id of [20,35,50]){

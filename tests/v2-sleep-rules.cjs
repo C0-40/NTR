@@ -37,7 +37,7 @@ async function fixture(p,{day=20,aff=50,m=24,step=4}={}){
   Object.assign(presentationPrefs,{textSpeed:0,letterSound:false,music:0,ambient:0,sfx:0});Math.random=()=>.1;ensureDailyBase();render();
  },{day,aff,m,step});
 }
-async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
+async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
 async function back(p){await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);}
 async function sleep(p){
  if(await p.evaluate(()=>!!S.homeActReaction)){
@@ -47,7 +47,7 @@ async function sleep(p){
    await p.locator('#mb').click();await p.clock.runFor(350);
   }
  }
- while(await p.locator('#cohabOffer').isVisible())await dismiss(p);
+ while(await p.evaluate(()=>!!S.cohabScene))await dismiss(p);
  await p.evaluate(()=>{busy=mbLock=0;sleepDay()});
 }
 async function continueSummary(p){
@@ -67,7 +67,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   if(s.summary)await p.evaluate(()=>continueDaySummary());
   else if(s.review)await p.evaluate(()=>{finishAutomaticReviewReveal();continueAutomaticReview()});
   else if(await p.evaluate(()=>S.memoryReading))await p.evaluate(()=>{busy=mbLock=0;if(S.memoryReading.phase==='notice')openMemoryBody();else dismissMask()});
-  else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});
+  else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});
   else if(s.options)throw new Error('Unexpected ending/options before day end: '+JSON.stringify(s));
   await p.clock.runFor(900);
  }
@@ -85,21 +85,22 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  await p.reload();check('Reloaded daily summary does not reroll or duplicate bonus',await p.evaluate(()=>daySummaryOpen()&&S.day===6&&S.aff===2&&S.trips===1));await continueSummary(p);check('Confirmed sleep advances once and clears sleep transaction',await p.evaluate(()=>S.day===7&&!S.sleepRun&&!S.pendingDayEnd&&!document.querySelector('#gameUI').inert));
  await fixture(p,{day:1,aff:0,step:0,m:0});await p.evaluate(()=>{homeActNow(0);homeActNow(0)});check('Interaction is optional, once, +5',await p.evaluate(()=>S.aff===5&&S.homeActToday));await sleep(p);await drainNight(p,1,{stopSummary:true});check('Interaction plus daily life totals seven',await p.evaluate(()=>S.aff===7&&S.pendingDayEnd.aff===7));await continueSummary(p);
  await fixture(p,{day:1,aff:0,step:0,m:0});
- for(let day=1;day<=3;day++){
+ for(let day=1;day<=2;day++){
   const outing=p.locator('.dock [data-t="go"]');
-  check('Day '+day+' shows the Day 4 lock',await outing.isDisabled()&&(await outing.innerText()).includes('第 4 天開放'));
+  check('Day '+day+' shows the Day 3 lock',await outing.isDisabled()&&(await outing.innerText()).includes('第 3 天開放'));
   await p.evaluate(()=>{setTab('go');go(0);goNow(0)});
   check('Day '+day+' blocks attempts to start an outing',await p.evaluate(()=>tab===''&&!S.trip&&!S.outingNotes));
   await sleep(p);await drainNight(p,day,{stopSummary:true});
   check('Day '+day+' settles +2 with no outing or recap',await p.evaluate(d=>S.day===d&&S.aff===d*2&&!S.trips&&!S.sleepRun.autoTrip&&!hasNightPeek(),day));
   await continueSummary(p);
  }
- check('Day 4 unlocks normal outing selection',await p.locator('.dock [data-t="go"]').isEnabled());
+ check('Day 3 unlocks normal outing selection',await p.locator('.dock [data-t="go"]').isEnabled());
+ check('Day 3 shows the outing unlock reminder',await p.evaluate(()=>S.outingUnlockSeen&&$('say').textContent.includes('出去走走')));
  await p.evaluate(()=>{goNow(0);S.trip.end=Date.now();back();render()});await p.clock.runFor(900);await dismiss(p);
- await sleep(p);await drainNight(p,4,{stopSummary:true});
- check('Day 4 settles a real trip without the preview',await p.evaluate(()=>S.trips===1&&!hasNightPeek()));
+ await sleep(p);await drainNight(p,3,{stopSummary:true});
+ check('Day 3 settles a real trip without the preview',await p.evaluate(()=>S.trips===1&&!hasNightPeek()));
  await continueSummary(p);
- check('Day 4 summary advances directly to Day 5',await p.evaluate(()=>S.day===5&&!$('nightPeek').open));
+ check('Day 3 summary advances directly to Day 4',await p.evaluate(()=>S.day===4&&!$('nightPeek').open));
 
  await fixture(p,{day:6,aff:100,step:0,m:0});
  await p.evaluate(()=>{delete S.nstory.read[1];Math.random=()=>0;goNow(0);back();render()});
@@ -123,13 +124,13 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   await fixture(p,{day:1,aff:0,step:0,m:0});await p.evaluate(()=>{S.seen=[];S.memSeen=[];S.memPending=[];S.cohabToday=false;S.dailyBase={day:1,aff:0,m:0};save()});
   for(let d=1;d<=20;d++){
    // Read any newly unlocked event before pressing sleep.
-   for(let j=0;j<20&&await p.evaluate(()=>maskOpen()&&!daySummaryOpen());j++){await p.evaluate(()=>{mbLock=busy=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
+   for(let j=0;j<20&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){await p.evaluate(()=>{mbLock=busy=0;if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
    if(activeDays.includes(d))await p.evaluate(()=>{busy=0;homeActNow(0)});
    await sleep(p);await drainNight(p,d);await p.clock.runFor(350);
   }
   const got=await p.evaluate(()=>({aff:S.aff,day:S.day,ending:S.ending,checked:S.day20Check,trips:S.trips,last:S.lastDailyAffinityGrantedDay}));
   const expected=Math.min(100,40+activeDays.length*5);
-  check(`20 days / ${activeDays.length} interactions: exact accounting and correct branch`,got.aff===expected&&got.last===20&&got.trips===17&&(expected===100?got.day===21&&got.checked==='passed'&&!got.ending:got.day===21&&got.ending===4),got);
+  check(`20 days / ${activeDays.length} interactions: exact accounting and correct branch`,got.aff===expected&&got.last===20&&got.trips===18&&(expected===100?got.day===21&&got.checked==='passed'&&!got.ending:got.day===21&&got.ending===4),got);
  }
  // Old saves preserve their earned total and their in-progress old-rule day.
  await fixture(p,{day:10,aff:35,step:0,m:0});await p.evaluate(()=>{delete S.affinityRulesVersion;delete S.affinityRulesStartDay;delete S.lastDailyAffinityGrantedDay;S.outToday=true;save()});await p.reload();
@@ -167,9 +168,9 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   let atDay30;
   for(let d=1;d<=42;d++){
    if(await p.evaluate(()=>!!S.trip?.leftEarly)){await p.clock.runFor(4500);await p.evaluate(()=>{busy=0;S.trip.end=Date.now();maybeReturnHome()});await p.clock.runFor(900);}
-   for(let j=0;j<25&&await p.evaluate(()=>maskOpen()&&!daySummaryOpen());j++){if(await p.evaluate(()=>sqOptsOn()))throw new Error('Premature final options '+d);await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
+   for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){if(await p.evaluate(()=>sqOptsOn()))throw new Error('Premature final options '+d);await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
    if(scenario.active.includes(d))await p.evaluate(()=>{busy=0;homeActNow(0)});
-   for(let j=0;j<25&&await p.evaluate(()=>maskOpen()&&!daySummaryOpen());j++){await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
+   for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
    await sleep(p);await drainNight(p,d,{stopEnding:true});await p.clock.runFor(350);
    const current=await p.evaluate(()=>({day:S.day,step:S.uncleStep,aff:S.aff,trips:S.trips,ending:S.ending,
     day20:S.day20Check,finalReady:canOfferFinalEnding()||endingMode()}));

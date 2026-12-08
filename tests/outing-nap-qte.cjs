@@ -50,6 +50,17 @@ async function positionAt(page,position){
   },position);
 }
 
+async function verifyClockAboveNap(page){
+  const {nap,clock,progress,viewportHeight}=await page.evaluate(()=>({
+    nap:$('outingNapQte').getBoundingClientRect().toJSON(),
+    clock:$('roomTripClock').getBoundingClientRect().toJSON(),
+    progress:$('roomTripProgress').getBoundingClientRect().toJSON(),
+    viewportHeight:innerHeight
+  }));
+  assert(clock.height>0&&clock.top>=0&&clock.bottom<nap.top&&progress.bottom<nap.top,JSON.stringify({clock,progress,nap,viewportHeight}));
+  assert(nap.bottom<=viewportHeight&&nap.bottom>=viewportHeight-25);
+}
+
 async function measureRail(page){
   const {width,fullWidth,segments,centred}=await page.evaluate(()=>{
     const rail=document.querySelector('.nap-qte__rail');
@@ -82,6 +93,8 @@ async function measureRail(page){
     await page.locator('#roomNap').click();
     assert(await page.locator('#outingNapQte').isVisible());
     assert(await page.locator('#outingNapSkip').isHidden());
+    assert.equal(await page.locator('#outingNapClock').count(),0);
+    await verifyClockAboveNap(page);
     await measureRail(page);
     for(const [leg,expected] of [[0,0],[.5,.5],[1,1],[1.5,.5],[2,0]]){
       await positionAt(page,leg);
@@ -89,9 +102,10 @@ async function measureRail(page){
     }
     await page.evaluate(()=>{outingNapQte.now=()=>performance.now();});
     const remaining=await page.evaluate(()=>tripSeconds());
+    const displayed=await page.locator('#roomTripClock').textContent();
     await page.clock.runFor(4000);
     assert.equal(await page.evaluate(()=>tripSeconds()),remaining-4);
-    assert.equal(await page.locator('#outingNapClock').textContent(),await page.locator('#roomTripClock').textContent());
+    assert.notEqual(await page.locator('#roomTripClock').textContent(),displayed);
 
     const route=()=>page.evaluate(()=>[S.day,S.aff,S.m,S.uncleStep,S.trip.metUncle,S.trips]);
     const before=await route();
@@ -130,6 +144,11 @@ async function measureRail(page){
     const mobile=await setup(browser,url+'?test=1',{viewport:{width:320,height:640},isMobile:true,hasTouch:true});
     await startOuting(mobile);
     await mobile.locator('#roomNap').tap();
+    for(const [width,height] of [[320,640],[320,480],[844,390]]){
+      await mobile.setViewportSize({width,height});
+      await verifyClockAboveNap(mobile);
+    }
+    await mobile.setViewportSize({width:320,height:640});
     await measureRail(mobile);
     assert((await mobile.locator('#outingNapConfirm').boundingBox()).height>=44);
     await mobile.locator('#outingNapSkip').tap();

@@ -37,7 +37,7 @@ async function fixture(p,{day=20,aff=50,m=24,step=4}={}){
   Object.assign(presentationPrefs,{textSpeed:0,letterSound:false,music:0,ambient:0,sfx:0});Math.random=()=>.1;ensureDailyBase();render();
  },{day,aff,m,step});
 }
-async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else if(S.nstory.active&&!S.nstory.active.view)continueCohabScene();else dismissMask()});await p.clock.runFor(100);}
+async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else if(S.nstory.active&&!S.nstory.active.view)continueCohabScene();else dismissMask()});await p.clock.runFor(100);}
 async function back(p){await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);}
 async function sleep(p){await p.evaluate(()=>{busy=mbLock=0;sleepDay()});}
 async function continueSummary(p){
@@ -54,7 +54,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
   if(stopReview&&s.flow==='outing-review'&&s.review)return s;
   if(s.summary)await p.evaluate(()=>continueDaySummary());
   else if(s.review)await p.evaluate(()=>{finishAutomaticReviewReveal();continueAutomaticReview()});
-  else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else if(S.nstory.active&&!S.nstory.active.view)continueCohabScene();else dismissMask()});
+  else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else if(S.nstory.active&&!S.nstory.active.view)continueCohabScene();else dismissMask()});
   else if(s.options)throw new Error('Unexpected ending/options before day end: '+JSON.stringify(s));
   await p.clock.runFor(900);
  }

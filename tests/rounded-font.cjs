@@ -48,7 +48,7 @@ const server=http.createServer((request,response)=>{
     fonts=await usedFonts();assert.equal(fonts.length,1,JSON.stringify(fonts));assert(fonts[0].isCustomFont);
     assert(fontRequests.some(url=>url.endsWith('xiaolai-full.woff2')));
     console.log('PASS additional characters load the full Xiaolai font on demand');
-    for(const selector of ['body','#cohabTitle','#cohabOffer h2','.daySummary h2','#outChip','#roomTripLabel']){
+    for(const selector of ['body','#cohabTitle','.daySummary h2','#outChip','#roomTripLabel']){
       assert((await page.locator(selector).evaluate(element=>getComputedStyle(element).fontFamily)).includes('Xiaolai'),selector);
     }
     assert.deepEqual(errors,[]);

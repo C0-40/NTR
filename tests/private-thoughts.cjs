@@ -146,6 +146,18 @@ const server=http.createServer((req,res)=>{
     assert(await page.locator('#nightOther').isVisible());
     await page.emulateMedia({reducedMotion:'no-preference'});
     await openNight(60,false,0,false);
+    for(const [width,height] of [[320,568],[390,844],[844,390]]){
+      await page.setViewportSize({width,height});
+      const {button,body,dialog}=await page.evaluate(()=>({
+        button:$('nightContinue').getBoundingClientRect().toJSON(),
+        body:document.querySelector('.outingSceneBody').getBoundingClientRect().toJSON(),
+        dialog:$('nightPeek').getBoundingClientRect().toJSON()
+      }));
+      assert(button.top>=body.bottom&&button.height>=44);
+      assert(dialog.bottom-button.bottom>=0&&dialog.bottom-button.bottom<=30);
+      assert(await page.locator('.nightContinueLabel').isVisible());
+    }
+    await page.setViewportSize({width:390,height:844});
     assert(await page.evaluate(()=>{
       $('nightEnter').click();
       const loading=$('nightLoading');
@@ -162,6 +174,14 @@ const server=http.createServer((req,res)=>{
     await page.clock.runFor(1150);
     assert(!await page.locator('#nightLoading').isVisible());
     assert(await page.locator('#nightWindow').isVisible());
+    const fragmentButton=await page.locator('#nightContinue').boundingBox();
+    assert(fragmentButton.y<30&&fragmentButton.x>300&&fragmentButton.height>=44);
+    assert(await page.locator('.nightContinueLabel').isHidden());
+    const icon=page.locator('#nightContinue svg');
+    assert(await icon.evaluate(svg=>{
+      const box=svg.getBBox();
+      return svg.getBoundingClientRect().width===24&&box.x>0&&box.y>0&&box.x+box.width<24&&box.y+box.height<24;
+    }));
     assert(await page.evaluate(()=>!$('nightSheet').inert&&document.activeElement===$('nightTitle')));
     assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).filter),'none');
     assert.equal(await page.locator('#nightWindow').evaluate(el=>getComputedStyle(el,'::after').content),'none');

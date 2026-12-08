@@ -92,7 +92,7 @@ assert(await p.evaluate(()=>daySummaryOpen()));assert(await p.evaluate(()=>S.aff
 await p.reload();assert(await p.evaluate(()=>daySummaryOpen()&&S.morningCohab.length===1));
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
 assert(!await p.locator('#nightPeek').isVisible());await p.clock.runFor(1600);
-assert(await p.locator('#cohabOffer[open]').isVisible());await p.locator('#cohabOfferPlay').click();assert(await p.locator('#cohabPlay').isVisible());assert(await p.evaluate(()=>S.day===7&&S.activeMorningCohab===30&&!S.cohabToday));
+assert(await p.locator('#cohabPlay').isVisible());assert(await p.evaluate(()=>S.day===7&&S.activeMorningCohab===30&&!S.cohabToday));
 await p.reload();assert(await p.evaluate(()=>S.activeMorningCohab===30&&!S.cohabToday));
 await p.locator('#cohabSkip').click();await p.clock.runFor(300);assert(await p.evaluate(()=>!S.morningCohab.length&&!S.cohabToday));
 await p.reload();assert(await p.evaluate(()=>!S.morningCohab.length&&!maskOpen()));
@@ -103,13 +103,11 @@ for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
   await p.clock.runFor(150);
   await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(automaticReviewOpen())continueAutomaticReview();else if(maskOpen())dismissMask()});
 }
-assert(await p.evaluate(()=>daySummaryOpen()&&S.aff===35&&S.memPending.includes(35)&&!S.memSeen.includes(35)));
+assert(await p.evaluate(()=>daySummaryOpen()&&S.aff===35&&!S.memPending.includes(35)&&!S.memSeen.includes(35)));
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
 assert(!await p.locator('#nightPeek').isVisible());await p.clock.runFor(1600);
-assert(await p.evaluate(()=>S.day===7&&!S.memSeen.includes(35)&&S.memoryReading.phase==='notice'&&maskOpen()));
-await p.locator('#mb').click();await p.clock.runFor(300);
-assert(await p.evaluate(()=>S.memSeen.includes(35)&&S.memoryReading.phase==='body'));
-console.log('PASS memory unlocked by sleep bonus appears the next morning');
+assert(await p.evaluate(()=>S.day===7&&!S.memSeen.includes(35)&&!S.memoryReading&&!memoryUnlocked(memByAff(35))));
+console.log('PASS sleep bonus does not award interaction memories on the same or next day');
 assert.deepEqual(errors,[]);console.log('PASS no browser errors');
 }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

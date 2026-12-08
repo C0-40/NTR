@@ -73,7 +73,7 @@ try{
    if((await state()).day!==day||(await state()).done||['early-proposal','confess-night'].includes((await state()).stage))return;
    await page.evaluate(()=>{
     busy=mbLock=0;if($("nightPeek").open){finishNightPeek();return;}if(daySummaryOpen()){continueDaySummary();return;}if(automaticReviewOpen()){continueAutomaticReview();return;}
-    if($('cohabOffer').open){chooseCohabOffer(false);return;}if(S.cohabScene){finishCohabScene();return;}if(maskOpen()){dismissMask();return;}nextPop();
+    if(S.cohabScene){finishCohabScene();return;}if(maskOpen()){dismissMask();return;}nextPop();
    });await page.clock.runFor(350);
   }throw Error('daily drain '+JSON.stringify(await state()));
  }
