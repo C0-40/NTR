@@ -123,12 +123,12 @@ const server=http.createServer((request,response)=>{
       assert.equal(cycles['0:middle'],1-index);
     }
 
-    // Advancing into the massage stage keeps the original special return and uses no general slot.
+    // Advancing into the massage stage uses the revised special return and uses no general slot.
     await fixture({step:3,m:18,notes:{day:8,slots:[0,1],chosen:null,lastChosenSlot:null}});
     await page.evaluate(()=>{Math.random=()=>.1;goNow(0)});
     assert(await page.evaluate(()=>S.trip.metUncle&&!S.trip.outingText));
     await page.locator('#roomNap').click();await page.clock.runFor(1100);
-    assert(await page.evaluate(()=>S.uncleStep===4&&$('mp').innerText===uncleArcByStep(4).home&&!S.outingTextCycles));
+    assert(await page.evaluate(()=>S.uncleStep===4&&$('mp').innerText===UNCLE_ROUTE_RETURNS[4].home&&!S.outingTextCycles));
 
     // An encounter after the final step continues to use the ordinary outing copy.
     await fixture({day:21,step:11,m:90,notes:{day:21,slots:[1,4],chosen:null,lastChosenSlot:null}});

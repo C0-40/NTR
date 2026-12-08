@@ -95,7 +95,7 @@ await p.locator('#roomContact').click();
 assert.equal(await p.evaluate(()=>S.unease),15);
 await p.clock.runFor(1600);
 assert.equal(await p.locator('#roomUneaseValue').textContent(),'25／50');
-assert(await p.evaluate(()=>S.trip.blankOnce.call.startsWith('接通。')));
+assert.equal(await p.evaluate(()=>S.trip.blankOnce.call),await p.evaluate(()=>UNCLE_ROUTE_CALLS[1]));
 await p.locator('#roomContact').click();
 assert.equal(await p.evaluate(()=>S.unease),25);
 assert.equal(await p.evaluate(()=>S.uncleStep),0);

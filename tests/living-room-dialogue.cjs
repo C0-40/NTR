@@ -11,11 +11,18 @@ const previous=execFileSync('git',['show','3df890c:xiaoying-tongju-riji.html'],{
 const handoff=fs.readFileSync(path.join(root,'docs/living-room-dialogue-handoff-2026-12-04.md'),'utf8');
 const script=fs.readFileSync(path.join(root,'docs/game-script.md'),'utf8');
 const dialogue=section=>[...section.matchAll(/^\d\. 小紅：(.+)$/gm)].map(match=>match[1]);
-const nt=[[],...handoff.split('## 6．')[1].split('## 7．')[0].split(/^### NT-\d+｜/m).slice(1).map(dialogue)];
+const approved=fs.readFileSync(path.join(root,'docs/uncle-route-text-handoff-2026-12-08.md'),'utf8');
+const sections=approved.split(/^## \d+\. /m);
+const nt=[[],...sections.slice(4,15).map((chapter,i)=>{
+  if(i===2)return [];
+  const block=chapter.split(/^### 回家後的客廳對話[^\n]*\n/m)[1].split(/^### /m)[0];
+  return block.split(/^第[一二三]則\n/m).slice(1).map(text=>text.trim());
+})];
 const flat=dialogue(handoff.split('## 7．')[1].split('## 8．')[0]);
 const talk=JSON.parse(JSON.stringify(vm.runInNewContext(previous.match(/^var TALK=(\[[\s\S]*?\]);/m)[1])));
 assert.equal(nt.length,12);
-assert(nt.slice(1).every(lines=>lines.length===4));
+assert.equal(nt.flat().length,30);
+assert(nt.slice(1).every((lines,i)=>lines.length===(i===2?0:3)));
 assert.equal(flat.length,4);
 assert.equal(html,fs.readFileSync(path.join(root,'小櫻的同居日記.html'),'utf8'));
 for(const [key,lines] of [['FLAT_TALK',flat],...nt.slice(1).map((lines,i)=>['NT-'+(i+1),lines])]){
@@ -58,6 +65,11 @@ const server=http.createServer((request,response)=>{
       assert.equal(await page.locator('#say').innerText(),expected);
     }
     const last=lines=>lines[lines.length-1];
+    for(const [step,lines] of nt.entries()){
+      if(!lines.length)continue;
+      await fixture(step);
+      assert.deepEqual(await page.evaluate(step=>[0,1,2,3].map(()=>rotateLivingRoomLine(step,NT[step])),step),[...lines,lines[0]]);
+    }
     await fixture(8);
     for(const [aff,tier] of [[0,0],[19,0],[20,1],[39,1],[40,2],[59,2],[60,3],[79,3],[80,4],[99,4],[100,5]]){
       await page.evaluate(aff=>{S.aff=aff;S.pendingChat='舊插話';},aff);
@@ -89,25 +101,32 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.evaluate(()=>S.trip.depart),departure);
     await page.locator('#roomNap').click();await page.clock.runFor(1100);
     assert(await page.evaluate(()=>returnWindowOpen()&&S.uncleStep===3&&S.pendingObs.homeStep===3&&S.outingTextCycles['0:early']===1));
-    assert.equal(await page.locator('#mp').innerText(),await page.evaluate(()=>uncleArcByStep(3).home));
+    assert.equal(await page.locator('#mp').innerText(),await page.evaluate(()=>OUTING_LOCATION_TEXT[3].early[1].home));
+    assert(await page.evaluate(()=>nightFragment().uncleEvent&&nightFragment().lines.join('')===uncleArcByStep(3).th.join('')&&S.dEv[0].id===0));
+    await page.locator('#obsBtn').click();
+    assert.equal(await page.locator('#mp').innerText(),await page.evaluate(()=>OUTING_LOCATION_TEXT[3].early[1].trace));
     await page.locator('#mb').click();await page.clock.runFor(400);
+    assert.equal(await page.evaluate(()=>livingRoomNTStep()),0);
+    await page.evaluate(()=>{Math.random=()=>.99});
+    await speak(last(talk[3]));
+    await page.evaluate(()=>{S.livingRoomEvent={day:S.day,step:4};S.livingRoomCycle={4:2};});
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.evaluate(()=>{Math.random=()=>.99;presentationPrefs.textSpeed=1;});
     await page.locator('#dlg').click();
-    assert(await page.evaluate(()=>$('say')._typeRun&&S.livingRoomCycle[3]===1));
+    assert(await page.evaluate(()=>$('say')._typeRun&&S.livingRoomCycle['nt-2026-12-08-4']===1));
     await page.locator('#dlg').click();
-    assert.equal(await page.locator('#say').innerText(),nt[3][0]);
-    assert.equal(await page.evaluate(()=>S.livingRoomCycle[3]),1);
+    assert.equal(await page.locator('#say').innerText(),nt[4][0]);
+    assert.equal(await page.evaluate(()=>S.livingRoomCycle['nt-2026-12-08-4']),1);
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.evaluate(()=>{presentationPrefs.textSpeed=0;storeManualSave(1)});
-    assert.equal(await page.evaluate(()=>readSaveSlot(1).record?.state.livingRoomCycle[3]),1,await page.evaluate(()=>$('saveFeedback').textContent));
-    await speak(nt[3][1]);
+    assert.equal(await page.evaluate(()=>readSaveSlot(1).record?.state.livingRoomCycle['nt-2026-12-08-4']),1,await page.evaluate(()=>$('saveFeedback').textContent));
+    await speak(nt[4][1]);
     await page.reload();
     await page.evaluate(()=>{Math.random=()=>.99;presentationPrefs.textSpeed=0});
-    await speak(nt[3][2]);
+    await speak(nt[4][2]);
     await Promise.all([page.waitForNavigation(),page.evaluate(()=>loadSaveSlot(1))]);
     await page.evaluate(()=>{Math.random=()=>.99;presentationPrefs.textSpeed=0});
-    for(const index of [1,2,3,0])await speak(nt[3][index]);
+    for(const index of [1,2,0])await speak(nt[4][index]);
 
     await page.evaluate(()=>{Math.random=()=>.99;sleepDay()});
     await page.locator('#daySummaryContinue').click();
@@ -139,13 +158,13 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.locator('#say').innerText(),nt[6][2]);
     await page.evaluate(()=>closePane());
     await page.clock.runFor(5500);
-    assert.equal(await page.locator('#say').innerText(),nt[6][3]);
+    assert.equal(await page.locator('#say').innerText(),nt[6][0]);
     await fixture(0,20);
     await speak(last(talk[1]));
     await page.clock.runFor(5500);
     assert.equal(await page.locator('#say').innerText(),talk[1][1]);
 
     assert.deepEqual(errors,[]);
-    console.log('PASS 48 exact lines, unchanged TALK and six bands, special departure and reload, independent rotation, typewriter, save-slot restore, rollover and historical replay');
+    console.log('PASS 30 exact NT lines and unchanged FLAT, unchanged TALK and six bands, special departure and reload, independent rotation, typewriter, save-slot restore, rollover and historical replay');
   }finally{await browser.close();server.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

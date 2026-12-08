@@ -6,6 +6,11 @@ assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buff
 for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','HOME_ACTS','PLACE_TH','FLAT_NIGHT','NIGHT']){
  const data=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
  const previousData=data(prior);
+ if(name==='STORY'){
+  const florist=fs.readFileSync(path.join(root,'docs/uncle-route-text-handoff-2026-12-08.md'),'utf8').match(/^小紅：花店的老闆娘說.+$/m)[0];
+  const scene=previousData.find(event=>event[0]===40),anchor='小紅：當然，既然帶來了，就要好好照顧啊。';
+  scene[2]=scene[2].replace(anchor,anchor+'\n\n'+florist);
+ }
  if(name==='PLACES')for(const id of [3,4])previousData[id][3]=0;
  if(name==='CHAT_THREADS'){
   previousData[0].publishDay=1;
@@ -34,6 +39,11 @@ const expectedCalls=Object.fromEntries(places.map(([id,place])=>{
  assert.equal(missed[place].length,2);
  return [id,{answered:Object.fromEntries(callPeriods.map(([period],i)=>[period,answered[place][i]])),missed:missed[place]}];
 }));
+const route=fs.readFileSync(path.join(root,'docs/uncle-route-text-handoff-2026-12-08.md'),'utf8').split(/^## \d+\. /m);
+const routeCalls=Object.fromEntries([1,2,8,9].map(step=>[step,route[step+3].split('### 電話｜接聽\n')[1].split(/^### /m)[0].trim()]));
+for(const [id,name] of places){
+ assert.deepEqual(route[15].split('### '+name+'\n')[1].split(/^### /m)[0].split(/^第[一二]則\n/m).slice(1).map(text=>text.trim()),expectedCalls[id].missed);
+}
 const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';res.setHeader('Content-Type',file.endsWith('.woff2')?'font/woff2':'text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,file)));}catch{res.writeHead(404);res.end();}});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -85,6 +95,30 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  }
  console.log('PASS simulated misses rotate independently 1→2→1 across periods, preserving pending and repeated results');
 
+ let routeCycles={0:1};
+ for(const [step,id,index] of [[1,0],[2,1],[3,0,1],[4,4,0],[5,0,0],[6,3,0],[7,4,1],[8,3],[9,1],[11,1,0]]){
+  await fixture(60,{day:24,m:90,uncleStep:step-1,uncleStarted:step>1,missedCallCycles:routeCycles});
+  await page.evaluate(({step,id})=>{
+   S.m=UNCLE_STEP_MNEED[step];
+   S.nstory.milestones['10-return']=true;
+   Object.assign(S.trip,{id,place:PLACES[id][1],metUncle:true,routeTextVersion:UNCLE_ROUTE_TEXT_VERSION});
+   addOutingUnease(S.trip,"outing");save();
+  },{step,id});
+  assert(await page.evaluate(()=>canAdvanceUncle()),'Stage '+step+' can advance');
+  const expected=index===undefined?routeCalls[step]:expectedCalls[id].missed[index];
+  if(index!==undefined)routeCycles={...routeCycles,[id]:1-index};
+  const before=await page.evaluate(()=>[S.uncleStep,S.aff,S.m,S.desire]);
+  await page.locator('#roomContact').click();
+  assert.deepEqual(await page.evaluate(()=>[S.trip.pendingCall.text,S.missedCallCycles]),[expected,routeCycles]);
+  if(step===3||step===9){await page.clock.runFor(500);await page.reload();assert.equal(await page.evaluate(()=>S.trip.pendingCall.text),expected);}
+  await page.clock.runFor(1550);
+  await page.evaluate(()=>stopTyping($('roomActionText'),true));
+  assert.equal(await page.locator('#roomActionText').textContent(),expected);
+  await page.locator('#roomContact').click();
+  assert.deepEqual(await page.evaluate(()=>[S.trip.blankOnce.call,S.missedCallCycles,S.unease]),[expected,routeCycles,25]);
+  assert.deepEqual(await page.evaluate(()=>[S.uncleStep,S.aff,S.m,S.desire]),before);
+ }
+ console.log('PASS stage-specific call copy, shared per-place miss rotation, exact multi-paragraph answers, one-time unease and reload');
  await fixture();assert(await page.locator('#roomTripProgress').isVisible());
  assert.equal(await page.locator('#tripInspect').evaluate(el=>el.tagName),'DIV');
  await page.clock.runFor(15000);

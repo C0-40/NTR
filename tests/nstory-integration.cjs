@@ -17,6 +17,12 @@ function daisyBody(title){
   return daisyApproved.slice(start).split(/^### |^## /m)[0].trim();
 }
 const revisedStory={40:['窗邊的雛菊',daisyBody('窗邊的雛菊')],90:['停電',daisyBody('停電')],100:['替她整理頭髮',daisyBody('替她整理頭髮')]};
+const routeApproved=fs.readFileSync(path.join(root,'docs/uncle-route-text-handoff-2026-12-08.md'),'utf8');
+const florist=routeApproved.match(/^小紅：花店的老闆娘說.+$/m)[0];
+const daisyAnchor='小紅：當然，既然帶來了，就要好好照顧啊。';
+revisedStory[40][1]=revisedStory[40][1].replace(daisyAnchor,daisyAnchor+'\n\n'+florist);
+const overnightHome=routeApproved.match(/^### 她回來了｜翌日\n\n([^\n]+)/m)[1];
+const overnightTrace=routeApproved.match(/^### 起疑觀察｜翌日返家後\n\n([^\n]+)/m)[1];
 expected[4]=['沒有回音的雨夜',daisyBody('NSTORY 5：沒有回音的雨夜')];
 function arrayData(text,name){
   text=text.replaceAll('龜頭孛力介','龜頭孛力丸');
@@ -98,11 +104,12 @@ const server = http.createServer((request, response) => {
         ensureDailyBase(); render();
       }, step);
     }
-    async function settle() {
-      await page.evaluate(() => {
+    async function settle(latestCopy=false) {
+      await page.evaluate(latestCopy => {
         S.trip = { id: 0, uid: 'test-outing', place: '超市', end: Date.now() - 1, acts: [], metUncle: true };
+        if(latestCopy)S.trip.routeTextVersion=UNCLE_ROUTE_TEXT_VERSION;
         S.outToday = true; back(); render();
-      });
+      },latestCopy);
       await page.clock.runFor(1000);
     }
     async function dismiss() {
@@ -119,6 +126,21 @@ const server = http.createServer((request, response) => {
       await page.evaluate(()=>{const active=S.nstory.active;active.view='full';showNstoryText(active.id,active.kind)});
       assert.equal(await page.locator('#mp').innerText(),event[2].split('\n\n').slice(index).join('\n\n'));
     }
+    const routeSections=routeApproved.split(/^## \d+\. /m);
+    for(const step of [4,6,7,9,11]){
+      const chapter=routeSections[step+3];
+      const home=chapter.match(/^### 她回來了\n\n([^\n]+)/m)[1];
+      const trace=chapter.match(/^### 起疑觀察\n\n([^\n]+)/m)[1];
+      await fixture(step);
+      if(step===11)await page.evaluate(()=>S.nstory.milestones['10-return']=true);
+      await settle(true);
+      assert.equal(await page.locator('#mp').innerText(),home);
+      await page.locator('#obsBtn').click();
+      assert.equal(await page.locator('#mp').innerText(),trace);
+      await dismiss();
+      assert(await page.evaluate(step=>!hasReturnObservation()&&livingRoomNTStep()===step,step));
+    }
+    console.log('PASS stages 4, 6, 7, 9 and 11 render exact return and one-time observation copy');
     const uncleDesire={value:0,awarded:[]};
     for(const [step,points] of [[3,5],[4,10],[7,15],[8,15],[9,0],[10,20],[11,25]]){
       await fixture(step);
@@ -139,7 +161,7 @@ const server = http.createServer((request, response) => {
       const event=actual.find(event=>event[0]===id);
       await fixture(step);
       await page.evaluate(() => { if (S.uncleStep === 4) { S.nstory.read[45] = false; S.seen = S.seen.filter(id => id !== 80); } });
-      await settle();
+      await settle(true);
       assert.equal(await page.evaluate(() => S.uncleStep), step);
       const desire={value:step===8?15:0,awarded:step===8?['uncle-8']:[]};
       assert.deepEqual(await page.evaluate(()=>S.desire),desire);
@@ -218,7 +240,7 @@ const server = http.createServer((request, response) => {
     await dismiss();
     assert(await page.evaluate(()=>S.nstory.read[20]));
     console.log('PASS automatic outing delivers mandatory story without optional phone or observation');
-    await fixture(10); await page.evaluate(()=>S.unease=50); await settle();
+    await fixture(10); await page.evaluate(()=>S.unease=50); await settle(true);
     assert(await page.evaluate(() => isStormNight() && S.pendingObs == null));
     assert.deepEqual(await page.evaluate(()=>S.desire),{value:20,awarded:['uncle-10']});
     assert(await page.evaluate(()=>JSON.stringify(nightFragment().lines)===JSON.stringify(uncleArcByStep(10).th)));
@@ -260,16 +282,20 @@ const server = http.createServer((request, response) => {
     }
     await page.clock.runFor(1800);
     assert.equal(await page.locator('#mt').innerText(), '她回來了');
-    assert((await page.locator('#mp').innerText()).includes('昨晚在朋友家還好嗎'));
+    assert.equal(await page.locator('#mp').innerText(),overnightHome);
+    assert.equal(await page.evaluate(()=>S.day),25);
     assert(await page.evaluate(()=>!S.trip&&S.nstory.returnPending));
     assert(await page.evaluate(()=>livingRoomNTStep()===0));
     await page.evaluate(() => observeTraces()); await page.clock.runFor(400);
+    assert.equal(await page.locator('#mp').innerText(),overnightTrace);
     await page.reload();
     assert.equal(await page.locator('#mt').innerText(), '她回來了');
+    assert.equal(await page.locator('#mp').innerText(),overnightHome);
+    assert(await page.evaluate(()=>$('obsBtn').disabled&&S.uncleStep===10));
     await dismiss();
     assert(await page.evaluate(() => !isStormNight() && S.nstory.milestones['10-return'] && canAdvanceUncle() && livingRoomNTStep()===10));
     assert.deepEqual(await page.evaluate(()=>S.desire),{value:20,awarded:['uncle-10']});
-    console.log('PASS single approved rain scene, side-effect-free review, sleep-only day advance, original return and step11 gate');
+    console.log('PASS single approved rain scene, side-effect-free review, sleep-only day advance, exact revised return and trace, and step11 gate');
 
     await fixture(6);
     await page.evaluate(() => {

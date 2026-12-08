@@ -6,6 +6,12 @@ assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buff
 for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','HOME_ACTS','PLACE_TH','FLAT_NIGHT','NIGHT']){
  const data=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
  const previousData=data(prior);
+ if(name==='STORY'){
+  const florist=fs.readFileSync(path.join(root,'docs/uncle-route-text-handoff-2026-12-08.md'),'utf8').match(/^小紅：花店的老闆娘說.+$/m)[0];
+  const scene=previousData.find(event=>event[0]===40),anchor='小紅：當然，既然帶來了，就要好好照顧啊。';
+  assert(scene[2].includes(anchor));
+  scene[2]=scene[2].replace(anchor,anchor+'\n\n'+florist);
+ }
  if(name==='PLACES')for(const id of [3,4])previousData[id][3]=0;
  if(name==='CHAT_THREADS'){
   previousData[0].publishDay=1;
