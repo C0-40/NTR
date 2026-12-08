@@ -4574,6 +4574,132 @@ html:has(#homeQte[open]), html:has(#homeQte[open]) body { overflow: hidden; over
 }
 .qte-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .direction-qte button:focus-visible{outline:3px solid #8b4757;outline-offset:2px}
+/* The primary button fills each interaction card. Its optional shortcut is a separate target. */
+#gameUI.homeui #pane.is-open[data-panel-kind="home"] {
+  max-height:min(82svh,620px)!important;
+  padding-bottom:11px!important;
+  scrollbar-width:thin;
+  scrollbar-color:#b99679 transparent;
+}
+#gameUI.homeui #pane[data-panel-kind="home"] .paneHead {
+  margin-bottom:8px;
+  padding-top:7px;
+  padding-bottom:7px;
+}
+.homeActSummary {
+  margin:0 0 8px;
+  padding:6px 9px;
+  border-inline-start:2px solid #ba8b8b;
+  border-radius:0 6px 6px 0;
+  background:#fff4e28c;
+  color:#694c3b;
+  font-size:12px;
+  line-height:1.45;
+}
+.homeActList { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.homeActCard {
+  border:1px solid #cfb398;
+  border-radius:12px;
+  background:#fff4e4;
+  color:#573b33;
+  box-shadow:inset 0 1px 0 #fffbf4;
+}
+.homeActMain {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  min-height:51px;
+  padding:7px 10px;
+  border:0;
+  border-radius:inherit;
+  background:none;
+  color:inherit;
+  font:inherit;
+  text-align:start;
+}
+button.homeActMain,.homeActSkip { cursor:pointer; touch-action:manipulation; }
+.homeActMain:focus-visible,.homeActSkip:focus-visible {
+  outline:2px solid #925762;
+  outline-offset:-2px;
+}
+.homeActCard.has-skip {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+}
+.homeActCard.has-skip .homeActMain {
+  align-self:stretch;
+  padding-inline-end:5px;
+  border-start-end-radius:0;
+  border-end-end-radius:0;
+}
+.homeActIcon {
+  display:grid;
+  flex:0 0 34px;
+  place-items:center;
+  height:34px;
+  border:1px solid #d7bba6;
+  border-radius:8px;
+  background:#f1dfca;
+  color:#895e46;
+}
+.homeActIcon .uiIcon { width:21px; height:21px; }
+.homeActCopy { flex:1; min-width:0; display:grid; gap:1px; }
+.homeActCopy strong { font-size:16px; font-weight:600; line-height:1.23; }
+.homeActDetail { font-size:12px; line-height:1.32; color:#785644; }
+.homeActReward { color:#81505c; }
+.homeActArrow {
+  flex:none;
+  width:7px;
+  height:7px;
+  margin-inline:4px 2px;
+  border-block-start:1.5px solid #9b626c;
+  border-inline-end:1.5px solid #9b626c;
+  transform:rotate(45deg);
+}
+.homeActSkip {
+  margin-inline-end:6px;
+  min-height:44px;
+  padding:0 9px;
+  border:1px solid #bd8d98;
+  border-radius:8px;
+  background:#f9e8e7;
+  color:#71444d;
+  font:inherit;
+  font-size:12px;
+  white-space:nowrap;
+}
+@media (hover:hover) {
+  button.homeActMain:hover { background:#f8e2d6; }
+  .homeActSkip:hover { background:#f2d6d9; }
+}
+button.homeActMain:active { background:#f3d9cd; }
+.homeActSkip:active { background:#ebc9cd; }
+.homeActCard[data-state="locked"],.homeActCard[data-state="used"] {
+  border-color:#d3c2ae;
+  background:#efe5d8;
+  color:#715b4b;
+}
+.homeActCard[data-state="locked"] .homeActIcon,.homeActCard[data-state="used"] .homeActIcon {
+  border-color:#d7c5b3;
+  background:#e9dbcb;
+  color:#806959;
+}
+.homeActGate {
+  flex:none;
+  max-width:53%;
+  font-size:11px;
+  color:#6d5541;
+  line-height:1.25;
+  text-align:end;
+}
+@media (max-width:360px) {
+  .homeActList { gap:5px; }
+  .homeActMain { min-height:47px; padding:5px 8px; }
+  .homeActIcon { flex-basis:31px; height:31px; }
+  .homeActSummary { padding:5px 8px; }
+}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -5008,7 +5134,7 @@ var OUTING_ICON_PATHS={
   park:'<path d="M12 2 6 10h3l-6 7h18l-6-7h3l-6-8Zm0 15v5"/>',
   seaside:'<path d="M2 13c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="16" cy="6" r="2.5"/>'
 };
-function homeUiIcon(name){var paths={"home": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "go": "<path d=\"M4 21V3l11-1v20L4 21ZM15 4h5v16h-5\"/><circle cx=\"11.5\" cy=\"12\" r=\".8\" fill=\"currentColor\" stroke=\"none\"/>", "sleep": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/><path d=\"M17 3v4m-2-2h4\"/>", "chat": "<path d=\"M15 16H8l-4 3v-4a7 7 0 0 1 3-13h7a7 7 0 0 1 1 14Z\"/><path d=\"M19 8a6 6 0 0 1 1 10v3l-4-2h-4\"/><path d=\"M7 9h.01M11 9h.01M15 9h.01\"/>", "ask": "<path d=\"M19 16a8 8 0 1 0-5 3l6 2-1-5Z\"/><path d=\"M9 8a3 3 0 0 1 6 0c0 2-3 2-3 4\"/><path d=\"M12 15h.01\"/>", "daily": "<path d=\"m2 11 10-9 10 9M5 9v12h14V9M9 21v-7h6v7\"/>", "memory": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "msg": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"3\"/><path d=\"M9 5h6m-4 14h2\"/>", "call": "<path d=\"m7 3 3 5-2 2c2 3 3 4 6 6l2-2 5 3c-1 4-3 5-6 3C8 17 4 13 2 7 1 4 3 2 7 3Z\"/>", "jack": "<path d=\"M9 7c-1 3-5 5-5 8a3 3 0 0 0 6 0c0-3-1-5-1-8Z\"/><path d=\"M18 3c-1 2-4 4-4 6a2.5 2.5 0 0 0 5 0c0-2-1-4-1-6Z\"/><path d=\"M19 14c-1 2-3 3-3 5a2 2 0 0 0 4 0c0-2-1-3-1-5Z\"/>", "nap": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/>", "speed": "<path d=\"m3 5 8 7-8 7V5Zm10 0 8 7-8 7V5Z\"/>", "thought": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "lock": "<rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"2\"/><path d=\"M8 10V6a4 4 0 0 1 8 0v4m-4 5v2\"/>", "eye": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "care": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "tv": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"m8 2 4 4 4-4M8 22h8\"/>", "game": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><circle cx=\"8\" cy=\"8\" r=\"1\"/><circle cx=\"16\" cy=\"8\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"8\" cy=\"16\" r=\"1\"/><circle cx=\"16\" cy=\"16\" r=\"1\"/>", "stars": "<path d=\"m12 2 2.8 6 6.7.8-4.9 4.6 1.3 6.6-5.9-3.2L6.1 20l1.3-6.6L2.5 8.8l6.7-.8L12 2Z\"/>", "sweets": "<path d=\"M20 10a5 5 0 0 1-5-7A9 9 0 1 0 21 12a5 5 0 0 1-1-2Z\"/><circle cx=\"8\" cy=\"9\" r=\"1\"/><circle cx=\"7\" cy=\"15\" r=\"1\"/><circle cx=\"13\" cy=\"16\" r=\"1\"/>", "hobby": "<path d=\"M8 5h12v12a3 3 0 1 1-3-3V3M8 8v11a3 3 0 1 1-3-3V5h3\"/>", "bond": "<circle cx=\"8\" cy=\"7\" r=\"3\"/><path d=\"M2 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m1 4c3 0 4 2 4 5\"/>", "encounter": "<path d=\"M12 22s8-7 8-13a8 8 0 1 0-16 0c0 6 8 13 8 13Z\"/><circle cx=\"12\" cy=\"9\" r=\"3\"/>", "regret": "<path d=\"M4 4v6h6M4 10a9 9 0 1 1 0 7M12 6v6l4 2\"/>", "future": "<path d=\"M3 18h18M5 18V9m14 9V9M9 14l3-3 3 3m-3-3v10M3 5h6m-3-3v6m13-6v4m-2-2h4\"/>", "uncle": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 22v-3a8 8 0 0 1 16 0v3M9 16l3 5 3-5\"/>"};paths.memory="<g class=\"memoryDaisy\" stroke-width=\"1.25\"><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(0 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(30 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(90 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(120 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(150 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(180 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(210 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(240 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(270 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(300 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(330 12 12)\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/></g>";return '<svg class="uiIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(paths[name]||OUTING_ICON_PATHS[name]||paths.home)+'</svg>';}
+function homeUiIcon(name){var paths={"cook":"<path d=\"M3 13h13v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Zm13 1 5-2M5 9c-1 1 1 2 0 3m4-6c-1 1 1 2 0 3m4-4c-1 1 1 2 0 3\"/>","video":"<path d=\"M8 7h8a4 4 0 0 1 3.9 3.1l1 4.4a2.2 2.2 0 0 1-3.7 2L15 14H9l-2.2 2.5a2.2 2.2 0 0 1-3.7-2l1-4.4A4 4 0 0 1 8 7Zm-2 4h4M8 9v4m7-2h.01m3 1h.01\"/>","hair":"<path d=\"M5 9h14a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4Zm1 4v4m3-4v5m3-5v4m3-4v5m3-5v4\"/>","home": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "go": "<path d=\"M4 21V3l11-1v20L4 21ZM15 4h5v16h-5\"/><circle cx=\"11.5\" cy=\"12\" r=\".8\" fill=\"currentColor\" stroke=\"none\"/>", "sleep": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/><path d=\"M17 3v4m-2-2h4\"/>", "chat": "<path d=\"M15 16H8l-4 3v-4a7 7 0 0 1 3-13h7a7 7 0 0 1 1 14Z\"/><path d=\"M19 8a6 6 0 0 1 1 10v3l-4-2h-4\"/><path d=\"M7 9h.01M11 9h.01M15 9h.01\"/>", "ask": "<path d=\"M19 16a8 8 0 1 0-5 3l6 2-1-5Z\"/><path d=\"M9 8a3 3 0 0 1 6 0c0 2-3 2-3 4\"/><path d=\"M12 15h.01\"/>", "daily": "<path d=\"m2 11 10-9 10 9M5 9v12h14V9M9 21v-7h6v7\"/>", "memory": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "msg": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"3\"/><path d=\"M9 5h6m-4 14h2\"/>", "call": "<path d=\"m7 3 3 5-2 2c2 3 3 4 6 6l2-2 5 3c-1 4-3 5-6 3C8 17 4 13 2 7 1 4 3 2 7 3Z\"/>", "jack": "<path d=\"M9 7c-1 3-5 5-5 8a3 3 0 0 0 6 0c0-3-1-5-1-8Z\"/><path d=\"M18 3c-1 2-4 4-4 6a2.5 2.5 0 0 0 5 0c0-2-1-4-1-6Z\"/><path d=\"M19 14c-1 2-3 3-3 5a2 2 0 0 0 4 0c0-2-1-3-1-5Z\"/>", "nap": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/>", "speed": "<path d=\"m3 5 8 7-8 7V5Zm10 0 8 7-8 7V5Z\"/>", "thought": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "lock": "<rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"2\"/><path d=\"M8 10V6a4 4 0 0 1 8 0v4m-4 5v2\"/>", "eye": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "care": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "tv": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"m8 2 4 4 4-4M8 22h8\"/>", "game": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><circle cx=\"8\" cy=\"8\" r=\"1\"/><circle cx=\"16\" cy=\"8\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"8\" cy=\"16\" r=\"1\"/><circle cx=\"16\" cy=\"16\" r=\"1\"/>", "stars": "<path d=\"m12 2 2.8 6 6.7.8-4.9 4.6 1.3 6.6-5.9-3.2L6.1 20l1.3-6.6L2.5 8.8l6.7-.8L12 2Z\"/>", "sweets": "<path d=\"M20 10a5 5 0 0 1-5-7A9 9 0 1 0 21 12a5 5 0 0 1-1-2Z\"/><circle cx=\"8\" cy=\"9\" r=\"1\"/><circle cx=\"7\" cy=\"15\" r=\"1\"/><circle cx=\"13\" cy=\"16\" r=\"1\"/>", "hobby": "<path d=\"M8 5h12v12a3 3 0 1 1-3-3V3M8 8v11a3 3 0 1 1-3-3V5h3\"/>", "bond": "<circle cx=\"8\" cy=\"7\" r=\"3\"/><path d=\"M2 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m1 4c3 0 4 2 4 5\"/>", "encounter": "<path d=\"M12 22s8-7 8-13a8 8 0 1 0-16 0c0 6 8 13 8 13Z\"/><circle cx=\"12\" cy=\"9\" r=\"3\"/>", "regret": "<path d=\"M4 4v6h6M4 10a9 9 0 1 1 0 7M12 6v6l4 2\"/>", "future": "<path d=\"M3 18h18M5 18V9m14 9V9M9 14l3-3 3 3m-3-3v10M3 5h6m-3-3v6m13-6v4m-2-2h4\"/>", "uncle": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 22v-3a8 8 0 0 1 16 0v3M9 16l3 5 3-5\"/>"};paths.memory="<g class=\"memoryDaisy\" stroke-width=\"1.25\"><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(0 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(30 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(90 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(120 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(150 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(180 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(210 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(240 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(270 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(300 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(330 12 12)\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/></g>";return '<svg class="uiIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(paths[name]||OUTING_ICON_PATHS[name]||paths.home)+'</svg>';}
 
 
 var TIERS=[[0,"重逢的青梅竹馬"],[30,"漸漸熟稔"],[100,"無話不談的夥伴"],[250,"值得信賴的人"],[500,"特別的人"],[1000,"一輩子的家人"]];
@@ -8813,18 +8939,45 @@ document.addEventListener("keydown",function(event){
   var opener=document.querySelector('.dock [data-t="go"]');if(opener)opener.focus({preventScroll:true});
 });
 document.querySelectorAll(".bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(a){a.onclick=function(e){e.preventDefault();if(a.disabled||a.classList.contains("is-off"))return;setTab(a.dataset.t)}});
+function homeActMenu(){
+  const used=!!S.homeActToday;
+  const gain=Math.min(100-S.aff,homeAffinityGain(HOME_ACTS[0]));
+  const waiting=S.aff>=100?[]:HOME_ACTS.filter(act=>S.aff>=act[3]&&homeQteCount(act)<3);
+  let summary=used?"今日互動已完成":"每日一次"+(gain>0?"・完成 +"+gain+" 親密度":"");
+  if(!used&&waiting.length===1){
+    const act=waiting[0];
+    summary=act[1]+"再實玩 "+(3-homeQteCount(act))+" 次，已開放項目即可直接完成。";
+  }else if(!used&&waiting.length>1){
+    summary="還有 "+waiting.length+" 項未滿 3 次。全部達標後可直接完成。";
+  }
+  const cards=HOME_ACTS.map(function(act,index){
+    const locked=S.aff<act[3],state=locked?"locked":used?"used":"ready";
+    const start=state==="ready",skip=start&&canSkipHomeAct(act);
+    const detail=[];
+    if(start&&!memoryUnlocked(memByAff(act[5])))detail.push('<span class="homeActReward">首次完成可解鎖回憶</span>');
+    if(start&&waiting.includes(act))detail.push("實玩 "+homeQteCount(act)+"／3 次");
+    if(start&&S.aff>=100&&!skip)detail.push("實玩 1 次後可直接完成");
+
+    const descriptionId="homeActDetail-"+act[0];
+    const icon='<span class="homeActIcon" aria-hidden="true">'+homeUiIcon(act[0])+'</span>';
+    const copy='<span class="homeActCopy"><strong>'+act[1]+'</strong>'+
+      (detail.length?'<span class="homeActDetail" id="'+descriptionId+'">'+detail.join("・")+'</span>':"")+'</span>';
+    const trailing=locked?'<span class="homeActGate">親密度 '+act[3]+' 開放</span>':
+      start&&!skip?'<span class="homeActArrow" aria-hidden="true"></span>':"";
+    const contents=icon+copy+trailing;
+    const primary=start?'<button type="button" class="homeActMain" data-home-act="'+act[0]+
+      '" aria-label="開始互動：'+act[1]+'" '+(detail.length?'aria-describedby="'+descriptionId+'" ':"")+
+      'onclick="homeAct('+index+')">'+contents+'</button>':'<div class="homeActMain">'+contents+'</div>';
+    const shortcut=skip?'<button type="button" class="homeActSkip" onclick="homeAct('+index+',true)" aria-label="直接完成：'+act[1]+'">直接完成</button>':"";
+    return '<li class="homeActCard'+(skip?" has-skip":"")+'" data-state="'+state+'">'+primary+shortcut+'</li>';
+  });
+  return '<p class="homeActSummary">'+summary+'</p><ul class="homeActList">'+cards.join("")+'</ul>';
+}
 function pane(){var y=window.scrollY||document.documentElement.scrollTop||0,h="";
 if((S.taken||(S.endingDone&&(S.ending|0)===2))&&(tab=="home"||tab=="go"||tab=="ask"||tab=="herq")){h='<div class="row"><span class="i">🗝️</span><div class="m"><b>女主已搬走</b><div class="sm">小紅搬去強叔那裡了。房間裡只剩下她搬走後空掉的位置。</div></div><button class="btn" onclick="doReset()">重新開始</button></div>'}
 else if(S.endingDone&&(tab=="home"||tab=="go"||tab=="ask"||tab=="herq")){h='<div class="row"><span class="i">📜</span><div class="m"><b>結局已定</b><div class="sm">互動／外出／提問已關閉。討論區仍可回看。</div></div><button class="btn" onclick="doReset()">重新開始</button></div>'}
 else if(tab=="home"){if(S.trip&&!S.taken){h+='<div class="row"><span class="i">🛋️</span><div class="m"><b>她出門了</b><div class="sm">小紅在外面時不能做室內互動。你留在家等她回來。</div></div></div>'}
-else{h+='<div class="sm" style="margin-bottom:8px">主動互動每天一次・完成 +'+homeAffinityGain(HOME_ACTS[0])+(S.homeActToday?'　・今天已做過':'')+'</div>';
-HOME_ACTS.forEach(function(act,i){
-  var used=!!S.homeActToday,locked=S.aff<act[3],disabled=used||locked||S.taken||S.endingDone;
-  var detail=locked?"需要阿祿親密度 "+act[3]:"已完成 "+homeActCount(act)+" 次・QTE "+Math.min(3,homeQteCount(act))+"/3";
-  h+='<div class="row'+(used||locked?" lock":"")+'"><span class="i">'+act[2]+'</span><div class="m"><b>'+act[1]+'</b><div class="sm">'+detail+'</div></div>';
-  if(!disabled&&canSkipHomeAct(act))h+='<button type="button" class="btn" onclick="homeAct('+i+',true)" aria-label="直接完成：'+act[1]+'">直接完成</button>';
-  h+='<button type="button" class="btn" '+(disabled?"disabled":"")+' onclick="homeAct('+i+')" '+(disabled?'':'data-home-act="'+act[0]+'" aria-label="開始互動：'+act[1]+'"')+'>'+(locked?"未解鎖":used?completedActionLabel():"開始")+'</button></div>';
-})}}
+else h+=homeActMenu()}
 else if(tab=="go"){
 if(S.trip&&!S.taken){var tripCaption=S.trip.leftEarly?"小紅已經出門了":"她去了"+(S.trip.place||PLACES[S.trip.id][1]);h+='<div class="blankbox"><div class="beat">'+tripCaption+'・<span id="tripCd">倒數 -- 秒</span></div><div class="sm" style="margin-top:6px">外出行動已在底欄：打電話／去廁所／打瞌睡。</div></div>'}
 else if(S.outToday){h+='<div class="sm" style="margin-bottom:8px">今天已經外出過一次。只有睡覺日結後，明天才能再外出。</div>'}
@@ -8840,7 +8993,7 @@ else{h=""}
 var panelNames={home:"互動",go:"外出",ask:"提問",mem:"回憶",story:"日常",journal:"日記",herq:"她想問你"};var side=!!panelNames[tab];
 if(side){var heading=tab==="go"&&h.includes('class="outingNoteSelection"')?"想提議去哪裡？":panelNames[tab];
 h='<div class="paneHead"><h2 class="collectionTitle">'+heading+'</h2><button type="button" class="pane-x" aria-label="關閉" onclick="closePane()">×</button></div>'+h}
-$("pane").innerHTML=h;var pn=$("pane");if(pn){pn.classList.toggle("has-x",!!side);pn.dataset.panelKind=tab;pn.dataset.panelSize=pn.querySelectorAll(".row").length<=3?"compact":"long";}requestAnimationFrame(function(){window.scrollTo(0,y)})}
+$("pane").innerHTML=h;var pn=$("pane");if(pn){pn.classList.toggle("has-x",!!side);pn.dataset.panelKind=tab;pn.dataset.panelSize=pn.querySelectorAll(".row,.homeActCard").length<=3?"compact":"long";}requestAnimationFrame(function(){window.scrollTo(0,y)})}
 function status(){
 $("affn").textContent=fmt(S.aff);var away=!!S.trip||S.taken;paintRoomTrip();
 $("gameUI").classList.toggle("outing-shell",!!isStormNight());$("homeStick").classList.toggle("outing",!!isStormNight());

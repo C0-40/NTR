@@ -90,14 +90,18 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>!S.memoryReading&&S.memPending.length===0&&MEMORIES.every(m=>!memoryUnlocked(m))));
     await menu();
     assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),0);
+    assert.equal(await page.locator('.homeActCard').count(),6);
+    assert.match(await page.locator('.homeActSummary').innerText(),/每日一次/);
+    assert.match(await page.locator('.homeActCard').first().innerText(),/首次完成可解鎖回憶.*實玩 1 次後可直接完成/);
     console.log('PASS maximum affinity alone awards no memory, and cannot skip a first interaction');
 
     for(const [index,[key,title,threshold,memory,text]] of acts.entries()){
       if(threshold){
         await fixture({aff:threshold-1});
         await menu();
-        const row=page.locator('#pane .row').filter({hasText:title});
-        assert(await row.getByRole('button',{name:'未解鎖'}).isDisabled());
+        const row=page.locator('#pane .homeActCard[data-state="locked"]').filter({hasText:title});
+        assert.equal(await row.locator('.homeActGate').innerText(),'親密度 '+threshold+' 開放');
+        assert.equal(await row.getByRole('button').count(),0);
       }
       await fixture({aff:threshold});
       await menu();
@@ -145,13 +149,29 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>S.day===2&&S.aff===37&&!S.homeActToday));
     await menu();
     assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),0);
-    assert.match(await page.locator('#pane .row').filter({hasText:'看電視'}).innerText(),/QTE 0\/3/);
+    assert.match(await page.locator('#pane .homeActCard').filter({hasText:'看電視'}).innerText(),/實玩 0／3 次/);
+    assert.match(await page.locator('.homeActSummary').innerText(),/看電視再實玩 3 次/);
+    assert.doesNotMatch(await page.locator('#pane .homeActCard').first().innerText(),/實玩|解鎖回憶/);
     await fixture({aff:34,homeActCounts:{care:3},homeQteCounts:{care:3},memSeen:[20]});
     await menu();
     assert(await page.getByRole('button',{name:'直接完成：關心對方'}).isVisible());
     await fixture({aff:37,homeActCounts:{care:3,tv:3},homeQteCounts:{care:3,tv:3},memSeen:[20,35]});
+    await page.setViewportSize({width:320,height:568});
     await menu();
     assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),2);
+    const careCard=page.locator('.homeActCard').first();
+    assert(await careCard.evaluate(card=>{
+      const [main,skip]=card.querySelectorAll('button');
+      const a=main.getBoundingClientRect(),b=skip.getBoundingClientRect(),pane=card.closest('#pane');
+      return main.parentElement===skip.parentElement&&a.height>=44&&b.height>=44&&b.width>=44&&
+        a.left>=0&&a.right<=b.left&&b.right<=innerWidth&&pane.scrollWidth<=pane.clientWidth&&
+        pane.querySelector('.homeActCard:last-child').getBoundingClientRect().bottom<=pane.getBoundingClientRect().bottom;
+    }));
+    await careCard.locator('.homeActIcon').click();
+    assert(await page.locator('#homeQte').isVisible());
+    await page.keyboard.press('Escape');
+    assert(await careCard.locator('.homeActMain:focus').count());
+    assert(await page.evaluate(()=>!S.homeActToday));
     await page.getByRole('button',{name:'直接完成：關心對方'}).click();
     assert(await page.evaluate(()=>S.aff===42&&S.homeActCounts.care===4&&S.homeQteCounts.care===3&&S.homeActToday&&!S.homeQte));
     await page.clock.runFor(350);
@@ -166,7 +186,7 @@ const server=http.createServer((request,response)=>{
     await page.getByRole('button',{name:'開始互動：關心對方'}).click();
     await page.keyboard.press('Escape');
     assert(await page.evaluate(()=>!S.homeActToday&&!S.homeQte&&S.homeActCounts.care===7&&!S.homeQteCounts.care));
-    console.log('PASS all currently unlocked requirements, 100-affinity exception, cancel, direct settlement, and both saved counters');
+    console.log('PASS card layout and touch targets at 320px, skip controls, specific progress, 100-affinity exception, and saved counters');
 
     await fixture({day:24,aff:95,uncleStep:9,m:69},true);
     await page.evaluate(()=>{S.nstory.read[70]=true;save()});
