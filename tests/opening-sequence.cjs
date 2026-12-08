@@ -4,7 +4,7 @@ const {applyApprovedRainMessage}=require('./approved-rain-message.cjs');
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'xiaoying-tongju-riji.html'),'utf8');
 const previous=cp.execFileSync('git',['show','22c1d7c:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
 assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buffer.from(source)));
-for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','HOME_ACTS']){
+for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES']){
  const literal=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
  const previousData=literal(previous);
  if(name==='NSTORY'){

@@ -39,7 +39,17 @@ async function fixture(p,{day=20,aff=50,m=24,step=4}={}){
 }
 async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
 async function back(p){await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);}
-async function sleep(p){await p.evaluate(()=>{busy=mbLock=0;sleepDay()});}
+async function sleep(p){
+ if(await p.evaluate(()=>!!S.homeActReaction)){
+  await p.evaluate(()=>continueReactionReading());
+  if(await p.evaluate(()=>S.memoryReading?.phase==='notice')){
+   await p.locator('#mb').click();await p.clock.runFor(300);
+   await p.locator('#mb').click();await p.clock.runFor(350);
+  }
+ }
+ while(await p.locator('#cohabOffer').isVisible())await dismiss(p);
+ await p.evaluate(()=>{busy=mbLock=0;sleepDay()});
+}
 async function continueSummary(p){
  await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
  if(await p.locator('#nightPeek').isVisible())await p.locator('#nightContinue').click();
@@ -56,6 +66,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   if(stopReview&&s.flow==='outing-review'&&s.review)return s;
   if(s.summary)await p.evaluate(()=>continueDaySummary());
   else if(s.review)await p.evaluate(()=>{finishAutomaticReviewReveal();continueAutomaticReview()});
+  else if(await p.evaluate(()=>S.memoryReading))await p.evaluate(()=>{busy=mbLock=0;if(S.memoryReading.phase==='notice')openMemoryBody();else dismissMask()});
   else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});
   else if(s.options)throw new Error('Unexpected ending/options before day end: '+JSON.stringify(s));
   await p.clock.runFor(900);
@@ -65,7 +76,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});const url='http://127.0.0.1:'+server.address().port+'/';await p.goto(url);
  await fixture(p,{day:6,aff:0,step:1,m:0});await p.evaluate(()=>{Math.random=()=>.99});
- check('All five actions now give five with unchanged thresholds',await p.evaluate(()=>HOME_ACTS.every(a=>a[4]===5)&&HOME_ACTS.map(a=>a[3]).join(',')==='0,10,30,70,90'));
+ check('All six actions give five at their approved thresholds',await p.evaluate(()=>HOME_ACTS.every(a=>a[4]===5)&&HOME_ACTS.map(a=>a[3]).join(',')==='0,35,50,65,80,95'));
  await sleep(p);check('Automatic events settle on the same day without the old departure prompt',await p.evaluate(()=>S.day===6&&S.aff<=2&&S.trips===1&&!returnWindowOpen()));
  await drainNight(p,6,{stopReview:true});check('Exact user text appears after events and before nightly results',await p.evaluate(()=>S.day===6&&S.aff===2&&S.trips===1&&!daySummaryOpen()&&[...document.querySelectorAll('.automaticReviewLine:not([hidden])')].map(x=>x.textContent).join('\n')==='她自行出門了一趟,傍晚才回到家中。\n你無法查看她外出期間的心聲及剪影。'));
  await p.reload();check('Unread review survives reload without another outing or grant',await p.evaluate(()=>S.day===6&&S.aff===2&&S.trips===1&&S.sleepRun.phase==='outing-review'&&automaticReviewOpen()&&document.querySelector('#automaticReviewReturn').textContent.startsWith('她自行出門了一趟,')));
@@ -111,9 +122,9 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  for(const activeDays of [Array.from({length:12},(_,i)=>i+9),Array.from({length:11},(_,i)=>i+10),[],Array.from({length:20},(_,i)=>i+1)]){
   await fixture(p,{day:1,aff:0,step:0,m:0});await p.evaluate(()=>{S.seen=[];S.memSeen=[];S.memPending=[];S.cohabToday=false;S.dailyBase={day:1,aff:0,m:0};save()});
   for(let d=1;d<=20;d++){
-   if(activeDays.includes(d))await p.evaluate(()=>{busy=0;homeActNow(0)});
    // Read any newly unlocked event before pressing sleep.
    for(let j=0;j<20&&await p.evaluate(()=>maskOpen()&&!daySummaryOpen());j++){await p.evaluate(()=>{mbLock=busy=0;if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
+   if(activeDays.includes(d))await p.evaluate(()=>{busy=0;homeActNow(0)});
    await sleep(p);await drainNight(p,d);await p.clock.runFor(350);
   }
   const got=await p.evaluate(()=>({aff:S.aff,day:S.day,ending:S.ending,checked:S.day20Check,trips:S.trips,last:S.lastDailyAffinityGrantedDay}));
@@ -135,8 +146,8 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  // Day20 storm: one night, one grant, then next-morning return or early-ending cancellation.
  await fixture(p,{day:20,aff:98,step:9,m:69});await sleep(p);await drainNight(p,20,{stopReview:true});check('Storm review only reports missed information and never falsely says she returned',await p.evaluate(()=>isStormNight()&&automaticReviewOpen()&&document.querySelector('#automaticReviewReturn').hidden&&document.querySelector('#automaticReviewMissed').textContent==='你無法查看她外出期間的心聲及剪影。'&&!daySummaryOpen()));await drainNight(p,20,{stopSummary:true});check('Day20 storm is still night before summary confirmation',await p.evaluate(()=>S.aff===100&&isStormNight()&&S.day===20&&S.trips===1&&S.day20Check==='passed'));await p.reload();await continueSummary(p);check('Storm returns next morning without another outing or bonus',await p.evaluate(()=>S.day===21&&S.aff===100&&S.trips===1&&!S.stormStay&&S.lastDailyAffinityGrantedDay===20&&document.querySelector('#mt').textContent==='她回來了'));
  await fixture(p,{day:20,aff:93,step:9,m:69});await sleep(p);await drainNight(p,20);check('Day20 failed storm cannot resurrect a return after ending four',await p.evaluate(()=>S.ending===4&&S.day===21&&S.aff===95&&S.trips===1&&!S.stormStay&&!S.pendingObs));
- // Correct order when daily +2 unlocks a memory or cohab event.
- await fixture(p,{day:7,aff:18,step:0,m:0});await p.evaluate(()=>{S.memSeen=[];S.memPending=[];S.outToday=true;save()});await sleep(p);check('Daily bonus can unlock a memory before the summary',await p.evaluate(()=>S.aff===20&&document.querySelector('#mask').classList.contains('memory-window')&&!daySummaryOpen()));await p.reload();check('Pending unlocked memory survives sleep reload',await p.evaluate(()=>S.aff===20&&document.querySelector('#mask').classList.contains('memory-window')));await drainNight(p,7);check('Completing bonus-unlocked reading does not grant again',await p.evaluate(()=>S.day===8&&S.aff===20&&S.lastDailyAffinityGrantedDay===7));
+ // Daily +2 can unlock cohabitation but never awards a memory.
+ await fixture(p,{day:7,aff:18,step:0,m:0});await p.evaluate(()=>{S.memSeen=[];S.memPending=[];S.outToday=true;save()});await sleep(p);check('Daily bonus does not grant an interaction memory',await p.evaluate(()=>S.aff===20&&!memoryUnlocked(memByAff(20))&&daySummaryOpen()));await p.reload();check('Daily bonus reload preserves the summary without awarding a memory',await p.evaluate(()=>S.aff===20&&daySummaryOpen()&&!memoryUnlocked(memByAff(20))));await drainNight(p,7);check('That daily bonus is not granted again on reload',await p.evaluate(()=>S.day===8&&S.aff===20&&S.lastDailyAffinityGrantedDay===7));
  // Repeated sleep while a transaction is active cannot create another decision.
  await fixture(p,{day:6,aff:100,step:0,m:0});await p.evaluate(()=>{busy=0;sleepDay();busy=0;sleepDay();busy=0;sleepDay()});check('Repeated sleep starts one persisted automatic outing',await p.evaluate(()=>S.sleepRun.autoTrip.uid==='day-6-outing'&&S.trips===1));await drainNight(p,6);check('Day6 encounter retains forced zero uncle gain',await p.evaluate(()=>S.day===7&&S.m===0&&S.trips===1));
 

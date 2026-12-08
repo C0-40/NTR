@@ -22,7 +22,7 @@ const server=http.createServer((request,response)=>{
         document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(element=>element.classList.remove('on'));
         $('gameUI').inert=false;S=def();Object.assign(S,{day:4,aff,momIntroSeen:true,cohabToday:!hair,heroIntroPending:false});
         S.seen=STORY.filter(event=>!hair||event[0]!==100).map(event=>event[0]);
-        S.memSeen=MEMORIES.filter(event=>!unread.includes(event[0])).map(event=>event[0]);S.memPending=[];
+        S.memSeen=MEMORIES.filter(event=>!unread.includes(event[0])).map(event=>event[0]);S.memPending=unread.slice();
         tab='';mq=[];busy=backLock=mbLock=dayLock=0;
         Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDailyBase();render();
       },{aff,unread,hair});

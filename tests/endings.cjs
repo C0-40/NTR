@@ -10,7 +10,7 @@ function arrayData(text,name){
  for(let i=start;i<text.length;i++){const c=text[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote=null;continue;}if(c==='"'||c==="'"){quote=c;continue;}if(c==='[')depth++;if(c===']'&&--depth===0)return JSON.parse(JSON.stringify(vm.runInNewContext(text.slice(start,i+1),{OUTING_SECONDS:120})));}throw Error(name);
 }
 const previous=cp.execFileSync('git',['show','f14e2b4:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
-for(const name of ['STORY','NSTORY','MEMORIES','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA','HOME_ACTS']){
+for(const name of ['STORY','NSTORY','MEMORIES','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA']){
  const expected=arrayData(previous,name);
  if(name==='NSTORY'){
   const rain=expected.find(event=>event[0]===100);
@@ -151,7 +151,7 @@ try{
  await page.locator('#endingPhoneNext').click();assert.equal(await page.locator('#endingMessages .who').last().innerText(),'阿祿');await page.reload();assert.equal((await state()).day,60);assert(await page.locator('#endingPhone.on').isVisible());
  await scene('gift-invite');await choose('外出前往她家');await scene('gift-arrive');await choose('上樓');assert.equal(await page.evaluate(()=>endingStageText()),data.giftDoor);assert.equal(await page.locator('#av').isVisible(),false);await scene('gift-door');await choose('結束');assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day]),[2,true,60]);assert.equal(await page.evaluate(()=>chatThreadUnlocked(CHAT_THREADS[14])||chatThreadUnlocked(CHAT_THREADS[15])),false);
  console.log('PASS gift month skip, phone sender boundary/reload, three action buttons, door viewpoint and retired pregnancy posts');
- await fixture({day:20,aff:95});await page.evaluate(()=>{homeActNow(0);sleepDay()});await drainDay(20);assert.equal((await state()).day,21);assert.equal((await state()).aff,100);assert.equal((await state()).ending,0);
+ await fixture({day:20,aff:95});await page.evaluate(()=>{homeActNow(0);continueReactionReading();sleepDay()});await drainDay(20);assert.equal((await state()).day,21);assert.equal((await state()).aff,100);assert.equal((await state()).ending,0);
  await fixture({day:20,aff:90});await page.evaluate(()=>sleepDay());await drainDay();assert.equal((await state()).stage,'early-proposal');assert.equal((await state()).day,20);assert.equal((await state()).done,false);await page.reload();await scene('early-proposal');assert.equal((await state()).day,21);await scene('early-farewell');assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day]),[4,true,21]);assert.equal(await page.evaluate(()=>canOfferFinalEnding()),false);
  console.log('PASS Day20 after interaction/daily +2, exactly 100 passes, failed day proposes leaving and next day farewells without later branches');
  for(const ending of [1,2,3,4]){await fixture({endingDone:true,ending,day:38});await page.evaluate(()=>{delete S.endingFlow;save()});await page.reload();assert.deepEqual(await page.evaluate(()=>[S.endingFlow.stage,S.ending,S.day]),['complete',ending,38]);}
