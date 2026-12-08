@@ -4530,6 +4530,50 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 }
 #endingPhone .msgHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #endingSkip:focus-visible,#endingPhoneSkip:focus-visible{outline:2px solid #8c5e65;outline-offset:2px}
+html:has(#homeQte[open]), html:has(#homeQte[open]) body { overflow: hidden; overscroll-behavior: none; }
+.direction-qte { width: min(442px, calc(100% - 26px)); max-width: none; max-height: calc(100dvh - 20px); padding: 0; border: 1px solid #c09876; border-radius: 22px; color: #513627; font-family: var(--game-font); background: #fbebd4ed; box-shadow: inset 0 0 0 4px #fff7e5df, 0 20px 60px #3f252968; overflow: auto; overscroll-behavior: contain; touch-action: none; -webkit-user-select: none; user-select: none; }
+.direction-qte::backdrop { background: #38272c50; }
+.qte-content { position: relative; padding: clamp(13px, 3.8vw, 26px); text-align: center; }
+.qte-close { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: transparent; color: #745847; font: 24px system-ui, sans-serif; }
+.qte-close:hover { background: #edd6bf; }
+.qte-title { margin: 0; padding: 0 35px; font-size: clamp(20px, 5.4vw, 29px); line-height: 1.2; font-weight: 400; }
+.qte-hint { margin: 7px 0 0; color: #745847; font-size: 13px; }
+.qte-lane { --step-gap: clamp(3px, 1.2vw, 7px); display: grid; grid-template-columns: repeat(var(--steps, 8), minmax(0, 41px)); justify-content: center; gap: var(--step-gap); padding: 12px 6px; margin: 15px 0 14px; background: #815c481b; border: 1px solid #b9997775; border-radius: 13px; list-style: none; }
+.qte-step { position: relative; height: clamp(30px, 8vw, 42px); display: grid; place-items: center; border: 1px solid #bc9d83; border-radius: 8px; background: #fffbf4cc; color: #6c4b40; font: 700 clamp(16px, 5.2vw, 25px)/1 system-ui, sans-serif; }
+.qte-step[aria-current="step"] { color: #fff8ec; background: #8b4757; border: 2px solid #713548; box-shadow: 0 2px 4px #8c475a50; }
+.qte-step[aria-current="step"]::after { content: ""; position: absolute; bottom: -7px; width: 6px; height: 3px; border-radius: 5px; background: #8b4757; }
+.qte-step.is-wrong { animation: qte-wrong .25s ease-out; }
+.qte-step.is-correct { color: #5b321e; background: #ffda8d; border-color: #bb814d; animation: qte-correct .22s ease-out forwards; }
+.qte-step[aria-hidden="true"] { pointer-events: none; }
+.qte-step.is-spent { visibility: hidden; }
+.qte-pad { display: grid; grid-template-columns: repeat(3, var(--key-size)); grid-template-rows: repeat(2, var(--key-size)); --key-size: clamp(49px, 15vw, 61px); gap: 7px; justify-content: center; }
+.qte-key { border: 1px solid #a2785d; border-radius: 13px; background: linear-gradient(#fffaf1, #f1d9bf); box-shadow: 0 3px 0 #ac8164, inset 0 1px 0 white; color: #674232; font: 700 26px/1 system-ui, sans-serif; touch-action: none; }
+.qte-key:active, .qte-key.is-pressed { color: #783b4b; background: #f2d7db; box-shadow: 0 1px 0 #9e6770; transform: translateY(2px); }
+.qte-key[data-dir="up"] { grid-area: 1 / 2; }
+.qte-key[data-dir="left"] { grid-area: 2 / 1; }
+.qte-key[data-dir="down"] { grid-area: 2 / 2; }
+.qte-key[data-dir="right"] { grid-area: 2 / 3; }
+.qte-done { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.qte-done[hidden] { display: none; }
+.qte-done span { color: #fff6e4; background: #834859; border: 2px solid #fff0d5; border-radius: 50%; width: 59px; height: 59px; display: grid; place-items: center; font: 27px system-ui, sans-serif; box-shadow: 0 0 0 5px #c0839150, 0 6px 16px #63393a6e; animation: qte-done .38s ease-out both; }
+.direction-qte[data-phase="done"] :is(.qte-pad,.qte-close) { opacity: .46; pointer-events: none; }
+@keyframes qte-wrong { 0%,48% { background: #a64139; box-shadow: 0 0 0 3px #c965595c; } 35% { translate: 2px; } 64% { translate: -1px; } }
+@keyframes qte-correct { 0%,32% { opacity: 1; scale: 1.04; } 100% { opacity: 0; translate: 0 -7px; scale: .88; } }
+@keyframes qte-done { from { opacity: 0; scale: .76; } 55% { opacity: 1; scale: 1.06; } to { opacity: 1; scale: 1; } }
+@media (max-height: 480px) {
+  .qte-content { padding-block: 11px; }
+  .qte-lane { margin-block: 8px; padding-block: 6px; }
+  .qte-hint { margin-top: 4px; }
+  .qte-pad { --key-size: 47px; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qte-step.is-correct { animation: none; visibility: hidden; }
+  .qte-step.is-wrong { animation-name: qte-wrong-static; }
+  .qte-done span { animation: none; }
+  @keyframes qte-wrong-static { 0%,55% { background: #a64139; } }
+}
+.qte-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.direction-qte button:focus-visible{outline:3px solid #8b4757;outline-offset:2px}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -4831,6 +4875,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div id="presentationHint" class="presentationHint" role="status" aria-live="polite" hidden></div>
 
 </div>
+  <dialog class="direction-qte" id="homeQte" aria-labelledby="qte-title" aria-describedby="qte-hint">
+    <div class="qte-content">
+      <button class="qte-close" type="button" aria-label="取消本次互動">×</button>
+      <h2 class="qte-title" id="qte-title" tabindex="-1"></h2>
+      <p class="qte-hint" id="qte-hint">由左至右輸入方向</p>
+      <ol class="qte-lane" aria-label="方向指令"></ol>
+      <div class="qte-pad" role="group" aria-label="方向鍵"></div>
+      <span class="qte-sr qte-live" role="status"></span>
+      <div class="qte-done" hidden aria-hidden="true"><span>✓</span></div>
+    </div>
+  </dialog>
 <dialog class="gameSettings" id="gameSettings" aria-labelledby="settingsTitle">
   <div class="settingsHead"><h2 id="settingsTitle">設定</h2><button type="button" class="settingsClose" onclick="closeSettings()" aria-label="關閉設定">×</button></div>
   <div class="settingsBody">
@@ -4921,12 +4976,12 @@ var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:
 try{var savedPrefs=JSON.parse(localStorage.getItem("sakura_presentation_v1")||"{}");["music","sfx","ambient"].forEach(function(k){if(typeof savedPrefs[k]==="number"&&isFinite(savedPrefs[k]))presentationPrefs[k]=Math.max(0,Math.min(1,savedPrefs[k]))});if([0,15,30,50].indexOf(savedPrefs.textSpeed)>=0)presentationPrefs.textSpeed=savedPrefs.textSpeed;if(typeof savedPrefs.letterSound==="boolean")presentationPrefs.letterSound=savedPrefs.letterSound}catch(e){}
 var soundRuntime={context:null,ambient:null,ambientGain:null,last:{},lastMusic:-1,musicFrame:0,voices:0};
 function ensureSound(){if(soundRuntime.context)return soundRuntime.context;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{soundRuntime.context=new C();return soundRuntime.context}catch(e){return null}}
-function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;var frequencies={click:[620],success:[520,690],unlock:[690,850],question:[560],suspicion:[230],refusal:[340,205],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
+function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;var frequencies={click:[620],success:[520,690],"qte-step":[620],"qte-complete":[690,850],unlock:[690,850],question:[560],suspicion:[230],refusal:[340,205],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
 function syncSceneAudio(){var outing=!!(typeof S!=="undefined"&&S&&S.trip&&!S.taken),ctx=soundRuntime.context;if(typeof bgm!=="undefined"&&bgm){var intro=openingActive()?(S.opening.phase==="notice"||S.opening.phase==="messages"?0:S.opening.phase==="doorbell"||S.opening.phase==="chapter"||S.opening.phase==="narration"?.25:.65):1;var target=presentationPrefs.music*(outing?(S.trip.morningIntro?.22:.55):1)*intro;if(target!==soundRuntime.lastMusic){soundRuntime.lastMusic=target;cancelAnimationFrame(soundRuntime.musicFrame);var start=performance.now(),from=bgm.volume;function fadeMusic(now){var t=Math.min(1,(now-start)/(openingActive()?650:250));bgm.volume=Math.max(0,Math.min(1,from+(target-from)*t));if(t<1)soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}}if(!ctx)return;if(!presentationPrefs.ambient||document.hidden){if(soundRuntime.ambient){soundRuntime.ambient.stop();soundRuntime.ambient.disconnect();soundRuntime.ambientGain.disconnect();soundRuntime.ambient=null;soundRuntime.ambientGain=null}return}if(ctx.state!=="running")return;if(!soundRuntime.ambient){var buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1);var source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=outing?180:320;source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);gain.gain.value=0;source.start();source.onended=function(){filter.disconnect()};soundRuntime.ambient=source;soundRuntime.ambientFilter=filter;soundRuntime.ambientGain=gain}soundRuntime.ambientFilter.frequency.setTargetAtTime(outing?180:320,ctx.currentTime,.3);soundRuntime.ambientGain.gain.setTargetAtTime(presentationPrefs.ambient*(outing?.012:.02),ctx.currentTime,.3)}
 function unlockPresentationAudio(){var ctx=ensureSound();if(!ctx)return;if(ctx.state==="suspended")ctx.resume().then(syncSceneAudio).catch(function(){});else syncSceneAudio()}
 function syncPresentationControls(){var speed=$("textSpeed");if(speed)speed.value=String(presentationPrefs.textSpeed);var letters=$("letterSound");if(letters)letters.checked=presentationPrefs.letterSound;[["music","musicVolume","musicValue"],["sfx","sfxVolume","sfxValue"],["ambient","ambientVolume","ambientValue"]].forEach(function(row){var input=$(row[1]),output=$(row[2]);if(input)input.value=String(Math.round(presentationPrefs[row[0]]*100));if(output)output.textContent=Math.round(presentationPrefs[row[0]]*100)+"%"})}
 function setPresentationPref(key,value){if(["music","sfx","ambient"].indexOf(key)>=0)value=Math.max(0,Math.min(1,Number(value)||0));else if(key==="textSpeed"&&[0,15,30,50].indexOf(value)<0)return;else if(key==="letterSound")value=!!value;if(!(key in presentationPrefs))return;presentationPrefs[key]=value;try{localStorage.setItem("sakura_presentation_v1",JSON.stringify(presentationPrefs))}catch(e){}if(key==="textSpeed"&&value===0){stopTyping($("say"),true);stopTyping($("thb"),true);finishMemoryReveal()}syncPresentationControls();syncSceneAudio()}
-document.addEventListener("pointerdown",function(e){if(e.isTrusted)unlockPresentationAudio()},{capture:true,passive:true});document.addEventListener("keydown",function(e){if(e.isTrusted&&(e.key==="Enter"||e.key===" "))unlockPresentationAudio()},{capture:true});document.addEventListener("click",function(e){var button=e.target.closest("button");if(e.target.closest("#momPhone")||presentationHeld()||!button||button.disabled||button.getAttribute("aria-disabled")==="true")return;playUiSound("click")},true);document.addEventListener("visibilitychange",function(){var ctx=soundRuntime.context;if(document.hidden){syncSceneAudio();if(ctx&&ctx.state==="running")ctx.suspend().catch(function(){})}else if(ctx&&ctx.state==="suspended")ctx.resume().then(syncSceneAudio).catch(function(){})});
+document.addEventListener("pointerdown",function(e){if(e.isTrusted)unlockPresentationAudio()},{capture:true,passive:true});document.addEventListener("keydown",function(e){if(e.isTrusted&&(e.key==="Enter"||e.key===" "))unlockPresentationAudio()},{capture:true});document.addEventListener("click",function(e){var button=e.target.closest("button");if(e.target.closest("#momPhone,#homeQte")||presentationHeld()||!button||button.disabled||button.getAttribute("aria-disabled")==="true")return;playUiSound("click")},true);document.addEventListener("visibilitychange",function(){var ctx=soundRuntime.context;if(document.hidden){syncSceneAudio();if(ctx&&ctx.state==="running")ctx.suspend().catch(function(){})}else if(ctx&&ctx.state==="suspended")ctx.resume().then(syncSceneAudio).catch(function(){})});
 function pulsePresentation(el,name,duration){if(!el||prefersReducedMotion())return;var timerKey="_pulse_"+name;clearTimeout(el[timerKey]);el.classList.remove(name);void el.offsetWidth;el.classList.add(name);el[timerKey]=setTimeout(function(){el.classList.remove(name)},duration||650)}
 function interactionFeedback(amount){pulsePresentation($("av"),"fx-affection",600);playUiSound("success");if(amount<=0)return;var host=$("affn")&&$("affn").parentElement;if(!host)return;var badge=document.createElement("span");badge.className="affGainFeedback";badge.textContent="＋"+Math.round(amount);badge.setAttribute("aria-hidden","true");host.appendChild(badge);setTimeout(function(){badge.remove()},850)}
 function notifyContext(id,token,kind){var el=$(id);if(!el||el._cueToken===token)return;el._cueToken=token;pulsePresentation(el,"context-arrive",650);if(id==="qHomeBtn")pulsePresentation($("av"),"fx-attention",550);playUiSound(kind)}
@@ -4937,7 +4992,7 @@ function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hi
 root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
 }
-function cancelScenePresentation(){if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){homeDirectionQte.close(false,false);if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();if($("cohabOffer").open)$("cohabOffer").close();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiSound("click");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
@@ -4958,14 +5013,14 @@ function homeUiIcon(name){var paths={"home": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 
 
 var TIERS=[[0,"重逢的青梅竹馬"],[30,"漸漸熟稔"],[100,"無話不談的夥伴"],[250,"值得信賴的人"],[500,"特別的人"],[1000,"一輩子的家人"]];
 var HOME_TIME=12;
-/* [id, label, icon, unlockAff, affGain, memoryId, firstReaction] */
+/* [id, label, icon, unlockAff, affGain, memoryId, firstReaction, qteLength] */
 var HOME_ACTS=[
-["care","關心對方","💗",0,5,20,"我又沒事……你還是關心你自己吧！"],
-["tv","看電視","📺",35,5,35,"甚麼呀？我就不可以喜歡看特攝節目嗎？"],
-["cook","幫忙煮飯","🍳",50,5,50,"哼，看你沒有勉強自己……下次也可以讓你幫忙。"],
-["game","玩桌遊","🎲",65,5,65,"可惡！下次一定要贏你！"],
-["video","玩電玩","🎮",80,5,80,"你說我跟這個角色很像？……我哪有她那麼嘴硬！"],
-["hair","梳理頭髮","🪮",95,5,95,"這次又麻煩你了……"]
+["care","關心對方","💗",0,5,20,"我又沒事……你還是關心你自己吧！",3],
+["tv","看電視","📺",35,5,35,"甚麼呀？我就不可以喜歡看特攝節目嗎？",4],
+["cook","幫忙煮飯","🍳",50,5,50,"哼，看你沒有勉強自己……下次也可以讓你幫忙。",5],
+["game","玩桌遊","🎲",65,5,65,"可惡！下次一定要贏你！",6],
+["video","玩電玩","🎮",80,5,80,"你說我跟這個角色很像？……我哪有她那麼嘴硬！",7],
+["hair","梳理頭髮","🪮",95,5,95,"這次又麻煩你了……",8]
 ];
 var OUTING_SECONDS=120; /* 五個地點共用的外出倒數（秒） */
 var PLACES=[["🏪","超市",OUTING_SECONDS,0,4,12,["買了飯糰與牛奶","猶豫很久才選好布丁","順路帶了洗髮精"],["一盒布丁","一瓶麥茶"]],["🏬","商場",OUTING_SECONDS,0,8,40,["試了幾件衣服","在廣場站一會兒","買了日用品"],["一條手帕","一盒餅乾"]],["☕","咖啡店",OUTING_SECONDS,30,12,70,["點了熱可可坐很久","靠窗看人來人往","帶了本雜誌沒怎麼翻"],["一張店名片","一塊蛋糕"]],["🌳","公園",OUTING_SECONDS,0,14,85,["在長椅坐了一會兒","沿著步道慢慢走","拍了花壇"],["一枚落葉書籤","一小袋烤地瓜"]],["🌊","海邊",OUTING_SECONDS,0,20,100,["在防波堤坐了很久看海","沿著沙灘慢慢走了一趟","拍了日落與浪花的照片"],["一枚白色貝殼","一小袋海鹽糖"]]];
@@ -6472,7 +6527,7 @@ function ask(i){if(endingMode()||busy||S.endingDone||isStormNight())return;var q
 askOptNew(i);var x=qaAnswer(q),st=effM()|0;
 say("「"+x+"」",st>=70?"shy":st>=30?"pout":["joy","wink","shy","calm","joy","shy","calm","wink","joy","sad"][i%10],function(){markAskOptSeen(i,x)});
 addLog("💬 "+q[1]+"→「"+x+"」");if(S.qa.indexOf(i)<0){S.qa.push(i);/* 首次提問不加親密度 */try{save()}catch(e){}}closePane();render()}
-function maskOpen(){if($("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open||$("cohabOffer").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
+function maskOpen(){if($("homeQte").open||$("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open||$("cohabOffer").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
 function prefersReducedMotion(){try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)}catch(e){return false}}
 function ensureDayFade(){var ov=$("dayFade");if(ov)return ov;ov=document.createElement("div");ov.id="dayFade";ov.className="dayFade";ov.setAttribute("aria-live","polite");ov.setAttribute("aria-hidden","true");var host=document.querySelector(".homeui")||document.body;host.appendChild(ov);return ov}
 var daySummaryToneTimer=0,daySummaryExitTimer=0;
@@ -6587,7 +6642,7 @@ advanceAfterSleep(!!force)}
 function sleepDay(){if(sleepFlowHeld()||presentationHeld()||busy||S.taken||S.endingDone||dayLock||maskOpen())return;if(S.trip){say("（她還在外面。等她回來，或先點「打瞌睡」再睡。）","pout");return}if(endingMode()&&endingSleep())return;withBusy(function(){startSleepRun(true);render(false)})}
 function releaseDayLock(){if(!maskOpen()&&!mq.length){dayLock=0;try{flushCohabQueue()}catch(e){}}}
 var S,tab="",mq=[],thT=0,busy=0,backLock=0,mbLock=0,dayLock=0;
-function def(){return {desire:{value:0,awarded:[]},unease:0,uneaseIntroduced:false,uneaseMaxAffinitySeen:false,roomTransit:null,opening:null,endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,homeActCounts:{},homeActReaction:null,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
+function def(){return {desire:{value:0,awarded:[]},unease:0,uneaseIntroduced:false,uneaseMaxAffinitySeen:false,roomTransit:null,opening:null,endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,homeActCounts:{},homeQteCounts:{},homeQte:null,homeActReaction:null,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
 function load(){try{var r=localStorage.getItem(GAME_PROGRESS_KEY);S=r?JSON.parse(r):def()}catch(e){S=def()}if(!S)S=def();
 S.unease=uneaseValue(S.unease);
 if(typeof S.uneaseMaxAffinitySeen!=="boolean")S.uneaseMaxAffinitySeen=(+S.aff||0)>=100;
@@ -6655,7 +6710,7 @@ function memoryUnlocked(m){
 function memoryHasUnread(){ensureMemoryState();return MEMORIES.some(function(m){return memoryUnlocked(m)&&S.memSeen.indexOf(m[0])<0})}
 function paintMemoryNotice(){["navMem","navStory"].forEach(function(id){var el=$(id);if(el)el.querySelectorAll(".notice-dot").forEach(function(dot){dot.remove()})})}
 function checkMemories(){if(openingActive())return;if(endingMode())return;if(isEndingFour())return;ensureMemoryState();MEMORIES.forEach(function(m){if(memoryUnlocked(m)&&S.memSeen.indexOf(m[0])<0&&S.memPending.indexOf(m[0])<0)S.memPending.push(m[0])});paintMemoryNotice();flushMemoryQueue()}
-function flushMemoryQueue(){if(S.homeActReaction||deferSleepUnlocks())return;if(S.taken||S.trip||!S.momIntroSeen)return;var phone=$("momPhone");if(phone&&phone.classList.contains("on"))return;(S.memPending||[]).forEach(function(id){var m=memByAff(id);if(!memoryUnlocked(m)||S.memSeen.indexOf(id)>=0||(S.memoryReading&&S.memoryReading.id===id)||mq.some(function(entry){return entry.memoryId===id}))return;var entry=[m[1],memBody(m)];entry.memoryId=id;mq.push(entry)});if(!maskOpen()&&mq.length)nextPop()}
+function flushMemoryQueue(){if(S.homeActReaction||S.homeQte||deferSleepUnlocks())return;if(S.taken||S.trip||!S.momIntroSeen)return;var phone=$("momPhone");if(phone&&phone.classList.contains("on"))return;(S.memPending||[]).forEach(function(id){var m=memByAff(id);if(!memoryUnlocked(m)||S.memSeen.indexOf(id)>=0||(S.memoryReading&&S.memoryReading.id===id)||mq.some(function(entry){return entry.memoryId===id}))return;var entry=[m[1],memBody(m)];entry.memoryId=id;mq.push(entry)});if(!maskOpen()&&mq.length)nextPop()}
 function replayMem(k){
   if(presentationHeld()||maskOpen()||dayLock||mbLock)return;
   ensureMemoryState();var m=MEMORIES[k];if(!memoryUnlocked(m))return;
@@ -7138,25 +7193,209 @@ av.addEventListener("keydown",function(e){if(e.key=="Enter"||e.key==" "){e.preve
 dlg.addEventListener("click",function(){talk()},false);
 dlg.addEventListener("keydown",function(e){if(e.key=="Enter"||e.key==" "){e.preventDefault();talk()}},false);
 })();
+const qteDirections = {
+  up:    { glyph: '↑', label: '向上' },
+  down:  { glyph: '↓', label: '向下' },
+  left:  { glyph: '←', label: '向左' },
+  right: { glyph: '→', label: '向右' },
+};
+const qteKeys = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  KeyW: 'up', KeyA: 'left', KeyS: 'down', KeyD: 'right',
+  w: 'up', a: 'left', s: 'down', d: 'right',
+};
+
+class DirectionQte {
+  constructor(dialog, { sound = () => {}, random = Math.random } = {}) {
+    this.dialog = dialog;
+    this.sound = sound;
+    this.random = random;
+    this.title = dialog.querySelector('.qte-title');
+    this.lane = dialog.querySelector('.qte-lane');
+    this.pad = dialog.querySelector('.qte-pad');
+    this.live = dialog.querySelector('.qte-live');
+    this.done = dialog.querySelector('.qte-done');
+    for (const dir of ['up', 'left', 'down', 'right']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'qte-key';
+      button.dataset.dir = dir;
+      button.textContent = qteDirections[dir].glyph;
+      button.setAttribute('aria-label', qteDirections[dir].label);
+      this.pad.append(button);
+    }
+  }
+
+  createSequence(length) {
+    const choices = Object.keys(qteDirections);
+    return Array.from({ length }, () => choices[Math.floor(this.random() * choices.length)]);
+  }
+
+  open({ title, sequence, index, onProgress, onComplete, onCancel }) {
+    if (this.run || this.dialog.open) return false;
+    const listeners = new AbortController();
+    const run = { sequence, index, listeners, onProgress, onComplete, onCancel, pressed: new Map() };
+    this.run = run;
+    this.title.textContent = title;
+    this.lane.style.setProperty('--steps', sequence.length);
+    this.lane.replaceChildren(...sequence.map((dir, position) => {
+      const step = document.createElement('li');
+      step.className = 'qte-step';
+      step.textContent = qteDirections[dir].glyph;
+      step.setAttribute('aria-label', qteDirections[dir].label);
+      if (position < index) {
+        step.classList.add('is-spent');
+        step.setAttribute('aria-hidden', 'true');
+      }
+      return step;
+    }));
+    this.done.hidden = true;
+    this.dialog.dataset.phase = 'input';
+    this.markCurrent();
+    const options = { signal: listeners.signal };
+    document.addEventListener('keydown', event => this.keydown(event), { ...options, capture: true });
+    this.pad.addEventListener('click', event => {
+      const button = event.target.closest('[data-dir]');
+      if (button) this.input(button.dataset.dir);
+    }, options);
+    this.dialog.querySelector('.qte-close').addEventListener('click', () => this.close(), options);
+    this.dialog.addEventListener('cancel', event => { event.preventDefault(); this.close(); }, options);
+    this.dialog.addEventListener('close', () => {
+      if (!this.dialog.open && this.run === run) this.close();
+    }, options);
+    this.dialog.showModal();
+    this.title.focus({ preventScroll: true });
+    return true;
+  }
+
+  keydown(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+    const dir = qteKeys[event.code] || qteKeys[event.key.toLowerCase()] || qteKeys[event.key];
+    if (!dir) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!event.repeat) this.input(dir);
+  }
+
+  markCurrent() {
+    this.lane.children[this.run.index].setAttribute('aria-current', 'step');
+    this.live.textContent = '請輸入' + qteDirections[this.run.sequence[this.run.index]].label;
+  }
+
+  input(dir) {
+    const run = this.run;
+    if (!run || run.index === run.sequence.length) return;
+    const step = this.lane.children[run.index];
+    const key = this.pad.querySelector('[data-dir="' + dir + '"]');
+    if (!key) return;
+    window.clearTimeout(run.pressed.get(key));
+    key.classList.add('is-pressed');
+    run.pressed.set(key, setTimeout(() => key.classList.remove('is-pressed'), 100));
+    if (dir !== run.sequence[run.index]) {
+      step.classList.remove('is-wrong');
+      void step.offsetWidth;
+      step.classList.add('is-wrong');
+      return;
+    }
+    step.removeAttribute('aria-current');
+    step.setAttribute('aria-hidden', 'true');
+    step.classList.remove('is-wrong');
+    step.classList.add('is-correct');
+    run.index += 1;
+    run.onProgress?.(run.index);
+    if (run.index < run.sequence.length) {
+      this.sound('step');
+      this.markCurrent();
+      return;
+    }
+    this.sound('complete');
+    this.done.hidden = false;
+    this.live.textContent = '方向指令已完成';
+    this.dialog.dataset.phase = 'done';
+    run.timer = setTimeout(() => this.close(true), matchMedia('(prefers-reduced-motion: reduce)').matches ? 210 : 420);
+  }
+
+  close(completed = false, notify = true) {
+    const run = this.run;
+    if (!run || (notify && !completed && run.timer && this.dialog.open)) return;
+    this.run = null;
+    run.listeners.abort();
+    window.clearTimeout(run.timer);
+    for (const [key, timer] of run.pressed) {
+      window.clearTimeout(timer);
+      key.classList.remove('is-pressed');
+    }
+    if (this.dialog.open) this.dialog.close();
+    if (!notify) return;
+    if (completed) run.onComplete?.();
+    else run.onCancel?.();
+  }
+}
+
+const homeDirectionQte = new DirectionQte($("homeQte"), { sound: kind => playUiSound(kind === "complete" ? "qte-complete" : "qte-step") });
+
 function homeActCount(act){return S.homeActCounts?.[act[0]]||0}
+function homeQteCount(act){return S.homeQteCounts?.[act[0]]||0}
+function validHomeActCounts(counts){
+  return saveRecordObject(counts)&&Object.entries(counts).every(([id,count])=>
+    HOME_ACTS.some(act=>act[0]===id)&&Number.isSafeInteger(count)&&count>=0);
+}
+function validHomeQte(run){
+  if(!saveRecordObject(run))return false;
+  const act=HOME_ACTS.find(entry=>entry[0]===run.id);
+  return !!(act&&Array.isArray(run.sequence)&&run.sequence.length===act[7]&&
+    run.sequence.every(dir=>typeof dir==="string"&&Object.hasOwn(qteDirections,dir))&&
+    Number.isInteger(run.index)&&run.index>=0&&run.index<=run.sequence.length);
+}
 function migrateHomeActs(){
-  var previous=saveRecordObject(S.homeActCounts)?S.homeActCounts:{};
-  S.homeActCounts={};
-  HOME_ACTS.forEach(function(act){
-    var count=previous[act[0]];
-    if(Number.isSafeInteger(count)&&count>0)S.homeActCounts[act[0]]=count;
-  });
+  for(const field of ["homeActCounts","homeQteCounts"]){
+    const previous=saveRecordObject(S[field])?S[field]:{};
+    S[field]={};
+    HOME_ACTS.forEach(function(act){
+      const count=previous[act[0]];
+      if(Number.isSafeInteger(count)&&count>0)S[field][act[0]]=count;
+    });
+  }
   if(!S.homeActToday||S.homeActCounts[S.homeActReaction]!==1)S.homeActReaction=null;
+  if(S.homeActToday||S.trip||S.taken||S.endingDone||!validHomeQte(S.homeQte)||
+    S.aff<HOME_ACTS.find(act=>act[0]===S.homeQte.id)[3])S.homeQte=null;
 }
 function canSkipHomeAct(act){
-  var completed=homeActCount(act);
-  return completed>=3||(completed>0&&S.aff>=100);
+  if(S.aff<act[3])return false;
+  if(S.aff>=100&&homeQteCount(act)>0)return true;
+  return HOME_ACTS.every(entry=>S.aff<entry[3]||homeQteCount(entry)>=3);
 }
 function homeAct(i,skip){
   if(presentationHeld()||busy||maskOpen()||dayLock||S.taken||S.endingDone||isStormNight())return;
   if(S.trip){say("（她出門了，現在做不了室內互動。）","pout");return}
   if(S.homeActToday){say("（今天的室內互動用過了。睡一覺，明天再陪她。）","pout");return}
-  withBusy(function(){homeActNow(i,skip)});
+  if(endingDays()||skip){withBusy(function(){homeActNow(i,skip)});return;}
+  const act=HOME_ACTS[i];
+  if(!act||S.aff<act[3]||openingActive()||sleepFlowHeld()||S.homeQte)return;
+  closePane();
+  S.homeQte={id:act[0],sequence:homeDirectionQte.createSequence(act[7]),index:0};
+  save();resumeHomeQte();
+}
+function resumeHomeQte(){
+  const run=S.homeQte;
+  if(!run||maskOpen()||presentationHeld())return false;
+  const i=HOME_ACTS.findIndex(act=>act[0]===run.id);
+  const complete=()=>{
+    if(S.homeQte!==run)return;
+    S.homeQte=null;
+    homeActNow(i,false,true);
+  };
+  if(run.index===run.sequence.length){complete();return true;}
+  return homeDirectionQte.open({
+    title:HOME_ACTS[i][1],sequence:run.sequence,index:run.index,
+    onProgress(index){run.index=index;save();},
+    onComplete:complete,
+    onCancel(){
+      if(S.homeQte!==run)return;
+      S.homeQte=null;save();setTab("home");
+      $("pane").querySelector('[data-home-act="'+run.id+'"]')?.focus({preventScroll:true});
+    }
+  });
 }
 function resumeHomeActReaction(){
   var act=HOME_ACTS.find(function(entry){return entry[0]===S.homeActReaction});
@@ -7173,9 +7412,9 @@ function finishHomeActReaction(){
   }else save();
   render(false);
 }
-function homeActNow(i,skip){
+function homeActNow(i,skip,playedQte){
   if(endingDays()){endingHomeAct();return;}
-  if(isStormNight()||sleepFlowHeld()||openingActive()||presentationHeld()||maskOpen()||dayLock)return;
+  if(isStormNight()||sleepFlowHeld()||openingActive()||presentationHeld()||maskOpen()||dayLock||S.homeQte)return;
   var act=HOME_ACTS[i];
   if(!act||S.taken||S.trip||S.homeActToday||S.endingDone)return;
   if(S.aff<act[3]){say("（親密再高一點，才能做這件事。）","pout");return}
@@ -7184,6 +7423,7 @@ function homeActNow(i,skip){
   var count=homeActCount(act),before=S.aff,previousTier=tier();
   ensureDailyBase();
   S.homeActToday=true;S.homeActCounts[act[0]]=Math.min(Number.MAX_SAFE_INTEGER,count+1);
+  if(playedQte)S.homeQteCounts[act[0]]=Math.min(Number.MAX_SAFE_INTEGER,homeQteCount(act)+1);
   S.aff+=homeAffinityGain(act);clampAff();
   S.dsec=Math.min(DL,(S.dsec|0)+HOME_TIME);
   if(!count)S.homeActReaction=act[0];
@@ -8118,7 +8358,7 @@ function playHomeHairFollowup(){
   return true;
 }
 function queueCohabUnlock(){
-if(openingActive()||S.homeActReaction||S.memoryReading||endingMode())return;
+if(openingActive()||S.homeActReaction||S.homeQte||S.memoryReading||endingMode())return;
 if(homeHairFollowupReady()){if(!maskOpen()&&!presentationHeld())nextPop();return}
 if(S.endingDone||S.taken||S.trip||(S.cohabToday&&!deferSleepUnlocks())||!S.momIntroSeen)return;if(!S.seen)S.seen=[];
 var due=[];STORY.forEach(function(s){var need=cohabRequiredAff(s);if((S.aff|0)<need)return;if(deferSleepUnlocks()&&need<=S.sleepRun.dailyBefore)return;if(s[0]===100&&!S.finalMemoryConfirmed)return;if(S.seen.indexOf(s[0])>=0)return;due.push(s)});
@@ -8580,10 +8820,10 @@ else if(tab=="home"){if(S.trip&&!S.taken){h+='<div class="row"><span class="i">�
 else{h+='<div class="sm" style="margin-bottom:8px">主動互動每天一次・完成 +'+homeAffinityGain(HOME_ACTS[0])+(S.homeActToday?'　・今天已做過':'')+'</div>';
 HOME_ACTS.forEach(function(act,i){
   var used=!!S.homeActToday,locked=S.aff<act[3],disabled=used||locked||S.taken||S.endingDone;
-  var detail=locked?"需要阿祿親密度 "+act[3]:"已完成 "+homeActCount(act)+" 次";
+  var detail=locked?"需要阿祿親密度 "+act[3]:"已完成 "+homeActCount(act)+" 次・QTE "+Math.min(3,homeQteCount(act))+"/3";
   h+='<div class="row'+(used||locked?" lock":"")+'"><span class="i">'+act[2]+'</span><div class="m"><b>'+act[1]+'</b><div class="sm">'+detail+'</div></div>';
-  if(!disabled&&canSkipHomeAct(act))h+='<button type="button" class="btn" onclick="homeAct('+i+',true)" aria-label="跳過小遊戲：'+act[1]+'">跳過</button>';
-  h+='<button type="button" class="btn" '+(disabled?"disabled":"")+' onclick="homeAct('+i+')" '+(disabled?'':'aria-label="完成互動：'+act[1]+'"')+'>'+(locked?"未解鎖":used?completedActionLabel():"完成")+'</button></div>';
+  if(!disabled&&canSkipHomeAct(act))h+='<button type="button" class="btn" onclick="homeAct('+i+',true)" aria-label="直接完成：'+act[1]+'">直接完成</button>';
+  h+='<button type="button" class="btn" '+(disabled?"disabled":"")+' onclick="homeAct('+i+')" '+(disabled?'':'data-home-act="'+act[0]+'" aria-label="開始互動：'+act[1]+'"')+'>'+(locked?"未解鎖":used?completedActionLabel():"開始")+'</button></div>';
 })}}
 else if(tab=="go"){
 if(S.trip&&!S.taken){var tripCaption=S.trip.leftEarly?"小紅已經出門了":"她去了"+(S.trip.place||PLACES[S.trip.id][1]);h+='<div class="blankbox"><div class="beat">'+tripCaption+'・<span id="tripCd">倒數 -- 秒</span></div><div class="sm" style="margin-top:6px">外出行動已在底欄：打電話／去廁所／打瞌睡。</div></div>'}
@@ -8702,13 +8942,14 @@ function validSaveState(state){
 
   var defaults=def();
   for(const [key,initial] of Object.entries(defaults)){
-    if((key==="desire"||key==="homeActCounts")&&state[key]===undefined)continue;
+    if(["desire","homeActCounts","homeQteCounts"].includes(key)&&state[key]===undefined)continue;
     if(Array.isArray(initial)&&!Array.isArray(state[key]))return false;
     if(saveRecordObject(initial)&&!saveRecordObject(state[key]))return false;
   }
   if(state.desire!==undefined&&!validDesireState(state.desire))return false;
-  if(state.homeActCounts&&!Object.entries(state.homeActCounts).every(([id,count])=>
-    HOME_ACTS.some(act=>act[0]===id)&&Number.isSafeInteger(count)&&count>=0))return false;
+  if(state.homeActCounts&&!validHomeActCounts(state.homeActCounts))return false;
+  if(state.homeQteCounts&&!validHomeActCounts(state.homeQteCounts))return false;
+  if(state.homeQte!=null&&(!validHomeQte(state.homeQte)||state.homeActToday||state.trip))return false;
   if(state.homeActReaction!=null&&(!state.homeActToday||state.homeActCounts?.[state.homeActReaction]!==1))return false;
   if(!saveRecordObject(state.nstory.read)||!saveRecordObject(state.nstory.milestones))return false;
   if(state.trip!=null&&!validSaveTrip(state.trip))return false;
@@ -8761,7 +9002,7 @@ function saveSceneLabel(state){
   if(state.opening&&state.opening.phase!=="done")return "開場";
   if(state.pendingDayEnd||state.sleepRun)return "日結";
   if(state.trip||state.roomTransit&&state.roomTransit.kind==="departure")return "外出";
-  if(state.endingDone||state.taken||state.homeActReaction||state.memoryReading||state.cohabScene||
+  if(state.endingDone||state.taken||state.homeQte||state.homeActReaction||state.memoryReading||state.cohabScene||
     state.endingFlow&&state.endingFlow.stage!=="days")return "劇情";
   return "客廳";
 }
@@ -8769,7 +9010,7 @@ function savePreview(state){return "第 "+state.day+" 天・"+saveSceneLabel(sta
 function canStoreManualSave(){
   return !!(S&&!S.trip&&!S.stormStay&&!S.roomTransit&&!S.taken&&!S.endingDone&&
     !S.sleepRun&&!S.pendingDayEnd&&!S._dayAdvancing&&!openingActive()&&!presentationHeld()&&
-    !S.cohabScene&&!S.memoryReading&&!(S.nstory&&S.nstory.active)&&!endingSceneActive()&&
+    !S.cohabScene&&!S.memoryReading&&!S.homeQte&&!(S.nstory&&S.nstory.active)&&!endingSceneActive()&&
     !dayLock&&!busy&&!mq.length&&!$("mask").classList.contains("on")&&!$("chatRoom").classList.contains("on"));
 }
 function showSaveFeedback(message,error=false){
@@ -9181,7 +9422,7 @@ render();
 ex=base();applyEx();
 syncDlgAv(($("say")&&$("say").textContent)||"");faceTf(ex);
 maybeMomIntro();
-if(!resumeOutingPresentation()&&!resumeRoomPresentation()&&!resumeHomeActReaction()&&!resumeEndingFlow()&&!resumeDayEnd()&&!resumeMorningOuting()&&!resumeSleepRun()){if(isEndingFour()&&!S.ending4Read)openEndingFour();else resumeStormStay();if(!S._dayAdvancing)nextPop()}
+if(!resumeOutingPresentation()&&!resumeRoomPresentation()&&!resumeHomeQte()&&!resumeHomeActReaction()&&!resumeEndingFlow()&&!resumeDayEnd()&&!resumeMorningOuting()&&!resumeSleepRun()){if(isEndingFour()&&!S.ending4Read)openEndingFour();else resumeStormStay();if(!S._dayAdvancing)nextPop()}
 if(!maskOpen()&&!presentationHeld())resumeNstoryPresentation();
 </script>
 </body>

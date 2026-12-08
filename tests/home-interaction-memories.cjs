@@ -21,7 +21,7 @@ const server=http.createServer((request,response)=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
   try{
-    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
+    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true,acceptDownloads:true});
     page.on('dialog',dialog=>dialog.accept());
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.addInitScript(()=>localStorage.setItem('sakura_presentation_v1',JSON.stringify({textSpeed:0,music:0,sfx:0})));
@@ -39,6 +39,43 @@ const server=http.createServer((request,response)=>{
       },{extra,hair});
     }
     async function menu(){await page.locator('.dock [data-t="home"]').click();}
+    const arrows={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'};
+    const wasd={up:'w',down:'s',left:'a',right:'d'};
+    async function playQte(length, reload=false){
+      const run=await page.evaluate(()=>S.homeQte);
+      assert.equal(run.sequence.length,length);
+      assert.equal(await page.locator('#homeQte .qte-step').count(),length);
+      assert.equal(await page.locator('.qte-done').isVisible(),false);
+      if(reload){
+        const wrong=run.sequence[0]==='up'?'ArrowDown':'ArrowUp';
+        await page.keyboard.press(wrong);
+        await page.evaluate(key=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,repeat:true})),arrows[run.sequence[0]]);
+        assert.equal(await page.locator('.qte-step.is-wrong[aria-current]').count(),1);
+        assert.equal(await page.evaluate(()=>S.homeQte.index),0);
+        await page.clock.runFor(2000);
+        assert(await page.locator('#homeQte').isVisible());
+      }
+      for(const [index,dir] of run.sequence.entries()){
+        if(index%3===0)await page.keyboard.press(arrows[dir]);
+        else if(index%3===1)await page.keyboard.press(wasd[dir]);
+        else await page.locator('#homeQte [data-dir="'+dir+'"]').tap();
+        assert(await page.evaluate(index=>S.homeQte?.index===index+1&&!S.homeActToday,index));
+        if(reload&&index===0){
+          await page.keyboard.press(run.sequence[1]==='up'?'ArrowDown':'ArrowUp');
+          assert.equal(await page.evaluate(()=>S.homeQte.index),1);
+          await page.reload();
+          assert.deepEqual(await page.evaluate(()=>S.homeQte.sequence),run.sequence);
+          assert.equal(await page.locator('.qte-step.is-spent').count(),1);
+          assert.equal(await page.evaluate(()=>S.homeQte.index),1);
+        }
+      }
+      assert(await page.locator('.qte-done').isVisible());
+      await page.keyboard.press('ArrowUp');
+      if(reload)await page.reload();
+      await page.clock.runFor(450);
+      assert(await page.evaluate(()=>!S.homeQte&&!homeDirectionQte.run));
+      assert(await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true,cancelable:true}))));
+    }
     async function advanceMemory(){await page.locator('#mb').click();await page.clock.runFor(350);}
     async function completeReaction(){await page.locator('#dlg').click();await page.clock.runFor(300);}
     async function snapshot(id){
@@ -52,7 +89,7 @@ const server=http.createServer((request,response)=>{
     await page.evaluate(()=>{afterAffTier(0);replayMem(0)});
     assert(await page.evaluate(()=>!S.memoryReading&&S.memPending.length===0&&MEMORIES.every(m=>!memoryUnlocked(m))));
     await menu();
-    assert.equal(await page.locator('#pane [aria-label^="跳過小遊戲"]').count(),0);
+    assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),0);
     console.log('PASS maximum affinity alone awards no memory, and cannot skip a first interaction');
 
     for(const [index,[key,title,threshold,memory,text]] of acts.entries()){
@@ -64,8 +101,12 @@ const server=http.createServer((request,response)=>{
       }
       await fixture({aff:threshold});
       await menu();
-      await page.getByRole('button',{name:'完成互動：'+title,exact:true}).click();
-      await page.evaluate(index=>{homeActNow(index);checkMemories()},index);
+      await page.getByRole('button',{name:'開始互動：'+title,exact:true}).click();
+      assert(await page.evaluate(()=>!S.homeActToday&&!S.homeActReaction));
+      await page.evaluate(index=>{homeActNow(index);checkMemories();sleepDay()},index);
+      assert(await page.evaluate(()=>!S.homeActToday&&!S.sleepRun));
+      await playQte(index+3,index===0);
+      assert(await page.evaluate(key=>S.homeQteCounts[key]===1,key));
       assert.deepEqual(await snapshot(key),[Math.min(100,threshold+5),12,1,true]);
       assert.equal(await page.locator('#say').textContent(),text);
       assert(await page.evaluate(memory=>!memoryUnlocked(memByAff(memory))&&!maskOpen(),memory));
@@ -93,34 +134,52 @@ const server=http.createServer((request,response)=>{
     }
     console.log('PASS all six first responses, affinity thresholds, memory IDs and exact memory reading, with reload and reread');
 
-    await fixture({aff:30,homeActCounts:{care:2},memSeen:[20]});
+    await fixture({aff:30,homeActCounts:{care:2},homeQteCounts:{care:2},memSeen:[20]});
     await menu();
-    assert.equal(await page.locator('#pane [aria-label^="跳過小遊戲"]').count(),0);
-    await page.getByRole('button',{name:'完成互動：關心對方'}).click();
-    assert.deepEqual(await snapshot('care'),[35,12,3,true]);
+    assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),0);
+    await page.getByRole('button',{name:'開始互動：關心對方'}).click();
+    await playQte(3);
+    assert(await page.evaluate(()=>S.aff===35&&S.homeActCounts.care===3&&S.homeQteCounts.care===3&&S.homeActToday));
     await page.evaluate(()=>{busy=0;sleepDay()});
     await page.locator('#daySummaryContinue').click();await page.clock.runFor(400);
     assert(await page.evaluate(()=>S.day===2&&S.aff===37&&!S.homeActToday));
     await menu();
-    assert(await page.getByRole('button',{name:'跳過小遊戲：關心對方'}).isVisible());
-    assert.equal(await page.getByRole('button',{name:'跳過小遊戲：看電視'}).count(),0);
-    await page.getByRole('button',{name:'跳過小遊戲：關心對方'}).click();
-    assert(await page.evaluate(()=>S.aff===42&&S.homeActCounts.care===4&&S.homeActToday&&S.memSeen.join()==='20'));
+    assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),0);
+    assert.match(await page.locator('#pane .row').filter({hasText:'看電視'}).innerText(),/QTE 0\/3/);
+    await fixture({aff:34,homeActCounts:{care:3},homeQteCounts:{care:3},memSeen:[20]});
+    await menu();
+    assert(await page.getByRole('button',{name:'直接完成：關心對方'}).isVisible());
+    await fixture({aff:37,homeActCounts:{care:3,tv:3},homeQteCounts:{care:3,tv:3},memSeen:[20,35]});
+    await menu();
+    assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),2);
+    await page.getByRole('button',{name:'直接完成：關心對方'}).click();
+    assert(await page.evaluate(()=>S.aff===42&&S.homeActCounts.care===4&&S.homeQteCounts.care===3&&S.homeActToday&&!S.homeQte));
     await page.clock.runFor(350);
     await page.evaluate(()=>storeManualSave(2));
-    assert(await page.evaluate(()=>readSaveSlot(2).record.state.homeActCounts.care===4));
+    assert(await page.evaluate(()=>readSaveSlot(2).record.state.homeQteCounts.care===3));
     await Promise.all([page.waitForNavigation(),page.evaluate(()=>loadSaveSlot(2))]);
-    assert(await page.evaluate(()=>S.homeActCounts.care===4&&S.aff===42&&S.homeActToday&&!S.memoryReading));
-    await fixture({aff:100,homeActCounts:{tv:1},memSeen:[35]});
+    assert(await page.evaluate(()=>S.homeActCounts.care===4&&S.homeQteCounts.care===3&&S.aff===42&&S.homeActToday&&!S.memoryReading));
+    await fixture({aff:100,homeActCounts:{tv:1,care:7},homeQteCounts:{tv:1},memSeen:[20,35]});
     await menu();
-    assert(await page.getByRole('button',{name:'跳過小遊戲：看電視'}).isVisible());
-    assert.equal(await page.getByRole('button',{name:'跳過小遊戲：梳理頭髮'}).count(),0);
-    console.log('PASS separate repeat counts and skip eligibility from fourth use or max affinity after first completion');
+    assert(await page.getByRole('button',{name:'直接完成：看電視'}).isVisible());
+    assert.equal(await page.getByRole('button',{name:'直接完成：關心對方'}).count(),0);
+    await page.getByRole('button',{name:'開始互動：關心對方'}).click();
+    await page.keyboard.press('Escape');
+    assert(await page.evaluate(()=>!S.homeActToday&&!S.homeQte&&S.homeActCounts.care===7&&!S.homeQteCounts.care));
+    console.log('PASS all currently unlocked requirements, 100-affinity exception, cancel, direct settlement, and both saved counters');
 
     await fixture({day:24,aff:95,uncleStep:9,m:69},true);
     await page.evaluate(()=>{S.nstory.read[70]=true;save()});
     await menu();
-    await page.getByRole('button',{name:'完成互動：梳理頭髮'}).click();
+    await page.setViewportSize({width:320,height:568});
+    await page.getByRole('button',{name:'開始互動：梳理頭髮'}).click();
+    assert(await page.locator('#homeQte').evaluate(dialog=>{
+      const steps=[...dialog.querySelectorAll('.qte-step')].map(el=>el.getBoundingClientRect());
+      const pad=[...dialog.querySelectorAll('.qte-key')].map(el=>el.getBoundingClientRect());
+      return steps.length===8&&steps.every(step=>step.width>=26&&step.top===steps[0].top&&step.right<=innerWidth)&&pad.every(key=>key.width>=44&&key.height>=44&&key.bottom<=innerHeight);
+    }));
+    await playQte(8);
+    await page.setViewportSize({width:390,height:844});
     assert(await page.evaluate(()=>S.aff===100&&S.cohabToday&&!S.seen.includes(100)&&!canAdvanceUncle()&&S.desire.value===0));
     await completeReaction();await advanceMemory();
     await page.locator('#mask').dispatchEvent('click');
@@ -146,7 +205,7 @@ const server=http.createServer((request,response)=>{
     console.log('PASS hair bypasses the same-day cohab slot only after Continue, counts toward stage 10 and grants desire exactly once');
 
     await fixture({aff:100,memSeen:[20],memPending:[50],homeActToday:true});
-    await page.evaluate(()=>{delete S.homeActCounts;delete S.homeActReaction;S.memVersion=2;save()});
+    await page.evaluate(()=>{delete S.homeActCounts;delete S.homeQteCounts;delete S.homeQte;delete S.homeActReaction;S.memVersion=2;save()});
     await page.reload();
     assert(await page.evaluate(()=>S.homeActToday&&Object.keys(S.homeActCounts).length===0&&S.memSeen.includes(20)&&S.memoryReading?.id===50&&!memoryUnlocked(memByAff(35))));
     await advanceMemory();await advanceMemory();
