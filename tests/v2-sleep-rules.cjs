@@ -179,9 +179,9 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   let atDay30;
   for(let d=1;d<=42;d++){
    if(await p.evaluate(()=>!!S.trip?.leftEarly)){await p.clock.runFor(4500);await p.evaluate(()=>{busy=0;S.trip.end=Date.now();maybeReturnHome()});await p.clock.runFor(900);}
-   for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){if(await p.evaluate(()=>sqOptsOn()))throw new Error('Premature final options '+d);await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
+   for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){if(await p.evaluate(()=>sqOptsOn()))throw new Error('Premature final options '+d);await dismiss(p);await p.clock.runFor(250)}
    if(scenario.active.includes(d))await p.evaluate(()=>{busy=0;homeActNow(0)});
-   for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
+   for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){await dismiss(p);await p.clock.runFor(250)}
    await sleep(p);await drainNight(p,d,{stopEnding:true});await p.clock.runFor(350);
    const current=await p.evaluate(()=>({day:S.day,step:S.uncleStep,aff:S.aff,trips:S.trips,ending:S.ending,
     day20:S.day20Check,finalReady:canOfferFinalEnding()||endingMode()}));
