@@ -92,7 +92,7 @@ async function measureRail(page){
     await startOuting(page);
     await page.locator('#roomNap').click();
     assert(await page.locator('#outingNapQte').isVisible());
-    assert(await page.locator('#outingNapSkip').isHidden());
+    assert(await page.locator('#outingNapSkip').isVisible());
     assert.equal(await page.locator('#outingNapClock').count(),0);
     await verifyClockAboveNap(page);
     await measureRail(page);
@@ -107,6 +107,7 @@ async function measureRail(page){
     assert.equal(await page.evaluate(()=>tripSeconds()),remaining-4);
     assert.notEqual(await page.locator('#roomTripClock').textContent(),displayed);
 
+    await page.emulateMedia({reducedMotion:'no-preference'});
     const route=()=>page.evaluate(()=>[S.day,S.aff,S.m,S.uncleStep,S.trip.metUncle,S.trips]);
     const before=await route();
     for(const [position,kind,seconds,input] of [
@@ -117,6 +118,9 @@ async function measureRail(page){
       if(input==='space')await page.keyboard.press('Space');
       else await page.locator('#outingNapConfirm').click();
       assert.equal(await page.locator('#outingNapResult').getAttribute('data-result'),kind);
+      assert.equal(await page.locator('#outingNapResult span').textContent(),seconds?'−'+seconds+' 秒':'未縮短外出時間');
+      assert.equal(await page.evaluate(()=>S.trip.end),deadline-seconds*1000);
+      if(seconds)assert(await page.evaluate(()=>$('tripInspect').classList.contains('nap-time-cut')));
       await page.keyboard.press('Space');
       await page.evaluate(()=>{$('outingNapConfirm').click();outingNapQte.now=()=>performance.now();});
       await page.clock.runFor(550);
@@ -141,7 +145,7 @@ async function measureRail(page){
     assert.equal(await page.evaluate(()=>S.trips),1);
     assert.deepEqual(errors,[]);
 
-    const mobile=await setup(browser,url+'?test=1',{viewport:{width:320,height:640},isMobile:true,hasTouch:true});
+    const mobile=await setup(browser,url,{viewport:{width:320,height:640},isMobile:true,hasTouch:true});
     await startOuting(mobile);
     await mobile.locator('#roomNap').tap();
     for(const [width,height] of [[320,640],[320,480],[844,390]]){
@@ -163,6 +167,8 @@ async function measureRail(page){
     await positionAt(mobile,.55);
     await mobile.locator('#outingNapConfirm').tap();
     assert.equal(await mobile.locator('#outingNapResult').getAttribute('data-result'),'great');
+    assert.equal(await mobile.locator('#outingNapResult span').textContent(),'−7 秒');
+    assert.equal(await mobile.locator('#roomTripClock').textContent(),'00:00');
     await mobile.clock.runFor(1700);
     assert(await mobile.locator('#outingNapQte').isHidden());
     assert.deepEqual(await mobile.evaluate(()=>[S.day,S.uncleStep,S.stormStay?.phase,S.trips]),[23,10,'night',1]);

@@ -4419,6 +4419,12 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #roomTripProgress::-moz-progress-bar{background:#d58d99}
 #gameUI.room-trip #roomTripClock{font-size:clamp(20px,5vw,25px);color:#68423b;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:no-preference){
+  .roomTripCard.nap-time-cut #roomTripClock{animation:napClockCut .6s ease-out}
+  .nap-time-cut #roomTripProgress{animation:napProgressCut .6s ease-out}
+}
+@keyframes napClockCut{28%{scale:1.14;color:#913e50}}
+@keyframes napProgressCut{30%{filter:brightness(1.26);box-shadow:0 0 8px #a84d62a0}}
+@media(prefers-reduced-motion:no-preference){
   .return-soon #roomTripClock{animation:outingClockPulse 1.5s ease-in-out infinite}
   @keyframes outingClockPulse{50%{color:#9b4152;transform:scale(1.045)}}
 }
@@ -4504,6 +4510,17 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #endingPhone .msgHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #endingSkip:focus-visible,#endingPhoneSkip:focus-visible{outline:2px solid #8c5e65;outline-offset:2px}
 html:has(:is(#homeQte,#outingNapQte)[open]), html:has(:is(#homeQte,#outingNapQte)[open]) body { overflow: hidden; overscroll-behavior: none; }
+.outing-unlock{box-sizing:border-box;width:min(calc(100% - 32px),328px);max-height:calc(100dvh - 28px);padding:19px;color:#56372f;border:1px solid #b3896d;border-radius:17px;background:linear-gradient(150deg,#fff3de,#f2d9bc);box-shadow:inset 0 0 0 3px #fff7e379,0 12px 34px #2919135e;font:inherit}
+.outing-unlock::backdrop{background:#30201985}
+.outing-unlock__day{display:inline-block;padding:2px 9px;border-radius:5px;background:#ead0b4;color:#714b3b;font-size:12px}
+#outingUnlockTitle{margin:8px 0 12px;font-size:clamp(21px,6vw,26px);line-height:1.25;color:#653b37}
+.outing-unlock__quote{padding:10px 12px;border-inline-start:2px solid #a76571;border-radius:0 8px 8px 0;background:#fff7e7}
+.outing-unlock__quote strong{font-size:13px;color:#874d5c}
+.outing-unlock__quote p{margin:4px 0 0;font-size:15px;line-height:1.55}
+#outingUnlockContinue{width:100%;min-height:44px;margin-top:14px;border:1px solid #7b4850;border-radius:10px;color:#fff5df;background:#925761;font:inherit;cursor:pointer;touch-action:manipulation}
+#outingUnlockContinue:focus-visible{outline:2px solid #72414e;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.outing-unlock[open]{animation:outingUnlockIn .26s ease-out both}}
+@keyframes outingUnlockIn{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
 .nap-qte{position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));margin:0 auto;width:min(calc(100% - 28px),420px);max-height:calc(100dvh - 24px);padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #bb8a70;border-radius:18px;background:#3a2a27f2;color:#f9e7cf;font-family:var(--game-font);box-shadow:0 8px 24px #1b0d0d85,inset 0 1px #e6a78338}
 .nap-qte::backdrop{background:linear-gradient(transparent 38%,#20141158 100%)}
 .nap-qte__body{padding:11px clamp(14px,4vw,24px) 12px}
@@ -4528,10 +4545,16 @@ html:has(:is(#homeQte,#outingNapQte)[open]), html:has(:is(#homeQte,#outingNapQte
 .nap-qte__confirm:active{transform:translateY(2px);box-shadow:0 1px #522f36}
 .nap-qte__skip{display:block;margin:5px auto -4px;min-height:44px;padding:5px 12px;border:0;background:transparent;color:#f0d9bd;font-size:14px}
 .nap-qte__skip:disabled{visibility:hidden}
-.nap-qte__result{min-height:46px;display:grid;align-content:center;text-align:center;color:#f1ded1;line-height:1.3}
+.nap-qte__result{min-height:46px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 10px;text-align:center;color:#f1ded1;line-height:1.3}
 .nap-qte__result strong{font-size:23px}
-.nap-qte__result[data-result=good] strong{color:#acf0b8}
-.nap-qte__result[data-result=great] strong{color:#f0c368}
+.nap-qte__result[data-result=good]{--nap-gain:#acf0b8}
+.nap-qte__result[data-result=great]{--nap-gain:#f0c368}
+.nap-qte__result :is(strong,span){color:var(--nap-gain,#f1ded1)}
+.nap-qte__result[data-result]:not([data-result=miss]) span{padding:4px 9px;border:1px solid currentColor;border-radius:9px;background:#241718;font-weight:600;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  .nap-qte__result[data-result]:not([data-result=miss]) span{animation:napGainIn .4s ease-out both}
+}
+@keyframes napGainIn{from{opacity:0;translate:0 5px}40%{opacity:1;scale:1.1}to{opacity:1;translate:0 0;scale:1}}
 .nap-qte [hidden]{display:none!important}
 @media(max-height:520px){
   .nap-qte__body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;padding-block:8px}
@@ -4664,6 +4687,13 @@ button.homeActMain,.homeActSkip { cursor:pointer; touch-action:manipulation; }
 .homeActCopy { display:grid; justify-items:center; min-width:0; }
 .homeActTitle { font-size:15px; font-weight:600; line-height:1.22; white-space:nowrap; }
 .homeActDetail,.homeActGate { font-size:10px; line-height:1.3; color:#705344; }
+.homeActMemory {
+  display:block;max-width:100%;margin-top:3px;padding:2px 5px;
+  border:1px solid #c68f8a80;border-radius:6px;background:#f7e3dd;color:#72424e;
+  font-size:10px;line-height:1.3;
+}
+.homeActMemory b{font-weight:600}
+.homeActCard[data-state="locked"] .homeActMemory{color:#684955;background:#f1e2dc}
 .homeActReward {
   position:absolute;
   top:4px;
@@ -4824,6 +4854,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
 <body>
+<dialog id="outingUnlockNotice" class="outing-unlock" aria-labelledby="outingUnlockTitle" aria-describedby="outingUnlockQuote">
+  <span class="outing-unlock__day" id="outingUnlockDay"></span>
+  <h2 id="outingUnlockTitle">外出功能已解鎖</h2>
+  <div class="outing-unlock__quote">
+    <strong>小紅</strong>
+    <p id="outingUnlockQuote">這幾天都待在家裡，也差不多該出去走走、透透氣了。</p>
+  </div>
+  <button id="outingUnlockContinue" type="button" autofocus>繼續</button>
+</dialog>
 
 <section id="automaticReview" class="automaticReview" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="automaticReviewDay" aria-describedby="automaticReviewReturn automaticReviewMissed" hidden>
   <div class="automaticReviewContent">
@@ -5053,7 +5092,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button type="button" id="outingNapConfirm" class="nap-qte__confirm" autofocus>入睡</button>
       <div id="outingNapResult" class="nap-qte__result" role="status" hidden><strong></strong><span></span></div>
     </div>
-    <button type="button" id="outingNapSkip" class="nap-qte__skip" hidden>測試用・跳過小遊戲並結束外出</button>
+    <button type="button" id="outingNapSkip" class="nap-qte__skip" aria-label="測試用：跳過 QTE 並結束外出" hidden>跳過 QTE（測試）</button>
   </div>
 </dialog>
 <dialog class="gameSettings" id="gameSettings" aria-labelledby="settingsTitle">
@@ -5161,7 +5200,7 @@ function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hi
 root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
 }
-function cancelScenePresentation(){homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiSound("click");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
@@ -6696,7 +6735,7 @@ function ask(i){if(endingMode()||busy||S.endingDone||isStormNight())return;var q
 askOptNew(i);var x=qaAnswer(q),st=effM()|0;
 say("「"+x+"」",st>=70?"shy":st>=30?"pout":["joy","wink","shy","calm","joy","shy","calm","wink","joy","sad"][i%10],function(){markAskOptSeen(i,x)});
 addLog("💬 "+q[1]+"→「"+x+"」");if(S.qa.indexOf(i)<0){S.qa.push(i);/* 首次提問不加親密度 */try{save()}catch(e){}}closePane();render()}
-function maskOpen(){if($("homeQte").open||$("outingNapQte").open||$("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
+function maskOpen(){if($("outingUnlockNotice").open||$("homeQte").open||$("outingNapQte").open||$("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
 function prefersReducedMotion(){try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)}catch(e){return false}}
 function ensureDayFade(){var ov=$("dayFade");if(ov)return ov;ov=document.createElement("div");ov.id="dayFade";ov.className="dayFade";ov.setAttribute("aria-live","polite");ov.setAttribute("aria-hidden","true");var host=document.querySelector(".homeui")||document.body;host.appendChild(ov);return ov}
 var daySummaryToneTimer=0,daySummaryExitTimer=0;
@@ -7507,7 +7546,6 @@ const OUTING_NAP = {
     great:{label:"大成功",seconds:40}
   }
 };
-const outingNapTestMode = new URLSearchParams(location.search).get("test")==="1";
 
 class TimingQte {
   constructor(dialog, config, random = () => Math.random(), now = () => performance.now()) {
@@ -7601,7 +7639,11 @@ class TimingQte {
     this.result.querySelector("strong").textContent = label;
     this.result.querySelector("span").textContent = detail;
     this.result.hidden = false;
-    this.run.timer = setTimeout(afterResult,this.config.resultMs);
+    const run = this.run;
+    run.timer = setTimeout(() => {
+      run.timer = 0;
+      afterResult();
+    },this.config.resultMs);
   }
 
   close() {
@@ -8370,15 +8412,26 @@ $("cohabDialogue").addEventListener("keydown",function(event){
   if(event.key==="Enter"||event.key===" "){event.preventDefault();continueCohabScene()}
 });
 function showOutingUnlockNotice(){
-  if(S.day!==OUTING_OPEN_DAY||S.outingUnlockSeen||S.outToday||S.trip||S.taken||sleepFlowHeld()||endingMode())return;
-  var button=$("gameUI").querySelector('.dock button[data-t="go"]:not(:disabled)');
-  if(!button)return;
-  S.outingUnlockSeen=true;
-  say("這幾天都待在家裡，也差不多該出去走走、透透氣了。","calm");
+  if(S.day!==OUTING_OPEN_DAY||S.outingUnlockConfirmed||S.outToday||S.trip||S.taken||sleepFlowHeld()||endingMode())return;
+  if(!$("gameUI").querySelector('.dock button[data-t="go"]:not(:disabled)'))return;
+  $("outingUnlockDay").textContent="第 "+OUTING_OPEN_DAY+" 天";
+  $("outingUnlockNotice").showModal();
   playUiSound("unlock");
-  pulsePresentation(button,"nav-unlock",700);
-  save();
 }
+function confirmOutingUnlock(){
+  if(!$("outingUnlockNotice").open)return;
+  S.outingUnlockConfirmed=true;
+  save();
+  $("outingUnlockNotice").close();
+  const button=$("gameUI").querySelector('.dock button[data-t="go"]:not(:disabled)');
+  pulsePresentation(button,"nav-unlock",700);
+  button?.focus({preventScroll:true});
+}
+$("outingUnlockContinue").addEventListener("click",confirmOutingUnlock);
+$("outingUnlockNotice").addEventListener("cancel",event=>{
+  event.preventDefault();
+  confirmOutingUnlock();
+});
 function nextPop(){if(openingActive())return;if(maskOpen()||presentationHeld()||S.trip&&S.trip.leftEarly)return;
 if(resumeMemoryReading()||resumeNstoryPresentation())return;if(playHomeHairFollowup())return;if(!mq.length){if(S.endingPreludePending&&endingReady()){showEndingPrep();return;}dayLock=0;hideSqOpts();if(moodPeekOn)clearMoodPeek();if(sleepFlowHeld()){rememberSleepQueue(null);resumeSleepRun()}else showOutingUnlockNotice();return}var m=mq.shift();if(!m){releaseDayLock();hideSqOpts();if(moodPeekOn)clearMoodPeek();return}
 if(Array.isArray(m)&&m[0]==="🩺 石膏拆了"){nextPop();return;}
@@ -8950,6 +9003,7 @@ function resumeForumTrip(){
   S.trip.end=Date.now()+S.trip.forumRemaining;delete S.trip.forumRemaining;save();
 }
 function maybeReturnHome(){
+  if(tripDue()&&outingNapQte.run?.timer)return;
   if(tripDue()&&outingNapQte.run)outingNapQte.close();
   if(roomActionReading.active||!tripDue()||S.trip.auto||sleepFlowHeld()||busy||backLock||mbLock||dayLock||maskOpen()||presentationHeld()||$("chatRoom").classList.contains("on"))return;
   var result=$("outingActLine");if(result&&!result.hidden)return;
@@ -8976,7 +9030,7 @@ function paintRoomTrip(){
     }));
     else label.textContent=title;
   }
-  $("roomTripClock").textContent=seconds?String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"):"";
+  $("roomTripClock").textContent=seconds||outingNapQte.run?String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"):"";
   var nap=$("roomNap");if(nap)nap.disabled=seconds===0;
   var contact=$("roomContact");if(contact)contact.disabled=callWaitActive()||!seconds||!blankActUnlocked("call");
   if(contact&&callWaitActive()){var caption=contact.querySelector("span");if(caption)caption.textContent="撥號中…";}
@@ -9062,7 +9116,7 @@ function homeActMenu(){
   const cards=HOME_ACTS.map(function(act,index){
     const id=act[0],locked=S.aff<act[3],state=locked?"locked":used?"used":"ready";
     const start=state==="ready",skip=start&&canSkipHomeAct(act);
-    const reward=start&&!memoryUnlocked(memByAff(act[5]));
+    const memory=memByAff(act[5]),reward=memory&&!memoryUnlocked(memory);
     let detail="";
     if(locked)detail="親密度 "+act[3]+" 開放";
     else if(start&&!skip)detail="實玩 1 次後可直接完成";
@@ -9070,10 +9124,10 @@ function homeActMenu(){
     const descriptions=[];
     if(detail)descriptions.push("homeActDetail-"+id);
     if(reward)descriptions.push("homeActReward-"+id);
-    const flower=reward?'<span class="homeActReward" title="首次完成可解鎖回憶" aria-hidden="true">'+daisy+'</span>'+
-      '<span id="homeActReward-'+id+'" hidden>首次完成可解鎖回憶</span>':"";
+    const flower=start&&reward?'<span class="homeActReward" title="首次完成可解鎖回憶" aria-hidden="true">'+daisy+'</span>':"";
+    const rewardHint=reward?'<span class="homeActMemory" id="homeActReward-'+id+'">首次完成解鎖 <b>〈'+memory[1]+'〉</b></span>':"";
     const contents='<span class="homeActProp" aria-hidden="true"></span>'+flower+'<span class="homeActCopy"><strong class="homeActTitle">'+act[1]+'</strong>'+
-      (detail?'<span class="'+(locked?"homeActGate":"homeActDetail")+'" id="homeActDetail-'+id+'">'+detail+'</span>':"")+'</span>';
+      (detail?'<span class="'+(locked?"homeActGate":"homeActDetail")+'" id="homeActDetail-'+id+'">'+detail+'</span>':"")+rewardHint+'</span>';
     const primary=start?'<button type="button" class="homeActMain" data-home-act="'+id+'" aria-label="開始互動：'+act[1]+'"'+
       (descriptions.length?' aria-describedby="'+descriptions.join(" ")+'"':"")+
       ' onclick="homeAct('+index+',false,this)">'+contents+'</button>':'<div class="homeActMain">'+contents+'</div>';
@@ -9429,7 +9483,10 @@ function openOutingNap(){
   outingNapQte.open({
     onJudge:(key,result)=>resolveOutingNap(trip,key,result),
     onCancel:()=>{outingNapQte.close();maybeReturnHome()},
-    onSkip:outingNapTestMode?()=>settleOutingNap(trip,Infinity):null
+    onSkip:()=>{
+      applyOutingNapCut(trip,Infinity);
+      settleOutingNap(trip);
+    }
   });
   paintRoomTrip();
 }
@@ -9439,20 +9496,23 @@ function resolveOutingNap(trip,key,result){
     maybeReturnHome();
     return;
   }
-  const leftMs=trip.end-Date.now();
-  const seconds=Math.min(result.seconds,Math.ceil(leftMs/1000));
-  const prefix=leftMs<result.seconds*1000+OUTING_NAP.resultMs?"最多減少 ":"減少 ";
-  const detail=seconds>0?prefix+seconds+" 秒":"未縮短外出時間";
-  outingNapQte.showResult(key,result.label,detail,()=>settleOutingNap(trip,result.seconds));
+  const deduction=applyOutingNapCut(trip,result.seconds);
+  const detail=deduction?"−"+deduction+" 秒":"未縮短外出時間";
+  outingNapQte.showResult(key,result.label,detail,()=>settleOutingNap(trip));
+  paintRoomTrip();
+  if(deduction)pulsePresentation($("tripInspect"),"nap-time-cut",650);
 }
-function settleOutingNap(trip,seconds){
+function applyOutingNapCut(trip,seconds){
+  if(!seconds||S.trip!==trip)return 0;
+  const deduction=Math.min(Math.max(0,trip.end-Date.now()),seconds*1000);
+  trip.end-=deduction;
+  save();
+  return Math.ceil(deduction/1000);
+}
+function settleOutingNap(trip){
   if(S.trip!==trip){
     outingNapQte.close();
     return;
-  }
-  if(seconds>0&&!tripDue()){
-    trip.end=Math.max(Date.now(),trip.end-seconds*1000);
-    save();
   }
   if(tripDue()){
     maybeReturnHome();

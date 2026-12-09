@@ -95,6 +95,9 @@ const server=http.createServer((request,response)=>{
     const firstCard=page.locator('.homeActCard').first();
     assert.equal(await firstCard.locator('.homeActReward').getAttribute('title'),'首次完成可解鎖回憶');
     assert.match(await firstCard.locator('.homeActMain').getAttribute('aria-describedby'),/homeActReward-care/);
+    assert.deepEqual(await page.locator('.homeActMemory b').allTextContents(),[
+      '〈伸出援手〉','〈你不在意嗎？〉','〈讓你幫忙也可以〉','〈我的志願〉','〈果然傲嬌最可愛了〉','〈離別與約定〉'
+    ]);
     assert.match(await firstCard.innerText(),/實玩 1 次後可直接完成/);
     console.log('PASS maximum affinity alone awards no memory, and cannot skip a first interaction');
 
@@ -104,6 +107,7 @@ const server=http.createServer((request,response)=>{
         await menu();
         const row=page.locator('#pane .homeActCard[data-state="locked"]').filter({hasText:title});
         assert.equal(await row.locator('.homeActGate').innerText(),'親密度 '+threshold+' 開放');
+        assert(await row.locator('.homeActMemory').isVisible());
         assert.equal(await row.getByRole('button').count(),0);
       }
       await fixture({aff:threshold});
@@ -156,6 +160,7 @@ const server=http.createServer((request,response)=>{
     assert.match(await page.locator('#pane .homeActCard').filter({hasText:'看電視'}).innerText(),/實玩 1 次後可直接完成/);
     assert.equal(await page.getByRole('button',{name:'直接完成：看電視'}).count(),0);
     assert.doesNotMatch(await page.locator('#pane .homeActCard').first().innerText(),/實玩|解鎖回憶/);
+    assert.equal(await page.locator('#pane .homeActCard').first().locator('.homeActMemory').count(),0);
     await fixture({aff:37,homeActCounts:{care:3,tv:1},homeQteCounts:{care:1,tv:1},memSeen:[20,35]});
     await page.setViewportSize({width:320,height:568});
     await menu();

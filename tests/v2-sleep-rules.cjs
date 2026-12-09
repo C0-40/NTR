@@ -37,7 +37,7 @@ async function fixture(p,{day=20,aff=50,m=24,step=4}={}){
   Object.assign(presentationPrefs,{textSpeed:0,letterSound:false,music:0,ambient:0,sfx:0});Math.random=()=>.1;ensureDailyBase();render();
  },{day,aff,m,step});
 }
-async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
+async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if($("outingUnlockNotice").open)confirmOutingUnlock();else if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
 async function back(p){await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);}
 async function sleep(p){
  if(await p.evaluate(()=>!!S.homeActReaction)){
@@ -67,7 +67,13 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   if(s.summary)await p.evaluate(()=>continueDaySummary());
   else if(s.review)await p.evaluate(()=>{finishAutomaticReviewReveal();continueAutomaticReview()});
   else if(await p.evaluate(()=>S.memoryReading))await p.evaluate(()=>{busy=mbLock=0;if(S.memoryReading.phase==='notice')openMemoryBody();else dismissMask()});
-  else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});
+  else if(s.mask&&!s.options)await p.evaluate(()=>{
+   busy=mbLock=0;
+   if($("outingUnlockNotice").open)confirmOutingUnlock();
+   else if($("nightPeek").open)finishNightPeek();
+   else if(S.cohabScene)finishCohabScene();
+   else dismissMask();
+  });
   else if(s.options)throw new Error('Unexpected ending/options before day end: '+JSON.stringify(s));
   await p.clock.runFor(900);
  }
@@ -95,7 +101,12 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   await continueSummary(p);
  }
  check('Day 3 unlocks normal outing selection',await p.locator('.dock [data-t="go"]').isEnabled());
- check('Day 3 shows the outing unlock reminder',await p.evaluate(()=>S.outingUnlockSeen&&$('say').textContent.includes('出去走走')));
+ check('Day 3 shows a focused unlock popup with Xiaohong’s line',await p.evaluate(()=>$('outingUnlockNotice').open&&$('outingUnlockTitle').textContent==='外出功能已解鎖'&&$('outingUnlockQuote').textContent.includes('出去走走')&&document.activeElement===$('outingUnlockContinue')));
+ await p.reload();
+ check('Unread unlock popup survives reload',await p.evaluate(()=>$('outingUnlockNotice').open&&!S.outingUnlockConfirmed));
+ await p.locator('#outingUnlockContinue').click();
+ await p.reload();
+ check('Confirmed unlock popup stays closed after reload',await p.evaluate(()=>S.outingUnlockConfirmed&&!$('outingUnlockNotice').open));
  await p.evaluate(()=>{goNow(0);S.trip.end=Date.now();back();render()});await p.clock.runFor(900);await dismiss(p);
  await sleep(p);await drainNight(p,3,{stopSummary:true});
  check('Day 3 settles a real trip without the preview',await p.evaluate(()=>S.trips===1&&!hasNightPeek()));
@@ -124,7 +135,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   await fixture(p,{day:1,aff:0,step:0,m:0});await p.evaluate(()=>{S.seen=[];S.memSeen=[];S.memPending=[];S.cohabToday=false;S.dailyBase={day:1,aff:0,m:0};save()});
   for(let d=1;d<=20;d++){
    // Read any newly unlocked event before pressing sleep.
-   for(let j=0;j<20&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){await p.evaluate(()=>{mbLock=busy=0;if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(350)}
+   for(let j=0;j<20&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){await dismiss(p);await p.clock.runFor(250)}
    if(activeDays.includes(d))await p.evaluate(()=>{busy=0;homeActNow(0)});
    await sleep(p);await drainNight(p,d);await p.clock.runFor(350);
   }
