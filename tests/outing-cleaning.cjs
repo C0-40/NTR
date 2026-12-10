@@ -141,7 +141,8 @@ async function select(page, location, expected) {
     assert(await page.evaluate(()=>validSaveRecord(createSaveRecord(S,Date.now()))));
     await page.locator('#cleaningContinue').tap();
     assert.equal((await status(page)).trip.phase,'done');
-    assert.equal(await button.textContent(),'重看整理結果');
+    assert.equal(await button.locator('.roomDockLabel').textContent(),'打掃房間');
+    assert.equal(await button.locator('.roomDockState').textContent(),'可重看');
     await button.tap();
     assert.equal(await page.locator('#cleaningTitle').textContent(),'發圈');
     assert.equal(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);

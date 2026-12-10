@@ -38,8 +38,15 @@ for(const affinity of [25,60]){
     S.trip={id:0,place:'超市',showDetails:false,end:Date.now()+60000,acts:[],metUncle:false};
     S.outToday=true;S.optSeen.blank.jack='old';render();
   });
+  const buttons=p.locator('.dock .roomDockAction');
+  const positions=()=>buttons.evaluateAll(nodes=>nodes.map(node=>{
+    const {x,y,width,height}=node.getBoundingClientRect();
+    return [x,y,width,height];
+  }));
+  const initialPositions=await positions();
   await p.locator('#roomContact').click();await p.clock.runFor(1800);
   assert(await p.locator('#roomActionDialogue').isVisible());
+  assert.deepEqual(await positions(),initialPositions);
   assert.equal(await p.evaluate(()=>S.unease),0);
   assert.equal(await p.evaluate(()=>isTyping($('roomActionText'))),false);
   assert(await p.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-phone-call')));
@@ -48,7 +55,8 @@ for(const affinity of [25,60]){
   assert(!(await p.locator('#roomActionDialogue').innerText()).includes('按住暫停'));
   const text=await bathroomText.innerText();
   assert.equal(await p.locator('#roomActionStatus').innerText(),'已接通');
-  assert.equal(await p.locator('#roomContact').innerText(),'重看通話');
+  assert.equal(await p.locator('#roomContact .roomDockLabel').textContent(),'打電話');
+  assert.equal(await p.locator('#roomContact .roomDockState').textContent(),'可重看');
   assert(await p.locator('#roomUneaseGain').isHidden());
   const before=await p.evaluate(()=>tripSeconds());
   await p.clock.runFor(16200);
@@ -62,7 +70,8 @@ for(const affinity of [25,60]){
   await finishReading();
   await bathroom.click();
   assert.equal(await panel.locator('b').innerText(),'阿祿');
-  assert.equal(await bathroom.innerText(),'重看片段');
+  assert.equal(await bathroom.locator('.roomDockLabel').textContent(),'去廁所');
+  assert.equal(await bathroom.locator('.roomDockState').textContent(),'可重看');
   assert(await panel.evaluate(e=>e.classList.contains('is-bathroom-entry')));
   assert(await p.evaluate(()=>roomActionReading.active));
   await p.locator('#navChat').click();await p.clock.runFor(300);

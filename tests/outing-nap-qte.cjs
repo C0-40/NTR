@@ -120,7 +120,11 @@ async function measureRail(page){
       assert.equal(await page.locator('#outingNapResult').getAttribute('data-result'),kind);
       assert.equal(await page.locator('#outingNapResult span').textContent(),seconds?'−'+seconds+' 秒':'未縮短外出時間');
       assert.equal(await page.evaluate(()=>S.trip.end),deadline-seconds*1000);
-      if(seconds)assert(await page.evaluate(()=>$('tripInspect').classList.contains('nap-time-cut')));
+      if(seconds){
+        assert(await page.evaluate(()=>$('tripInspect').classList.contains('nap-time-cut')));
+        assert.equal(await page.locator('#roomTripTimeCut').textContent(),'−'+seconds+' 秒');
+        assert(await page.locator('#roomTripTimeCut').isVisible());
+      }else assert(await page.locator('#roomTripTimeCut').isHidden());
       await page.keyboard.press('Space');
       await page.evaluate(()=>{$('outingNapConfirm').click();outingNapQte.now=()=>performance.now();});
       await page.clock.runFor(550);
@@ -128,6 +132,8 @@ async function measureRail(page){
       assert.equal(await page.evaluate(()=>S.trip.end),deadline-seconds*1000);
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(GAME_PROGRESS_KEY)).trip.end),deadline-seconds*1000);
     }
+    await page.clock.runFor(220);
+    assert(await page.locator('#roomTripTimeCut').isHidden());
     assert.deepEqual(await route(),before);
     const deadline=await page.evaluate(()=>S.trip.end);
     await page.reload();
@@ -169,6 +175,8 @@ async function measureRail(page){
     assert.equal(await mobile.locator('#outingNapResult').getAttribute('data-result'),'great');
     assert.equal(await mobile.locator('#outingNapResult span').textContent(),'−7 秒');
     assert.equal(await mobile.locator('#roomTripClock').textContent(),'00:00');
+    assert.equal(await mobile.locator('#roomTripTimeCut').textContent(),'−7 秒');
+    assert(await mobile.locator('#roomTripTimeCut').isVisible());
     await mobile.clock.runFor(1700);
     assert(await mobile.locator('#outingNapQte').isHidden());
     assert.deepEqual(await mobile.evaluate(()=>[S.day,S.uncleStep,S.stormStay?.phase,S.trips]),[23,10,'night',1]);

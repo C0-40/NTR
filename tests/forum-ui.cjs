@@ -70,9 +70,10 @@ async function fixture(page, options = {}) {
   const listIds = () => page.locator('.cThread').evaluateAll(rows => rows.map(row=>Number(row.dataset.threadIndex)));
   const chronological = await page.evaluate(()=>chatThreadList().map(item=>item.i));
   const latest = chronological.at(-1);
-  check('Latest unlocked unread thread appears once before remaining chronological rows',
-    JSON.stringify(await listIds())===JSON.stringify([latest,...chronological.slice(0,-1)]) &&
-    await page.locator('.cThread.is-featured .forumNew').textContent()==='未讀');
+  const newestFirst = chronological.slice().reverse();
+  check('Newest published posts appear first, with ordinary unread badges',
+    JSON.stringify(await listIds())===JSON.stringify(newestFirst) &&
+    await page.locator('.cThread .forumNew').first().textContent()==='未讀');
   const viewsById = () => page.locator('.cThread').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[
     row.dataset.threadIndex,row.querySelector('.forumMetric').textContent
   ])));
@@ -127,22 +128,22 @@ async function fixture(page, options = {}) {
   await page.evaluate(() => { chatBackToList(); closeChatRoom(); openChatRoom(); });
   await page.clock.runFor(250);
   check('Repeated reads do not inflate authored view counts', JSON.stringify(initialViews) === JSON.stringify(await viewsById()));
-  await page.locator('.cThread.is-featured').click();
+  await page.locator('.cThread').first().click();
   await page.clock.runFor(150);
   await page.locator('.forumBack').click();
   await page.clock.runFor(250);
-  check('Reading the promoted post advances the highlight and returns to the opened row', await page.evaluate(({latest,next})=>{
-    const row=document.activeElement,feed=$('chatFeed'),bounds=row.getBoundingClientRect(),frame=feed.getBoundingClientRect();
-    return Number(row.dataset.threadIndex)===latest && bounds.top>=frame.top-1 && bounds.bottom<=frame.bottom+1 &&
-      !row.querySelector('.forumNew') && Number(feed.querySelector('.is-featured').dataset.threadIndex)===next;
-  },{latest,next:chronological.at(-2)}));
+  check('Reading the newest post keeps it first and returns focus to its row', await page.evaluate(latest=>{
+    const row=document.activeElement,feed=$('chatFeed');
+    return Number(row.dataset.threadIndex)===latest && feed.querySelector('.cThread')===row &&
+      !row.querySelector('.forumNew') && !!row.nextElementSibling.querySelector('.forumNew');
+  },latest) && JSON.stringify(await listIds())===JSON.stringify(newestFirst));
   await page.evaluate(()=>{
     for(const item of chatThreadList())S.forumRead['CHAT-T'+item.i]=true;
     paintChatFeed();
   });
   await page.clock.runFor(50);
-  check('All-read list keeps chronological order', JSON.stringify(await listIds())===JSON.stringify(chronological) &&
-    await page.locator('.cThread.is-featured').count()===0);
+  check('All-read list remains in latest-first order', JSON.stringify(await listIds())===JSON.stringify(newestFirst) &&
+    await page.locator('.cThread .forumNew').count()===0);
   await page.evaluate(() => { delete S.forumRead; delete S.forumLiked; save(); });
   await page.reload();
   check('Old saves receive empty forum state', await page.evaluate(() => typeof S.forumRead === 'object' && typeof S.forumLiked === 'object' && Object.keys(S.forumLiked).length === 0));

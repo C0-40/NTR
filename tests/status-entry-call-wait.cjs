@@ -150,7 +150,8 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  console.log('PASS pending call resumes remaining wait/result after reload, completed result remains cached once');
  await fixture(24);
  assert(await page.locator('#roomContact').isDisabled());
- assert.match(await page.locator('#roomContact').innerText(),/打電話\s*親密度 25 解鎖/);
+ assert.equal(await page.locator('#roomContact').getAttribute('aria-label'),'打電話，親密度 25 解鎖');
+ assert.equal(await page.locator('#roomContact .roomDockState').textContent(),'25 解鎖');
  await page.evaluate(()=>blankActNow('call'));
  assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);
 
