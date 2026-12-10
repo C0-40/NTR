@@ -35,6 +35,15 @@ await p.locator('.outingNote').nth(1).click();await p.locator('#dlg').click();aw
 assert.deepEqual(await p.evaluate(()=>[S.trip.id,S.outingNotes.chosen]),[slots[1],1]);
 assert(await p.locator('#roomTripLabel').isVisible());assert.equal(await p.evaluate(()=>$("gameUI").classList.contains("outing-shell")),false);
 assert(await p.locator('#roomTripProgress').isVisible());
+assert(await p.locator('#tripInspect').evaluate(card=>{
+  const flower=card.querySelector('.roomTripFlower'),title=$('roomTripLabel'),clock=$('roomTripClock');
+  const progress=$('roomTripProgress'),bounds=card.getBoundingClientRect();
+  return flower.getBoundingClientRect().left<bounds.left &&
+    title.getBoundingClientRect().bottom<clock.getBoundingClientRect().top &&
+    clock.getBoundingClientRect().bottom<progress.getBoundingClientRect().top &&
+    parseFloat(getComputedStyle(clock).fontSize)>parseFloat(getComputedStyle(title).fontSize) &&
+    getComputedStyle(clock).fontVariantNumeric==='tabular-nums';
+}));
 for(const width of [320,390,430]){
 await p.setViewportSize({width,height:740});
 assert(await p.locator('#roomNap').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));

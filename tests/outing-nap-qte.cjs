@@ -177,6 +177,10 @@ async function measureRail(page){
     assert.equal(await mobile.locator('#roomTripClock').textContent(),'00:00');
     assert.equal(await mobile.locator('#roomTripTimeCut').textContent(),'−7 秒');
     assert(await mobile.locator('#roomTripTimeCut').isVisible());
+    assert(await mobile.locator('#roomTripTimeCut').evaluate(tag=>{
+      const timer=$('roomTripClock').getBoundingClientRect(),bounds=tag.getBoundingClientRect();
+      return bounds.left>timer.right&&bounds.right<$('tripInspect').getBoundingClientRect().right;
+    }));
     await mobile.clock.runFor(1700);
     assert(await mobile.locator('#outingNapQte').isHidden());
     assert.deepEqual(await mobile.evaluate(()=>[S.day,S.uncleStep,S.stormStay?.phase,S.trips]),[23,10,'night',1]);

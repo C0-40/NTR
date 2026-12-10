@@ -270,10 +270,10 @@ const server=http.createServer((request,response)=>{
     assert.equal(await intro(),'notice');
     assert.equal(await page.evaluate(()=>S.morningOutingCount),1);
     await page.clock.runFor(1750);
-    assert.deepEqual(await page.evaluate(()=>[
-      S.trip?.morningIntro,getComputedStyle($('morningCue')).display,
-      getComputedStyle($('tripInspect')).display,getComputedStyle($('roomTripProgress')).visibility
-    ]),['card','none','block','hidden']);
+    assert.equal(await intro(),'card');
+    assert(await card.isVisible());
+    assert(await cue.isHidden());
+    assert(await progress.isHidden());
     await page.reload();
     assert.equal(await intro(),'card');
     await page.clock.runFor(490);

@@ -133,7 +133,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await page.clock.runFor(15000);
  await page.evaluate(()=>paintRoomTrip());
  assert.equal(await page.locator('#roomTripProgress').evaluate(el=>el.value),105);
- assert.equal(await page.locator('#roomTripProgress').evaluate(el=>el.getBoundingClientRect().height),12);
+ assert.equal(await page.locator('#roomTripProgress').evaluate(el=>el.getBoundingClientRect().height),10);
  await page.evaluate(()=>{S.trip.end=Date.now()+15000;paintRoomTrip()});
  assert(await page.locator('#tripInspect').evaluate(el=>el.classList.contains('return-soon')));
  await fixture(24);await page.evaluate(()=>{S.trip.viewTransit={kind:'enter',remaining:83000};S.trip.showDetails=true;save()});await page.reload();

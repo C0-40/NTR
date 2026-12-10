@@ -128,7 +128,9 @@ async function select(page, location, expected) {
     assert.notEqual(await page.locator('#roomTripClock').textContent(),timerText);
     await page.locator('[data-cleaning-location=sofa]').tap();
     assert.equal(await page.locator('#cleaningTitle').textContent(),'發圈');
-    assert(await page.locator('#cleaningReaction.is-speech').isVisible());
+    const hairTieReaction='你拿起小紅常戴的髮圈，讓你重新意識到自己正在跟女生同居的事實';
+    assert.equal(await page.locator('#cleaningReaction').textContent(),hairTieReaction);
+    assert.equal(await page.locator('#cleaningReaction.is-speech').count(),0);
     await page.evaluate(()=>{
       chooseOutingCleaningLocation('sofa');
       chooseOutingCleaningLocation('laundry');
@@ -142,10 +144,11 @@ async function select(page, location, expected) {
     await page.locator('#cleaningContinue').tap();
     assert.equal((await status(page)).trip.phase,'done');
     assert.equal(await button.locator('.roomDockLabel').textContent(),'打掃房間');
-    assert.equal(await button.locator('.roomDockState').textContent(),'可重看');
+    assert.equal(await button.innerText(),'打掃房間');
     await button.tap();
     assert.equal(await page.locator('#cleaningTitle').textContent(),'發圈');
     assert.equal(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
+    assert.equal(await page.locator('#cleaningReaction').textContent(),hairTieReaction);
     assert.deepEqual((await status(page)).found,['hair-tie']);
     await page.locator('#cleaningContinue').tap();
 

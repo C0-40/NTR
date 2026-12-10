@@ -56,7 +56,7 @@ for(const affinity of [25,60]){
   const text=await bathroomText.innerText();
   assert.equal(await p.locator('#roomActionStatus').innerText(),'已接通');
   assert.equal(await p.locator('#roomContact .roomDockLabel').textContent(),'打電話');
-  assert.equal(await p.locator('#roomContact .roomDockState').textContent(),'可重看');
+  assert.equal(await p.locator('#roomContact').innerText(),'打電話');
   assert(await p.locator('#roomUneaseGain').isHidden());
   const before=await p.evaluate(()=>tripSeconds());
   await p.clock.runFor(16200);
@@ -71,7 +71,7 @@ for(const affinity of [25,60]){
   await bathroom.click();
   assert.equal(await panel.locator('b').innerText(),'阿祿');
   assert.equal(await bathroom.locator('.roomDockLabel').textContent(),'去廁所');
-  assert.equal(await bathroom.locator('.roomDockState').textContent(),'可重看');
+  assert.equal(await bathroom.innerText(),'去廁所');
   assert(await panel.evaluate(e=>e.classList.contains('is-bathroom-entry')));
   assert(await p.evaluate(()=>roomActionReading.active));
   await p.locator('#navChat').click();await p.clock.runFor(300);
