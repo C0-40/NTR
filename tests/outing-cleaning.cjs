@@ -61,6 +61,17 @@ const status = page => page.evaluate(() => ({
   homeActToday:S.homeActToday
 }));
 
+async function checkCleaningLayout(page) {
+  const layout = await page.evaluate(()=>{
+    const panel=$('outingCleaning').getBoundingClientRect(),meter=$('roomTripProgress').getBoundingClientRect();
+    const clock=$('roomTripClock').getBoundingClientRect();
+    return {panelTop:panel.top,panelBottom:panel.bottom,meterBottom:meter.bottom,
+      clockHeight:clock.height,height:innerHeight};
+  });
+  assert(layout.clockHeight>0&&layout.meterBottom<layout.panelTop,JSON.stringify(layout));
+  assert(layout.panelBottom<=layout.height&&layout.panelBottom>=layout.height-26);
+}
+
 async function select(page, location, expected) {
   const before = await status(page);
   await page.locator('#roomClean').click();
@@ -102,6 +113,19 @@ async function select(page, location, expected) {
       return box.x>=0&&box.right<=innerWidth&&box.bottom<=innerHeight&&box.width>=44&&box.height>=44;
     }));
     await button.tap();
+    for(const [width,height] of [[320,568],[390,844],[844,390]]){
+      await page.setViewportSize({width,height});
+      await checkCleaningLayout(page);
+      assert(await page.locator('#cleaningChoices').evaluate(choices=>{
+        const rects=[...choices.querySelectorAll('button')].map(button=>button.getBoundingClientRect());
+        return rects.every((rect,index)=>rect.height>=44&&rect.width>=44&&
+          rect.top===rects[0].top&&(!index||rect.left>=rects[index-1].right));
+      }));
+    }
+    await page.setViewportSize({width:320,height:640});
+    const timerText=await page.locator('#roomTripClock').textContent();
+    await page.clock.runFor(1200);
+    assert.notEqual(await page.locator('#roomTripClock').textContent(),timerText);
     await page.locator('[data-cleaning-location=sofa]').tap();
     assert.equal(await page.locator('#cleaningTitle').textContent(),'發圈');
     assert(await page.locator('#cleaningReaction.is-speech').isVisible());
@@ -117,9 +141,10 @@ async function select(page, location, expected) {
     assert(await page.evaluate(()=>validSaveRecord(createSaveRecord(S,Date.now()))));
     await page.locator('#cleaningContinue').tap();
     assert.equal((await status(page)).trip.phase,'done');
-    assert(await button.locator('small').isVisible());
+    assert.equal(await button.textContent(),'重看整理結果');
     await button.tap();
     assert.equal(await page.locator('#cleaningTitle').textContent(),'發圈');
+    assert.equal(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
     assert.deepEqual((await status(page)).found,['hair-tie']);
     await page.locator('#cleaningContinue').tap();
 
@@ -192,8 +217,57 @@ async function select(page, location, expected) {
 
     await beginTrip(page,11,[],{ending:true,stormReturned:true});
     assert.equal(await page.locator('#roomClean').count(),0);
+
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    for(const [location,item,animation] of [
+      ['table','lip-balm','cleaningWipe'],['sofa','hair-tie','cleaningLift'],['laundry','bra','cleaningFold']
+    ]){
+      await beginTrip(page,0);
+      await page.locator('#roomClean').click();
+      await page.locator('[data-cleaning-location="'+location+'"]').dispatchEvent('click');
+      assert.equal(await page.locator('#outingCleaning').getAttribute('data-phase'),'reveal');
+      assert.equal(await page.locator('#cleaningTitle').textContent(),'整理中…');
+      assert(await page.locator('#cleaningCopy').isHidden());
+      assert.equal(await page.locator('#cleaningMotion svg').evaluate(icon=>getComputedStyle(icon).animationName),animation);
+      assert.deepEqual((await status(page)).found,[item]);
+      if(location==='laundry'){
+        await page.reload();
+        assert.equal(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
+      }else{
+        if(location==='table'){
+          await page.evaluate(()=>{S.trip.end=Date.now();save();maybeReturnHome();});
+          assert.equal(await page.locator('#outingCleaning').getAttribute('data-phase'),'reveal');
+          assert.equal(await page.evaluate(()=>S.trips),0);
+        }
+        await page.clock.runFor(500);
+        assert.notEqual(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
+      }
+      assert.equal(await page.locator('#outingCleaning').getAttribute('data-phase'),'reading');
+      assert.equal(await page.locator('#cleaningTitle').textContent(),pool[item]);
+      for(const [width,height] of [[320,568],[390,844],[844,390]]){
+        await page.setViewportSize({width,height});
+        await checkCleaningLayout(page);
+        assert(await page.locator('#cleaningContinue').evaluate(button=>button.offsetHeight>=44));
+      }
+      await page.setViewportSize({width:320,height:640});
+      await page.locator('#cleaningContinue').click();
+      if(location==='table'){
+        await page.clock.runFor(1100);
+        assert(await page.locator('#mask.return-window').isVisible());
+        assert.equal(await page.evaluate(()=>S.trips),1);
+        continue;
+      }
+      await page.locator('#roomClean').click();
+      assert.equal(await page.locator('#outingCleaning').getAttribute('data-phase'),'reading');
+      assert.equal(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
+    }
+
+    await beginTrip(page,0,['lip-balm']);
+    await select(page,'table',null);
+    assert.equal(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
+    assert(await page.locator('#cleaningMotion').isHidden());
     assert.deepEqual(errors,[]);
-    console.log('PASS mainline entry, mobile, all nine exact texts, unlock order, one discovery per item, no reroll, saved ordinary result, reading after timer expiry, one return and no epilogue entry');
+    console.log('PASS bottom panel and visible countdown, three one-tap motions, instant reread, mobile, exact copy, unlock order, saved results, reading after expiry and one return');
   } finally {
     await browser.close();
     server.close();
