@@ -2959,39 +2959,46 @@ body:has(#gameUI.outing-shell) .settingsAction,body:has(#gameUI.outing-shell) .s
 #gameUI.homeui.outing-shell .outingDestination.is-concealed{width:5.5em;text-align:center;filter:blur(6px);opacity:.8;user-select:none;-webkit-user-select:none;pointer-events:none}
 @keyframes departureCard{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
 @keyframes eveningCard{from{opacity:0}to{opacity:1}}
-/* Phone forum: dark masthead, warm reading surface, threaded replies. */
+/* Anonymous board: compact masthead, paper feed and threaded replies. */
 .chatRoom{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))!important;background:#231c22b8!important}
-.chatRoom .chatPanel{width:min(100%,480px)!important;height:min(92svh,820px);max-height:calc(100svh - 24px)!important;min-height:0;overflow:hidden!important;border:1px solid #80615f!important;border-radius:19px!important;background:#f8f4ec!important;box-shadow:0 20px 64px #160d1360!important}
-.chatRoom .chatHead{flex:none;position:relative;min-height:88px;box-sizing:border-box;padding:17px 68px 13px 18px!important;background:#4b292f!important;border-bottom:1px solid #73434a!important;align-items:flex-start!important}
-.chatRoom .chatHeading{display:flex;align-items:flex-start;gap:11px;min-width:0;flex:1}
+.chatRoom .chatPanel{width:min(100%,480px)!important;height:min(92svh,820px);max-height:calc(100svh - 24px)!important;min-height:0;overflow:hidden!important;border:1px solid #80615f!important;border-radius:16px!important;background:#f7f2ea!important;box-shadow:0 20px 64px #160d1360!important}
+.chatRoom .chatHead{display:grid!important;grid-template-columns:minmax(0,1fr) 44px;gap:2px 8px;flex:none;box-sizing:border-box;padding:7px 10px 7px 13px!important;background:#4b292f!important;border-bottom:1px solid #73434a!important;align-items:center!important}
+.chatRoom .chatHeading{display:flex;align-items:center;gap:9px;min-width:0}
+.chatRoom .chatHead [hidden]{display:none!important}
 .chatRoom .chatHeading>div{min-width:0}
-.chatRoom .chatHead b{font-size:18px!important;font-weight:650!important;color:#fff1e1!important;line-height:1.5;letter-spacing:.06em}
-.chatRoom #forumDescription{font-size:12px;font-weight:400;line-height:1.5;color:#f4ded4;margin-top:4px}
-.chatRoom #chatSub{display:flex;align-items:center;gap:8px;min-height:28px;font-size:12px!important;font-weight:400;line-height:1.6;color:#dfc6c0!important;margin-top:3px}
-.chatRoom .chatMark{flex:none;width:35px;height:35px;display:grid;place-items:center;border:1px solid #956970;border-radius:10px;background:#634049;color:#f2d4c6;box-shadow:none}
-.chatRoom .chatMark .uiIcon{width:21px;height:21px}
-.chatRoom .chatHead .pane-x{position:absolute;top:12px!important;right:10px!important;width:44px!important;height:44px!important;min-width:44px;background:transparent!important;border:0!important;border-radius:12px!important;box-shadow:none!important;color:#f2dbd1!important;font-size:26px!important}
-.chatRoom .forumBack{font:inherit;color:#ffeadb;background:transparent;border:0;border-bottom:1px solid #b78b8e;border-radius:0;padding:0 2px;min-height:44px;box-shadow:none;cursor:pointer}
-.chatRoom .chatFeed{flex:1;min-height:0;overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9a698 transparent;padding:0 20px!important;gap:0!important;background:#f8f4ec!important}
-.chatRoom .chatFeed.is-list{padding:0 18px!important;gap:0!important}
-.chatRoom .chatFeed.is-list .cThread{display:block!important;flex:none;width:100%;min-height:126px;box-sizing:border-box;padding:20px 2px!important;margin:0!important;border:0!important;border-bottom:1px solid #dcd0c4!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#4e443a!important;text-align:left}
+.chatRoom .chatHead b{font-size:17px!important;font-weight:650!important;color:#fff1e1!important;line-height:1.4;letter-spacing:.04em}
+.chatRoom #forumDescription{font-size:11px;font-weight:400;line-height:1.5;color:#f4ded4;margin-top:1px}
+.chatRoom .chatMark{flex:none;width:29px;height:29px;display:grid;place-items:center;border:1px solid #956970;border-radius:7px;background:#634049;color:#f2d4c6;box-shadow:none}
+.chatRoom .chatMark .uiIcon{width:17px;height:17px}
+.chatRoom .chatHead .pane-x{position:static!important;grid-area:1 / 2;width:44px!important;height:44px!important;min-width:44px;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:#f2dbd1!important;font-size:24px!important}
+.chatRoom .forumBack{justify-self:start;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 7px;font:inherit;font-size:14px;color:#ffeadb;background:#633c43;border:1px solid #98666d;border-radius:7px;box-shadow:none;cursor:pointer}
+.chatRoom .forumBack svg{width:17px;height:17px;flex:none}
+.chatRoom #forumPauseHint{grid-column:1 / -1;justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:0 2px 1px;font-size:11px;color:#efccc5}
+.chatRoom #forumPauseHint::before{content:"";width:6px;height:8px;border-inline:2px solid currentColor;box-sizing:border-box}
+.chatRoom .chatFeed{flex:1;min-height:0;overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9a698 transparent;padding:0 20px!important;gap:0!important;background:#f7f2ea!important}
+.chatRoom .chatFeed.is-list{padding:7px 12px!important;gap:0!important}
+.chatRoom .chatFeed.is-list .cThread{position:relative;display:block!important;flex:none;width:100%;min-height:68px;box-sizing:border-box;padding:12px 9px!important;margin:0!important;border:0!important;border-bottom:1px solid #dacfc4!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#4e443a!important;text-align:left;touch-action:manipulation}
 .chatRoom .chatFeed.is-list .cThread:last-child{border-bottom:0!important}
+.chatRoom .chatFeed.is-list .cThread.is-featured{padding-inline-start:13px!important;border-inline-start:3px solid #a66b76!important;background:#f1e0e0!important}
 .chatRoom .chatFeed.is-list .cThread:hover{background:#efe6dd!important}
+.chatRoom .chatFeed.is-list .cThread:active{background:#e6d2d2!important}
+.chatRoom .cThread:focus-visible,.chatRoom .forumLike:focus-visible,.chatRoom .forumRepliesLink:focus-visible{outline:2px solid #865560;outline-offset:-2px}
+.chatRoom .chatHead button:focus-visible{outline:2px solid #f5d8c6;outline-offset:-3px}
 .chatRoom .threadCopy{display:block;min-width:0}
-.chatRoom .threadTitle{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
-.chatRoom .threadCopy b{display:block;font-size:16px!important;font-weight:650!important;line-height:1.6!important;color:#4f3033!important;margin:0!important;overflow-wrap:anywhere}
-.chatRoom .threadCopy .sm{display:block;font-size:12px!important;font-weight:400!important;line-height:1.6!important;color:#716156!important;margin-top:6px}
-.chatRoom .threadAuthor{display:flex;align-items:center;gap:7px;margin-top:11px;min-width:0;color:#73655a;font-size:12px;line-height:1.5}
+.chatRoom .threadTitle{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.chatRoom .threadCopy b{display:block;font-size:16px!important;font-weight:650!important;line-height:1.5!important;color:#4f3033!important;margin:0!important;overflow-wrap:anywhere}
+.chatRoom .threadCopy .sm{display:block;font-size:12px!important;font-weight:400!important;line-height:1.55!important;color:#716156!important;margin-top:4px}
+.chatRoom .threadAuthor{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;color:#73655a}
 .chatRoom .threadAuthor>span:last-child{overflow-wrap:anywhere}
-.chatRoom .threadAuthor .forumAvatar{width:22px;height:22px;border-radius:7px}
-.chatRoom .threadAuthor .forumAvatar svg{width:14px;height:14px}
-.chatRoom .threadStats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:11px;color:#716156;font-size:12px;line-height:1.5}
-.chatRoom .forumMetric{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.chatRoom .forumMetric .uiIcon{width:15px;height:15px;flex:none;opacity:.8}
-.chatRoom .forumNew{flex:none;margin-top:4px;padding:1px 6px;border:1px solid #b47d80;border-radius:4px;background:#f0dfe0;color:#87434e;font-size:11px;line-height:1.5;font-weight:600}
-.chatRoom .cPost{flex:none;margin:0;padding:20px 0!important;border:0!important;border-bottom:1px solid #e0d6cb!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.chatRoom .threadAuthor .forumAvatar{width:17px;height:17px;border-radius:5px}
+.chatRoom .threadAuthor .forumAvatar svg{width:11px;height:11px}
+.chatRoom .threadStats{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;margin-top:6px;color:#716156;font-size:11px;line-height:1.45}
+.chatRoom .forumMetric{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.chatRoom .forumMetric .uiIcon{width:13px;height:13px;flex:none;opacity:.82}
+.chatRoom .forumNew{flex:none;margin-top:1px;padding:1px 5px;border:1px solid #b47d80;border-radius:4px;background:#f9eff0;color:#783742;font-size:10px;line-height:1.5;font-weight:650}
+.chatRoom .cPost{flex:none;margin:0;padding:14px 0!important;border:0!important;border-bottom:1px solid #e0d6cb!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .chatRoom .cPost:last-child{border-bottom:0!important}
-.chatRoom .cPost.is-main{margin:0;padding:25px 0 22px!important;border:0!important;border-bottom:1px solid #cbb6a7!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.chatRoom .cPost.is-main{margin:0;padding:22px 0 20px!important;border:0!important;border-bottom:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .chatRoom .forumTitle{font-size:23px;font-weight:650;line-height:1.5;color:#4b292f;margin:0 0 20px;padding:0;border:0;overflow-wrap:anywhere;outline-offset:5px}
 .chatRoom .forumTitle:focus:not(:focus-visible){outline:none}
 .chatRoom .forumByline{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:13px;min-width:0}
@@ -3001,22 +3008,26 @@ body:has(#gameUI.outing-shell) .settingsAction,body:has(#gameUI.outing-shell) .s
 .chatRoom .forumAvatar{width:29px;height:29px;display:grid;place-items:center;flex:none;border:1px solid #c7bbaa;border-radius:9px;color:#7c6c5c;background:#ece5d9}
 .chatRoom .forumAvatar svg{width:18px;height:18px}
 .chatRoom .forumAvatar.tone-1{color:#65725e;background:#e6e9df}.chatRoom .forumAvatar.tone-2{color:#827381;background:#ece5eb}.chatRoom .forumAvatar.tone-3{color:#83795f;background:#ede8d9}
-.chatRoom .forumMetrics{display:flex;flex-wrap:wrap;gap:7px 18px;padding-bottom:19px;margin-top:-2px;font-size:12px;line-height:1.5;color:#716156}
+.chatRoom .forumMetrics{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;padding-bottom:10px;margin-top:-6px;font-size:12px;line-height:1.5;color:#716156}
+.chatRoom .forumRepliesLink{min-height:44px;padding:0 5px;font:inherit;color:#7e434e;background:transparent;border:0;border-radius:5px;box-shadow:none;cursor:pointer}
+.chatRoom .forumRepliesLink span{text-decoration:underline;text-underline-offset:3px}
 .chatRoom .cPost .body{font-size:16px!important;font-weight:400!important;line-height:1.85!important;color:#483e35!important;white-space:pre-wrap;overflow-wrap:anywhere}
-.chatRoom .cPost:not(.is-main) .body{padding-left:37px}
-.chatRoom .forumReplyHeading{display:flex;align-items:center;gap:8px;flex:none;margin:0;padding:17px 0 2px;font-size:13px;font-weight:650;line-height:1.5;color:#644c46}
+.chatRoom .cPost:not(.is-main) .body{padding-left:36px;font-size:15px!important;line-height:1.75!important}
+.chatRoom .forumReplyHeading{display:flex;align-items:center;gap:8px;flex:none;margin:0;padding:8px 9px;border-block:1px solid #decac2;background:#eee1da;font-size:13px;font-weight:650;line-height:1.5;color:#644c46;outline-offset:-2px}
 .chatRoom .forumReplyHeading span{font-size:12px;color:#716156;font-weight:400}
 .chatRoom .forumPostFoot{display:flex;justify-content:flex-end;margin-top:22px}
 .chatRoom .forumLike{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:96px;box-sizing:border-box;padding:8px 14px;font:inherit;font-size:13px;font-weight:500;line-height:1.5;color:#84605e;background:#f5ece5;border:1px solid #ceb5aa;border-radius:24px;box-shadow:none;cursor:pointer;touch-action:manipulation}
 .chatRoom .forumLike .uiIcon{width:19px;height:19px;flex:none}
 .chatRoom .forumLike.is-liked{background:#efdadd;border-color:#b77580;color:#8e3d50}
-.chatRoom .forumLike.is-liked svg{fill:currentColor;animation:forumHeart .24s ease-out}
+.chatRoom .forumLike.is-liked svg{fill:currentColor}
+.chatRoom .forumLike.is-pulsing svg{animation:forumHeart .24s ease-out}
+.chatRoom .forumLike:active{transform:scale(.96)}
 .chatRoom .forumEmpty{margin:24px 0;color:#7b6b60;font-size:14px;line-height:1.7}
 .chatRoom .forum-enter{animation:forumPage .15s ease-out}
 @keyframes forumPage{from{opacity:.4;translate:0 4px}to{opacity:1;translate:0 0}}
 @keyframes forumHeart{0%{scale:.85}55%{scale:1.18}100%{scale:1}}
-@media(max-width:360px){.chatRoom .chatHead{padding-left:14px!important}.chatRoom .chatMark{display:none}.chatRoom .chatFeed{padding:0 15px!important}.chatRoom .chatFeed.is-list{padding:0 14px!important}.chatRoom .forumTitle{font-size:21px}.chatRoom .cPost:not(.is-main) .body{padding-left:0}}
-@media(prefers-reduced-motion:reduce){.chatRoom .forum-enter,.chatRoom .forumLike.is-liked svg{animation:none}}
+@media(max-width:360px){.chatRoom .chatFeed{padding:0 14px!important}.chatRoom .chatFeed.is-list{padding:6px 7px!important}.chatRoom .threadStats{gap:3px 7px}.chatRoom .forumTitle{font-size:21px}.chatRoom .cPost:not(.is-main) .body{padding-left:0}}
+@media(prefers-reduced-motion:reduce){.chatRoom .forum-enter,.chatRoom .forumLike.is-pulsing svg{animation:none}.chatRoom .forumLike:active{transform:none}}
 
 @media(prefers-reduced-motion:reduce){#mask.mask.departure-window .box,#mask.mask.evening-window .box{animation:none!important}}
 
@@ -3719,7 +3730,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #roomActionNext,#nightNext{color:#f3d9c9;font-size:15px;line-height:1;pointer-events:none}
 #roomActionNext{justify-self:end;align-self:end;padding:0 2px;line-height:1.3}
 #roomActionNext.is-close{animation:none;font-size:12px;border-bottom:1px solid #f3d9c969}
-#roomActionDialogue [hidden],#roomCallUneaseGain[hidden]{display:none!important}
+#roomActionDialogue [hidden],#roomUneaseGain[hidden]{display:none!important}
 #roomActionDialogue[data-advance],#nightVoice[data-advance]{cursor:pointer}
 #roomActionDialogue[data-advance]:focus-visible,#nightVoice[data-advance]:focus-visible{outline:2px solid #f7d5c2;outline-offset:-3px}
 #gameUI.room-trip .dock.tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;height:auto!important;margin-top:-142px!important}
@@ -3748,7 +3759,6 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI.homeui.room-trip:not(.outing-shell) .scene{background-image:linear-gradient(#47516b4d,#44405240),var(--room)!important}
 #gameUI.room-trip .dock.tabs{background:linear-gradient(#634837eb,#49352ceb)!important;padding:10px 7px 12px!important;border-radius:17px 17px 0 0;box-shadow:0 -3px 12px #39282426!important;margin-top:-150px!important}
 #gameUI.room-trip .dock.tabs #roomNap{background:#c5a48b!important}
-#forumPauseHint{padding:4px 16px;color:#bc9f91;font-size:11px}
 @keyframes peekCue{0%,100%{box-shadow:0 3px 0 #aa82674d,0 6px 16px #38231d24}45%{box-shadow:0 0 0 4px #f5d29c88,0 0 22px #f5d29c99}}
 @media(prefers-reduced-motion:no-preference){.room-trip .roomTripCard.peek-cue{animation:peekCue .85s ease-out}}
 
@@ -4166,9 +4176,9 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 .roomUneaseLabel{display:flex;align-items:center;gap:5px;font-size:12px;line-height:1.35}
 .roomUneaseLabel svg{width:15px;height:15px;flex:none;color:#e5b7a5}
 #roomUneaseValue{margin-inline-start:auto;font-variant-numeric:tabular-nums;color:#fff4da}
-#roomCallUneaseGain{position:absolute;right:7px;top:calc(100% + 3px);z-index:1;padding:2px 6px;border-radius:6px;background:#68404b;border:1px solid #dca498;color:#ffeddf;font-size:12px;font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:no-preference){#roomCallUneaseGain{animation:roomCallGainIn .28s ease-out both}}
-@keyframes roomCallGainIn{from{opacity:0;translate:0 -3px}to{opacity:1;translate:0 0}}
+#roomUneaseGain{position:absolute;right:7px;top:calc(100% + 3px);z-index:1;padding:2px 6px;border-radius:6px;background:#68404b;border:1px solid #dca498;color:#ffeddf;font-size:12px;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){#roomUneaseGain{animation:roomUneaseGainIn .28s ease-out both}}
+@keyframes roomUneaseGainIn{from{opacity:0;translate:0 -3px}to{opacity:1;translate:0 0}}
 .roomUneaseTrack{position:relative;height:5px;margin-top:4px;border-radius:8px;background:#2c1d26}
 .roomUneaseTrack::after{content:"";position:absolute;inset:0 auto 0 var(--peek-mark);width:1px;background:#ffe6d2b3}
 #roomUneaseFill{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#a6637e,#e6b29d)}
@@ -5084,7 +5094,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div id="roomUnease" hidden>
         <div class="roomUneaseLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg><span>不安度</span><span id="roomUneaseValue"></span></div>
         <div id="roomUneaseTrack" class="roomUneaseTrack" role="progressbar" aria-label="不安度" aria-valuemin="0"><span id="roomUneaseFill"></span></div>
-        <span id="roomCallUneaseGain" role="status" hidden></span>
+        <span id="roomUneaseGain" role="status" hidden></span>
       </div>
     </div>
     <div id="outingTop" class="outingTop off" role="status" aria-live="polite" aria-label="外出狀態">
@@ -5260,10 +5270,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="chatRoom" id="chatRoom" aria-hidden="true" role="dialog" aria-modal="true" aria-label="匿名討論區" tabindex="0">
   <div class="chatPanel" role="document" onclick="event.stopPropagation()">
     <div class="chatHead">
-      <div class="chatHeading"><span class="chatMark" aria-hidden="true"></span><div><b>匿名討論區</b><div id="forumDescription">在家無聊時逛逛，打發時間</div><div class="sm" id="chatSub"></div></div></div>
-      <button type="button" class="pane-x" id="chatClose" onclick="closeChatRoom()" aria-label="關閉">×</button>
+      <div class="chatHeading" id="forumIdentity"><span class="chatMark" aria-hidden="true"></span><div><b>匿名討論區</b><div id="forumDescription">在家無聊時逛逛，打發時間</div></div></div>
+      <button type="button" class="forumBack" id="forumBack" onclick="chatBackToList()" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m13 6-6 6 6 6M7 12h12"/></svg>返回列表</button>
+      <button type="button" class="pane-x" id="chatClose" onclick="closeChatRoom()" aria-label="關閉討論區">×</button>
+      <small id="forumPauseHint" hidden>外出倒數已暫停</small>
     </div>
-    <small id="forumPauseHint" hidden>外出倒數已暫停</small>
     <div class="chatFeed" id="chatFeed" tabindex="-1"></div>
   </div>
 </div>
@@ -5311,7 +5322,7 @@ function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hi
 root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
 }
-function cancelScenePresentation(){closeOutingCleaningWindow();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearRoomCallGain();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){closeOutingCleaningWindow();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearRoomUneaseGain();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiSound("click");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
@@ -7293,19 +7304,19 @@ function blankAct(id){
   blankActNow(id);
 }
 var roomActionReading={active:false,closing:false,timer:0,id:"",paragraphs:[],index:0,replay:false};
-var roomCallGainTimer=0;
-function clearRoomCallGain(){
-  clearTimeout(roomCallGainTimer);
-  var badge=$("roomCallUneaseGain");
+var roomUneaseGainTimer=0;
+function clearRoomUneaseGain(){
+  clearTimeout(roomUneaseGainTimer);
+  var badge=$("roomUneaseGain");
   badge.hidden=true;badge.textContent="";
 }
-function showRoomCallGain(amount){
+function showRoomUneaseGain(amount){
   if(amount<=0)return;
-  clearRoomCallGain();
-  var badge=$("roomCallUneaseGain");
+  clearRoomUneaseGain();
+  var badge=$("roomUneaseGain");
   void badge.offsetWidth;
   badge.textContent="+"+amount;badge.hidden=false;
-  roomCallGainTimer=setTimeout(clearRoomCallGain,1250);
+  roomUneaseGainTimer=setTimeout(clearRoomUneaseGain,1250);
 }
 function closeRoomActionDialogue(forget=true){
   stopTyping($("roomActionText"),false);
@@ -7479,7 +7490,7 @@ function blankActNow(id){
   if(!msg)return;S.trip.blankOnce[id]=msg;
   if(!S.trip.acts)S.trip.acts=[];if(S.trip.acts.indexOf(id)<0)S.trip.acts.push(id);
   markBlankOptSeen(id);var face=id==="jack"?"shy":"sad";setEx(face);faceTf(face);addLog("⏳ "+title+"｜"+msg);
-  showOutingActLine(id,msg);if(tab==="go")closePane();render(false);showRoomCallGain(callGain);
+  showOutingActLine(id,msg);if(tab==="go")closePane();render(false);showRoomUneaseGain(callGain);
 }
 var sqReply=null;
 function migrateSq(){if(!S)return;if(!S.sq)S.sq=[];if(!S.sqAsked)S.sqAsked=S.sq.slice();if(!S.sqToday)S.sqToday=[];S.sqVer=2}
@@ -8644,24 +8655,32 @@ function rememberChatReading(){
 }
 function forumAvatar(who){var hash=0;Array.from(String(who)).forEach(function(c){hash=(hash*31+c.codePointAt(0))>>>0});var shapes=['<circle cx="12" cy="12" r="5"/>','<path d="m12 5 7 7-7 7-7-7Z"/>','<path d="m12 5 7 13H5Z"/>','<rect x="6" y="6" width="12" height="12" rx="3"/>'];return '<span class="forumAvatar tone-'+hash%4+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+shapes[hash%4]+'</svg></span>'}
 function forumText(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function forumMetrics(thread,index){
+function forumMetrics(thread,index,jumpToReplies=false){
   var views=(FORUM_VIEW_COUNTS[index]||0).toLocaleString("en-US");
   var replies=Math.max(0,(thread.posts||[]).length-1);
+  var replyLabel=homeUiIcon("chat")+'<span>'+replies+' 則回覆</span>';
   return '<span class="forumMetric">'+homeUiIcon("eye")+'<span>'+views+' 次瀏覽</span></span>'+
-    '<span class="forumMetric">'+homeUiIcon("chat")+'<span>'+replies+' 則回覆</span></span>';
+    (jumpToReplies&&replies?'<button type="button" class="forumMetric forumRepliesLink" aria-controls="forumReplies" onclick="chatJumpToReplies()">'+replyLabel+'</button>':
+      '<span class="forumMetric">'+replyLabel+'</span>');
+}
+function chatJumpToReplies(){
+  var feed=$("chatFeed"),heading=$("forumReplies");
+  if(!heading)return;
+  heading.focus({preventScroll:true});
+  feed.scrollTo({top:feed.scrollTop+heading.getBoundingClientRect().top-feed.getBoundingClientRect().top,behavior:prefersReducedMotion()?"auto":"smooth"});
 }
 function forumLikeContents(liked){
   return '<svg class="uiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>'+(liked?'已喜歡':'喜歡')+'</span>';
 }
-function forumThreadRow(thread,index){
+function forumThreadRow(thread,index,featured){
   var author=thread.posts&&thread.posts[0]?thread.posts[0].who:"";
-  var unread=!(S.forumRead&&S.forumRead['CHAT-T'+index]);
-  return '<button type="button" class="cThread" data-thread-index="'+index+'" onclick="chatOpenThread('+index+')">'+
+  var unread=!S.forumRead?.['CHAT-T'+index];
+  return '<button type="button" class="cThread'+(featured?' is-featured':'')+'" data-thread-index="'+index+'" onclick="chatOpenThread('+index+')">'+
     '<span class="threadCopy"><span class="threadTitle"><b>'+forumText(thread.title)+'</b>'+
-    (unread?'<span class="forumNew">新</span>':'')+'</span>'+
-    '<span class="threadAuthor">'+forumAvatar(author)+'<span>'+forumText(author)+'</span></span>'+
+    (unread?'<span class="forumNew">未讀</span>':'')+'</span>'+
     (thread.sub?'<span class="sm">'+forumText(thread.sub)+'</span>':'')+
-    '<span class="threadStats">'+forumMetrics(thread,index)+'</span></span></button>';
+    '<span class="threadStats"><span class="threadAuthor">'+forumAvatar(author)+'<span>'+forumText(author)+'</span></span>'+
+    forumMetrics(thread,index)+'</span></span></button>';
 }
 function forumPost(post,floor,threadIndex){
   var thread=CHAT_THREADS[threadIndex],main=floor===0;
@@ -8672,63 +8691,64 @@ function forumPost(post,floor,threadIndex){
   html+='<div class="forumByline">'+forumAvatar(post.who)+'<span class="who is-anon">'+forumText(post.who)+'</span>'+
     (author?'<span class="forumAuthor">樓主</span>':'')+
     '<span class="forumFloor">'+(main?'主帖':'B'+floor)+'</span></div>';
-  if(main)html+='<div class="forumMetrics">'+forumMetrics(thread,threadIndex)+'</div>';
+  if(main)html+='<div class="forumMetrics">'+forumMetrics(thread,threadIndex,true)+'</div>';
   html+='<div class="body">'+forumText(post.body)+'</div>';
   if(main)html+='<div class="forumPostFoot"><button type="button" class="forumLike'+(liked?' is-liked':'')+'" aria-pressed="'+liked+'" aria-label="'+(liked?'取消喜歡此帖文':'喜歡此帖文')+'" onclick="toggleForumLike('+threadIndex+',this)">'+forumLikeContents(liked)+'</button></div>';
   return html+'</article>';
 }
-function paintChatFeed(){
+function paintChatFeed(returnTo){
   var feed=$("chatFeed");
   if(!feed)return;
   rememberChatReading();
-  var open=S.chatOpenStep,list=chatThreadList();
-  var isList=open==null||open==="";
-  var thread=isList?null:CHAT_THREADS[open|0];
-  if(!isList&&!chatThreadUnlocked(thread)){
-    S.chatOpenStep=null;
-    isList=true;
-  }
+  var open=S.chatOpenStep,thread=open==null?null:CHAT_THREADS[open];
+  var isList=!chatThreadUnlocked(thread);
+  if(isList)S.chatOpenStep=null;
   var key=isList?'list':'thread:'+open;
   var changed=chatRenderedKey!==key;
   chatRenderedKey=key;
-  $("forumDescription").hidden=!isList;
+  $("forumIdentity").hidden=!isList;
+  $("forumBack").hidden=isList;
   feed.classList.toggle('is-list',isList);
   feed.classList.remove('forum-enter');
   if(isList){
-    feed.innerHTML=list.map(function(item){return forumThreadRow(item.t,item.i)}).join('')||'<p class="forumEmpty">還沒有討論串。</p>';
-    $("chatSub").textContent=list.length+' 篇討論串';
+    var list=chatThreadList();
+    var featured=list.findLastIndex(item=>!S.forumRead?.['CHAT-T'+item.i]);
+    if(featured>0)list.unshift(list.splice(featured,1)[0]);
+    feed.innerHTML=list.map((item,index)=>forumThreadRow(item.t,item.i,index===0&&featured>=0)).join('')||'<p class="forumEmpty">還沒有討論串。</p>';
   }else{
     var posts=thread.posts||[],replies=Math.max(0,posts.length-1);
-    var html=posts.length?forumPost(posts[0],0,open|0):'';
-    if(replies)html+='<h4 class="forumReplyHeading">回覆 <span>'+replies+'</span></h4>';
-    html+=posts.slice(1).map(function(post,index){return forumPost(post,index+1,open|0)}).join('');
+    var html=posts.length?forumPost(posts[0],0,open):'';
+    if(replies)html+='<h4 class="forumReplyHeading" id="forumReplies" tabindex="-1">回覆 <span>'+replies+'</span></h4>';
+    html+=posts.slice(1).map((post,index)=>forumPost(post,index+1,open)).join('');
     feed.innerHTML=html||'<p class="forumEmpty">這個討論串還沒有貼文。</p>';
-    $("chatSub").innerHTML='<button type="button" class="forumBack" onclick="chatBackToList()">討論區</button><span aria-hidden="true">／</span><span>帖文</span>';
   }
-  if(changed){void feed.offsetWidth;feed.classList.add('forum-enter')}
+  if(changed){void feed.offsetWidth;feed.classList.add('forum-enter');}
   requestAnimationFrame(function(){
-    if(chatRenderedKey===key)feed.scrollTop=chatReadingPositions[key]||0;
+    if(chatRenderedKey!==key)return;
+    feed.scrollTop=chatReadingPositions[key]||0;
+    if(returnTo==null)return;
+    var row=feed.querySelector('[data-thread-index="'+returnTo+'"]');
+    if(!row)return;
+    row.focus({preventScroll:true});
+    var frame=feed.getBoundingClientRect(),bounds=row.getBoundingClientRect();
+    if(bounds.top<frame.top)feed.scrollTop+=bounds.top-frame.top;
+    else if(bounds.bottom>frame.bottom)feed.scrollTop+=bounds.bottom-frame.bottom;
   });
 }
 function chatOpenThread(index){
   if(!chatThreadUnlocked(CHAT_THREADS[index]))return;
-  rememberChatReading();
   S.chatOpenStep=index;
   if(!S.forumRead)S.forumRead={};
   S.forumRead['CHAT-T'+index]=true;
   paintChatFeed();
   save();
-  var title=$("chatFeed").querySelector('.forumTitle');
-  if(title)title.focus({preventScroll:true});
+  $("chatFeed").querySelector('.forumTitle')?.focus({preventScroll:true});
 }
 function chatBackToList(){
   var previous=S.chatOpenStep;
-  rememberChatReading();
   S.chatOpenStep=null;
-  paintChatFeed();
+  paintChatFeed(previous);
   save();
-  var row=$("chatFeed").querySelector('[data-thread-index="'+previous+'"]');
-  if(row)row.focus({preventScroll:true});
 }
 function toggleForumLike(index,button){
   if(!S||!$("chatRoom").classList.contains('on')||S.chatOpenStep!==index||!chatThreadUnlocked(CHAT_THREADS[index]))return;
@@ -8740,27 +8760,48 @@ function toggleForumLike(index,button){
   button.setAttribute('aria-pressed',String(liked));
   button.setAttribute('aria-label',liked?'取消喜歡此帖文':'喜歡此帖文');
   button.innerHTML=forumLikeContents(liked);
+  pulsePresentation(button,"is-pulsing",240);
 }
 function paintChatNotice(){var b=$("navChat");if(!b)return;var on=!!(S&&S.chatNotice);b.innerHTML=homeUiIcon("chat")+'<span>討論區</span>'+(on?'<span class="forumDockNew" aria-label="有新討論串">新</span>':"");b.classList.toggle("chat-notice",on)}
 function markChatThreadsNotice(){if(!S||typeof chatThreadList!=="function")return;var n=chatThreadList().length;if(S._chatThreadCount==null){S._chatThreadCount=n;return}if(n>(S._chatThreadCount|0))S.chatNotice=true;S._chatThreadCount=n}
-function openChatRoom(){if(!chatAvailable()){say(S.trip?"（她出門了。等她回來再滑手機吧。）":(chatNavUnlocked()?"（現在不方便看討論區。）":"（討論區還沒開放。）"),"pout");return}
-if(maskOpen()||($("momPhone")&&$("momPhone").classList.contains("on"))){say("（先看完眼前的事。）","pout");return}
-if(S.trip&&!tripDue())addOutingUnease(S.trip,"forum");
-pauseForumTrip();$("forumPauseHint").hidden=!(S.trip&&S.trip.forumRemaining!=null);S.chatOpenStep=null;S.chatNotice=false;paintChatNotice();paintChatFeed();var el=$("chatRoom");if(!el)return;el.classList.add("on");el.setAttribute("aria-hidden","false");$("chatClose").focus({preventScroll:true});
-if(!S.chatSeen){S.chatSeen=true;addLog("💬 打開匿名討論區・看見一個愛抱怨的匿名路人");try{save()}catch(e){}}}
+var forumUneaseGain=0;
+function openChatRoom(){
+  var el=$("chatRoom");
+  if(el.classList.contains("on"))return;
+  if(!chatAvailable()){
+    say(S.trip?"（她出門了。等她回來再滑手機吧。）":(chatNavUnlocked()?"（現在不方便看討論區。）":"（討論區還沒開放。）"),"pout");
+    return;
+  }
+  if(maskOpen()||$("momPhone").classList.contains("on")){say("（先看完眼前的事。）","pout");return;}
+  clearRoomUneaseGain();
+  var before=uneaseValue(S.unease);
+  if(S.trip&&!tripDue())addOutingUnease(S.trip,"forum");
+  forumUneaseGain=uneaseValue(S.unease)-before;
+  pauseForumTrip();
+  $("forumPauseHint").hidden=!(S.trip&&S.trip.forumRemaining!=null);
+  S.chatOpenStep=null;
+  if(S.chatNotice)chatReadingPositions.list=0;
+  S.chatNotice=false;
+  paintChatNotice();
+  paintChatFeed();
+  el.classList.add("on");
+  el.setAttribute("aria-hidden","false");
+  $("chatClose").focus({preventScroll:true});
+  if(!S.chatSeen){S.chatSeen=true;addLog("💬 打開匿名討論區・看見一個愛抱怨的匿名路人");save();}
+}
 function closeChatRoom(){
+  var el=$("chatRoom");
+  if(!el.classList.contains("on"))return;
   rememberChatReading();
   chatRenderedKey=null;
-  var el=$("chatRoom");
-  if(!el)return;
   el.classList.remove("on");
   el.setAttribute("aria-hidden","true");
   resumeForumTrip();
-  if(S.trip)paintRoomTrip();
+  if(S.trip){paintRoomTrip();showRoomUneaseGain(forumUneaseGain);}
+  forumUneaseGain=0;
   S.chatOpenStep=null;
   if(endingMode()&&S.endingFlow.stage==="post"){setEndingStage("prelude");return;}
-  var nav=$("navChat");
-  if(nav)nav.focus({preventScroll:true});
+  $("navChat")?.focus({preventScroll:true});
 }
 (function(){
   var el=$("chatRoom");
@@ -9381,7 +9422,8 @@ function paintDock(){
     dock.classList.remove("is-places","is-blank-acts");
     dock.setAttribute("aria-label","客廳行動");
     var open=blankActUnlocked("call");
-    dock.innerHTML='<button type="button" id="roomContact" onclick="blankAct(\'call\')"'+(open?'':' disabled aria-disabled="true"')+'>'+homeUiIcon("call")+'<span>打電話'+(open?'':'<small>親密度 '+OUTING_CALL_AFFINITY+' 解鎖</small>')+'</span></button><button type="button" id="roomBathroom" onclick="blankAct(\'jack\')">'+homeUiIcon("jack")+'<span>去廁所</span>'+(blankOptNew("jack")?optNewBadge():"")+'</button>'+forumDockButton()+(!S.trip.auto&&!endingMode()?outingCleaningDockButton():"")+'<button type="button" class="dockSleep" id="roomNap" onclick="openOutingNap()">'+homeUiIcon("sleep")+'<span>打瞌睡<small>看準時機入睡</small></span></button>';
+    dock.innerHTML='<button type="button" id="roomContact" onclick="blankAct(\'call\')"'+(open?'':' disabled aria-disabled="true"')+'>'+homeUiIcon("call")+'<span>打電話'+(open?'':'<small>親密度 '+OUTING_CALL_AFFINITY+' 解鎖</small>')+'</span></button>'+(!S.trip.auto&&!endingMode()?outingCleaningDockButton():'')+
+      '<button type="button" id="roomBathroom" onclick="blankAct(\'jack\')">'+homeUiIcon("jack")+'<span>去廁所</span>'+(blankOptNew("jack")?optNewBadge():"")+'</button>'+forumDockButton()+'<button type="button" class="dockSleep" id="roomNap" onclick="openOutingNap()">'+homeUiIcon("sleep")+'<span>打瞌睡<small>看準時機入睡</small></span></button>';
     if(open&&!S.callUpgradeShown){S.callUpgradeShown=true;pulsePresentation($("roomContact"),"nav-unlock",700);save()}
     paintRoomTrip();return;
   }

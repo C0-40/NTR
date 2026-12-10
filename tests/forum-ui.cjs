@@ -67,8 +67,23 @@ async function fixture(page, options = {}) {
   await fixture(page);
   check('Dark masthead and larger reading window apply', await page.evaluate(() => getComputedStyle(document.querySelector('.chatHead')).backgroundColor === 'rgb(75, 41, 47)' && document.querySelector('.chatPanel').getBoundingClientRect().height > innerHeight * .89));
   check('Every list row contains author, views, reply count and unread badge', await page.locator('.cThread').evaluateAll(rows => rows.every(row => row.querySelector('.threadAuthor').textContent.trim() && row.querySelectorAll('.forumMetric').length === 2 && row.querySelector('.forumNew'))));
-  const initialViews = await page.locator('.cThread .threadStats .forumMetric:first-child').allTextContents();
-  check('Later thread view counts increase monotonically', initialViews.every((value, index) => index === 0 || parseInt(value.replaceAll(',', '')) > parseInt(initialViews[index - 1].replaceAll(',', ''))));
+  const listIds = () => page.locator('.cThread').evaluateAll(rows => rows.map(row=>Number(row.dataset.threadIndex)));
+  const chronological = await page.evaluate(()=>chatThreadList().map(item=>item.i));
+  const latest = chronological.at(-1);
+  check('Latest unlocked unread thread appears once before remaining chronological rows',
+    JSON.stringify(await listIds())===JSON.stringify([latest,...chronological.slice(0,-1)]) &&
+    await page.locator('.cThread.is-featured .forumNew').textContent()==='未讀');
+  const viewsById = () => page.locator('.cThread').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[
+    row.dataset.threadIndex,row.querySelector('.forumMetric').textContent
+  ])));
+  const initialViews = await viewsById();
+  check('Later thread view counts increase by release order', chronological.every((id,index)=>
+    index===0||parseInt(initialViews[id].replaceAll(',',''))>parseInt(initialViews[chronological[index-1]].replaceAll(',',''))));
+  check('Author and metrics share a compact metadata line', await page.locator('.cThread').first().evaluate(row=>{
+    const meta=row.querySelector('.threadStats'), author=meta.querySelector('.threadAuthor').getBoundingClientRect();
+    return [...meta.querySelectorAll('.forumMetric')].every(metric=>Math.abs(metric.getBoundingClientRect().top-author.top)<=4);
+  }));
+  check('Outing pause indicator sits in the masthead', await page.locator('.chatHead #forumPauseHint').isVisible());
   check('List omits dates and the old footer', await page.evaluate(() => !document.querySelector('#chatRoom .chatFoot') && !/第\s*\d+\s*天|昨天|今天/.test(document.querySelector('#chatFeed').textContent)));
   await page.locator('.cThread[data-thread-index="3"]').scrollIntoViewIfNeeded();
   await page.clock.runFor(100);
@@ -82,6 +97,11 @@ async function fixture(page, options = {}) {
   }));
   check('Repeated authors retain the owner label and stable avatar', await page.evaluate(() => [...document.querySelectorAll('.cPost')].every((post, index) => !!post.querySelector('.forumAuthor') === (CHAT_THREADS[3].posts[index].who === CHAT_THREADS[3].posts[0].who))));
   check('Thread omits dates and exposes views', await page.evaluate(() => !document.querySelector('.cPost .meta') && document.querySelector('.forumMetrics').textContent.includes('2,840 次瀏覽')));
+  await page.locator('.forumRepliesLink').click();
+  check('Reply count jumps to the reply heading and focuses it', await page.evaluate(()=>{
+    const heading=$('forumReplies'),feed=$('chatFeed');
+    return document.activeElement===heading && Math.abs(heading.getBoundingClientRect().top-feed.getBoundingClientRect().top)<2;
+  }));
   await page.locator('.forumLike').scrollIntoViewIfNeeded();
   await page.clock.runFor(100);
   const readingPosition = await page.locator('#chatFeed').evaluate(element => element.scrollTop);
@@ -106,7 +126,23 @@ async function fixture(page, options = {}) {
   check('Liked and read states survive reload', await page.evaluate(() => S.forumRead['CHAT-T3'] && S.forumLiked['CHAT-T3'] && document.querySelector('.forumLike').getAttribute('aria-pressed') === 'true'));
   await page.evaluate(() => { chatBackToList(); closeChatRoom(); openChatRoom(); });
   await page.clock.runFor(250);
-  check('Repeated reads do not inflate authored view counts', JSON.stringify(initialViews) === JSON.stringify(await page.locator('.cThread .threadStats .forumMetric:first-child').allTextContents()));
+  check('Repeated reads do not inflate authored view counts', JSON.stringify(initialViews) === JSON.stringify(await viewsById()));
+  await page.locator('.cThread.is-featured').click();
+  await page.clock.runFor(150);
+  await page.locator('.forumBack').click();
+  await page.clock.runFor(250);
+  check('Reading the promoted post advances the highlight and returns to the opened row', await page.evaluate(({latest,next})=>{
+    const row=document.activeElement,feed=$('chatFeed'),bounds=row.getBoundingClientRect(),frame=feed.getBoundingClientRect();
+    return Number(row.dataset.threadIndex)===latest && bounds.top>=frame.top-1 && bounds.bottom<=frame.bottom+1 &&
+      !row.querySelector('.forumNew') && Number(feed.querySelector('.is-featured').dataset.threadIndex)===next;
+  },{latest,next:chronological.at(-2)}));
+  await page.evaluate(()=>{
+    for(const item of chatThreadList())S.forumRead['CHAT-T'+item.i]=true;
+    paintChatFeed();
+  });
+  await page.clock.runFor(50);
+  check('All-read list keeps chronological order', JSON.stringify(await listIds())===JSON.stringify(chronological) &&
+    await page.locator('.cThread.is-featured').count()===0);
   await page.evaluate(() => { delete S.forumRead; delete S.forumLiked; save(); });
   await page.reload();
   check('Old saves receive empty forum state', await page.evaluate(() => typeof S.forumRead === 'object' && typeof S.forumLiked === 'object' && Object.keys(S.forumLiked).length === 0));
@@ -125,6 +161,21 @@ async function fixture(page, options = {}) {
   check('Keyboard focus remains inside the dialog', await page.evaluate(() => document.querySelector('#chatRoom').contains(document.activeElement)));
   await page.keyboard.press('Escape');
   check('Escape closes and returns focus to the forum entry', await page.evaluate(() => !document.querySelector('#chatRoom').classList.contains('on') && document.activeElement.id === 'navChat'));
+  await page.evaluate(()=>{S.trip.uneaseSources={};S.unease=48;paintRoomTrip();});
+  const dockOrder=await page.locator('.dock button').evaluateAll(buttons=>buttons.map(button=>button.id));
+  check('Outing actions follow the requested reading and tap order',JSON.stringify(dockOrder)===
+    JSON.stringify(['roomContact','roomClean','roomBathroom','navChat','roomNap']));
+  await page.locator('#navChat').click();
+  check('Price of reading is applied once and the timer stays paused', await page.evaluate(()=>S.unease===50&&S.trip.forumRemaining!=null));
+  check('Unease feedback waits until the forum closes', await page.locator('#roomUneaseGain').isHidden());
+  await page.evaluate(()=>openChatRoom());
+  await page.locator('#chatClose').click();
+  check('Closing the forum displays the actual capped gain and resumes the countdown', await page.locator('#roomUneaseGain').textContent()==='+2' &&
+    await page.evaluate(()=>S.trip.forumRemaining==null && S.trip.uneaseSources.forum));
+  await page.locator('#navChat').click();
+  await page.locator('#chatClose').click();
+  check('Same outing forum reopens without extra unease or feedback', await page.locator('#roomUneaseGain').isHidden() &&
+    await page.evaluate(()=>S.unease===50));
   for (const viewport of [{ width:320,height:568 },{ width:360,height:640 },{ width:390,height:844 },{ width:915,height:412 }]) {
     await page.setViewportSize(viewport);
     await fixture(page);
@@ -137,10 +188,14 @@ async function fixture(page, options = {}) {
     await page.clock.runFor(250);
     check(`${viewport.width}x${viewport.height} long thread fits and heart remains touch-sized`, await page.evaluate(() => {
       const feed=document.querySelector('#chatFeed'),heart=document.querySelector('.forumLike').getBoundingClientRect(),close=document.querySelector('#chatClose').getBoundingClientRect(),back=document.querySelector('.forumBack').getBoundingClientRect();
-      return feed.scrollWidth <= feed.clientWidth + 1 && heart.height >= 44 && heart.width >= 44 && close.width >= 44 && close.height >= 44 && back.height >= 44 && getComputedStyle(document.querySelector('.forum-enter')).animationName === 'none';
+      return feed.scrollWidth <= feed.clientWidth + 1 && heart.height >= 44 && heart.width >= 44 && close.width >= 44 && close.height >= 44 && back.height >= 44 && document.querySelector('.forumRepliesLink').getBoundingClientRect().height >= 44 && getComputedStyle(document.querySelector('.forum-enter')).animationName === 'none';
     }));
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('.forumLike').click();
+  check('Heart animates only on an explicit toggle', await page.locator('.forumLike svg').evaluate(icon=>getComputedStyle(icon).animationName)==='forumHeart');
+  await page.clock.runFor(300);
+  check('Heart animation settles', await page.locator('.forumLike svg').evaluate(icon=>getComputedStyle(icon).animationName)==='none');
   await page.evaluate(() => chatBackToList());
   check('Normal-motion page transition is brief', await page.locator('#chatFeed').evaluate(element => getComputedStyle(element).animationDuration === '0.15s'));
   check('No browser errors', errors.length === 0, errors);

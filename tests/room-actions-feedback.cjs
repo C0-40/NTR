@@ -49,7 +49,7 @@ for(const affinity of [25,60]){
   const text=await bathroomText.innerText();
   assert.equal(await p.locator('#roomActionStatus').innerText(),'已接通');
   assert.equal(await p.locator('#roomContact').innerText(),'重看通話');
-  assert(await p.locator('#roomCallUneaseGain').isHidden());
+  assert(await p.locator('#roomUneaseGain').isHidden());
   const before=await p.evaluate(()=>tripSeconds());
   await p.clock.runFor(16200);
   assert(await panel.isVisible());
@@ -92,11 +92,11 @@ await p.clock.runFor(await p.evaluate(()=>S.trip.pendingCall.until-Date.now()+50
 assert.equal(await p.locator('#roomUneaseValue').textContent(),'30／50');
 assert.equal(await p.evaluate(()=>S.trip.uneaseSources.call),true);
 assert.equal(await p.locator('#roomActionStatus').innerText(),'未接聽');
-assert.equal(await p.locator('#roomCallUneaseGain').textContent(),'+10');
+assert.equal(await p.locator('#roomUneaseGain').textContent(),'+10');
 await p.reload();
 await p.locator('#roomContact').click();
 assert.equal(await p.evaluate(()=>S.unease),30);
-assert(await p.locator('#roomCallUneaseGain').isHidden());
+assert(await p.locator('#roomUneaseGain').isHidden());
 assert.equal(await p.locator('#roomUneaseTrack').getAttribute('aria-valuenow'),'30');
 assert(await p.locator('#roomUnease').evaluate(e=>{
   const {top,bottom}=e.getBoundingClientRect();
@@ -125,12 +125,12 @@ await p.evaluate(()=>{
   resumeCallWait();
 });
 await p.clock.runFor(1600);
-assert.equal(await p.locator('#roomCallUneaseGain').textContent(),'+3');
+assert.equal(await p.locator('#roomUneaseGain').textContent(),'+3');
 assert.equal(await p.evaluate(()=>S.unease),50);
 await p.clock.runFor(1300);
-assert(await p.locator('#roomCallUneaseGain').isHidden());
+assert(await p.locator('#roomUneaseGain').isHidden());
 await p.locator('#roomContact').click();
-assert(await p.locator('#roomCallUneaseGain').isHidden());
+assert(await p.locator('#roomUneaseGain').isHidden());
 assert.equal(await p.evaluate(()=>S.unease),50);
 
 await fixture();
