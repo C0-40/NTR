@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   S=def();Object.assign(S,{day:4,aff:60,momIntroSeen:true,heroIntroPending:false,cohabToday:true,...extra});S.seen=STORY.map(e=>e[0]);S.memSeen=MEMORIES.map(e=>e[0]);S.nstory.read=Object.fromEntries(NSTORY.map(e=>[e[0],true]));
   S.memPending=[];mq=[];tab='';busy=backLock=mbLock=dayLock=0;Math.random=()=>.99;ensureDailyBase();render(false);save();
  },extra);}
- const settle=async()=>{const name=await page.evaluate(()=>uiTransit.name);const delay={departure:820,returning:920,'cohab-enter':420,'cohab-exit':1600,'memory-enter':250,'memory-exit':250,'day-advance':1500}[name]||80;await page.clock.runFor(delay);};
+ const settle=async()=>{const name=await page.evaluate(()=>uiTransit.name);const delay={departure:820,returning:920,'cohab-enter':420,'cohab-exit':1600,'memory-enter':620,'memory-exit':260,'day-advance':1500}[name]||80;await page.clock.runFor(delay);};
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:740});
   await fixture({pendingSq:0});

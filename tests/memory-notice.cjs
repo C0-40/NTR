@@ -47,7 +47,12 @@ const server=http.createServer((request,response)=>{
     await page.locator('#mb').click();
     assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&!S.memSeen.includes(20)));
     assert(await page.locator('#mask.memory-opening').count());
-    await page.clock.runFor(300);
+    assert.equal(await page.locator('.memoryPhoto').evaluate(photo=>getComputedStyle(photo).animationName),'memoryPhotoFlip');
+    assert.equal(await page.locator('#mask').getAttribute('aria-busy'),'true');
+    await page.clock.runFor(240);
+    assert(await page.locator('#mask.memory-opening').count());
+    assert.equal(await page.locator('#mp').textContent(),'');
+    await page.clock.runFor(420);
     assert.equal(await page.locator('#mp').textContent(),await page.evaluate(()=>memBody(memByAff(20))));
     assert.equal(await page.locator('#mask').getAttribute('aria-describedby'),'mp');
     assert(await page.evaluate(()=>S.memSeen.filter(id=>id===20).length===1));
@@ -56,7 +61,16 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&S.memSeen.filter(id=>id===20).length===1));
     await advance();assert.equal(await page.locator('#mask.on').count(),0);
     await page.reload();assert.equal(await page.locator('#mask.on').count(),0);
-    console.log('PASS notice hides original body, explicit Continue, transition, reload at both phases and no repeat');
+    await fixture();
+    await page.locator('#mb').click();
+    await page.clock.runFor(250);
+    assert(await page.locator('#mask.memory-opening').count());
+    await page.reload();
+    assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&S.memSeen.filter(id=>id===20).length===1));
+    assert.equal(await page.locator('#mask.memory-opening').count(),0);
+    assert.equal(await page.locator('#mp').textContent(),await page.evaluate(()=>memBody(memByAff(20))));
+    await advance();
+    console.log('PASS notice hides original body, explicit Continue, reload during flip resumes body once');
     await page.emulateMedia({reducedMotion:'reduce'});
     await fixture(100,[95],true);
     assert(await page.evaluate(()=>S.memoryReading.phase==='notice'&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
@@ -67,7 +81,22 @@ const server=http.createServer((request,response)=>{
     await advance();
     assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabScene?.id===100));
     await page.locator('#cohabSkip').click();
-    console.log('PASS final-memory notice and body opening cannot confirm hair prerequisite, body Continue can');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await fixture(100,[95],true);
+    await page.evaluate(()=>{S.homeActCounts={hair:1};S.cohabToday=true;save()});
+    await page.locator('#mb').click();
+    await page.clock.runFor(660);
+    assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&!S.finalMemoryConfirmed));
+    await page.locator('#mb').click();
+    assert.equal(await page.evaluate(()=>uiTransit.name),'memory-exit');
+    await page.clock.runFor(290);
+    assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.cohabScene?.id===100&&
+      scenePresentation.phase==='cohab-reading'&&uiTransit.name!=='cohab-enter'&&S.seen.filter(id=>id===100).length===1));
+    await page.reload();
+    assert(await page.evaluate(()=>S.cohabScene?.id===100&&S.seen.filter(id=>id===100).length===1));
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.locator('#cohabSkip').click();
+    console.log('PASS final memory must be confirmed in the body, then the photo closes directly into hair without a second intro');
     await fixture(50,[20,35,50]);
     for(const id of [20,35,50]){
       assert(await page.evaluate(id=>S.memoryReading.id===id&&S.memoryReading.phase==='notice',id));
@@ -84,8 +113,8 @@ const server=http.createServer((request,response)=>{
     console.log('PASS replay opens original body directly and closes once');
     for(const [width,height] of [[320,568],[390,844],[844,390]]){
       await page.setViewportSize({width,height});await fixture();
-      assert(await page.locator('#mask .box').evaluate(element=>{const r=element.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&r.height>=180&&r.height<=220;}));
-      assert(await page.locator('#mb').evaluate(element=>{const button=element.getBoundingClientRect(),box=element.closest('.box').getBoundingClientRect(),stamp=document.querySelector('.memoryNoticeEmblem').getBoundingClientRect(),title=document.querySelector('#mt').getBoundingClientRect();return button.height>=44&&button.width>=box.width-42&&title.left>stamp.right&&button.top>stamp.bottom;}));
+      assert(await page.locator('#mask .box').evaluate(element=>{const r=element.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&r.height>=204&&r.height<=260;}));
+      assert(await page.locator('#mb').evaluate(element=>{const button=element.getBoundingClientRect(),box=element.closest('.box').getBoundingClientRect(),photo=document.querySelector('.memoryPhoto').getBoundingClientRect(),title=document.querySelector('#mt').getBoundingClientRect();return button.height>=44&&button.width>=box.width-42&&title.top>photo.bottom&&button.top>title.bottom;}));
     }
     assert.deepEqual(errors,[]);console.log('PASS compact mobile notice, reduced motion and no browser errors');
   }finally{await browser.close();server.close();}
