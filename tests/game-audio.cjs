@@ -1,0 +1,145 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const types = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+const server = http.createServer((request, response) => {
+  const filename = decodeURIComponent(new URL(request.url, 'http://localhost').pathname.slice(1));
+  const file = path.join(root, filename || 'xiaoying-tongju-riji.html');
+  try {
+    response.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
+    response.end(fs.readFileSync(file));
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+
+(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  let browser;
+  try {
+    browser = await chromium.launch({
+      executablePath: process.env.NTR_CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+      args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required']
+    });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.stack));
+    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    await page.evaluate(() => {
+      window.startedCues = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        for (const [name, request] of soundRuntime.samples) {
+          if (request.source === this) startedCues.push(name);
+        }
+        return start.apply(this, args);
+      };
+    });
+
+    async function fixture(step = 0) {
+      await page.evaluate(step => {
+        cancelScenePresentation();
+        closePane();
+        $('mask').classList.remove('on');
+        mq = [];
+        busy = backLock = mbLock = dayLock = 0;
+        S = def();
+        Object.assign(S, { day: 8, aff: 60, momIntroSeen: true, uncleStep: step });
+        S.seen = STORY.map(event => event[0]);
+        S.memSeen = MEMORIES.map(event => event[0]);
+        S.nstory.read = Object.fromEntries(NSTORY.map(event => [event[0], true]));
+        S.outingNotes = { day: 8, slots: [0, 1], chosen: null, risk: [0, 0] };
+        render();
+      }, step);
+    }
+
+    async function cue(name, count = 1) {
+      await page.waitForFunction(({ name, count }) => startedCues.filter(value => value === name).length === count,
+        { name, count }, { timeout: 3500 });
+    }
+
+    await fixture();
+    await page.locator('#settingsBtn').click();
+    await page.locator('#mus').click();
+    await page.waitForFunction(() => !bgm.paused && bgm.currentTime > 0);
+    assert(await page.evaluate(() => bgm.currentSrc.endsWith('/audio/bgm-living-full.mp3')));
+    await page.locator('#gameSettings').evaluate(dialog => dialog.close());
+    await page.evaluate(() => goNow(0));
+    const pausedAt = await page.evaluate(() => bgm.currentTime);
+    await page.evaluate(() => { render(); render(); });
+    assert(await page.evaluate(pausedAt => bgm.paused && bgm.currentTime === pausedAt && soundRuntime.lastMusic === 0, pausedAt));
+    await fixture();
+    await page.waitForFunction(pausedAt => !bgm.paused && bgm.currentTime >= pausedAt, pausedAt);
+    await page.evaluate(() => setPresentationPref('music', 0));
+    assert(await page.evaluate(() => bgm.paused && soundRuntime.lastMusic === 0));
+    await page.evaluate(() => setPresentationPref('music', .35));
+    await page.waitForFunction(() => !bgm.paused);
+    assert.equal(await page.evaluate(async () =>
+      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 6);
+
+    await page.locator('.dock [data-t="home"]').click();
+    await page.locator('[data-home-act="care"]').click();
+    await page.evaluate(() => S.homeQte.sequence.forEach(direction => homeDirectionQte.input(direction)));
+    await cue('interaction');
+    assert(await page.evaluate(() => S.homeActToday && S.homeQteCounts.care === 1));
+    await fixture();
+    await page.evaluate(() => { S.homeQteCounts.care = 1; homeActNow(0, true); });
+    assert.deepEqual(await page.evaluate(() => startedCues), ['interaction']);
+
+    await fixture();
+    await page.evaluate(() => replayMem(0));
+    await cue('memory');
+    assert(await page.evaluate(() => soundRuntime.lastMusic === presentationPrefs.music * .33));
+    await page.evaluate(() => cancelScenePresentation());
+    assert(await page.evaluate(() => !soundRuntime.samples.size && soundRuntime.lastMusic === presentationPrefs.music));
+
+    await fixture(4);
+    assert(await page.evaluate(() => {
+      setPresentationPref('sfx', 0);
+      playGameAudio('refusal');
+      const suppressed = !soundRuntime.samples.size;
+      setPresentationPref('sfx', .35);
+      return suppressed;
+    }));
+    await page.evaluate(() => { Math.random = () => .1; go(0); });
+    await cue('refusal');
+    assert(await page.evaluate(() => !S.trip && S.outingNotes.rejectedSlot === 0));
+
+    await fixture();
+    await page.evaluate(() => { goNow(0); openOutingNap(); });
+    await page.evaluate(() => resolveOutingNap(S.trip, 'good', OUTING_NAP.results.good));
+    await cue('nap');
+    assert(await page.evaluate(() => tripSeconds() <= OUTING_SECONDS - 20 && bgm.paused));
+
+    await fixture(1);
+    await page.evaluate(() => {
+      S.sleepRun = { day: S.day, phase: 'ready', nightDone: false };
+      S.pendingDayEnd = { day: S.day, phase: 'night-peek' };
+      S.dEv = [{ id: 0, night: { day: S.day, lines: ['測試'], aff: S.aff, beliefs: {} } }];
+      showNightPeek();
+    });
+    await page.locator('#nightEnter').click();
+    await cue('peek');
+    assert(await page.evaluate(() => S.sleepRun.nightReading && !$('nightDetails').hidden));
+
+    await fixture();
+    await page.evaluate(() => { S.outToday = true; sleepDay(); });
+    await page.locator('#daySummaryContinue').click();
+    await cue('nextDay');
+    await page.waitForFunction(() => S.day === 9 && !S._dayAdvancing);
+    await page.reload();
+    assert(await page.evaluate(() => !soundRuntime.unlocked && !soundRuntime.samples.size && bgm.paused));
+    assert.deepEqual(errors, []);
+    console.log('PASS local audio decoding, BGM pauses and resumes, six cues, ducking, settlement and reload');
+  } finally {
+    if (browser) await browser.close();
+    server.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
