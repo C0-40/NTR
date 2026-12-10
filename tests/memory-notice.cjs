@@ -79,8 +79,8 @@ const server=http.createServer((request,response)=>{
     await advance();
     assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
     await advance();
-    assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabScene?.id===100));
-    await page.locator('#cohabSkip').click();
+    assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabOffer===100));
+    await page.locator('#cohabOfferSkip').click();
     await page.emulateMedia({reducedMotion:'no-preference'});
     await fixture(100,[95],true);
     await page.evaluate(()=>{S.homeActCounts={hair:1};S.cohabToday=true;save()});
@@ -90,13 +90,13 @@ const server=http.createServer((request,response)=>{
     await page.locator('#mb').click();
     assert.equal(await page.evaluate(()=>uiTransit.name),'memory-exit');
     await page.clock.runFor(290);
-    assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.cohabScene?.id===100&&
-      scenePresentation.phase==='cohab-reading'&&uiTransit.name!=='cohab-enter'&&S.seen.filter(id=>id===100).length===1));
+    assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.cohabOffer===100&&
+      $('cohabOffer').open&&!S.cohabScene&&S.seen.filter(id=>id===100).length===1));
     await page.reload();
-    assert(await page.evaluate(()=>S.cohabScene?.id===100&&S.seen.filter(id=>id===100).length===1));
+    assert(await page.evaluate(()=>S.cohabOffer===100&&S.seen.filter(id=>id===100).length===1));
     await page.emulateMedia({reducedMotion:'reduce'});
-    await page.locator('#cohabSkip').click();
-    console.log('PASS final memory must be confirmed in the body, then the photo closes directly into hair without a second intro');
+    await page.locator('#cohabOfferSkip').click();
+    console.log('PASS final memory must be confirmed in the body, then the photo closes into the hair offer, which survives reload');
     await fixture(50,[20,35,50]);
     for(const id of [20,35,50]){
       assert(await page.evaluate(id=>S.memoryReading.id===id&&S.memoryReading.phase==='notice',id));

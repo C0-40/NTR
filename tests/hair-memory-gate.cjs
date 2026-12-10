@@ -37,7 +37,7 @@ async function fixture(p,{day=20,aff=50,m=24,step=4}={}){
   Object.assign(presentationPrefs,{textSpeed:0,letterSound:false,music:0,ambient:0,sfx:0});Math.random=()=>.1;ensureDailyBase();render();
  },{day,aff,m,step});
 }
-async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
+async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
 async function back(p){await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);}
 async function sleep(p){await p.evaluate(()=>{busy=mbLock=0;sleepDay()});}
 async function continueSummary(p){await p.locator('#daySummaryContinue').click();await p.clock.runFor(1600);}
@@ -50,7 +50,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
   if(stopReview&&s.flow==='outing-review'&&s.review)return s;
   if(s.summary)await p.evaluate(()=>continueDaySummary());
   else if(s.review)await p.evaluate(()=>{finishAutomaticReviewReveal();continueAutomaticReview()});
-  else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if(S.cohabScene)finishCohabScene();else dismissMask()});
+  else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});
   else if(s.options)throw new Error('Unexpected ending/options before day end: '+JSON.stringify(s));
   await p.clock.runFor(900);
  }
@@ -63,9 +63,9 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  await p.evaluate(()=>replayMem(5));check('Last memory is displayed with exact existing text',await p.evaluate(()=>document.querySelector('#mask').classList.contains('memory-window')&&document.querySelector('#memoryEventTitle').textContent==='離別與約定'&&document.querySelector('#mp').textContent===memBody(memByAff(95))));
  await p.locator('#mp').click();check('Tapping memory text does not count as confirmation',await p.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));
  await p.locator('#mask').click({position:{x:2,y:2}});await p.clock.runFor(100);check('Closing via backdrop does not confirm the memory',await p.evaluate(()=>!maskOpen()&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
- await p.evaluate(()=>replayMem(5));await p.locator('#mb').click();await p.clock.runFor(100);check('A real Continue confirms memory and unlocks hair at affinity100',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabToday&&document.querySelector('#cohabTitle').textContent.includes('替她整理頭髮')));
+ await p.evaluate(()=>replayMem(5));await p.locator('#mb').click();await p.clock.runFor(100);check('A real Continue confirms memory and unlocks hair at affinity100',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabToday&&document.querySelector('#cohabOfferTitle').textContent.includes('替她整理頭髮')));
  check('Hair scores at the first offer, before playback or skip',await p.evaluate(()=>S.desire.value===10&&S.desire.awarded.join()==='hair'));
- await p.evaluate(()=>{S.uncleStep=9;S.m=69});check('Unlocked cohabitation counts as complete before its own Continue',await p.evaluate(()=>storyComplete()&&canAdvanceUncle()&&S.cohabScene?.id===100));await dismiss(p);
+ await p.evaluate(()=>{S.uncleStep=9;S.m=69});check('Unlocked cohabitation counts as complete before its own Continue',await p.evaluate(()=>storyComplete()&&canAdvanceUncle()&&S.cohabOffer===100));await dismiss(p);
  await p.reload();check('Skipping and reloading preserve the one hair award',await p.evaluate(()=>S.desire.value===10&&!S.cohabOffer));
  await p.evaluate(()=>replay(STORY.findIndex(event=>event[0]===100)));await dismiss(p);
  check('Reviewing hair cannot pay again',await p.evaluate(()=>S.desire.value===10&&S.desire.awarded.length===1));
@@ -82,7 +82,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  await p.reload();
  check('Legacy stage 11 backfills 90, with queued hair unscored',await p.evaluate(()=>S.desire.value===90&&S.desire.awarded.length===6&&!S.desire.awarded.includes('hair')));
  await p.evaluate(()=>{S.day=26;enqueueMorningCohab();nextPop()});
- check('A queued hair event reaches 100 only once it appears',await p.evaluate(()=>S.desire.value===100&&S.cohabScene?.id===100));
+ check('A queued hair event reaches 100 only once it appears',await p.evaluate(()=>S.desire.value===100&&S.cohabOffer===100));
  await p.reload();
  check('Reloading the first offer cannot pay again',await p.evaluate(()=>S.desire.value===100&&S.desire.awarded.length===7));
  await dismiss(p);await p.evaluate(()=>{delete S.desire;save()});await p.reload();

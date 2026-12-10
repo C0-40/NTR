@@ -37,7 +37,7 @@ async function fixture(p,{day=20,aff=50,m=24,step=4}={}){
   Object.assign(presentationPrefs,{textSpeed:0,letterSound:false,music:0,ambient:0,sfx:0});Math.random=()=>.1;ensureDailyBase();render();
  },{day,aff,m,step});
 }
-async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if($("outingUnlockNotice").open)confirmOutingUnlock();else if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
+async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if($("outingUnlockNotice").open)confirmOutingUnlock();else if(automaticReviewOpen())continueAutomaticReview();else if($("nightPeek").open)finishNightPeek();else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
 async function back(p){await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);}
 async function sleep(p){
  if(await p.evaluate(()=>!!S.homeActReaction)){
@@ -47,7 +47,7 @@ async function sleep(p){
    await p.locator('#mb').click();await p.clock.runFor(350);
   }
  }
- while(await p.evaluate(()=>!!S.cohabScene))await dismiss(p);
+ while(await p.evaluate(()=>$("cohabOffer").open||!!S.cohabScene))await dismiss(p);
  await p.evaluate(()=>{busy=mbLock=0;sleepDay()});
 }
 async function continueSummary(p){
@@ -71,7 +71,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
    busy=mbLock=0;
    if($("outingUnlockNotice").open)confirmOutingUnlock();
    else if($("nightPeek").open)finishNightPeek();
-   else if(S.cohabScene)finishCohabScene();
+   else if($("cohabOffer").open)chooseCohabOffer(false);else if(S.cohabScene)finishCohabScene();
    else dismissMask();
   });
   else if(s.options)throw new Error('Unexpected ending/options before day end: '+JSON.stringify(s));

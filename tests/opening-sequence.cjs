@@ -107,15 +107,12 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
 
  assert(await page.locator('.dock').evaluate(e=>e.inert));await page.reload();assert.equal(await phase(),'handoff');await page.clock.runFor(800);
  assert.equal(await phase(),'done');
- assert.deepEqual(await page.evaluate(()=>[S.momIntroSeen,S.heroIntroPending,S.day,S.aff,S.m,S.trip,S.cohabScene?.id]),[true,false,1,0,0,null,30]);
- assert(await page.locator('#cohabPlay').isVisible());
- await page.reload();
- assert.equal(await page.evaluate(()=>S.cohabScene?.id),30);
- await page.locator('#cohabSkip').click();await page.clock.runFor(1650);
+ assert.deepEqual(await page.evaluate(()=>[S.momIntroSeen,S.heroIntroPending,S.day,S.aff,S.m,S.trip]),[true,false,1,0,0,null]);
+ assert(await page.locator('#openingGuide').isVisible());
  await page.reload();
  assert.equal(await phase(),'done');assert.equal(await page.locator('#openingChrome').isVisible(),false);
  assert.equal(await page.evaluate(()=>presentationHeld()),false);assert(await page.locator('.dock').isVisible());
- assert(await page.evaluate(()=>S.seen.filter(id=>id===30).length===1&&S.cohabToday&&!S.cohabScene));
+ assert(await page.evaluate(()=>!S.seen.includes(30)&&!S.cohabToday&&!S.cohabScene&&!S.cohabOffer));
  assert(await page.evaluate(()=>{
   const bar=document.querySelector('.affBar').getBoundingClientRect(),date=$('dayClock').getBoundingClientRect();
   return $('mbox').classList.contains('off')&&Math.abs(bar.top+bar.height/2-date.top-date.height/2)<2;

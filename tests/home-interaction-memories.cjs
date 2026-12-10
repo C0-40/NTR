@@ -248,12 +248,12 @@ const server=http.createServer((request,response)=>{
     await page.reload();
     assert(await page.evaluate(()=>S.memoryReading?.id===95&&!S.finalMemoryConfirmed));
     await advanceMemory();
-    assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.cohabToday&&S.cohabScene?.id===100&&storyComplete()&&canAdvanceUncle()));
-    assert.equal(await page.locator('#cohabTitle').innerText(),'替她整理頭髮');
+    assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.cohabToday&&S.cohabOffer===100&&storyComplete()&&canAdvanceUncle()));
+    assert.equal(await page.locator('#cohabOfferTitle').innerText(),'替她整理頭髮');
     assert.deepEqual(await page.evaluate(()=>S.desire),{value:10,awarded:['hair']});
     await page.reload();
-    assert(await page.evaluate(()=>S.cohabScene?.id===100&&S.desire.value===10));
-    await page.locator('#cohabSkip').click();
+    assert(await page.evaluate(()=>S.cohabOffer===100&&S.desire.value===10));
+    await page.locator('#cohabOfferSkip').click();
     await page.clock.runFor(400);
     const hairIndex=await page.evaluate(()=>STORY.findIndex(event=>event[0]===100));
     await page.evaluate(index=>replay(index),hairIndex);
