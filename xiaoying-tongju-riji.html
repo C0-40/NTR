@@ -4203,40 +4203,12 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightPeek::backdrop{background:#2a211e}
 #nightPeek [hidden]{display:none!important}
 .nightSheet{position:relative;box-sizing:border-box;height:100%;display:grid;grid-template-rows:minmax(0,1fr);text-align:center}
-.nightSheet[inert]{visibility:hidden}
+#nightPeek:not(.viewing-fragment){
+  background:radial-gradient(ellipse at 50% 43%,#523840 0%,#33262c 49%,#21191f 86%);
+}
 #nightLoading{
-  position:absolute;
-  inset:0;
-  display:grid;
-  place-content:center;
-  justify-items:center;
-  gap:14px;
-  padding:20px;
-  background:radial-gradient(ellipse at 50% 44%,#513438,#322325 38%,#1d1519 76%);
-  color:#f0d6c8;
-  text-align:center;
-}
-#nightPeek #nightLoading:focus{outline:none}
-#nightLoading p{margin:0;font-size:15px;letter-spacing:.08em;line-height:1.6}
-#nightLoadingDaisy{
-  display:grid;
-  place-items:center;
-  width:54px;
-  height:54px;
-  border:1px solid #bc879162;
-  border-radius:50%;
-  background:#6b404545;
-  color:#deb3a9;
-  box-shadow:0 0 24px #b4748645;
-}
-#nightLoadingDaisy svg{width:30px;height:30px}
-.nightLoadingLine{width:104px;height:2px;overflow:hidden;border-radius:2px;background:#b7818a40}
-.nightLoadingLine::before{
-  content:"";
-  display:block;
-  height:100%;
-  background:linear-gradient(90deg,#a4777b,#eed0bd);
-  transform-origin:left;
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;
 }
 .outingSceneBody{overflow:auto;overscroll-behavior:contain;padding:max(22px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .nightLead,#nightDetails{width:min(100%,600px);margin-inline:auto}
@@ -4251,39 +4223,55 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightPeek:not(.viewing-fragment) .outingSceneBody{display:flex;flex-direction:column}
 #nightPeek:not(.viewing-fragment) .nightSheet{grid-template-rows:minmax(0,1fr) auto}
 #nightPeek:not(.viewing-fragment) .nightLead{
-  --fold-size:30px;
+  --sleeve-top:48px;
   width:min(100%,356px);
   flex:none;
   margin-block:auto;
-  padding:clamp(20px,5vw,30px);
+  padding:10px clamp(17px,5vw,25px) 25px;
   isolation:isolate;
-  filter:drop-shadow(0 10px 18px #180f0d85);
 }
-#nightPeek:not(.viewing-fragment) .nightLead::before,
-#nightPeek:not(.viewing-fragment) .nightLead::after{
-  position:absolute;
-  content:"";
-  pointer-events:none;
+#nightPeek:not(.viewing-fragment) .nightHead{
+  grid-template-columns:max-content minmax(0,1fr);
+  grid-template-areas:"date place" "title title";
+  column-gap:12px;
+  row-gap:118px;
+  align-items:center;
 }
-#nightPeek:not(.viewing-fragment) .nightLead::before{
-  inset:0;
-  z-index:-1;
-  border:1px solid #edc2bb;
-  border-radius:4px 0 7px 5px;
-  clip-path:polygon(0 0,calc(100% - var(--fold-size)) 0,100% var(--fold-size),100% 100%,0 100%);
-  background:
-    radial-gradient(#6d393c12 0.5px,transparent 0.8px) top left / 5px 5px,
-    linear-gradient(146deg,#efd0c8,var(--paper) 73%,#cd9897);
+#nightPeek:not(.viewing-fragment) #nightDate{grid-area:date;color:#f3dbd0}
+#nightPeek:not(.viewing-fragment) #nightPlace{grid-area:place;justify-self:end;color:#e6c8c1;text-align:end}
+#nightPeek:not(.viewing-fragment) #nightTitle{grid-area:title;text-wrap:balance;text-align:center;justify-self:center}
+.nightEnvelope{
+  position:absolute;inset:var(--sleeve-top) 0 0;z-index:-1;pointer-events:none;isolation:isolate;
+  border:1px solid #b89a89;border-radius:6px 6px 9px 9px;
+  background:radial-gradient(#6c554511 .65px,transparent .82px) top left / 5px 5px,
+    linear-gradient(146deg,#e8d9c9 0%,#d6c0ab 88%);
+  box-shadow:0 16px 30px #1a111874,inset 0 0 0 3px #f6ecde42;
 }
-#nightPeek:not(.viewing-fragment) .nightLead::after{
-  inset:0 0 auto auto;
-  width:var(--fold-size);
-  aspect-ratio:1;
-  clip-path:polygon(0 0,100% 100%,0 100%);
-  border-radius:0 0 0 3px;
-  background:linear-gradient(145deg,#bd8988,var(--paper-edge));
-  box-shadow:0 2px 4px #5b363455;
+.nightEnvelope::before{
+  content:"";position:absolute;left:11px;right:11px;bottom:10px;height:10px;
+  border-bottom:1px solid #9a76685c;
 }
+#nightPeek.viewing-fragment .nightEnvelope{display:none}
+.nightEnvelopeFlap{
+  position:absolute;inset:0 0 auto;height:74px;border-radius:5px 5px 0 0;
+  background:linear-gradient(155deg,#d9b9ad,#e6cbbe 55%,#bd9587);
+  border-bottom:1px solid #9a74696e;
+  clip-path:polygon(0 0,100% 0,100% 52%,50% 100%,0 52%);
+  transform-origin:top;
+}
+.nightEnvelopeSeam{
+  position:absolute;left:11%;right:11%;top:65px;height:13px;opacity:0;border-radius:50%;
+  background:radial-gradient(ellipse,#fff0ce 1%,#e9a891b8 38%,transparent 72%);
+  box-shadow:0 0 16px #efb29a70;
+}
+.nightNoteDaisy{
+  position:absolute;top:48px;left:50%;translate:-50% 0;display:grid;place-items:center;
+  width:42px;height:42px;border:1px solid #85525b;border-radius:46% 50% 44% 49%;
+  background:radial-gradient(at 38% 28%,#b88088,#845058);
+  color:#ffe0cc;box-shadow:inset 0 0 0 2px #efd2bc31,0 2px 3px #5f363b52;
+  transform:rotate(-9deg);
+}
+.nightNoteDaisy svg{display:block;width:23px;height:23px}
 .nightHead{display:grid;justify-items:start;gap:6px}
 #nightDate{
   display:inline-flex;
@@ -4297,21 +4285,17 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightDayNumber{font-size:1.25em;font-weight:600}
 #nightTitle{margin:0;font-size:clamp(25px,7vw,32px);letter-spacing:.06em;font-weight:500;line-height:1.35;color:#432a27}
 #nightPlace{margin:0;color:#67413e;font-size:13px;line-height:1.6}
-.nightNoteDaisy{
-  position:absolute;
-  inset:24px 27px auto auto;
-  display:grid;
-  place-items:center;
-  width:40px;
-  height:40px;
-  border:1px solid #925b595e;
-  border-radius:50%;
-  color:#85504e;
-  transform:rotate(-12deg);
-}
-.nightNoteDaisy svg{display:block;width:26px;height:26px}
-#nightOffer{margin-top:15px;padding-top:13px;border-top:1px solid #87534f52}
+#nightOffer{margin-top:12px;padding-top:11px;border-top:1px solid #97736967;text-align:center}
 #nightOffer p{color:var(--paper-ink);margin:0 0 13px;font-size:14px;line-height:1.6;text-wrap:balance}
+@media(max-height:480px){
+  #nightPeek:not(.viewing-fragment) .nightLead{--sleeve-top:40px;padding-block:7px 15px}
+  #nightPeek:not(.viewing-fragment) .nightHead{row-gap:90px}
+  #nightPeek:not(.viewing-fragment) #nightTitle{font-size:23px}
+  .nightEnvelopeFlap{height:54px}
+  .nightNoteDaisy{top:32px;width:36px;height:36px}
+  .nightNoteDaisy svg{width:20px;height:20px}
+  .nightEnvelopeSeam{top:47px}
+}
 #nightPeek.viewing-fragment .outingSceneBody{padding-top:max(16px,env(safe-area-inset-top))}
 #nightPeek.viewing-fragment .nightHead{
   grid-template-columns:max-content minmax(0,1fr);
@@ -4390,10 +4374,6 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
     radial-gradient(circle at 50% 36%,#564046,#261b20 74%);
   box-shadow:0 3px 9px #1c12188c;
 }
-@media(max-width:360px){
-  .nightNoteDaisy{inset:20px 22px auto auto;width:34px;height:34px}
-  .nightNoteDaisy svg{width:23px;height:23px}
-}
 .nightVoice{
   position:relative;
   box-sizing:border-box;
@@ -4451,15 +4431,26 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #nightPeek .privateThoughtChoices button:disabled{opacity:.65}
 @media(prefers-reduced-motion:no-preference){
   #nightPeek[open]{animation:nightSettle .48s ease-out both}
-  #nightLoading,#nightPeek.viewing-fragment .nightSheet{animation:nightSettle .28s ease-out both}
-  #nightLoadingDaisy{animation:nightLoadingGlow 1.4s ease-in-out infinite alternate}
-  .nightLoadingLine::before{animation:nightLoadingLine var(--night-load-duration) linear both}
+  #nightPeek.viewing-fragment .nightSheet{animation:nightSettle .28s ease-out both}
   #nightDetails:not([hidden]) .nightHeart{animation:nightSettle .4s ease-out both}
-  #nightWindow{animation:nightGlass .6s ease-out both}
-  @keyframes nightLoadingGlow{from{opacity:.62}to{opacity:1}}
-  @keyframes nightLoadingLine{from{transform:scaleX(0)}35%{transform:scaleX(.57)}to{transform:scaleX(1)}}
+  #nightPeek[data-transition="opening"] .nightLead{animation:nightEnvelopeOpen var(--night-transition-duration) ease both}
+  #nightPeek[data-transition="opening"] .nightEnvelopeFlap{animation:nightEnvelopeFlap var(--night-transition-duration) ease both}
+  #nightPeek[data-transition="opening"] .nightNoteDaisy{animation:nightSealRelease var(--night-transition-duration) ease both}
+  #nightPeek[data-transition="opening"] .nightEnvelopeSeam{animation:nightSeamReveal var(--night-transition-duration) ease both}
+  #nightPeek[data-transition="opening"] #nightOffer{animation:nightControlsFade .38s ease-out both}
+  #nightPeek[data-transition="skipping"] .nightLead{animation:nightSealedExit var(--night-transition-duration) ease-in both}
+  #nightPeek[data-transition] #nightContinue{visibility:hidden}
+  #nightWindow{animation:nightGlass .42s ease-out both}
+  #nightWindow img{animation:nightSilhouetteReveal .68s ease-out both}
   @keyframes nightSettle{from{opacity:0}to{opacity:1}}
-  @keyframes nightGlass{0%,25%{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+  @keyframes nightGlass{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+  @keyframes nightSilhouetteReveal{0%,34%{opacity:0}to{opacity:.65}}
+  @keyframes nightEnvelopeOpen{0%,70%{opacity:1;translate:0 0}to{opacity:0;translate:0 -8px}}
+  @keyframes nightEnvelopeFlap{0%,21%{transform:scaleY(1)}62%,100%{transform:scaleY(.42);filter:brightness(1.12)}}
+  @keyframes nightSealRelease{0%,9%{opacity:1;transform:rotate(-9deg)}32%{opacity:.84;transform:rotate(9deg) translate(4px,-5px)}60%,100%{opacity:0;transform:rotate(17deg) translate(8px,-11px)}}
+  @keyframes nightSeamReveal{0%,24%{opacity:0;scale:.24 1}62%{opacity:1;scale:1 1}100%{opacity:0;scale:1.06 1}}
+  @keyframes nightControlsFade{to{opacity:0}}
+  @keyframes nightSealedExit{to{opacity:0;translate:0 4px}}
 }
 
 #gameUI.storm-stay #silPair{display:none!important}
@@ -5006,22 +4997,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button type="button" class="automaticReviewContinue" id="automaticReviewContinue" aria-label="繼續日結"><span id="automaticReviewHint">輕觸繼續</span></button>
 </section>
 <dialog id="nightPeek" aria-labelledby="nightTitle">
-  <div id="nightLoading" role="status" tabindex="-1" hidden>
-    <span id="nightLoadingDaisy" aria-hidden="true"></span>
-    <p>正在讀取外出片段…</p>
-    <span class="nightLoadingLine" aria-hidden="true"></span>
-  </div>
+  <div id="nightLoading" role="status" tabindex="-1" hidden>正在打開外出紀錄…</div>
   <div id="nightSheet" class="nightSheet">
     <div class="outingSceneBody">
     <div class="nightLead">
+      <div class="nightEnvelope" aria-hidden="true">
+        <span class="nightEnvelopeFlap"></span>
+        <span class="nightEnvelopeSeam"></span>
+        <span id="nightNoteDaisy" class="nightNoteDaisy"></span>
+      </div>
       <header class="nightHead">
         <small id="nightDate">第<strong id="nightDayNumber"></strong>天</small>
         <h2 id="nightTitle" tabindex="-1">窺探今日外出</h2>
         <p id="nightPlace"></p>
       </header>
       <div id="nightOffer">
-        <span id="nightNoteDaisy" class="nightNoteDaisy" aria-hidden="true"></span>
-        <p>要看看小紅今天外出時的片段嗎？</p>
+        <p>要窺探小紅今天外出狀態嗎？</p>
         <button type="button" id="nightEnter" onclick="enterNightPeek()">開始窺探</button>
       </div>
     </div>
@@ -5326,12 +5317,30 @@ var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:
 try{var savedPrefs=JSON.parse(localStorage.getItem("sakura_presentation_v1")||"{}");["music","sfx","ambient"].forEach(function(k){if(typeof savedPrefs[k]==="number"&&isFinite(savedPrefs[k]))presentationPrefs[k]=Math.max(0,Math.min(1,savedPrefs[k]))});if([0,15,30,50].indexOf(savedPrefs.textSpeed)>=0)presentationPrefs.textSpeed=savedPrefs.textSpeed;if(typeof savedPrefs.letterSound==="boolean")presentationPrefs.letterSound=savedPrefs.letterSound}catch(e){}
 var soundRuntime={context:null,ambient:null,ambientGain:null,last:{},lastMusic:-1,musicFrame:0,voices:0};
 function ensureSound(){if(soundRuntime.context)return soundRuntime.context;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{soundRuntime.context=new C();return soundRuntime.context}catch(e){return null}}
-function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;var frequencies={click:[620],success:[520,690],"qte-step":[620],"qte-complete":[690,850],unlock:[690,850],question:[560],suspicion:[230],refusal:[340,205],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
+function playPaperSound(ctx,now){
+  var duration=.16,buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate);
+  var data=buffer.getChannelData(0),source=ctx.createBufferSource(),noise=0x13579bdf;
+  for(var i=0;i<data.length;i++){
+    noise=(Math.imul(noise,1664525)+1013904223)>>>0;
+    data[i]=(noise/2147483648-1)*(.58+.42*Math.sin(i*.028));
+  }
+  var filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  source.buffer=buffer;filter.type="bandpass";filter.frequency.value=1520;filter.Q.value=.65;
+  gain.gain.setValueAtTime(0,now);
+  gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*.11,now+.024);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+  soundRuntime.voices++;
+  source.onended=function(){source.disconnect();filter.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};
+  source.start(now);
+  return true;
+}
+function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;if(kind==="paper")return playPaperSound(ctx,now);var frequencies={click:[620],success:[520,690],"qte-step":[620],"qte-complete":[690,850],unlock:[690,850],question:[560],suspicion:[230],refusal:[340,205],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
 function syncSceneAudio(){var outing=!!(typeof S!=="undefined"&&S&&S.trip&&!S.taken),ctx=soundRuntime.context;if(typeof bgm!=="undefined"&&bgm){var intro=openingActive()?(S.opening.phase==="notice"||S.opening.phase==="messages"?0:S.opening.phase==="doorbell"||S.opening.phase==="chapter"||S.opening.phase==="narration"?.25:.65):1;var target=presentationPrefs.music*(outing?(S.trip.morningIntro?.22:.55):1)*intro;if(target!==soundRuntime.lastMusic){soundRuntime.lastMusic=target;cancelAnimationFrame(soundRuntime.musicFrame);var start=performance.now(),from=bgm.volume;function fadeMusic(now){var t=Math.min(1,(now-start)/(openingActive()?650:250));bgm.volume=Math.max(0,Math.min(1,from+(target-from)*t));if(t<1)soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}}if(!ctx)return;if(!presentationPrefs.ambient||document.hidden){if(soundRuntime.ambient){soundRuntime.ambient.stop();soundRuntime.ambient.disconnect();soundRuntime.ambientGain.disconnect();soundRuntime.ambient=null;soundRuntime.ambientGain=null}return}if(ctx.state!=="running")return;if(!soundRuntime.ambient){var buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1);var source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=outing?180:320;source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);gain.gain.value=0;source.start();source.onended=function(){filter.disconnect()};soundRuntime.ambient=source;soundRuntime.ambientFilter=filter;soundRuntime.ambientGain=gain}soundRuntime.ambientFilter.frequency.setTargetAtTime(outing?180:320,ctx.currentTime,.3);soundRuntime.ambientGain.gain.setTargetAtTime(presentationPrefs.ambient*(outing?.012:.02),ctx.currentTime,.3)}
 function unlockPresentationAudio(){var ctx=ensureSound();if(!ctx)return;if(ctx.state==="suspended")ctx.resume().then(syncSceneAudio).catch(function(){});else syncSceneAudio()}
 function syncPresentationControls(){var speed=$("textSpeed");if(speed)speed.value=String(presentationPrefs.textSpeed);var letters=$("letterSound");if(letters)letters.checked=presentationPrefs.letterSound;[["music","musicVolume","musicValue"],["sfx","sfxVolume","sfxValue"],["ambient","ambientVolume","ambientValue"]].forEach(function(row){var input=$(row[1]),output=$(row[2]);if(input)input.value=String(Math.round(presentationPrefs[row[0]]*100));if(output)output.textContent=Math.round(presentationPrefs[row[0]]*100)+"%"})}
 function setPresentationPref(key,value){if(["music","sfx","ambient"].indexOf(key)>=0)value=Math.max(0,Math.min(1,Number(value)||0));else if(key==="textSpeed"&&[0,15,30,50].indexOf(value)<0)return;else if(key==="letterSound")value=!!value;if(!(key in presentationPrefs))return;presentationPrefs[key]=value;try{localStorage.setItem("sakura_presentation_v1",JSON.stringify(presentationPrefs))}catch(e){}if(key==="textSpeed"&&value===0){stopTyping($("say"),true);stopTyping($("thb"),true);finishMemoryReveal()}syncPresentationControls();syncSceneAudio()}
-document.addEventListener("pointerdown",function(e){if(e.isTrusted)unlockPresentationAudio()},{capture:true,passive:true});document.addEventListener("keydown",function(e){if(e.isTrusted&&(e.key==="Enter"||e.key===" "))unlockPresentationAudio()},{capture:true});document.addEventListener("click",function(e){var button=e.target.closest("button");if(e.target.closest("#momPhone,#homeQte")||presentationHeld()||!button||button.disabled||button.getAttribute("aria-disabled")==="true")return;playUiSound("click")},true);document.addEventListener("visibilitychange",function(){var ctx=soundRuntime.context;if(document.hidden){syncSceneAudio();if(ctx&&ctx.state==="running")ctx.suspend().catch(function(){})}else if(ctx&&ctx.state==="suspended")ctx.resume().then(syncSceneAudio).catch(function(){})});
+document.addEventListener("pointerdown",function(e){if(e.isTrusted)unlockPresentationAudio()},{capture:true,passive:true});document.addEventListener("keydown",function(e){if(e.isTrusted&&(e.key==="Enter"||e.key===" "))unlockPresentationAudio()},{capture:true});document.addEventListener("click",function(e){var button=e.target.closest("button");if(e.target.closest("#momPhone,#homeQte,#nightEnter")||presentationHeld()||!button||button.disabled||button.getAttribute("aria-disabled")==="true")return;playUiSound("click")},true);document.addEventListener("visibilitychange",function(){var ctx=soundRuntime.context;if(document.hidden){syncSceneAudio();if(ctx&&ctx.state==="running")ctx.suspend().catch(function(){})}else if(ctx&&ctx.state==="suspended")ctx.resume().then(syncSceneAudio).catch(function(){})});
 function pulsePresentation(el,name,duration){if(!el||prefersReducedMotion())return;var timerKey="_pulse_"+name;clearTimeout(el[timerKey]);el.classList.remove(name);void el.offsetWidth;el.classList.add(name);el[timerKey]=setTimeout(function(){el.classList.remove(name)},duration||650)}
 function interactionFeedback(amount){pulsePresentation($("av"),"fx-affection",600);playUiSound("success");if(amount<=0)return;var host=$("affn")&&$("affn").parentElement;if(!host)return;var badge=document.createElement("span");badge.className="affGainFeedback";badge.textContent="＋"+Math.round(amount);badge.setAttribute("aria-hidden","true");host.appendChild(badge);setTimeout(function(){badge.remove()},850)}
 function notifyContext(id,token,kind){var el=$(id);if(!el||el._cueToken===token)return;el._cueToken=token;pulsePresentation(el,"context-arrive",650);if(id==="qHomeBtn")pulsePresentation($("av"),"fx-attention",550);playUiSound(kind)}
@@ -6751,7 +6760,7 @@ function nightReading(){
     S.sleepRun.nightReading&&$("nightPeek").open&&!$("nightDetails").hidden);
 }
 function showNightPeek(){
-  clearNightLoading();
+  clearNightTransition();
   var fragment=nightFragment(),run=S.sleepRun,el=$("nightPeek");
   if(!fragment||!run)return;
   var reading=!!run.nightReading;
@@ -6776,32 +6785,34 @@ function showNightPeek(){
   paintThoughtTopics();
   (reading?$("nightTitle"):$("nightEnter")).focus({preventScroll:true});
 }
-var NIGHT_LOAD_MS=1900,nightLoadingTimer=0;
-function clearNightLoading(){
-  clearTimeout(nightLoadingTimer);
-  nightLoadingTimer=0;
+var NIGHT_LOAD_MS=1900,NIGHT_SKIP_MS=240,nightTransitionTimer=0;
+function clearNightTransition(){
+  clearTimeout(nightTransitionTimer);
+  nightTransitionTimer=0;
+  delete $("nightPeek").dataset.transition;
   $("nightLoading").hidden=true;
   $("nightSheet").inert=false;
 }
+function startNightTransition(phase,duration,done){
+  var dialog=$("nightPeek");
+  dialog.style.setProperty("--night-transition-duration",duration+"ms");
+  dialog.dataset.transition=phase;
+  $("nightSheet").inert=true;
+  nightTransitionTimer=setTimeout(done,duration);
+}
 function enterNightPeek(){
   var dialog=$("nightPeek"),run=S.sleepRun;
-  if(!dialog.open||!hasNightPeek()||run.nightReading)return;
+  if(!dialog.open||dialog.dataset.transition||!hasNightPeek()||run.nightReading)return;
   run.nightReading=true;
   save();
-  playUiSound("suspicion");
-  if(prefersReducedMotion()){
-    showNightPeek();
-    return;
-  }
-  var loading=$("nightLoading");
-  loading.style.setProperty("--night-load-duration",NIGHT_LOAD_MS+"ms");
-  $("nightSheet").inert=true;
-  loading.hidden=false;
-  loading.focus({preventScroll:true});
-  nightLoadingTimer=setTimeout(function(){
+  playUiSound("paper");
+  if(prefersReducedMotion()){showNightPeek();return;}
+  $("nightLoading").hidden=false;
+  startNightTransition("opening",NIGHT_LOAD_MS,function(){
     if(dialog.open&&S.sleepRun===run)showNightPeek();
-    else clearNightLoading();
-  },NIGHT_LOAD_MS);
+    else clearNightTransition();
+  });
+  $("nightLoading").focus({preventScroll:true});
 }
 function setNightVoiceAction(action){
   var card=$("nightVoice");
@@ -6838,15 +6849,24 @@ function nextNightLine(){
   run.nightLine=index+1;thT=Date.now();paintNightLine();save();
 }
 function finishNightPeek(){
-  var run=S&&S.pendingDayEnd;
-  if(!run||run.phase!=="night-peek"||!$("nightPeek").open||!$("nightLoading").hidden)return;
+  var dialog=$("nightPeek"),run=S&&S.pendingDayEnd;
+  if(!run||run.phase!=="night-peek"||!dialog.open||dialog.dataset.transition)return;
   run.phase="advancing";
-  $("nightPeek").close();
-  advanceAfterSleep(run.force,true);
+  function advance(){
+    if(!dialog.open||S.pendingDayEnd!==run)return;
+    dialog.close();
+    advanceAfterSleep(run.force,true);
+  }
+  if(!S.sleepRun.nightReading&&!prefersReducedMotion()){
+    save();
+    startNightTransition("skipping",NIGHT_SKIP_MS,advance);
+    return;
+  }
+  advance();
 }
 $("nightPeek").addEventListener("close",function(){
   if(this.open)return;
-  stopTyping($("nightLine"),false);clearNightLoading();
+  stopTyping($("nightLine"),false);clearNightTransition();
 });
 $("nightPeek").addEventListener("cancel",function(event){event.preventDefault();finishNightPeek()});
 function finishSleepPreparation(){
@@ -10163,7 +10183,6 @@ function bindMomIntro(){
 }
 bindMomIntro();
 $("nightNoteDaisy").innerHTML=homeUiIcon("memory");
-$("nightLoadingDaisy").innerHTML=homeUiIcon("memory");
 $("openingFlower").innerHTML=homeUiIcon("memory");$("momNoticeIcon").innerHTML=homeUiIcon("msg");
 
 $("automaticReviewContinue").addEventListener("click",continueAutomaticReview);

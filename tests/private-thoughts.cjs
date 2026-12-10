@@ -146,6 +146,9 @@ const server=http.createServer((req,res)=>{
     assert(await page.locator('#nightOther').isVisible());
     await page.emulateMedia({reducedMotion:'no-preference'});
     await openNight(60,false,0,false);
+    assert.equal(await page.locator('#nightOffer p').textContent(),'要窺探小紅今天外出狀態嗎？');
+    assert(await page.locator('.nightEnvelope').isVisible());
+    assert(await page.locator('#nightOther').isHidden());
     for(const [width,height] of [[320,568],[390,844],[844,390]]){
       await page.setViewportSize({width,height});
       const {button,body,dialog}=await page.evaluate(()=>({
@@ -161,12 +164,13 @@ const server=http.createServer((req,res)=>{
     assert(await page.evaluate(()=>{
       $('nightEnter').click();
       const loading=$('nightLoading');
-      const box=loading.getBoundingClientRect();
-      return $('nightSheet').inert&&$('nightDetails').hidden&&document.activeElement===loading&&
-        box.width===innerWidth&&box.height===innerHeight&&!nightReading();
+      const lead=document.querySelector('.nightLead');
+      return $('nightPeek').dataset.transition==='opening'&&$('nightSheet').inert&&$('nightDetails').hidden&&
+        !loading.hidden&&document.activeElement===loading&&
+        getComputedStyle(lead).animationName==='nightEnvelopeOpen'&&getComputedStyle(lead).visibility==='visible'&&!nightReading();
     }));
     await page.clock.runFor(850);
-    assert(await page.getByRole('status').filter({hasText:'正在讀取外出片段'}).isVisible());
+    assert(await page.getByRole('status').filter({hasText:'正在打開外出紀錄'}).isVisible());
     assert(!await page.locator('#nightContinue').isVisible());
     await page.keyboard.press('Escape');
     await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click()});
@@ -174,6 +178,8 @@ const server=http.createServer((req,res)=>{
     await page.clock.runFor(1150);
     assert(!await page.locator('#nightLoading').isVisible());
     assert(await page.locator('#nightWindow').isVisible());
+    assert(await page.locator('.nightEnvelope').isHidden());
+    assert.equal(await page.locator('#nightWindow img').first().evaluate(image=>getComputedStyle(image).animationName),'nightSilhouetteReveal');
     const fragmentButton=await page.locator('#nightContinue').boundingBox();
     assert(fragmentButton.y<30&&fragmentButton.x>300&&fragmentButton.height>=44);
     assert(await page.locator('.nightContinueLabel').isHidden());
@@ -203,14 +209,23 @@ const server=http.createServer((req,res)=>{
 
     await openNight(60,false,0,false);
     await page.locator('#nightContinue').click();
+    assert(await page.evaluate(()=>$('nightPeek').dataset.transition==='skipping'&&$('nightDetails').hidden&&
+      getComputedStyle(document.querySelector('.nightEnvelopeFlap')).animationName==='none'&&S.day===6));
+    await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click();});
     await page.clock.runFor(850);
     assert(!await page.locator('#nightPeek').isVisible());
     assert(await page.evaluate(()=>S.day===7&&!daySummaryOpen()&&S.trips===1));
 
+    await openNight(60,false,0,false);
+    await page.locator('#nightContinue').click();
+    await page.reload();
+    await page.clock.runFor(1500);
+    assert(await page.evaluate(()=>S.day===7&&!$('nightPeek').open&&S.trips===1));
+
     // A previous-version save taken while reading shows the summary before restoring the fragment.
     await page.emulateMedia({reducedMotion:'reduce'});
     await openNight(60);
-    assert(await page.evaluate(()=>nightReading()&&$('nightLoading').hidden&&!nightLoadingTimer));
+    assert(await page.evaluate(()=>nightReading()&&$('nightLoading').hidden&&!nightTransitionTimer));
     const legacyLine=await page.locator('#nightLine').innerText();
     await page.evaluate(()=>{nightFragment().beliefs={};S.pendingDayEnd=null;S.sleepRun.phase='night-peek';save()});
     await page.reload();
