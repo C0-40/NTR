@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   S=def();Object.assign(S,{day:4,aff:60,momIntroSeen:true,heroIntroPending:false,cohabToday:true,...extra});S.seen=STORY.map(e=>e[0]);S.memSeen=MEMORIES.map(e=>e[0]);S.nstory.read=Object.fromEntries(NSTORY.map(e=>[e[0],true]));
   S.memPending=[];mq=[];tab='';busy=backLock=mbLock=dayLock=0;Math.random=()=>.99;ensureDailyBase();render(false);save();
  },extra);}
- const settle=async()=>{const name=await page.evaluate(()=>uiTransit.name);const delay={departure:700,returning:800,'cohab-enter':420,'cohab-exit':1600,'memory-enter':250,'memory-exit':250,'day-advance':1500}[name]||80;await page.clock.runFor(delay);};
+ const settle=async()=>{const name=await page.evaluate(()=>uiTransit.name);const delay={departure:820,returning:920,'cohab-enter':420,'cohab-exit':1600,'memory-enter':250,'memory-exit':250,'day-advance':1500}[name]||80;await page.clock.runFor(delay);};
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:740});
   await fixture({pendingSq:0});
@@ -66,6 +66,13 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await readDeparture();
  assert(await page.evaluate(()=>scenePresentation.phase==='leaving'&&!S.trip&&$('gameUI').classList.contains('fx-leave')));
  assert(!await page.locator('#dlg').isVisible());
+ await page.clock.runFor(390);
+ assert(await page.locator('#tripInspect').isHidden());
+ await page.clock.runFor(100);
+ assert(await page.locator('#tripInspect').isVisible());
+ assert(await page.locator('#roomTripProgress').isHidden());
+ assert(await page.locator('.dock').isHidden());
+ assert(await page.evaluate(()=>!S.trip&&getComputedStyle($('tripInspect')).animationName==='roomPlaqueHang'));
  await page.reload();assert.equal(await page.evaluate(()=>scenePresentation.phase),'leaving');await settle();
  assert.deepEqual(await page.evaluate(()=>[!!S.trip,$("nightPeek").open,S.trip.departureRead,S.outToday,S.trips,S.aff]),[true,false,true,true,0,60]);
  assert(await page.evaluate(()=>S.trip.end-Date.now()>119000&&!maskOpen()));
@@ -73,9 +80,44 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await page.reload();assert.equal(await page.locator('#mask.departure-window.on').count(),0);
  assert.equal(await page.evaluate(()=>$("gameUI").classList.contains("outing-shell")),false);
  console.log('PASS departure dialogue before exit, first-tap completion, reload in both phases, one decision and full timer');
- await page.evaluate(()=>{S.trip.showDetails=true;back();render(false)});assert.deepEqual(await page.evaluate(()=>[S.trips,S.dEv.length,S.roomTransit.kind,S.trip]),[1,1,'return',null]);
+ await page.evaluate(()=>{
+  window.arrivalSounds=[];
+  const original=playUiSound;
+  playUiSound=kind=>{window.arrivalSounds.push(kind);return original(kind)};
+  S.trip.showDetails=true;back();render(false);
+ });
+ assert.deepEqual(await page.evaluate(()=>[S.trips,S.dEv.length,S.roomTransit.kind,S.trip]),[1,1,'return',null]);
+ assert(await page.locator('#gameUI.return-home-arrival').isVisible());
+ assert(await page.locator('#roomEntryLight').isVisible());
+ assert(await page.locator('#dlg').isHidden());
+ assert(await page.locator('#mask.return-window.on').isHidden());
+ assert(!await page.evaluate(()=>arrivalSounds.includes('door-latch')));
+ await page.clock.runFor(130);
+ assert.equal(await page.evaluate(()=>arrivalSounds.filter(kind=>kind==='door-latch').length),1);
+ assert(await page.locator('#av').evaluate(el=>{
+  const animation=el.getAnimations().find(a=>a.animationName==='roomHomeArrival');
+  if(!animation)return false;
+  animation.pause();animation.currentTime=130;
+  const hidden=Number(getComputedStyle(el).opacity)===0;
+  animation.currentTime=690;
+  return hidden&&Number(getComputedStyle(el).opacity)>.8;
+ }));
+ assert(await page.locator('#mask.return-window.on').isHidden());
  const night=await page.evaluate(()=>S.pendingObs.nightTxt);await page.reload();assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>scenePresentation.phase),'returning');assert.equal(await page.locator('#dlg').isVisible(),false);await settle();assert(await page.locator('#mask.return-window.on').isVisible());assert.equal(await page.locator('#dlg').isVisible(),false);assert.equal(await page.locator('#mp').textContent(),night);
  await close();assert.equal(await page.locator('#dlg').isVisible(),true);await page.reload();assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>S.pendingObs),null);assert.equal(await page.locator('#mask.return-window.on').count(),0);
+ await fixture();
+ await page.evaluate(()=>{goNow(0);back();render(false)});
+ await settle();
+ const originalNarrative=await page.locator('.returnNarrative').textContent();
+ await page.locator('#obsBtn').click();
+ assert(await page.locator('#mask.return-window.return-observing.return-fading').isVisible());
+ assert.equal(await page.locator('.returnNarrative').textContent(),originalNarrative);
+ await page.clock.runFor(210);
+ assert(await page.locator('.returnObservationText').isVisible());
+ assert(await page.locator('#obsBtn').isHidden());
+ await page.clock.runFor(160);
+ assert(await page.locator('#mb').isEnabled());
+ await close();
  console.log('PASS return reload resumes presentation only, original home text, one settlement and no return reopen');
  await fixture();
  const oldTrip=await page.evaluate(()=>{goNow(0);S.trip.departureRead=false;save();return S.trip});
@@ -85,7 +127,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await readDeparture();await settle();
  assert(await page.evaluate(()=>S.trip.departureRead&&S.outToday&&!S.trips));
  console.log('PASS an old unread departure resumes in the dialogue box');
- await fixture({day:23,stormStay:{phase:'night',day:23,nightShown:true}});await page.evaluate(()=>startReturnPresentation());assert.equal(await page.locator('#presentationHint').textContent(),'暴風雨之夜…');assert.equal(await page.locator('#transitionContinue').count(),0);await page.evaluate(()=>cancelScenePresentation());
+ await fixture({day:23,stormStay:{phase:'night',day:23,nightShown:true}});await page.evaluate(()=>{startReturnPresentation();render(false)});assert.equal(await page.locator('#presentationHint').textContent(),'暴風雨之夜…');assert.equal(await page.locator('#transitionContinue').count(),0);assert.equal(await page.locator('.return-home-arrival').count(),0);await page.evaluate(()=>cancelScenePresentation());
  await fixture({outToday:true});await page.evaluate(()=>sleepDay());assert(await page.locator('#daySummary').isVisible());assert.equal(await page.locator('#daySummary').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(35, 28, 29)');assert.equal(await page.locator('#daySummary').evaluate(e=>getComputedStyle(e).backgroundImage.includes('rgba')),false);assert.equal(await page.locator('#daySummaryUncle').isVisible(),false);assert.equal(await page.evaluate(()=>S.aff),62);await page.locator('#daySummaryContinue').click();await page.clock.runFor(180);assert.equal(await page.evaluate(()=>uiTransit.name),'day-advance');assert.equal(await page.locator('.dayCalendar').evaluate(e=>getComputedStyle(e,'::after').content),'none');assert.equal(await page.locator('.dayCalendar').evaluate(e=>getComputedStyle(e,'::before').borderTopRightRadius),'7px');await settle();await page.clock.runFor(2000);assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.lastDailyAffinityGrantedDay,S.pendingDayEnd]),[5,62,4,null]);
  await fixture();await page.evaluate(()=>{window.__dark=0;window.__dayDone=0;playDayAdvance(9,()=>__dark++,()=>__dayDone++)});await settle();await page.clock.runFor(2500);assert.deepEqual(await page.evaluate(()=>[__dark,__dayDone]),[1,1]);
  await fixture({outToday:true});await page.evaluate(()=>sleepDay());await page.locator('#daySummaryContinue').click();await page.clock.runFor(180);await page.reload();assert.equal(await page.evaluate(()=>uiTransit.name),'day-advance');await settle();assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.lastDailyAffinityGrantedDay]),[5,62,4]);
