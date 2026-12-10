@@ -150,8 +150,10 @@ const server=http.createServer((request,response)=>{
     await page.locator('#daySummaryContinue').click();await page.clock.runFor(400);
     assert(await page.evaluate(()=>S.day===2&&S.aff===37&&!S.homeActToday));
     await menu();
-    assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),1);
+    assert(!await page.getByRole('button',{name:/直接完成/}).count());
+    await page.getByRole('button',{name:'開始互動：關心對方'}).click();
     assert(await page.getByRole('button',{name:'直接完成：關心對方'}).isVisible());
+    await page.keyboard.press('Escape');
     assert.doesNotMatch(await page.locator('#pane .homeActCard').filter({hasText:'看電視'}).innerText(),/實玩|首次完成解鎖/);
     assert.equal(await page.getByRole('button',{name:'直接完成：看電視'}).count(),0);
     assert.doesNotMatch(await page.locator('#pane .homeActCard').first().innerText(),/實玩|解鎖回憶/);
@@ -159,14 +161,14 @@ const server=http.createServer((request,response)=>{
     await fixture({aff:37,homeActCounts:{care:3,tv:1},homeQteCounts:{care:1,tv:1},memSeen:[20,35]});
     await page.setViewportSize({width:320,height:568});
     await menu();
-    assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),2);
+    assert(!await page.getByRole('button',{name:/直接完成/}).count());
     const careCard=page.locator('.homeActCard').first();
     assert(await careCard.evaluate(card=>{
-      const [main,skip]=card.querySelectorAll('button');
-      const a=main.getBoundingClientRect(),b=skip.getBoundingClientRect(),pane=card.closest('#pane');
+      const main=card.querySelector('button');
+      const a=main.getBoundingClientRect(),pane=card.closest('#pane');
       const cards=[...pane.querySelectorAll('.homeActCard')].map(el=>el.getBoundingClientRect());
-      return main.parentElement===skip.parentElement&&a.height>=44&&b.height>=44&&b.width>=44&&
-        a.left>=0&&a.bottom<=b.top&&b.right<=innerWidth&&pane.scrollWidth<=pane.clientWidth&&
+      return card.querySelectorAll('button').length===1&&a.height>=44&&a.width>=44&&
+        a.left>=0&&a.right<=innerWidth&&pane.scrollWidth<=pane.clientWidth&&
         cards[0].top===cards[1].top&&cards[2].top===cards[3].top&&cards[4].top===cards[5].top&&
         cards[0].left<cards[1].left&&cards[5].bottom<=pane.getBoundingClientRect().bottom;
     }));
@@ -185,7 +187,18 @@ const server=http.createServer((request,response)=>{
     await page.keyboard.press('Escape');
     assert(await careCard.locator('.homeActMain:focus').count());
     assert(await page.evaluate(()=>!S.homeActToday));
-    await page.getByRole('button',{name:'直接完成：關心對方'}).click();
+    await page.getByRole('button',{name:'開始互動：關心對方'}).click();
+    const shortcut=page.getByRole('button',{name:'直接完成：關心對方'});
+    assert(await shortcut.evaluate(button=>{
+      const rect=button.getBoundingClientRect();
+      const directions=button.parentElement.querySelector('.qte-pad').getBoundingClientRect();
+      return rect.width>=44&&rect.height>=44&&rect.top>=directions.bottom&&rect.bottom<=innerHeight;
+    }));
+    await page.evaluate(()=>homeDirectionQte.input(S.homeQte.sequence[0]));
+    await page.reload();
+    assert.equal(await page.evaluate(()=>S.homeQte.index),1);
+    assert(await shortcut.isVisible());
+    await shortcut.tap();
     assert(await page.evaluate(()=>S.aff===42&&S.homeActCounts.care===4&&S.homeQteCounts.care===1&&S.homeActToday&&!S.homeQte));
     await page.clock.runFor(350);
     await page.evaluate(()=>storeManualSave(2));
@@ -194,14 +207,16 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>S.homeActCounts.care===4&&S.homeQteCounts.care===1&&S.aff===42&&S.homeActToday&&!S.memoryReading));
     await fixture({aff:100,homeActCounts:{tv:1,care:7},homeQteCounts:{tv:1},memSeen:[20,35]});
     await menu();
+    await page.getByRole('button',{name:'開始互動：看電視'}).click();
     assert(await page.getByRole('button',{name:'直接完成：看電視'}).isVisible());
-    assert.equal(await page.getByRole('button',{name:'直接完成：關心對方'}).count(),0);
+    await page.keyboard.press('Escape');
     await page.getByRole('button',{name:'開始互動：關心對方'}).click();
+    assert(!await page.getByRole('button',{name:/直接完成/}).count());
     await page.keyboard.press('Escape');
     assert(await page.evaluate(()=>!S.homeActToday&&!S.homeQte&&S.homeActCounts.care===7&&!S.homeQteCounts.care));
     await fixture({aff:100,homeQteCounts:Object.fromEntries(acts.map(([id])=>[id,1])),memSeen:acts.map(act=>act[3])});
     await menu();
-    assert.equal(await page.locator('.homeActSkip').count(),6);
+    assert(!await page.getByRole('button',{name:/直接完成/}).count());
     assert(await page.locator('#pane').evaluate(pane=>{
       const bounds=pane.getBoundingClientRect(),last=pane.querySelector('.homeActCard:last-child').getBoundingClientRect();
       return Math.abs((bounds.top+bounds.bottom)/2-innerHeight/2)<1&&

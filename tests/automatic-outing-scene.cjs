@@ -75,7 +75,9 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  check('Sleep-settled outing restores the sealed offer after summary exit and reload',await p.evaluate(()=>
    S.day===6&&$('nightPeek').open&&$('nightPeek').classList.contains('sealed-unavailable')&&
    $('nightEnter').hidden&&$('nightDetails').hidden&&$('nightPlace').hidden&&S.trips===1&&S.aff===2));
- check('The sealed title explains the unavailable action',await p.locator('#nightSealedReason strong').textContent()==='無法解封');
+ check('The unavailable offer uses the exact updated title and explanation',await p.evaluate(()=>
+   $('nightSealedReason').querySelector('strong').textContent==='無法窺探'&&
+   $('nightSealedReason').querySelector('p').textContent==='今天你直接選擇休息，錯過了窺探小紅外出狀態的機會'));
  await p.evaluate(()=>enterNightPeek());
  check('Direct opening cannot reveal a sealed fragment',await p.evaluate(()=>$('nightDetails').hidden&&!S.sleepRun.nightReading));
  await p.locator('#nightContinue').click();await p.clock.runFor(1800);

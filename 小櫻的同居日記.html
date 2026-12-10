@@ -4842,6 +4842,11 @@ html:has(:is(#homeQte,#outingNapQte,#outingCleaning)[open]), html:has(:is(#homeQ
 .qte-key[data-dir="left"] { grid-area: 2 / 1; }
 .qte-key[data-dir="down"] { grid-area: 2 / 2; }
 .qte-key[data-dir="right"] { grid-area: 2 / 3; }
+.qte-skip { min-width:120px; min-height:44px; margin-top:14px; padding:0 15px; border:1px solid #bd8d98; border-radius:9px; background:#fae7e7; color:#754652; font:inherit; font-size:13px; cursor:pointer; touch-action:manipulation; }
+.qte-skip[hidden] { display:none; }
+.qte-skip:focus-visible { outline:2px solid #925762; outline-offset:2px; }
+.qte-skip:active { background:#ecc9d1; }
+@media (hover:hover) { .qte-skip:hover:not(:active) { background:#f3d6dc; } }
 .qte-done { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .qte-done[hidden] { display: none; }
 .qte-done span { color: #fff6e4; background: #834859; border: 2px solid #fff0d5; border-radius: 50%; width: 59px; height: 59px; display: grid; place-items: center; font: 27px system-ui, sans-serif; box-shadow: 0 0 0 5px #c0839150, 0 6px 16px #63393a6e; animation: qte-done .38s ease-out both; }
@@ -4926,8 +4931,8 @@ html:has(:is(#homeQte,#outingNapQte,#outingCleaning)[open]), html:has(:is(#homeQ
   font:inherit;
   text-align:center;
 }
-button.homeActMain,.homeActSkip { cursor:pointer; touch-action:manipulation; }
-.homeActMain:focus-visible,.homeActSkip:focus-visible { outline:2px solid #925762; outline-offset:-2px; }
+button.homeActMain { cursor:pointer; touch-action:manipulation; }
+.homeActMain:focus-visible { outline:2px solid #925762; outline-offset:-2px; }
 .homeActProp {
   display:block;
   height:clamp(37px,7.4svh,62px);
@@ -4938,25 +4943,10 @@ button.homeActMain,.homeActSkip { cursor:pointer; touch-action:manipulation; }
 .homeActCopy { display:grid; justify-items:center; min-width:0; }
 .homeActTitle { font-size:15px; font-weight:600; line-height:1.22; white-space:nowrap; }
 .homeActGate { font-size:10px; line-height:1.3; color:#705344; }
-.homeActSkip {
-  display:block;
-  width:calc(100% - 8px);
-  min-height:44px;
-  margin:0 4px 4px;
-  padding:0 5px;
-  border:1px solid #bd8d98;
-  border-radius:7px;
-  background:#fae7e7;
-  color:#754652;
-  font:inherit;
-  font-size:12px;
-}
 @media (hover:hover) {
   button.homeActMain:hover { background:#d493831a; }
-  .homeActSkip:hover { background:#f3d6dc; }
 }
 button.homeActMain:active { background:#d493832a; }
-.homeActSkip:active { background:#ecc9d1; }
 .homeActCard[data-state="locked"],.homeActCard[data-state="used"] {
   background:radial-gradient(ellipse at 50% 38%,#fff4e3,transparent 62%),#eadccd;
   border-color:#cdbba5;
@@ -4965,18 +4955,6 @@ button.homeActMain:active { background:#d493832a; }
 .homeActCard[data-state="locked"] .homeActProp,.homeActCard[data-state="used"] .homeActProp {
   filter:saturate(.38);
   opacity:.7;
-}
-@media (max-height:650px) and (orientation:portrait) {
-  .homeActList:has(.homeActSkip) .homeActMain {
-    grid-template-columns:37px minmax(0,1fr);
-    align-items:center;
-    gap:3px;
-    min-height:47px;
-    padding:4px 5px;
-    text-align:start;
-  }
-  .homeActList:has(.homeActSkip) .homeActCopy { justify-items:start; }
-  .homeActList:has(.homeActSkip) .homeActProp { height:28px; margin-bottom:0; }
 }
 @media (max-height:680px) and (orientation:portrait) {
   #gameUI.homeui:not(.outing-shell):has(#pane.is-open .homeActList) #av:not(.away) {
@@ -5132,7 +5110,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </header>
       <div id="nightOffer">
         <p id="nightQuestion">要窺探小紅今天外出狀態嗎？</p>
-        <div id="nightSealedReason" hidden><strong>無法解封</strong><p>你無法查看她外出期間的心聲及剪影。</p></div>
+        <div id="nightSealedReason" hidden><strong>無法窺探</strong><p>今天你直接選擇休息，錯過了窺探小紅外出狀態的機會</p></div>
         <button type="button" id="nightEnter" onclick="enterNightPeek()">開始窺探</button>
       </div>
     </div>
@@ -5322,6 +5300,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <p class="qte-hint" id="qte-hint">由左至右輸入方向</p>
       <ol class="qte-lane" aria-label="方向指令"></ol>
       <div class="qte-pad" role="group" aria-label="方向鍵"></div>
+      <button class="qte-skip" type="button" hidden>直接完成</button>
       <span class="qte-sr qte-live" role="status"></span>
       <div class="qte-done" hidden aria-hidden="true"><span>✓</span></div>
     </div>
@@ -5436,7 +5415,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
 try{var savedPrefs=JSON.parse(localStorage.getItem("sakura_presentation_v1")||"{}");["music","sfx","ambient"].forEach(function(k){if(typeof savedPrefs[k]==="number"&&isFinite(savedPrefs[k]))presentationPrefs[k]=Math.max(0,Math.min(1,savedPrefs[k]))});if([0,15,30,50].indexOf(savedPrefs.textSpeed)>=0)presentationPrefs.textSpeed=savedPrefs.textSpeed;if(typeof savedPrefs.letterSound==="boolean")presentationPrefs.letterSound=savedPrefs.letterSound}catch(e){}
-var NON_MUSIC_GAIN=2;
+var NON_MUSIC_GAIN=4;
 var soundRuntime={context:null,ambient:null,ambientGain:null,last:{},lastMusic:-1,musicFrame:0,voices:0};
 function ensureSound(){if(soundRuntime.context)return soundRuntime.context;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{soundRuntime.context=new C();return soundRuntime.context}catch(e){return null}}
 function playUiTexture(ctx,now,kind){
@@ -7787,6 +7766,7 @@ class DirectionQte {
     this.pad = dialog.querySelector('.qte-pad');
     this.live = dialog.querySelector('.qte-live');
     this.done = dialog.querySelector('.qte-done');
+    this.skip = dialog.querySelector('.qte-skip');
     for (const dir of ['up', 'left', 'down', 'right']) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -7803,7 +7783,7 @@ class DirectionQte {
     return Array.from({ length }, () => choices[Math.floor(this.random() * choices.length)]);
   }
 
-  open({ title, sequence, index, onProgress, onComplete, onCancel }) {
+  open({ title, sequence, index, onProgress, onComplete, onCancel, onSkip }) {
     if (this.run || this.dialog.open) return false;
     const listeners = new AbortController();
     const run = { sequence, index, listeners, onProgress, onComplete, onCancel, pressed: new Map() };
@@ -7831,6 +7811,15 @@ class DirectionQte {
       if (button) this.input(button.dataset.dir);
     }, options);
     this.dialog.querySelector('.qte-close').addEventListener('click', () => this.close(), options);
+    if (this.skip) {
+      this.skip.hidden = !onSkip;
+      this.skip.setAttribute('aria-label', '直接完成：' + title);
+      if (onSkip) this.skip.addEventListener('click', () => {
+        if (this.run !== run || run.index === run.sequence.length) return;
+        this.close(false, false);
+        onSkip();
+      }, options);
+    }
     this.dialog.addEventListener('cancel', event => { event.preventDefault(); this.close(); }, options);
     this.dialog.addEventListener('close', () => {
       if (!this.dialog.open && this.run === run) this.close();
@@ -7882,6 +7871,7 @@ class DirectionQte {
     }
     this.sound('complete');
     this.done.hidden = false;
+    if (this.skip) this.skip.hidden = true;
     this.live.textContent = '方向指令已完成';
     this.dialog.dataset.phase = 'done';
     run.timer = setTimeout(() => this.close(true), matchMedia('(prefers-reduced-motion: reduce)').matches ? 210 : 420);
@@ -8056,11 +8046,11 @@ function migrateHomeActs(){
 function canSkipHomeAct(act){
   return S.aff>=act[3]&&homeQteCount(act)>0;
 }
-function homeAct(i,skip,button){
+function homeAct(i,button){
   if(presentationHeld()||busy||maskOpen()||dayLock||S.taken||S.endingDone||isStormNight())return;
   if(S.trip){say("（她出門了，現在做不了室內互動。）","pout");return}
   if(S.homeActToday){say("（今天的室內互動用過了。睡一覺，明天再陪她。）","pout");return}
-  if(endingDays()||skip){withBusy(function(){homeActNow(i,skip)});return;}
+  if(endingDays()){withBusy(function(){homeActNow(i)});return;}
   const act=HOME_ACTS[i];
   if(!act||S.aff<act[3]||openingActive()||sleepFlowHeld()||S.homeQte)return;
   S.homeQte={id:act[0],sequence:homeDirectionQte.createSequence(act[7]),index:0};
@@ -8077,16 +8067,17 @@ function resumeHomeQte(){
   const run=S.homeQte;
   if(!run||maskOpen()||presentationHeld())return false;
   const i=HOME_ACTS.findIndex(act=>act[0]===run.id);
-  const complete=()=>{
+  const complete=(skipped=false)=>{
     if(S.homeQte!==run)return;
     S.homeQte=null;
-    homeActNow(i,false,true);
+    homeActNow(i,skipped,!skipped);
   };
   if(run.index===run.sequence.length){complete();return true;}
   return homeDirectionQte.open({
     title:HOME_ACTS[i][1],sequence:run.sequence,index:run.index,
     onProgress(index){run.index=index;save();},
     onComplete:complete,
+    onSkip:canSkipHomeAct(HOME_ACTS[i])?()=>complete(true):null,
     onCancel(){
       if(S.homeQte!==run)return;
       S.homeQte=null;save();setTab("home");
@@ -9762,13 +9753,12 @@ function homeActMenu(){
 
   const cards=HOME_ACTS.map(function(act,index){
     const id=act[0],locked=S.aff<act[3],state=locked?"locked":used?"used":"ready";
-    const start=state==="ready",skip=start&&canSkipHomeAct(act);
+    const start=state==="ready";
     const gate=locked?'<span class="homeActGate">親密度 '+act[3]+' 開放</span>':"";
     const contents='<span class="homeActProp" aria-hidden="true"></span><span class="homeActCopy"><strong class="homeActTitle">'+act[1]+'</strong>'+gate+'</span>';
     const primary=start?'<button type="button" class="homeActMain" data-home-act="'+id+'" aria-label="開始互動：'+act[1]+'"'+
-      ' onclick="homeAct('+index+',false,this)">'+contents+'</button>':'<div class="homeActMain">'+contents+'</div>';
-    const shortcut=skip?'<button type="button" class="homeActSkip" onclick="homeAct('+index+',true)" aria-label="直接完成：'+act[1]+'">直接完成</button>':"";
-    return '<li class="homeActCard" data-prop="'+id+'" data-state="'+state+'">'+primary+shortcut+'</li>';
+      ' onclick="homeAct('+index+',this)">'+contents+'</button>':'<div class="homeActMain">'+contents+'</div>';
+    return '<li class="homeActCard" data-prop="'+id+'" data-state="'+state+'">'+primary+'</li>';
   });
   return {summary:summary,cards:'<ul class="homeActList">'+cards.join("")+'</ul>'};
 }
