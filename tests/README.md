@@ -109,6 +109,8 @@ node tests/forum-ui.cjs
 
 ## 狀態頁進場與電話等待（2026-11-28）
 
-`node tests/status-entry-call-wait.cjs` 驗證白天時間條、舊狀態頁讀檔返回客廳、電話首次 1.5 秒等待、防連點、同次重看、原文與主線推進。
+`node tests/status-entry-call-wait.cjs` 驗證白天時間條、舊狀態頁讀檔返回客廳、首次撥號等待、接通／未接聽、原文、同趟重看、手機版面與主線推進。
+
+`node tests/room-actions-feedback.cjs` 驗證整框輕觸與鍵盤閱讀、定稿分段、輪替及同趟重看、實際不安度加值、讀檔接續與倒數歸零後只返家一次。
 
 出門前隱藏對話框與同居1.5秒退場另由 `five-transitions.cjs` 驗證：待離場讀檔仍隱藏、700毫秒仍在暗場前段、遮幕下切回客廳、約1.5秒完成，且日期／數值保持一致。

@@ -3694,12 +3694,32 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #tripRoomBack{display:none}
 #gameUI.outing-shell:not(.storm-stay) #tripRoomBack{display:block;align-self:center;flex:none;min-height:44px;margin:3px auto 4px;padding:6px 22px}
 #roomActionDialogue{display:none}
-#gameUI.room-trip.reading-room-action #roomActionDialogue{display:grid;gap:4px;width:100%;box-sizing:border-box;pointer-events:auto;text-align:left;font:inherit;color:#513b32;background:#fff0da;border:1.5px solid #936f59;border-radius:6px 14px;padding:9px 14px;box-shadow:0 2px 0 #67493c44}
-#roomActionDialogue b{justify-self:start;background:#86545c;color:#fff2dc;padding:2px 9px;border-radius:4px;font-size:13px}
-#roomActionText{max-height:22vh;overflow:auto;white-space:pre-wrap;line-height:1.55}
+#gameUI.room-trip.reading-room-action #roomActionDialogue{
+  --action-surface:#352e2d;--action-edge:#90837a;--action-ink:#f5eadb;--action-accent:#d7c2ae;
+  display:grid;grid-template-rows:auto minmax(0,1fr) 18px;gap:6px;
+  width:100%;height:138px;box-sizing:border-box;pointer-events:auto;text-align:left;font:inherit;
+  color:var(--action-ink);background:var(--action-surface);border:1.5px solid var(--action-edge);
+  border-radius:14px;padding:8px 12px 7px;box-shadow:0 4px 13px #20110f4d;
+  -webkit-tap-highlight-color:transparent;
+}
+#gameUI.room-trip.reading-room-action #roomActionDialogue.is-phone-call{
+  --action-surface:linear-gradient(155deg,#503335,#342422);--action-edge:#a67d76;--action-accent:#ecc2b4;
+}
+#gameUI.room-trip.reading-room-action #roomActionDialogue.is-bathroom{
+  --action-surface:linear-gradient(155deg,#433e45,#302f35);--action-edge:#8f8794;--action-accent:#d0ccdf;
+}
+.room-action-heading{display:flex;align-items:center;gap:7px;min-width:0}
+#roomActionIcon{position:relative;display:grid;flex:none;place-items:center;width:27px;height:27px;border-radius:50%;color:var(--action-accent);border:1px solid currentColor}
+#roomActionIcon .uiIcon{width:15px;height:15px}
+#roomActionDialogue b{font-size:14px;line-height:1.3}
+#roomActionStatus{margin-inline-start:auto;padding:2px 7px;border:1px solid #e9baa85c;border-radius:7px;color:var(--action-accent);font-size:11px;white-space:nowrap}
+#roomActionDialogue[data-call-state="connected"] #roomActionStatus{color:#ddedcf;border-color:#c4d8ad6b}
+#roomActionDialogue[data-call-state="missed"] #roomActionStatus{color:#ffd0bb;border-color:#d198847d}
+#roomActionText{min-height:0;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;font-size:14px;line-height:1.55;scrollbar-width:thin}
 #roomActionNext,#nightNext{color:#f3d9c9;font-size:15px;line-height:1;pointer-events:none}
-#gameUI.room-trip #roomActionDialogue[data-advance]{position:relative;padding-bottom:23px}
-#roomActionNext{position:absolute;right:13px;bottom:6px}
+#roomActionNext{justify-self:end;align-self:end;padding:0 2px;line-height:1.3}
+#roomActionNext.is-close{animation:none;font-size:12px;border-bottom:1px solid #f3d9c969}
+#roomActionDialogue [hidden],#roomCallUneaseGain[hidden]{display:none!important}
 #roomActionDialogue[data-advance],#nightVoice[data-advance]{cursor:pointer}
 #roomActionDialogue[data-advance]:focus-visible,#nightVoice[data-advance]:focus-visible{outline:2px solid #f7d5c2;outline-offset:-3px}
 #gameUI.room-trip .dock.tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;height:auto!important;margin-top:-142px!important}
@@ -3707,6 +3727,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI.room-trip .dock.tabs:has(#roomClean){grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #gameUI.room-trip .dock.tabs #roomNap{grid-column:1 / -1;min-height:44px!important;display:flex!important;flex-direction:row!important;justify-content:center;align-items:center;gap:9px}
 #roomContact small{display:block;font-size:10px;font-weight:400}
+#roomContact span,#roomBathroom span{white-space:normal;line-height:1.2;text-wrap:balance}
 #roomClean{-webkit-tap-highlight-color:transparent}
 #roomClean span{white-space:normal;line-height:1.2;text-wrap:balance}
 #roomNap span{display:flex;align-items:center;gap:10px}
@@ -3767,8 +3788,6 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI.room-trip #roomActionDialogue{transition:opacity .18s ease,translate .18s ease}
 #gameUI.room-trip #roomActionDialogue.is-closing{opacity:0;translate:0 4px;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#gameUI.room-trip #roomActionDialogue{transition:none}}
-#gameUI.room-trip.reading-room-action #roomActionDialogue{background:#432f28;color:#fff1dd;border-color:#aa8769}
-#gameUI.room-trip #roomActionDialogue b{color:#ffe9d3;background:#6d4e41}
 #roomTripLabel span{display:inline-block}
 @keyframes outingLetterHop{0%,8%,100%{transform:translateY(0)}3%{transform:translateY(-3px)}6%{transform:translateY(.5px)}}
 @keyframes outingDaisyNod{0%,12%,24%,100%{transform:rotate(0)}16%{transform:rotate(3deg)}20%{transform:rotate(-2deg)}}
@@ -4022,16 +4041,21 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 #gameUI[data-transition='status-enter'] #tripRoomBack{visibility:hidden!important;pointer-events:none!important}
 #gameUI[data-transition='status-enter'] #heartRow,#gameUI[data-transition='status-enter'] #privateThoughts{pointer-events:none!important}
 #gameUI[data-transition='status-return'] .scene,#gameUI[data-transition='status-return'] .dock{animation:statusRoomReveal .2s ease-out both}
-#gameUI.room-trip #roomActionDialogue.is-phone-call{height:128px;grid-template-rows:22px minmax(0,1fr);padding-bottom:23px}
-#gameUI.room-trip #roomActionDialogue.is-phone-call #roomActionText{max-height:none;min-height:0;overflow-y:auto}
-#roomActionDialogue.is-dialing #roomActionText{display:flex;align-items:center;letter-spacing:.08em;color:#edd9c4;animation:phoneWaitPulse .9s ease-in-out infinite}
+#roomActionDialogue.is-dialing #roomActionText{display:flex;align-items:center;letter-spacing:.06em;color:var(--action-accent)}
 #gameUI.phone-waiting .roomTripCard *{animation-play-state:paused!important}
 @keyframes statusInfoReveal{0%,12%{opacity:0;translate:0 4px}35%,100%{opacity:1;translate:0 0}}
 @keyframes statusHeartReveal{0%,35%{opacity:0;translate:0 4px}60%,100%{opacity:1;translate:0 0}}
 @keyframes statusSilhouetteReveal{0%,70%{opacity:0;visibility:hidden}71%{opacity:0;visibility:visible}100%{opacity:1;visibility:visible}}
 @keyframes statusRoomReveal{from{opacity:.4}to{opacity:1}}
-@keyframes phoneWaitPulse{0%,100%{opacity:.65}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){#gameUI[data-transition='status-enter'] *,#gameUI[data-transition='status-return'] *,#roomActionDialogue.is-dialing #roomActionText{animation:none!important}}
+@media(prefers-reduced-motion:no-preference){
+  #roomActionDialogue.is-dialing #roomActionIcon{animation:phoneWaitPulse .75s ease-in-out infinite}
+  #roomActionDialogue.is-bathroom-entry #roomActionIcon::after{content:"";position:absolute;inset:-2px;border:1px solid currentColor;border-radius:50%;animation:roomActionRipple .46s ease-out both}
+  #roomActionDialogue.is-bathroom-entry #roomActionText{animation:roomActionTextIn .29s ease-out both}
+}
+@keyframes phoneWaitPulse{0%,100%{box-shadow:0 0 0 0 #eab8a337}50%{box-shadow:0 0 0 5px #eab8a318}}
+@keyframes roomActionRipple{from{opacity:.9;scale:.8}to{opacity:0;scale:1.65}}
+@keyframes roomActionTextIn{from{opacity:.15;translate:0 3px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){#gameUI[data-transition='status-enter'] *,#gameUI[data-transition='status-return'] *{animation:none!important}}
 
 .outingNoteCaption{color:#674936;font-size:.86rem;margin:8px 4px}
 .outingEncounterHint{margin:10px 4px 0;color:#67434b;font-size:.82rem;line-height:1.5}
@@ -4142,6 +4166,9 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:sceneReadi
 .roomUneaseLabel{display:flex;align-items:center;gap:5px;font-size:12px;line-height:1.35}
 .roomUneaseLabel svg{width:15px;height:15px;flex:none;color:#e5b7a5}
 #roomUneaseValue{margin-inline-start:auto;font-variant-numeric:tabular-nums;color:#fff4da}
+#roomCallUneaseGain{position:absolute;right:7px;top:calc(100% + 3px);z-index:1;padding:2px 6px;border-radius:6px;background:#68404b;border:1px solid #dca498;color:#ffeddf;font-size:12px;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){#roomCallUneaseGain{animation:roomCallGainIn .28s ease-out both}}
+@keyframes roomCallGainIn{from{opacity:0;translate:0 -3px}to{opacity:1;translate:0 0}}
 .roomUneaseTrack{position:relative;height:5px;margin-top:4px;border-radius:8px;background:#2c1d26}
 .roomUneaseTrack::after{content:"";position:absolute;inset:0 auto 0 var(--peek-mark);width:1px;background:#ffe6d2b3}
 #roomUneaseFill{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#a6637e,#e6b29d)}
@@ -5057,6 +5084,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div id="roomUnease" hidden>
         <div class="roomUneaseLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg><span>不安度</span><span id="roomUneaseValue"></span></div>
         <div id="roomUneaseTrack" class="roomUneaseTrack" role="progressbar" aria-label="不安度" aria-valuemin="0"><span id="roomUneaseFill"></span></div>
+        <span id="roomCallUneaseGain" role="status" hidden></span>
       </div>
     </div>
     <div id="outingTop" class="outingTop off" role="status" aria-live="polite" aria-label="外出狀態">
@@ -5116,7 +5144,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </nav>
     </div>
 
-    <section id="roomActionDialogue" tabindex="0" aria-label="行動回覆"><b>阿祿</b><span id="roomActionText" aria-live="polite"></span><span id="roomActionNext" class="dialogueArrow" aria-hidden="true" hidden>▾</span></section>
+    <section id="roomActionDialogue" tabindex="-1" aria-label="行動回覆">
+      <div class="room-action-heading"><span id="roomActionIcon" aria-hidden="true"></span><b></b><span id="roomActionStatus" role="status" hidden></span></div>
+      <span id="roomActionText" aria-live="polite"></span>
+      <span id="roomActionNext" class="dialogueArrow" aria-hidden="true" hidden>▾</span>
+    </section>
       <div id="cohabDialogue" role="button" tabindex="0" aria-label="輕觸對話繼續" onclick="continueCohabScene()">
         <b id="cohabSpeaker"></b><span id="cohabText"></span><small id="cohabNext"><span id="cohabNextText"></span> <span id="cohabNextArrow" class="dialogueArrow" aria-hidden="true">▾</span></small>
       </div>
@@ -5279,7 +5311,7 @@ function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hi
 root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?"小紅回來了…":phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
 }
-function cancelScenePresentation(){closeOutingCleaningWindow();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){closeOutingCleaningWindow();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelUiTransition();clearNstoryStage();$("gameUI").classList.remove("memory-framing");cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");cancelMemoryTransition();stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending");resetReturnReading();clearRoomCallGain();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiSound("click");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
@@ -5295,7 +5327,7 @@ var OUTING_ICON_PATHS={
   park:'<path d="M12 2 6 10h3l-6 7h18l-6-7h3l-6-8Zm0 15v5"/>',
   seaside:'<path d="M2 13c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="16" cy="6" r="2.5"/>'
 };
-function homeUiIcon(name){var paths={"clean":"<path d=\"m15 3 3 2-5 8m-3-1 4 2 1 6H4l3-7 3-1Zm-1 4-1 4m4-4v4\"/>","cook":"<path d=\"M3 13h13v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Zm13 1 5-2M5 9c-1 1 1 2 0 3m4-6c-1 1 1 2 0 3m4-4c-1 1 1 2 0 3\"/>","video":"<path d=\"M8 7h8a4 4 0 0 1 3.9 3.1l1 4.4a2.2 2.2 0 0 1-3.7 2L15 14H9l-2.2 2.5a2.2 2.2 0 0 1-3.7-2l1-4.4A4 4 0 0 1 8 7Zm-2 4h4M8 9v4m7-2h.01m3 1h.01\"/>","hair":"<path d=\"M5 9h14a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4Zm1 4v4m3-4v5m3-5v4m3-4v5m3-5v4\"/>","home": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "go": "<path d=\"M4 21V3l11-1v20L4 21ZM15 4h5v16h-5\"/><circle cx=\"11.5\" cy=\"12\" r=\".8\" fill=\"currentColor\" stroke=\"none\"/>", "sleep": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/><path d=\"M17 3v4m-2-2h4\"/>", "chat": "<path d=\"M15 16H8l-4 3v-4a7 7 0 0 1 3-13h7a7 7 0 0 1 1 14Z\"/><path d=\"M19 8a6 6 0 0 1 1 10v3l-4-2h-4\"/><path d=\"M7 9h.01M11 9h.01M15 9h.01\"/>", "ask": "<path d=\"M19 16a8 8 0 1 0-5 3l6 2-1-5Z\"/><path d=\"M9 8a3 3 0 0 1 6 0c0 2-3 2-3 4\"/><path d=\"M12 15h.01\"/>", "daily": "<path d=\"m2 11 10-9 10 9M5 9v12h14V9M9 21v-7h6v7\"/>", "memory": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "msg": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"3\"/><path d=\"M9 5h6m-4 14h2\"/>", "call": "<path d=\"m7 3 3 5-2 2c2 3 3 4 6 6l2-2 5 3c-1 4-3 5-6 3C8 17 4 13 2 7 1 4 3 2 7 3Z\"/>", "jack": "<path d=\"M9 7c-1 3-5 5-5 8a3 3 0 0 0 6 0c0-3-1-5-1-8Z\"/><path d=\"M18 3c-1 2-4 4-4 6a2.5 2.5 0 0 0 5 0c0-2-1-4-1-6Z\"/><path d=\"M19 14c-1 2-3 3-3 5a2 2 0 0 0 4 0c0-2-1-3-1-5Z\"/>", "nap": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/>", "speed": "<path d=\"m3 5 8 7-8 7V5Zm10 0 8 7-8 7V5Z\"/>", "thought": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "lock": "<rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"2\"/><path d=\"M8 10V6a4 4 0 0 1 8 0v4m-4 5v2\"/>", "eye": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "care": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "tv": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"m8 2 4 4 4-4M8 22h8\"/>", "game": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><circle cx=\"8\" cy=\"8\" r=\"1\"/><circle cx=\"16\" cy=\"8\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"8\" cy=\"16\" r=\"1\"/><circle cx=\"16\" cy=\"16\" r=\"1\"/>", "stars": "<path d=\"m12 2 2.8 6 6.7.8-4.9 4.6 1.3 6.6-5.9-3.2L6.1 20l1.3-6.6L2.5 8.8l6.7-.8L12 2Z\"/>", "sweets": "<path d=\"M20 10a5 5 0 0 1-5-7A9 9 0 1 0 21 12a5 5 0 0 1-1-2Z\"/><circle cx=\"8\" cy=\"9\" r=\"1\"/><circle cx=\"7\" cy=\"15\" r=\"1\"/><circle cx=\"13\" cy=\"16\" r=\"1\"/>", "hobby": "<path d=\"M8 5h12v12a3 3 0 1 1-3-3V3M8 8v11a3 3 0 1 1-3-3V5h3\"/>", "bond": "<circle cx=\"8\" cy=\"7\" r=\"3\"/><path d=\"M2 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m1 4c3 0 4 2 4 5\"/>", "encounter": "<path d=\"M12 22s8-7 8-13a8 8 0 1 0-16 0c0 6 8 13 8 13Z\"/><circle cx=\"12\" cy=\"9\" r=\"3\"/>", "regret": "<path d=\"M4 4v6h6M4 10a9 9 0 1 1 0 7M12 6v6l4 2\"/>", "future": "<path d=\"M3 18h18M5 18V9m14 9V9M9 14l3-3 3 3m-3-3v10M3 5h6m-3-3v6m13-6v4m-2-2h4\"/>", "uncle": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 22v-3a8 8 0 0 1 16 0v3M9 16l3 5 3-5\"/>"};paths.memory="<g class=\"memoryDaisy\" stroke-width=\"1.25\"><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(0 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(30 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(90 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(120 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(150 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(180 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(210 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(240 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(270 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(300 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(330 12 12)\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/></g>";return '<svg class="uiIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(paths[name]||OUTING_ICON_PATHS[name]||paths.home)+'</svg>';}
+function homeUiIcon(name){var paths={"call-missed":"<path d=\"m5 19 14-14M10.5 4.5l-2-2-3 2.7c-.8.8-.6 3 0 4.8m8.7 8.7c2.1.8 4.4 1 5.3.1l2.5-2.9-3.7-3.5-2 1.4\"/>","clean":"<path d=\"m15 3 3 2-5 8m-3-1 4 2 1 6H4l3-7 3-1Zm-1 4-1 4m4-4v4\"/>","cook":"<path d=\"M3 13h13v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Zm13 1 5-2M5 9c-1 1 1 2 0 3m4-6c-1 1 1 2 0 3m4-4c-1 1 1 2 0 3\"/>","video":"<path d=\"M8 7h8a4 4 0 0 1 3.9 3.1l1 4.4a2.2 2.2 0 0 1-3.7 2L15 14H9l-2.2 2.5a2.2 2.2 0 0 1-3.7-2l1-4.4A4 4 0 0 1 8 7Zm-2 4h4M8 9v4m7-2h.01m3 1h.01\"/>","hair":"<path d=\"M5 9h14a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4Zm1 4v4m3-4v5m3-5v4m3-4v5m3-5v4\"/>","home": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "go": "<path d=\"M4 21V3l11-1v20L4 21ZM15 4h5v16h-5\"/><circle cx=\"11.5\" cy=\"12\" r=\".8\" fill=\"currentColor\" stroke=\"none\"/>", "sleep": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/><path d=\"M17 3v4m-2-2h4\"/>", "chat": "<path d=\"M15 16H8l-4 3v-4a7 7 0 0 1 3-13h7a7 7 0 0 1 1 14Z\"/><path d=\"M19 8a6 6 0 0 1 1 10v3l-4-2h-4\"/><path d=\"M7 9h.01M11 9h.01M15 9h.01\"/>", "ask": "<path d=\"M19 16a8 8 0 1 0-5 3l6 2-1-5Z\"/><path d=\"M9 8a3 3 0 0 1 6 0c0 2-3 2-3 4\"/><path d=\"M12 15h.01\"/>", "daily": "<path d=\"m2 11 10-9 10 9M5 9v12h14V9M9 21v-7h6v7\"/>", "memory": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "msg": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"3\"/><path d=\"M9 5h6m-4 14h2\"/>", "call": "<path d=\"m7 3 3 5-2 2c2 3 3 4 6 6l2-2 5 3c-1 4-3 5-6 3C8 17 4 13 2 7 1 4 3 2 7 3Z\"/>", "jack": "<path d=\"M9 7c-1 3-5 5-5 8a3 3 0 0 0 6 0c0-3-1-5-1-8Z\"/><path d=\"M18 3c-1 2-4 4-4 6a2.5 2.5 0 0 0 5 0c0-2-1-4-1-6Z\"/><path d=\"M19 14c-1 2-3 3-3 5a2 2 0 0 0 4 0c0-2-1-3-1-5Z\"/>", "nap": "<path d=\"M20.5 14A9 9 0 0 1 10 3a9 9 0 1 0 10.5 11Z\"/>", "speed": "<path d=\"m3 5 8 7-8 7V5Zm10 0 8 7-8 7V5Z\"/>", "thought": "<path d=\"M7 16a7 7 0 1 1 11-2 6 6 0 0 1-11 2Z\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M2 23h.01\"/>", "lock": "<rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"2\"/><path d=\"M8 10V6a4 4 0 0 1 8 0v4m-4 5v2\"/>", "eye": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "care": "<path d=\"M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 5 2 10 8 14 6-4 12-9 8-14Z\"/>", "tv": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"m8 2 4 4 4-4M8 22h8\"/>", "game": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><circle cx=\"8\" cy=\"8\" r=\"1\"/><circle cx=\"16\" cy=\"8\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"8\" cy=\"16\" r=\"1\"/><circle cx=\"16\" cy=\"16\" r=\"1\"/>", "stars": "<path d=\"m12 2 2.8 6 6.7.8-4.9 4.6 1.3 6.6-5.9-3.2L6.1 20l1.3-6.6L2.5 8.8l6.7-.8L12 2Z\"/>", "sweets": "<path d=\"M20 10a5 5 0 0 1-5-7A9 9 0 1 0 21 12a5 5 0 0 1-1-2Z\"/><circle cx=\"8\" cy=\"9\" r=\"1\"/><circle cx=\"7\" cy=\"15\" r=\"1\"/><circle cx=\"13\" cy=\"16\" r=\"1\"/>", "hobby": "<path d=\"M8 5h12v12a3 3 0 1 1-3-3V3M8 8v11a3 3 0 1 1-3-3V5h3\"/>", "bond": "<circle cx=\"8\" cy=\"7\" r=\"3\"/><path d=\"M2 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m1 4c3 0 4 2 4 5\"/>", "encounter": "<path d=\"M12 22s8-7 8-13a8 8 0 1 0-16 0c0 6 8 13 8 13Z\"/><circle cx=\"12\" cy=\"9\" r=\"3\"/>", "regret": "<path d=\"M4 4v6h6M4 10a9 9 0 1 1 0 7M12 6v6l4 2\"/>", "future": "<path d=\"M3 18h18M5 18V9m14 9V9M9 14l3-3 3 3m-3-3v10M3 5h6m-3-3v6m13-6v4m-2-2h4\"/>", "uncle": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 22v-3a8 8 0 0 1 16 0v3M9 16l3 5 3-5\"/>"};paths.memory="<g class=\"memoryDaisy\" stroke-width=\"1.25\"><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(0 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(30 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(90 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(120 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(150 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(180 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(210 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(240 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(270 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(300 12 12)\"/><ellipse cx=\"12\" cy=\"5.65\" rx=\"1.45\" ry=\"3.45\" transform=\"rotate(330 12 12)\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/></g>";return '<svg class="uiIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(paths[name]||OUTING_ICON_PATHS[name]||paths.home)+'</svg>';}
 
 
 var TIERS=[[0,"重逢的青梅竹馬"],[30,"漸漸熟稔"],[100,"無話不談的夥伴"],[250,"值得信賴的人"],[500,"特別的人"],[1000,"一輩子的家人"]];
@@ -7249,123 +7281,148 @@ function paintSideBadges(){}
 
 var OUTING_CALL_AFFINITY=25;
 function blankActUnlocked(id){return id==="call"?!!S&&(S.aff|0)>=OUTING_CALL_AFFINITY:id==="jack"||id==="nap"}
-function blankAct(id){if(id==="nap"){openOutingNap();return}if(tripDue()||(id==="jack"&&maskOpen()))return;if(presentationHeld()||busy||!S.trip||S.taken)return;if(!blankActUnlocked(id))return;if(maskOpen()){if(sqOptsOn())return;var mask=$("mask");if(mask)mask.classList.remove("on");if(!moodPeekOn){try{mask&&mask.classList.remove("mood-chrome")}catch(e){}}}withBusy(function(){blankActNow(id)});}
-var ROOM_ACTION_TAP_MS=400;
-var roomActionReading={active:false,timer:0,deadline:0,remaining:0,pointer:null,key:null,sentences:[],index:0};
-function closeRoomActionDialogue(){
+function blankAct(id){
+  if(id==="nap"){openOutingNap();return;}
+  if(tripDue()||(id==="jack"&&maskOpen())||presentationHeld()||busy||!S.trip||S.taken||!blankActUnlocked(id))return;
+  if(maskOpen()){
+    if(sqOptsOn())return;
+    var mask=$("mask");
+    mask.classList.remove("on");
+    if(!moodPeekOn)mask.classList.remove("mood-chrome");
+  }
+  blankActNow(id);
+}
+var roomActionReading={active:false,closing:false,timer:0,id:"",paragraphs:[],index:0,replay:false};
+var roomCallGainTimer=0;
+function clearRoomCallGain(){
+  clearTimeout(roomCallGainTimer);
+  var badge=$("roomCallUneaseGain");
+  badge.hidden=true;badge.textContent="";
+}
+function showRoomCallGain(amount){
+  if(amount<=0)return;
+  clearRoomCallGain();
+  var badge=$("roomCallUneaseGain");
+  void badge.offsetWidth;
+  badge.textContent="+"+amount;badge.hidden=false;
+  roomCallGainTimer=setTimeout(clearRoomCallGain,1250);
+}
+function closeRoomActionDialogue(forget=true){
   stopTyping($("roomActionText"),false);
   clearTimeout(roomActionReading.timer);
-  roomActionReading.active=false;roomActionReading.pointer=null;roomActionReading.key=null;
+  roomActionReading.active=false;roomActionReading.closing=false;
+  if(forget&&S?.trip?.roomActionReader){delete S.trip.roomActionReader;save();}
   var panel=$("roomActionDialogue");
-  panel.classList.remove("is-closing","is-dialing","is-phone-call");
+  panel.classList.remove("is-closing","is-dialing","is-phone-call","is-bathroom","is-bathroom-entry");
+  delete panel.dataset.callState;
   panel.removeAttribute("data-advance");
   panel.removeAttribute("role");
   panel.removeAttribute("aria-describedby");
   panel.setAttribute("aria-label","行動回覆");
+  panel.tabIndex=-1;
   $("roomActionNext").hidden=true;
+  $("roomActionStatus").hidden=true;
   updatePresentationState();
 }
-function scheduleRoomActionClose(){
-  clearTimeout(roomActionReading.timer);
-  if(callWaitActive()||!roomActionReading.active||isTyping($("roomActionText"))||roomActionReading.pointer||roomActionReading.key!=null)return;
-  roomActionReading.deadline=Date.now()+roomActionReading.remaining;
-  roomActionReading.timer=setTimeout(advanceRoomAction,roomActionReading.remaining);
-}
-function advanceRoomAction(){
-  clearTimeout(roomActionReading.timer);
-  if(roomActionReading.index+1<roomActionReading.sentences.length){
-    roomActionReading.index++;paintRoomActionSentence();return;
-  }
-  $("roomActionDialogue").classList.add("is-closing");
-  roomActionReading.timer=setTimeout(closeRoomActionDialogue,prefersReducedMotion()?0:180);
-}
 function continueRoomAction(){
-  if(!roomActionReading.active||!$("roomActionDialogue").hasAttribute("data-advance"))return;
-  if(!stopTyping($("roomActionText"),true))advanceRoomAction();
-}
-function holdRoomAction(){
-  if(!roomActionReading.active)return;
-  clearTimeout(roomActionReading.timer);
-  if(!isTyping($("roomActionText"))&&roomActionReading.deadline)roomActionReading.remaining=Math.max(1000,roomActionReading.deadline-Date.now());
-  $("roomActionDialogue").classList.remove("is-closing");
+  var reading=roomActionReading,panel=$("roomActionDialogue");
+  if(!reading.active||reading.closing||!panel.hasAttribute("data-advance"))return;
+  if(stopTyping($("roomActionText"),true))return;
+  if(reading.index+1<reading.paragraphs.length){
+    reading.index++;
+    S.trip.roomActionReader.index=reading.index;
+    save();
+    paintRoomActionParagraph();
+    return;
+  }
+  reading.closing=true;
+  panel.classList.add("is-closing");
+  reading.timer=setTimeout(function(){
+    var opener=reading.id==="call"?"roomContact":"roomBathroom";
+    closeRoomActionDialogue();
+    if(tripDue())maybeReturnHome();
+    else $(opener)?.focus({preventScroll:true});
+  },prefersReducedMotion()?0:180);
 }
 (function(){
   var panel=$("roomActionDialogue");
-  function finishPress(tapped){
-    if(tapped&&panel.hasAttribute("data-advance"))continueRoomAction();
-    else scheduleRoomActionClose();
-  }
-  panel.addEventListener("pointerdown",function(event){
-    if(event.button!==0||!roomActionReading.active||roomActionReading.pointer)return;
-    holdRoomAction();
-    roomActionReading.pointer={id:event.pointerId,time:Date.now(),x:event.clientX,y:event.clientY};
-    try{panel.setPointerCapture(event.pointerId)}catch(error){}
-  });
-  function release(event){
-    var press=roomActionReading.pointer;
-    if(!press||press.id!==event.pointerId)return;
-    roomActionReading.pointer=null;
-    var tapped=event.type==="pointerup"&&Date.now()-press.time<ROOM_ACTION_TAP_MS&&
-      Math.hypot(event.clientX-press.x,event.clientY-press.y)<12;
-    finishPress(tapped);
-  }
-  panel.addEventListener("pointerup",release);
-  panel.addEventListener("pointercancel",release);
-  panel.addEventListener("lostpointercapture",release);
   panel.addEventListener("click",function(event){
-    if(event.detail===0)continueRoomAction();
+    if(!event.defaultPrevented&&!window.getSelection()?.toString())continueRoomAction();
   });
   panel.addEventListener("keydown",function(event){
     if(event.target!==panel||(event.key!==" "&&event.key!=="Enter"))return;
     event.preventDefault();
-    if(roomActionReading.key!=null)return;
-    holdRoomAction();roomActionReading.key=Date.now();
-  });
-  panel.addEventListener("keyup",function(event){
-    if(event.target!==panel||(event.key!==" "&&event.key!=="Enter"))return;
-    event.preventDefault();
-    var started=roomActionReading.key;roomActionReading.key=null;
-    if(started!=null)finishPress(Date.now()-started<ROOM_ACTION_TAP_MS);
-  });
-  panel.addEventListener("blur",function(){
-    if(roomActionReading.key!=null){roomActionReading.key=null;scheduleRoomActionClose()}
+    if(!event.repeat)continueRoomAction();
   });
   function dismissForAction(event){
-    if(callWaitActive()||busy||!roomActionReading.active||!event.target.closest||event.target.closest("#roomActionDialogue"))return;
-    if(event.target.closest("button,[data-t]"))closeRoomActionDialogue();
+    if(callWaitActive()||busy||!roomActionReading.active||!event.target.closest||
+      event.target.closest("#roomActionDialogue")||!event.target.closest("button,[data-t]"))return;
+    if(tripDue()){
+      event.preventDefault();event.stopImmediatePropagation();
+    }else closeRoomActionDialogue();
   }
   document.addEventListener("pointerdown",dismissForAction,true);
   document.addEventListener("click",dismissForAction,true);
 })();
-function showOutingActLine(title,msg){
-  closeRoomActionDialogue();
-  var panel=$("roomActionDialogue");
-  var isCall=/電話/.test(title),bathroom=/去廁所/.test(title);
-  panel.classList.toggle("is-phone-call",isCall);
-  var ready=!callWaitActive();
-  panel.toggleAttribute("data-advance",ready);
-  if(ready){
-    panel.setAttribute("role","button");panel.setAttribute("aria-describedby","roomActionText");
-    $("roomActionNext").hidden=false;
-  }
-  panel.querySelector("b").textContent=isCall?"電話另一端":"阿祿";
-  roomActionReading.sentences=bathroom?msg.split(/\n\s*\n/).flatMap(function(paragraph){
-    return paragraph.match(/[^。！？]+[。！？]+[」』]*|[^。！？]+|[。！？]+[」』]*/g)||[];
-  }):[msg];
-  roomActionReading.index=0;roomActionReading.active=true;
-  updatePresentationState();paintRoomActionSentence();
+function outingActionParagraphs(text){
+  return typeof text==="string"?text.split(/\n\s*\n/).filter(Boolean):[];
 }
-function paintRoomActionSentence(){
-  var reading=roomActionReading,msg=reading.sentences[reading.index],total=reading.sentences.length;
-  var panel=$("roomActionDialogue"),advances=panel.hasAttribute("data-advance");
-  var label=panel.classList.contains("is-phone-call")?"電話回覆":"去廁所";
-  if(advances)panel.setAttribute("aria-label",label+"，顯示全文");
-  $("roomActionText").scrollTop=0;reading.deadline=0;
-  reading.remaining=Math.max(3000,Math.min(7000,2200+Array.from(msg).length*70));
-  typeDialogue($("roomActionText"),msg,function(){
-    if(advances)panel.setAttribute("aria-label",label+"，"+(reading.index+1<total?"下一句":"關閉"));
-    scheduleRoomActionClose();
-  });
+function roomCallMissed(trip,msg){
+  return msg===ENDING_SCRIPT.confessCall||!!OUTING_CALL_TEXT[trip.id]?.missed.includes(msg);
+}
+function paintRoomActionHeader(id,callState){
+  var panel=$("roomActionDialogue"),phone=id==="call",status=$("roomActionStatus");
+  panel.classList.toggle("is-phone-call",phone);
+  panel.classList.toggle("is-bathroom",!phone);
+  panel.querySelector("b").textContent=phone?"致電小紅":"阿祿";
+  $("roomActionIcon").innerHTML=homeUiIcon(phone?(callState==="missed"?"call-missed":"call"):"jack");
+  if(phone)panel.dataset.callState=callState;
+  status.textContent=callState==="connected"?"已接通":callState==="missed"?"未接聽":"";
+  status.hidden=!status.textContent;
+}
+function showOutingActLine(id,msg,replay=false,index=0){
+  closeRoomActionDialogue(false);
+  var panel=$("roomActionDialogue"),paragraphs=outingActionParagraphs(msg);
+  paintRoomActionHeader(id,id==="call"?(roomCallMissed(S.trip,msg)?"missed":"connected"):"");
+  panel.classList.toggle("is-bathroom-entry",id==="jack"&&!replay);
+  panel.setAttribute("data-advance","");
+  panel.setAttribute("role","button");
+  panel.setAttribute("aria-describedby","roomActionText");
+  panel.tabIndex=0;
+  Object.assign(roomActionReading,{id,paragraphs,index,active:true,replay});
+  S.trip.roomActionReader={id,index};
+  save();
+  updatePresentationState();
+  paintRoomActionParagraph();
+  panel.focus({preventScroll:true});
+}
+function paintRoomActionParagraph(){
+  var {id,paragraphs,index,replay}=roomActionReading,body=$("roomActionText");
+  var panel=$("roomActionDialogue"),hint=$("roomActionNext");
+  var label=id==="call"?"電話回覆":"去廁所",last=index+1===paragraphs.length;
+  function showHint(done){
+    var closing=done&&last;
+    panel.setAttribute("aria-label",label+"，"+(closing?"收起":done?"下一段":"顯示全文"));
+    hint.textContent=closing?"收起":"▾";
+    hint.classList.toggle("is-close",closing);
+    hint.hidden=false;
+  }
+  body.scrollTop=0;
+  if(replay){body.textContent=paragraphs[index];showHint(true);return;}
+  showHint(false);
+  typeDialogue(body,paragraphs[index],()=>showHint(true));
+}
+function resumeRoomActionReader(){
+  var trip=S.trip,reading=trip?.roomActionReader;
+  if(!reading)return false;
+  if(!validRoomActionReader(trip)){delete trip.roomActionReader;return false;}
+  showOutingActLine(reading.id,trip.blankOnce[reading.id],true,reading.index);
+  return true;
+}
+function validRoomActionReader(trip){
+  var reading=trip.roomActionReader;
+  return saveRecordObject(reading)&&["call","jack"].includes(reading.id)&&
+    Number.isInteger(reading.index)&&reading.index>=0&&reading.index<outingActionParagraphs(trip.blankOnce?.[reading.id]).length;
 }
 function pickCallText(trip,answered){
   if(endingDays("confess"))return ENDING_SCRIPT.confessCall;
@@ -7400,8 +7457,8 @@ function blankActNow(id){
   if(!S.trip||S.taken||!blankActUnlocked(id))return;
   var titles={call:"📞 打電話",jack:"💦 去廁所"},title=titles[id]||id;
   if(!S.trip.blankOnce)S.trip.blankOnce={};
-  if(S.trip.blankOnce[id]){showOutingActLine(title,S.trip.blankOnce[id]);if(tab==="go")closePane();render(false);return;}
-  var msg;
+  if(S.trip.blankOnce[id]){showOutingActLine(id,S.trip.blankOnce[id],true);if(tab==="go")closePane();render(false);return;}
+  var msg,callGain=0;
   if(id==="call"){
     if(!S.trip.pendingCall){
       // Preserve the current call outcome rules. Only the delivered reply affects unease.
@@ -7412,15 +7469,17 @@ function blankActNow(id){
     }
     if(Date.now()<S.trip.pendingCall.until){resumeCallWait();return;}
     msg=S.trip.pendingCall.text;delete S.trip.pendingCall;
-    var missed=msg===ENDING_SCRIPT.confessCall||OUTING_CALL_TEXT[S.trip.id]?.missed.includes(msg);
+    var missed=roomCallMissed(S.trip,msg);
     var uncleReply=!endingMode()&&hasUncleOutingEvent(S.trip)&&
       (Object.values(UNCLE_ROUTE_CALLS).includes(msg)||BLANK_TXT.call.some(row=>row.some(lines=>lines.includes(msg))));
+    var before=uneaseValue(S.unease);
     if(missed||uncleReply)addOutingUnease(S.trip,"call");
+    callGain=uneaseValue(S.unease)-before;
   }else msg=pickBathroomText(S.trip);
   if(!msg)return;S.trip.blankOnce[id]=msg;
   if(!S.trip.acts)S.trip.acts=[];if(S.trip.acts.indexOf(id)<0)S.trip.acts.push(id);
   markBlankOptSeen(id);var face=id==="jack"?"shy":"sad";setEx(face);faceTf(face);addLog("⏳ "+title+"｜"+msg);
-  showOutingActLine(title,msg);if(tab==="go")closePane();render(false);
+  showOutingActLine(id,msg);if(tab==="go")closePane();render(false);showRoomCallGain(callGain);
 }
 var sqReply=null;
 function migrateSq(){if(!S)return;if(!S.sq)S.sq=[];if(!S.sqAsked)S.sqAsked=S.sq.slice();if(!S.sqToday)S.sqToday=[];S.sqVer=2}
@@ -9072,9 +9131,11 @@ function resumeCallWait(){
   clearTimeout(callWaitRuntime.timer);
   if(pending.until<=Date.now()){finishCallWait();return true;}
   scenePresentation.phase="phone-wait";
-  showOutingActLine("📞 打電話","撥號中…");stopTyping($("roomActionText"),false);$("roomActionText").textContent="撥號中…";
-  clearTimeout(roomActionReading.timer);roomActionReading.deadline=0;
-  var panel=$("roomActionDialogue");panel.classList.add("is-dialing");panel.querySelector("b").textContent="電話";
+  closeRoomActionDialogue();
+  paintRoomActionHeader("call","dialing");
+  roomActionReading.active=true;
+  $("roomActionDialogue").classList.add("is-dialing");
+  $("roomActionText").textContent="撥號中…";
   updatePresentationState();render(false);save();callWaitRuntime.timer=setTimeout(finishCallWait,Math.max(0,pending.until-Date.now()));return true;
 }
 function captureOutingCleaningContext(){
@@ -9219,7 +9280,7 @@ function resumeOutingPresentation(){
     if(S.trip.viewTransit){S.trip.end=Date.now()+Math.max(0,Number(S.trip.viewTransit.remaining)||0);delete S.trip.viewTransit}
     S.trip.showDetails=false;save();render(false);
   }
-  return resumeCallWait()||resumeOutingCleaning();
+  return resumeCallWait()||resumeRoomActionReader()||resumeOutingCleaning();
 }
 
 function tripSeconds(){return !S.trip?0:S.trip.morningIntro?OUTING_SECONDS:S.trip.viewTransit?Math.max(0,Math.ceil(S.trip.viewTransit.remaining/1000)):S.trip.forumRemaining!=null?Math.max(0,Math.ceil(S.trip.forumRemaining/1000)):Math.max(0,Math.ceil((S.trip.end-Date.now())/1000))}
@@ -9244,7 +9305,7 @@ function maybeReturnHome(){
 function stormDue(){return S.trip && S.trip.metUncle && S.uncleStep===9 && canAdvanceUncle()}
 function paintRoomTrip(){
   var room=!!(S.trip&&!S.taken);
-  $("roomUnease").hidden=!room||!tripSeconds()||!!S.trip.morningIntro;
+  $("roomUnease").hidden=!room||(!tripSeconds()&&!roomActionReading.active)||!!S.trip.morningIntro;
   $("gameUI").classList.toggle("room-trip",room);
   var early=room&&!!S.trip.leftEarly;
   var root=$("gameUI");
@@ -9261,7 +9322,7 @@ function paintRoomTrip(){
     }));
     else label.textContent=title;
   }
-  $("roomTripClock").textContent=seconds||outingNapQte.run||$("outingCleaning").open?String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"):"";
+  $("roomTripClock").textContent=seconds||outingNapQte.run||$("outingCleaning").open||roomActionReading.active?String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"):"";
   var nap=$("roomNap");if(nap)nap.disabled=seconds===0;
   var clean=$("roomClean");
   if(clean){
@@ -9270,8 +9331,16 @@ function paintRoomTrip(){
     if(label.textContent!==text)label.textContent=text;
   }
   var contact=$("roomContact");if(contact)contact.disabled=callWaitActive()||!seconds||!blankActUnlocked("call");
-  if(contact&&callWaitActive()){var caption=contact.querySelector("span");if(caption)caption.textContent="撥號中…";}
-  var bathroom=$("roomBathroom");if(bathroom)bathroom.disabled=!seconds||!blankActUnlocked("jack");
+  if(contact&&blankActUnlocked("call")){
+    var caption=contact.querySelector("span"),text=callWaitActive()?"撥號中…":S.trip.blankOnce?.call?"重看通話":"打電話";
+    if(caption.textContent!==text)caption.textContent=text;
+  }
+  var bathroom=$("roomBathroom");
+  if(bathroom){
+    bathroom.disabled=!seconds||!blankActUnlocked("jack");
+    var caption=bathroom.querySelector("span"),text=S.trip.blankOnce?.jack?"重看片段":"去廁所";
+    if(caption.textContent!==text)caption.textContent=text;
+  }
   var meter=$("roomTripProgress");
   $("tripInspect").classList.toggle("return-soon",seconds>0&&seconds<=15&&S.trip.forumRemaining==null);
   meter.max=OUTING_SECONDS;meter.value=Math.min(seconds,OUTING_SECONDS);
@@ -9484,7 +9553,8 @@ function validSaveTrip(trip){
     (!trip.pendingCall||saveRecordObject(trip.pendingCall)&&validSaveTime(trip.pendingCall.until))&&
     (trip.cleaningContext==null||saveRecordObject(trip.cleaningContext)&&Number.isInteger(trip.cleaningContext.step)&&
       trip.cleaningContext.step>=0&&trip.cleaningContext.step<=11&&typeof trip.cleaningContext.stormReturned==="boolean")&&
-    (trip.cleaning==null||!trip.auto&&validOutingCleaningRecord(trip.cleaning));
+    (trip.cleaning==null||!trip.auto&&validOutingCleaningRecord(trip.cleaning))&&
+    (trip.roomActionReader==null||!trip.auto&&validRoomActionReader(trip));
 }
 function validDesireState(desire){
   return saveRecordObject(desire)&&Array.isArray(desire.awarded)&&
