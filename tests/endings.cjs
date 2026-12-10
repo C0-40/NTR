@@ -159,8 +159,19 @@ try{
  for(const truth of [false,true]){await fixture();await page.evaluate(truth=>{delete S.endingFlow;S._endTruth=truth;save()},truth);await page.reload();assert.equal((await state()).stage,truth?'reveal':'denial');assert.equal((await state()).day,30);}
  await fixture();await page.evaluate(()=>{S.castOff=true;delete S.endingFlow;save()});await page.reload();assert.equal((await state()).stage,'post');
  console.log('PASS all four old completed-save IDs, old pending choices and interrupted month transitions remain stable across reloads');
- for(const [width,height] of [[320,568],[390,844],[844,390]]){await page.setViewportSize({width,height});await fixture({endingFlow:{version:1,route:null,stage:'prelude',index:4}});await page.evaluate(()=>showEndingScene());assert(await page.locator('#endingActions').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=44}),JSON.stringify(await page.locator('#endingActions').evaluate(e=>({action:e.getBoundingClientRect().toJSON(),dialogue:document.querySelector('#cohabDialogue').getBoundingClientRect().toJSON(),vw:innerWidth,vh:innerHeight}))));assert(await page.locator('#endingActions').evaluate(e=>e.getBoundingClientRect().top>=document.querySelector('#cohabDialogue').getBoundingClientRect().bottom));}
+ for(const [width,height] of [[320,568],[390,844],[844,390]]){await page.setViewportSize({width,height});await fixture({endingFlow:{version:1,route:null,stage:'prelude',index:4}});await page.evaluate(()=>showEndingScene());assert(await page.locator('#endingActions').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=44}),JSON.stringify(await page.locator('#endingActions').evaluate(e=>({action:e.getBoundingClientRect().toJSON(),dialogue:document.querySelector('#cohabDialogue').getBoundingClientRect().toJSON(),vw:innerWidth,vh:innerHeight}))));assert(await page.locator('#endingActions').evaluate(e=>{
+  const frame=$('scene').getBoundingClientRect(),card=e.getBoundingClientRect(),buttons=[...e.children].map(button=>button.getBoundingClientRect());
+  return Math.abs((card.top+card.bottom-frame.top-frame.bottom)/2)<16 && buttons.length===2&&buttons[0].bottom<buttons[1].top;
+ }));}
  await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await fixture({endingFlow:{version:1,route:null,stage:'prelude',index:4}});
+ await page.evaluate(()=>{showEndingScene();stopTyping($('cohabText'),true);});
+ await page.getByRole('button',{name:'向小紅問清楚',exact:true}).click();
+ assert(await page.evaluate(()=>S.endingFlow.pendingChoice==='truth'&&S.endingFlow.stage==='prelude'));
+ await page.reload();
+ assert(await page.evaluate(()=>S.endingFlow.stage==='reveal'&&S.endingFlow.route==='truth'&&!S.endingFlow.pendingChoice));
+ await page.emulateMedia({reducedMotion:'reduce'});
  const skip=page.locator('#endingSkip');
  await fixture({endingFlow:{version:1,route:null,stage:'prelude',index:0}});
  await page.evaluate(()=>{

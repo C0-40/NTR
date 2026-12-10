@@ -90,8 +90,15 @@ async function measureRail(page){
     const page=await setup(browser,url);
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await startOuting(page);
+    assert(await page.evaluate(()=>[...document.querySelectorAll('.roomDockAction')].every(button=>{
+      const children=[...button.children].filter(el=>el.getClientRects().length);
+      const icon=children[0].getBoundingClientRect(),label=children.at(-1).getBoundingClientRect();
+      const bounds=button.getBoundingClientRect();
+      return Math.abs((icon.top+label.bottom)/2-bounds.top-bounds.height/2)<2;
+    })));
     await page.locator('#roomNap').click();
     assert(await page.locator('#outingNapQte').isVisible());
+    assert.equal(await page.locator('#roomNap small').textContent(),'縮短等待時間');
     assert(await page.locator('#outingNapSkip').isVisible());
     assert.equal(await page.locator('#outingNapClock').count(),0);
     await verifyClockAboveNap(page);
@@ -124,6 +131,7 @@ async function measureRail(page){
         assert(await page.evaluate(()=>$('tripInspect').classList.contains('nap-time-cut')));
         assert.equal(await page.locator('#roomTripTimeCut').textContent(),'−'+seconds+' 秒');
         assert(await page.locator('#roomTripTimeCut').isVisible());
+        assert(await page.locator('#roomTripCutTrail').isVisible());
       }else assert(await page.locator('#roomTripTimeCut').isHidden());
       await page.keyboard.press('Space');
       await page.evaluate(()=>{$('outingNapConfirm').click();outingNapQte.now=()=>performance.now();});

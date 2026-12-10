@@ -105,15 +105,27 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  }
  assert.equal(await phase(),'handoff');
 
- assert(await page.locator('.dock').evaluate(e=>e.inert));await page.reload();assert.equal(await phase(),'handoff');await page.clock.runFor(700);assert.equal(await phase(),'done');assert(await page.locator('.dock').isVisible());assert.equal(await page.locator('.dock').evaluate(e=>e.inert),false);assert(await page.locator('#openingGuide').isVisible());
- assert.deepEqual(await page.evaluate(()=>[S.momIntroSeen,S.heroIntroPending,S.day,S.aff,S.m,S.trip]),[true,false,1,0,0,null]);
- await page.reload();assert.equal(await phase(),'done');assert.equal(await page.locator('#openingChrome').isVisible(),false);assert.equal(await page.locator('#openingGuide').isVisible(),false);assert.equal(await page.evaluate(()=>presentationHeld()),false);
+ assert(await page.locator('.dock').evaluate(e=>e.inert));await page.reload();assert.equal(await phase(),'handoff');await page.clock.runFor(800);
+ assert.equal(await phase(),'done');
+ assert.deepEqual(await page.evaluate(()=>[S.momIntroSeen,S.heroIntroPending,S.day,S.aff,S.m,S.trip,S.cohabScene?.id]),[true,false,1,0,0,null,30]);
+ assert(await page.locator('#cohabPlay').isVisible());
+ await page.reload();
+ assert.equal(await page.evaluate(()=>S.cohabScene?.id),30);
+ await page.locator('#cohabSkip').click();await page.clock.runFor(1650);
+ await page.reload();
+ assert.equal(await phase(),'done');assert.equal(await page.locator('#openingChrome').isVisible(),false);
+ assert.equal(await page.evaluate(()=>presentationHeld()),false);assert(await page.locator('.dock').isVisible());
+ assert(await page.evaluate(()=>S.seen.filter(id=>id===30).length===1&&S.cohabToday&&!S.cohabScene));
+ assert(await page.evaluate(()=>{
+  const bar=document.querySelector('.affBar').getBoundingClientRect(),date=$('dayClock').getBoundingClientRect();
+  return $('mbox').classList.contains('off')&&Math.abs(bar.top+bar.height/2-date.top-date.height/2)<2;
+ }));
  console.log('PASS exact opening prose, unread notification inside the phone, sender colors, transitions, rapid taps/sounds/order, one doorbell after phone closes, chapter/room/entrance/three separate lines, input lock and reload at every scene phase');
  await page.evaluate(()=>doReset());assert.equal(await phase(),'notice');assert(await page.locator('#openingSkip').isVisible());await page.keyboard.press('Tab');assert(['openingSkip','momOpen'].includes(await page.evaluate(()=>document.activeElement.id)));await page.locator('#openingSkip').click();assert.equal(await phase(),'done');assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.momIntroSeen,S.heroIntroPending]),[1,0,true,false]);
  await fresh();await page.locator('#momOpen').click();const delay=await page.evaluate(()=>messageReadDelay(OPENING_MESSAGES[0].text));await page.clock.runFor(1000);assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.reload();assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.clock.runFor(delay+150);assert.equal(await page.evaluate(()=>S.opening.messageIndex),1);await page.clock.runFor(15000);assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);
  console.log('PASS replay skip, optional acceleration, length-based automatic message timing, each conversation waits for reader and does not auto-dismiss');
  for(const legacy of [{momIntroSeen:false,heroIntroPending:false,expected:'notice'},{momIntroSeen:true,heroIntroPending:true,expected:'chapter'},{momIntroSeen:true,heroIntroPending:false,expected:null}]){
-  await page.evaluate(legacy=>{cancelScenePresentation();S=def();delete S.opening;S.momIntroSeen=legacy.momIntroSeen;S.heroIntroPending=legacy.heroIntroPending;if(legacy.heroIntroPending)S.aff=40;save()},legacy);await page.reload();assert.equal(await phase(),legacy.expected);if(legacy.heroIntroPending){assert.equal(await page.evaluate(()=>S.aff),40);assert.equal(await page.locator('#cohabOffer').evaluate(e=>e.open),false);}
+  await page.evaluate(legacy=>{cancelScenePresentation();S=def();delete S.opening;S.momIntroSeen=legacy.momIntroSeen;S.heroIntroPending=legacy.heroIntroPending;if(legacy.heroIntroPending)S.aff=40;save()},legacy);await page.reload();assert.equal(await phase(),legacy.expected);if(legacy.heroIntroPending){assert.equal(await page.evaluate(()=>S.aff),40);assert.equal(await page.locator('#cohabPlay').isVisible(),false);}
  }
  console.log('PASS old phone/unread-arrival/completed saves migrate without replaying completed opening');
  for(const [width,height] of [[320,568],[390,844],[844,390]]){

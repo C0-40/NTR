@@ -3379,7 +3379,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 .momPhone .msgBubble[hidden]{display:none!important}
 .momPhone .momNotice:focus-visible{outline:2px solid #9e6d51;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#gameUI.homeui:not(.outing-shell):not(.fx-leave):not(.fx-return) .girl:not(.away),.momPhone .momNotice{animation:none!important}}
-#gameUI.homeui:not(.outing-shell) .topHud .topMeta.meterStack:has(#mbox.off){align-self:start!important}
+#gameUI.homeui:not(.outing-shell) .topHud .topMeta.meterStack:has(#mbox.off){align-self:center!important}
 #gameUI.homeui .topHud #mbox .meterHead .meterHeart{color:#9b8b72!important}
 .momPhone .chromeWin.phone{border:5px solid #705849!important;border-radius:28px!important}
 .momPhone .chromeWin.phone::before{content:"訊息";display:block;flex:none;padding:8px 18px;background:#e4d8c9;color:#77604e;font-size:11px;letter-spacing:.08em}
@@ -3819,9 +3819,10 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI.room-trip .dock.tabs>button{min-width:0!important;min-height:60px!important}
 #gameUI.room-trip .dock.tabs:has(#roomClean){grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #gameUI.room-trip .dock.tabs #roomNap{grid-column:1 / -1;min-height:44px!important;display:flex!important;flex-direction:row!important;justify-content:center;align-items:center;gap:9px}
-#gameUI.room-trip .dock.tabs .roomDockAction{display:grid!important;grid-template-rows:20px 16px 12px;justify-items:center;align-content:center;align-items:center;gap:3px;padding:4px 1px!important}
+#gameUI.room-trip .dock.tabs .roomDockAction{display:grid!important;grid-auto-rows:max-content;justify-items:center;align-content:center;align-items:center;gap:3px;padding:4px 1px!important}
 .roomDockAction .uiIcon{width:19px;height:19px}
 .roomDockLabel{white-space:nowrap;line-height:1.2;font-size:clamp(11px,3.33vw,14px)}
+.roomDockState:empty{display:none}
 .roomDockState{min-height:12px;white-space:nowrap;font:inherit;font-size:10px;line-height:1.2;color:#85574e}
 #roomNap span{display:flex;align-items:center;gap:10px}
 #gameUI.outing-shell .dock.tabs:empty{display:none!important}
@@ -3988,6 +3989,28 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #endingActions{position:absolute;bottom:16px;left:14px;right:14px;display:flex;gap:10px;pointer-events:auto}
 #endingActions .btn{flex:1;min-height:50px;white-space:normal;font:inherit;font-size:14px;border:1.5px solid #754951;border-radius:14px;background:#a55e6b;color:#fff4e4;box-shadow:0 2px 0 #693d46}
 #endingActions .btn:active{transform:translateY(1px);box-shadow:none}
+#gameUI.ending-choosing #cohabDialogue{opacity:.47;transition:opacity .2s ease}
+#gameUI.ending-choosing #endingActions{
+  z-index:12;left:50%;top:49%;right:auto;bottom:auto;transform:translate(-50%,-50%);
+  width:min(calc(100% - 38px),350px);display:grid;gap:12px;padding:15px;box-sizing:border-box;
+  border:1px solid #ba9792;border-radius:15px;background:linear-gradient(155deg,#54383e,#302229);
+  box-shadow:0 11px 30px #25151abe,inset 0 0 0 3px #d7a59b20
+}
+#gameUI.ending-choosing #endingActions .btn{
+  position:relative;display:grid;place-items:center;min-height:52px;padding:8px 13px;
+  background:#f1ddd0;color:#60383a;border:1px solid #ad7b7e;border-radius:8px;font-weight:600;
+  box-shadow:0 2px 0 #533037;text-wrap:balance
+}
+#gameUI.ending-choosing #endingActions .btn:focus-visible{outline:2px solid #ffe1b8;outline-offset:3px}
+#gameUI.ending-choosing #endingActions .btn:disabled{cursor:default}
+@media(prefers-reduced-motion:no-preference){
+  #gameUI.ending-choosing #endingActions{animation:endingDecisionIn .27s ease-out both}
+  #gameUI.ending-choosing #endingActions.is-decided .btn:not(.is-chosen){animation:endingUnselectedFade .27s ease both}
+  #gameUI.ending-choosing #endingActions.is-decided .is-chosen{animation:endingSelectedLine .31s ease both}
+}
+@keyframes endingDecisionIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes endingUnselectedFade{to{opacity:0;translate:0 5px}}
+@keyframes endingSelectedLine{to{translate:0 var(--decision-offset,0px);background:#f8e8d8}}
 #gameUI.ending-scene .roomTripCard,#gameUI.ending-scene #note{display:none!important}
 #gameUI.ending-empty #av{opacity:0;pointer-events:none}
 #gameUI.ending-empty .dialogueZone{visibility:hidden}
@@ -4081,7 +4104,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI[data-transition='returning'] .topHud{opacity:.75;transition:opacity .3s}
 #gameUI.hanging-plaque #tripInspect{animation:roomPlaqueHang .34s ease-out both}
 #gameUI.hanging-plaque #tripInspect::after{animation:roomCordSwing .34s ease-out both}
-#gameUI.hanging-plaque :is(#roomTripClockWrap,#roomTripProgress){visibility:hidden}
+#gameUI.hanging-plaque :is(#roomTripClockWrap,#roomTripRail){visibility:hidden}
 #gameUI.return-home-arrival #tripInspect{animation:roomPlaqueAway .22s ease-in both}
 #gameUI.return-home-arrival #roomOutingLight{animation:roomCoolLightAway .75s ease-out both}
 #roomEntryLight{display:none;position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -4242,8 +4265,18 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
   display:block;inset:0;z-index:3;background:radial-gradient(ellipse at 48% 37%,transparent 16%,#2c243748 70%,#21172786);
 }
 #gameUI[data-morning-outing] .dock{visibility:hidden!important}
+#gameUI:is([data-morning-outing="empty"],[data-morning-outing="call"],[data-morning-outing="listen"]) #morningShade{
+  background:radial-gradient(ellipse at 50% 57%,transparent 10%,#40314365 58%,#211722ac);
+}
+#gameUI[data-morning-outing="listen"] #morningShade{
+  background:radial-gradient(ellipse at 49% 57%,transparent 7%,#3c2c3e81 57%,#211722bd);
+}
+@media(prefers-reduced-motion:no-preference){
+  #gameUI:is([data-morning-outing="empty"],[data-morning-outing="listen"]) #morningShade{animation:morningRoomHold .45s ease-out both}
+}
+@keyframes morningRoomHold{from{opacity:.55}to{opacity:1}}
 #gameUI[data-morning-outing]:not([data-morning-outing="card"]) #tripInspect{display:none}
-#gameUI[data-morning-outing="card"] #roomTripClock,#gameUI[data-morning-outing="card"] #roomTripProgress{visibility:hidden}
+#gameUI[data-morning-outing="card"] #roomTripClock,#gameUI[data-morning-outing="card"] #roomTripRail{visibility:hidden}
 #gameUI:is([data-morning-outing="call"],[data-morning-outing="notice"]) #morningCue{
   display:block;z-index:7;inset:auto clamp(14px,5%,28px) clamp(100px,22%,160px);padding:12px 16px;
   border:1px solid #9c767a;border-radius:15px;background:linear-gradient(155deg,#4f3742,#36272f);
@@ -4387,6 +4420,10 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightPlace{margin:0;color:#67413e;font-size:13px;line-height:1.6}
 #nightOffer{margin-top:12px;padding-top:11px;border-top:1px solid #97736967;text-align:center}
 #nightOffer p{color:var(--paper-ink);margin:0 0 13px;font-size:14px;line-height:1.6;text-wrap:balance}
+#nightSealedReason strong{display:inline-block;padding:3px 10px;margin-bottom:7px;border:1px solid #845d60;border-radius:4px;color:#6b4147;background:#e9d1cd}
+#nightSealedReason p{margin:0}
+#nightPeek.sealed-unavailable .nightEnvelope{filter:saturate(.55)}
+#nightPeek.sealed-unavailable .nightNoteDaisy{opacity:.8}
 @media(max-height:480px){
   #nightPeek:not(.viewing-fragment) .nightLead{--sleeve-top:40px;padding-block:7px 15px}
   #nightPeek:not(.viewing-fragment) .nightHead{row-gap:90px}
@@ -4555,10 +4592,15 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 
 #gameUI.storm-stay #silPair{display:none!important}
 #gameUI.storm-stay #silStage{background:repeating-linear-gradient(113deg,transparent 0 19px,#e2dde41c 20px,transparent 21px 45px),radial-gradient(ellipse at 36% 27%,#777180,#393743 64%,#2c2733)}
-#roomTripProgress{box-sizing:border-box;width:100%;height:10px;margin:0;border:1px solid #86655b;box-shadow:0 1px 0 #fff5e4;background:#694e45}
-#roomTripProgress::-webkit-progress-bar{background:#694e45;box-shadow:inset 0 1px 2px #38252266}
-#roomTripProgress::-webkit-progress-value{background:#c88a93}
-#roomTripProgress::-moz-progress-bar{background:#c88a93}
+#roomTripRail{position:relative;height:10px;border-radius:5px;overflow:hidden;box-shadow:0 1px #fff7e9,0 0 0 1px #745043}
+#roomTripProgress{box-sizing:border-box;width:100%;height:100%;margin:0;border:0;background:#44302a}
+#roomTripProgress::-webkit-progress-bar{background:linear-gradient(#432d25,#604333);box-shadow:inset 0 2px 3px #1e100c7d}
+#roomTripProgress::-webkit-progress-value{background:linear-gradient(#c78d94,#a96773);border-radius:4px;box-shadow:inset 0 1px #e9bbc06b}
+#roomTripProgress::-moz-progress-bar{background:linear-gradient(#c78d94,#a96773);border-radius:4px}
+#roomTripCutTrail{position:absolute;pointer-events:none;inset:1px auto 1px var(--cut-from);width:var(--cut-width);background:#e9bba0;border-radius:2px;opacity:.58}
+#roomTripCutTrail[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){#roomTripCutTrail:not([hidden]){animation:roomCutAfterimage .7s ease-out both}}
+@keyframes roomCutAfterimage{0%,22%{opacity:.76}to{opacity:0}}
 @media(prefers-reduced-motion:no-preference){
   .roomTripCard.nap-time-cut #roomTripClock{animation:napClockCut .6s ease-out}
   .nap-time-cut #roomTripProgress{animation:napProgressCut .6s ease-out}
@@ -4895,28 +4937,7 @@ button.homeActMain,.homeActSkip { cursor:pointer; touch-action:manipulation; }
 }
 .homeActCopy { display:grid; justify-items:center; min-width:0; }
 .homeActTitle { font-size:15px; font-weight:600; line-height:1.22; white-space:nowrap; }
-.homeActDetail,.homeActGate { font-size:10px; line-height:1.3; color:#705344; }
-.homeActMemory {
-  display:block;max-width:100%;margin-top:3px;padding:2px 5px;
-  border:1px solid #c68f8a80;border-radius:6px;background:#f7e3dd;color:#72424e;
-  font-size:10px;line-height:1.3;
-}
-.homeActMemory b{font-weight:600}
-.homeActCard[data-state="locked"] .homeActMemory{color:#684955;background:#f1e2dc}
-.homeActReward {
-  position:absolute;
-  top:4px;
-  inset-inline-end:4px;
-  display:grid;
-  place-items:center;
-  width:23px;
-  height:23px;
-  border:1px solid #c5908e;
-  border-radius:50%;
-  background:#fff4e3;
-  color:#955969;
-}
-.homeActReward svg { width:15px; height:15px; }
+.homeActGate { font-size:10px; line-height:1.3; color:#705344; }
 .homeActSkip {
   display:block;
   width:calc(100% - 8px);
@@ -4956,8 +4977,6 @@ button.homeActMain:active { background:#d493832a; }
   }
   .homeActList:has(.homeActSkip) .homeActCopy { justify-items:start; }
   .homeActList:has(.homeActSkip) .homeActProp { height:28px; margin-bottom:0; }
-  .homeActList:has(.homeActSkip) .homeActReward { top:3px; inset-inline-end:3px; width:19px; height:19px; }
-  .homeActList:has(.homeActSkip) .homeActReward svg { width:13px; height:13px; }
 }
 @media (max-height:680px) and (orientation:portrait) {
   #gameUI.homeui:not(.outing-shell):has(#pane.is-open .homeActList) #av:not(.away) {
@@ -5112,7 +5131,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <p id="nightPlace"></p>
       </header>
       <div id="nightOffer">
-        <p>要窺探小紅今天外出狀態嗎？</p>
+        <p id="nightQuestion">要窺探小紅今天外出狀態嗎？</p>
+        <div id="nightSealedReason" hidden><strong>無法解封</strong><p>你無法查看她外出期間的心聲及剪影。</p></div>
         <button type="button" id="nightEnter" onclick="enterNightPeek()">開始窺探</button>
       </div>
     </div>
@@ -5230,7 +5250,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="tripInspect" class="roomTripCard" role="group" aria-labelledby="roomTripLabel">
       <svg class="roomTripFlower" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff5df"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg>
       <span class="roomTripFace"><strong id="roomTripLabel"></strong><span id="roomTripClockWrap"><time id="roomTripClock"></time><span id="roomTripTimeCut" role="status" hidden></span></span></span>
-      <progress id="roomTripProgress" aria-label="外出剩餘時間"></progress>
+      <div id="roomTripRail"><progress id="roomTripProgress" aria-label="外出剩餘時間"></progress><span id="roomTripCutTrail" aria-hidden="true" hidden></span></div>
     </div>
     <div id="cohabSceneCurtain" aria-hidden="true"></div>
     <div id="openingChrome" hidden><div id="openingChapter" role="button" tabindex="0" aria-label="不請自來的同居，輕觸繼續"><span id="openingFlower" aria-hidden="true"></span><small>第一章</small><strong>不請自來的同居</strong></div><span id="openingHint" hidden>輕觸對話繼續</span></div><div id="openingGuide" hidden>試試和小紅互動</div>
@@ -5416,6 +5436,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
 try{var savedPrefs=JSON.parse(localStorage.getItem("sakura_presentation_v1")||"{}");["music","sfx","ambient"].forEach(function(k){if(typeof savedPrefs[k]==="number"&&isFinite(savedPrefs[k]))presentationPrefs[k]=Math.max(0,Math.min(1,savedPrefs[k]))});if([0,15,30,50].indexOf(savedPrefs.textSpeed)>=0)presentationPrefs.textSpeed=savedPrefs.textSpeed;if(typeof savedPrefs.letterSound==="boolean")presentationPrefs.letterSound=savedPrefs.letterSound}catch(e){}
+var NON_MUSIC_GAIN=2;
 var soundRuntime={context:null,ambient:null,ambientGain:null,last:{},lastMusic:-1,musicFrame:0,voices:0};
 function ensureSound(){if(soundRuntime.context)return soundRuntime.context;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{soundRuntime.context=new C();return soundRuntime.context}catch(e){return null}}
 function playUiTexture(ctx,now,kind){
@@ -5432,7 +5453,7 @@ function playUiTexture(ctx,now,kind){
   var filter=ctx.createBiquadFilter(),gain=ctx.createGain();
   source.buffer=buffer;filter.type="bandpass";filter.frequency.value=latch?960:1520;filter.Q.value=.65;
   gain.gain.setValueAtTime(0,now);
-  gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(latch?.19:.11),now+(latch?.002:.024));
+  gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*NON_MUSIC_GAIN*(latch?.19:.11),now+(latch?.002:.024));
   gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
   source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
   soundRuntime.voices++;
@@ -5440,8 +5461,8 @@ function playUiTexture(ctx,now,kind){
   source.start(now);
   return true;
 }
-function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;if(kind==="paper"||kind==="door-latch")return playUiTexture(ctx,now,kind);var frequencies={click:[620],success:[520,690],"qte-step":[620],"qte-complete":[690,850],unlock:[690,850],question:[560],suspicion:[230],refusal:[340,205],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
-function syncSceneAudio(){var outing=!!(typeof S!=="undefined"&&S&&S.trip&&!S.taken),ctx=soundRuntime.context;if(typeof bgm!=="undefined"&&bgm){var intro=openingActive()?(S.opening.phase==="notice"||S.opening.phase==="messages"?0:S.opening.phase==="doorbell"||S.opening.phase==="chapter"||S.opening.phase==="narration"?.25:.65):1;var target=presentationPrefs.music*(outing?(S.trip.morningIntro?.22:.55):1)*intro*($("gameUI").classList.contains("memory-framing")?.69:1);if(target!==soundRuntime.lastMusic){soundRuntime.lastMusic=target;cancelAnimationFrame(soundRuntime.musicFrame);var start=performance.now(),from=bgm.volume;function fadeMusic(now){var t=Math.min(1,(now-start)/(openingActive()?650:250));bgm.volume=Math.max(0,Math.min(1,from+(target-from)*t));if(t<1)soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}}if(!ctx)return;if(!presentationPrefs.ambient||document.hidden){if(soundRuntime.ambient){soundRuntime.ambient.stop();soundRuntime.ambient.disconnect();soundRuntime.ambientGain.disconnect();soundRuntime.ambient=null;soundRuntime.ambientGain=null}return}if(ctx.state!=="running")return;if(!soundRuntime.ambient){var buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1);var source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=outing?180:320;source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);gain.gain.value=0;source.start();source.onended=function(){filter.disconnect()};soundRuntime.ambient=source;soundRuntime.ambientFilter=filter;soundRuntime.ambientGain=gain}soundRuntime.ambientFilter.frequency.setTargetAtTime(outing?180:320,ctx.currentTime,.3);soundRuntime.ambientGain.gain.setTargetAtTime(presentationPrefs.ambient*(outing?.012:.02),ctx.currentTime,.3)}
+function playUiSound(kind){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;if(kind==="paper"||kind==="door-latch")return playUiTexture(ctx,now,kind);var frequencies={click:[620],success:[520,690],"qte-step":[620],"qte-complete":[690,850],unlock:[690,850],question:[560],suspicion:[230],refusal:[340,205],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*NON_MUSIC_GAIN*(kind==="letter"?.012:.05),start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
+function syncSceneAudio(){var outing=!!(typeof S!=="undefined"&&S&&S.trip&&!S.taken),ctx=soundRuntime.context;if(typeof bgm!=="undefined"&&bgm){var intro=openingActive()?(S.opening.phase==="notice"||S.opening.phase==="messages"?0:S.opening.phase==="doorbell"||S.opening.phase==="chapter"||S.opening.phase==="narration"?.25:.65):1;var target=presentationPrefs.music*(outing?(S.trip.morningIntro==="listen"?.10:S.trip.morningIntro?.22:.55):1)*intro*($("gameUI").classList.contains("memory-framing")?.69:1);if(target!==soundRuntime.lastMusic){soundRuntime.lastMusic=target;cancelAnimationFrame(soundRuntime.musicFrame);var start=performance.now(),from=bgm.volume;function fadeMusic(now){var t=Math.min(1,(now-start)/(openingActive()?650:250));bgm.volume=Math.max(0,Math.min(1,from+(target-from)*t));if(t<1)soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}soundRuntime.musicFrame=requestAnimationFrame(fadeMusic)}}if(!ctx)return;if(!presentationPrefs.ambient||document.hidden){if(soundRuntime.ambient){soundRuntime.ambient.stop();soundRuntime.ambient.disconnect();soundRuntime.ambientGain.disconnect();soundRuntime.ambient=null;soundRuntime.ambientGain=null}return}if(ctx.state!=="running")return;if(!soundRuntime.ambient){var buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1);var source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=outing?180:320;source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);gain.gain.value=0;source.start();source.onended=function(){filter.disconnect()};soundRuntime.ambient=source;soundRuntime.ambientFilter=filter;soundRuntime.ambientGain=gain}soundRuntime.ambientFilter.frequency.setTargetAtTime(outing?180:320,ctx.currentTime,.3);soundRuntime.ambientGain.gain.setTargetAtTime(presentationPrefs.ambient*NON_MUSIC_GAIN*(outing&&S.trip.morningIntro==="listen"?.003:outing?.012:.02),ctx.currentTime,.3)}
 function unlockPresentationAudio(){var ctx=ensureSound();if(!ctx)return;if(ctx.state==="suspended")ctx.resume().then(syncSceneAudio).catch(function(){});else syncSceneAudio()}
 function syncPresentationControls(){var speed=$("textSpeed");if(speed)speed.value=String(presentationPrefs.textSpeed);var letters=$("letterSound");if(letters)letters.checked=presentationPrefs.letterSound;[["music","musicVolume","musicValue"],["sfx","sfxVolume","sfxValue"],["ambient","ambientVolume","ambientValue"]].forEach(function(row){var input=$(row[1]),output=$(row[2]);if(input)input.value=String(Math.round(presentationPrefs[row[0]]*100));if(output)output.textContent=Math.round(presentationPrefs[row[0]]*100)+"%"})}
 function setPresentationPref(key,value){if(["music","sfx","ambient"].indexOf(key)>=0)value=Math.max(0,Math.min(1,Number(value)||0));else if(key==="textSpeed"&&[0,15,30,50].indexOf(value)<0)return;else if(key==="letterSound")value=!!value;if(!(key in presentationPrefs))return;presentationPrefs[key]=value;try{localStorage.setItem("sakura_presentation_v1",JSON.stringify(presentationPrefs))}catch(e){}if(key==="textSpeed"&&value===0){stopTyping($("say"),true);stopTyping($("thb"),true);finishMemoryReveal()}syncPresentationControls();syncSceneAudio()}
@@ -6459,7 +6480,7 @@ var DEPART_P=[["超市・補貨","缺牛奶。……真的只是短途。"],["�
 var BLANK_ACT=[
 ["call","📞","打電話","本次外出一句"],
 ["jack","💦","去廁所","本次外出一則"],
-["nap","😴","打瞌睡","看準時機入睡"]
+["nap","😴","打瞌睡","縮短等待時間"]
 ];
 var BLANK_TXT={"msg": [[["你傳：「在哪？」已讀很久。她才回：「在{place}。」中間刪過一行，沒提別處。"], ["你傳：「在哪？」已讀很久。她才回：「在{place}。」中間刪過一行，沒提別處。"], ["你傳：「在哪？」已讀很久。她才回：「在{place}。」中間刪過一行，沒提別處。"]], [["已讀很久。她回得晚，刪掉一句後只留下：「還在{place}。別擔心。」"], ["已讀很久。她回得晚，刪掉一句後只留下：「還在{place}。別擔心。」"], ["已讀很久。她回得晚，刪掉一句後只留下：「還在{place}。別擔心。」"]], [["你傳：「在哪？」很久才回。你只看見地點「{place}」——她沒說自己在哪裡坐著。"], ["你傳：「在哪？」很久才回。你只看見地點「{place}」——她沒說自己在哪裡坐著。"], ["你傳：「在哪？」很久才回。你只看見地點「{place}」——她沒說自己在哪裡坐著。"]]], "call": [[["接通。她聲音壓得很低。背景不像店裡。她輕輕說「馬上回來……對不起」，不像在生氣。"], ["接通。她聲音壓得很低。背景不像店裡。她輕輕說「馬上回來……對不起」，不像在生氣。"], ["接通。她聲音壓得很低。背景不像店裡。她輕輕說「馬上回來……對不起」，不像在生氣。"]], [["接通。聲音很輕，沒有店內廣播。她重複「別擔心」，比較像內疚。"], ["接通。聲音很輕，沒有店內廣播。她重複「別擔心」，比較像內疚。"], ["接通。聲音很輕，沒有店內廣播。她重複「別擔心」，比較像內疚。"]], [["響很久才接。幾乎耳語。背景不是店。她說「對不起……還在外面」，很快掛斷。"], ["響很久才接。幾乎耳語。背景不是店。她說「對不起……還在外面」，很快掛斷。"], ["響很久才接。幾乎耳語。背景不是店。她說「對不起……還在外面」，很快掛斷。"]]]};
 const OUTING_CLEANING_LOCATIONS = {"table":"茶几","sofa":"沙發旁","laundry":"待摺衣物"};
@@ -6678,18 +6699,19 @@ function autoOutingPlace(){
   if(notes.chosen==null)notes.chosen=outingSlotForHer(notes);
   return notes.slots[notes.chosen];
 }
+function outingHasEncounterHint(notes,slot){
+  return !!notes.risk[slot]&&(S.uncleStep|0)>0&&(S.day|0)>6;
+}
 function outingNoteMenu(){
   var notes=todaysOutingNotes();
   save();
-  if(canArrangeOwnOuting())return '<p class="outingNoteCaption">小紅會自行決定去處。</p>'+
-    '<button type="button" class="outingNote outingNoteOwn" onclick="go(null,this)"><strong>讓小紅出門</strong></button>';
   var uncleKnown=(S.uncleStep|0)>0;
   var cards=notes.slots.map(function(id,slot){
     var carried=notes.carriedSlot===slot,hunch=!!notes.risk[slot],rejected=notes.rejectedSlot===slot;
     var refusalClass=notes.rejectedSlot==null?"":rejected?" is-rejected":" is-alternative";
     var label=carried?'<small class="outingCarriedLabel">上次留下</small>':'';
     var footer=rejected?'<span class="outingRejectSeal">婉拒</span>':'';
-    var riskText=uncleKnown&&(S.day|0)>6?'【遭遇強叔機率提升】':'';
+    var riskText=outingHasEncounterHint(notes,slot)?'【遭遇強叔機率提升】':'';
     return '<button type="button" data-note-slot="'+slot+'" class="outingNote'+(carried?' is-carried':'')+(hunch?' has-hunch':'')+refusalClass+'" onclick="go('+id+',this)"'+(rejected?' disabled':'')+'>'+
       '<span class="outingNoteTitle"><strong class="outingNoteName">'+homeUiIcon(OUTING_PLACE_ICONS[id])+PLACES[id][1]+'</strong>'+label+'</span>'+
       '<span>'+placeMeta(id).tag+'</span>'+
@@ -6854,6 +6876,9 @@ function nightPeekStoryUnlocked(){
 function nightPeekAvailable(){
   return nightPeekStoryUnlocked()&&sleepFlowHeld()&&!S.sleepRun.autoTrip&&!S.sleepRun.nightDone&&!!nightFragment();
 }
+function nightPeekSealed(){
+  return nightPeekStoryUnlocked()&&sleepFlowHeld()&&!!S.sleepRun.autoTrip&&!S.sleepRun.nightDone;
+}
 function nightPeekUnease(){
   return uneaseValue(S.sleepRun.uneaseBeforeAffinityReset??S.unease);
 }
@@ -6867,19 +6892,24 @@ function nightReading(){
 function showNightPeek(){
   clearNightTransition();
   var fragment=nightFragment(),run=S.sleepRun,el=$("nightPeek");
-  if(!fragment||!run)return;
-  var reading=!!run.nightReading;
-  var outing=S.dEv.find(function(event){return event.night===fragment});
-  var place=PLACES[outing.id];
-  $("nightDayNumber").textContent=fragment.day;
-  $("nightPlace").textContent="原定地點・"+place[1];
+  var sealed=nightPeekSealed();
+  if(!run||(!fragment&&!sealed))return;
+  var reading=!sealed&&!!run.nightReading;
+  var outing=fragment&&S.dEv.find(function(event){return event.night===fragment});
+  $("nightDayNumber").textContent=fragment?.day??S.day;
+  $("nightPlace").hidden=sealed;
+  $("nightPlace").textContent=sealed?"":"原定地點・"+PLACES[outing.id][1];
+  $("nightQuestion").hidden=sealed;
+  $("nightSealedReason").hidden=!sealed;
+  $("nightEnter").hidden=sealed;
+  el.classList.toggle("sealed-unavailable",sealed);
   el.classList.toggle("viewing-fragment",reading);
   $("nightOffer").hidden=reading;$("nightDetails").hidden=!reading;
-  $("nightWindow").style.setProperty("--other-position",([76,67,58,50][fragment.approach]||76)+"%");
+  $("nightWindow").style.setProperty("--other-position",([76,67,58,50][fragment?.approach]||76)+"%");
   // Older saves saved a silhouette distance for every encounter. Check the same-day event record.
-  var sameDayStory=S.livingRoomEvent?.day===fragment.day&&S.livingRoomEvent.step!==10;
-  var uncleEvent=fragment.uncleEvent??(sameDayStory||S.stormStay?.day===fragment.day);
-  $("nightOther").hidden=!uncleEvent||!(fragment.approach>=0);
+  var sameDayStory=S.livingRoomEvent?.day===fragment?.day&&S.livingRoomEvent?.step!==10;
+  var uncleEvent=fragment&&(fragment.uncleEvent??(sameDayStory||S.stormStay?.day===fragment.day));
+  $("nightOther").hidden=sealed||!uncleEvent||!(fragment?.approach>=0);
   if(!el.open)el.showModal();
   if(reading){
     resolveNightBeliefs(fragment);
@@ -6888,7 +6918,7 @@ function showNightPeek(){
     paintNightLine();paintNightDesire();
   }
   paintThoughtTopics();
-  (reading?$("nightTitle"):$("nightEnter")).focus({preventScroll:true});
+  (sealed?$("nightContinue"):reading?$("nightTitle"):$("nightEnter")).focus({preventScroll:true});
 }
 var NIGHT_LOAD_MS=1900,NIGHT_SKIP_MS=240,nightTransitionTimer=0;
 function clearNightTransition(){
@@ -7039,7 +7069,7 @@ function hideDaySummary(){
 function showDaySummary(force,totals){
   initializeNightUnease();
   var available=nightPeekAvailable(),locked=available&&!hasNightPeek();
-  if(!totals.aff&&!totals.uncle&&!available)return false;
+  if(!totals.aff&&!totals.uncle&&!available&&!nightPeekSealed())return false;
   if(!S.pendingDayEnd||S.pendingDayEnd.day!==(S.day|0))S.pendingDayEnd={day:S.day|0,force:!!force,phase:"summary",aff:totals.aff,uncle:totals.uncle,queued:mq.slice()};
   var el=$("daySummary"),run=S.pendingDayEnd;dayLock=1;
   $("daySummaryTitle").textContent="第 "+run.day+" 天結束";
@@ -7056,7 +7086,7 @@ function showDaySummary(force,totals){
 }
 function continueDaySummary(){
   var run=S&&S.pendingDayEnd;if(!daySummaryOpen()||!run||run.phase!=="summary")return;
-  var nextPhase=hasNightPeek()?"night-peek":"advancing";
+  var nextPhase=hasNightPeek()||nightPeekSealed()?"night-peek":"advancing";
   if(run.uncle>0)S.uncleCuePending=true;
   run.phase=nextPhase;save();clearTimeout(daySummaryToneTimer);
   function finish(){
@@ -7080,7 +7110,7 @@ function resumeDayEnd(){
   if(run.day!==(S.day|0)){S.pendingDayEnd=null;S._dayAdvancing=false;save();return false}
   S._dayAdvancing=false;dayLock=1;
   if(run.phase==="summary")return showDaySummary(run.force,{aff:run.aff,uncle:run.uncle});
-  if(run.phase==="night-peek"&&hasNightPeek()){showNightPeek();return true}
+  if(run.phase==="night-peek"&&(hasNightPeek()||nightPeekSealed())){showNightPeek();return true}
   advanceAfterSleep(run.force,true);return true;
 }
 function publishDueForumThreads(){
@@ -8252,7 +8282,7 @@ function enterCohabPresentation(id){
   startUiTransition("cohab-enter",380,function(){showCohabScene(id)},"cohab-entering");
 }
 function startCohabExit(){
-  startUiTransition("cohab-exit",null,function(){$("cohabPlay").hidden=true;render(false);nextPop()},"cohab-exiting");
+  startUiTransition("cohab-exit",null,function(){$("cohabPlay").hidden=true;render(false);nextPop();showOpeningGuide()},"cohab-exiting");
   uiTransit.midTimer=setTimeout(function(){
     if(uiTransit.name!=="cohab-exit")return;
     $("cohabPlay").hidden=true;uiTransit.phase="cohab-returning";scenePresentation.phase="cohab-returning";updatePresentationState();render(false);uiTransit.timer=setTimeout(finishUiTransition,750);
@@ -8348,7 +8378,7 @@ function go(i,button){if(!outingsOpen()||sleepFlowHeld()||presentationHeld()||bu
   var own=canArrangeOwnOuting();
   var slot=own?outingSlotForHer(notes):notes.slots.indexOf(i);
   if(slot<0||slot===notes.rejectedSlot)return;
-  if(!own&&period==="middle"&&notes.rejectedSlot==null&&Math.random()<.5){
+  if(!own&&period==="middle"&&notes.rejectedSlot==null&&!outingHasEncounterHint(notes,slot)&&Math.random()<.7){
     notes.rejectedSlot=slot;save();pane();
     playUiSound("refusal");
     pulsePresentation(document.querySelector('.outingNoteSelection'),"refusal-arrives",850);
@@ -8358,7 +8388,12 @@ function go(i,button){if(!outingsOpen()||sleepFlowHeld()||presentationHeld()||bu
   }
   i=notes.slots[slot];
   notes.chosen=slot;liftOutingNote(button);closePane();
-  S.roomTransit={kind:"departure",place:i};showDepartureDialogue(S.roomTransit);
+  S.roomTransit={kind:"departure",place:i};
+  if(own){
+    S.roomTransit.trip=makeOutingTrip(i,false);
+    S.roomTransit.trip.depart="不用你提議了，我今天想自己出外逛逛……";
+  }
+  showDepartureDialogue(S.roomTransit);
 }
 function makeOutingTrip(i,auto){
   var notes=S.outingNotes,plan=notes&&notes.day===S.day&&notes.ownPlan;
@@ -8382,7 +8417,7 @@ function prepareMorningOuting(){
   addLog("🚪 小紅已經出門了。");
 }
 var MORNING_OUTING_LINES=["……小紅？","……小紅？已經出外了嗎？","……小紅，到底去了哪兒……","……"];
-var MORNING_OUTING_STEPS={empty:{next:"call",ms:800},call:{next:"notice",ms:950},notice:{next:"card",ms:1700},card:{next:null,ms:450}};
+var MORNING_OUTING_STEPS={empty:{next:"call",ms:800},call:{next:"listen",ms:950},listen:{next:"notice",ms:320},notice:{next:"card",ms:1700},card:{next:null,ms:450}};
 function morningOutingCount(){
   if(S.morningOutingCount==null){
     S.morningOutingCount=Math.max(S.earlyOutingSeen?1:0,S.log.filter(function(line){return line==="🚪 小紅已經出門了。"}).length);
@@ -8393,7 +8428,8 @@ function resumeMorningOuting(){
   var trip=S.trip,beat=trip&&MORNING_OUTING_STEPS[trip.morningIntro];
   if(!beat)return false;
   var index=Math.max(0,Math.min(morningOutingCount()-1,MORNING_OUTING_LINES.length-1));
-  var duration=trip.morningIntro==="call"&&(index===1||index===2)?1400:beat.ms;
+  var duration=trip.morningIntro==="call"&&(index===1||index===2)?1400:
+    trip.morningIntro==="listen"&&prefersReducedMotion()?0:beat.ms;
   if(trip.morningIntro==="call"||trip.morningIntro==="notice"){
     var cue=$("morningCue"),narrating=trip.morningIntro==="notice";
     cue.querySelector("b").hidden=narrating;
@@ -8769,7 +8805,7 @@ function finishCohabScene(){
   scenePresentation.phase="";updatePresentationState();
   if(sleepFlowHeld())acknowledgeSleepEntry();
   save();
-  if(prefersReducedMotion()){render(false);nextPop()}else startCohabExit();
+  if(prefersReducedMotion()){render(false);nextPop();showOpeningGuide()}else startCohabExit();
 }
 $("cohabDialogue").addEventListener("keydown",function(event){
   if(event.key==="Enter"||event.key===" "){event.preventDefault();continueCohabScene()}
@@ -9047,6 +9083,12 @@ function playHomeHairFollowup(fromMemory){
 }
 function queueCohabUnlock(fromMemory=false){
 if(openingActive()||S.homeActReaction||S.homeQte||S.memoryReading||endingMode())return;
+if(S.day===1&&S.momIntroSeen&&!S.heroIntroPending&&!S.seen.includes(30)&&!S.cohabScene&&
+   !S.taken&&!S.endingDone&&!S.trip&&!sleepFlowHeld()&&!maskOpen()&&!presentationHeld()){
+  S.seen.push(30);S.cohabToday=true;
+  addLog("📌 同居事件・"+STORY.find(event=>event[0]===30)[1]);
+  startCohabEvent(30);return;
+}
 if(homeHairFollowupReady()){if(!maskOpen()&&!presentationHeld())nextPop(fromMemory);return}
 if(S.endingDone||S.taken||S.trip||(S.cohabToday&&!deferSleepUnlocks())||!S.momIntroSeen)return;if(!S.seen)S.seen=[];
 var due=[];STORY.forEach(function(s){var need=cohabRequiredAff(s);if((S.aff|0)<need)return;if(deferSleepUnlocks()&&need<=S.sleepRun.dailyBefore)return;if(s[0]===100&&!S.finalMemoryConfirmed)return;if(S.seen.indexOf(s[0])>=0)return;due.push(s)});
@@ -9130,7 +9172,8 @@ function clearEndingScene(){
   stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;$("endingActions").hidden=true;
   $("endingPhone").classList.remove("on");$("endingPhone").setAttribute("aria-hidden","true");
   $("cohabKicker").textContent="同居事件";$("cohabSkip").hidden=false;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;
-  $("gameUI").classList.remove("ending-scene","ending-phone-active");
+  $("gameUI").classList.remove("ending-scene","ending-phone-active","ending-choosing");
+  $("endingActions").classList.remove("is-decided");
   scenePresentation.phase="";updatePresentationState();
 }
 function showEndingPhone(turns,index){
@@ -9155,15 +9198,28 @@ function showEndingScene(){
   $("cohabTitle").textContent=ENDING_SCENES[flow.stage];$("cohabSpeaker").textContent=turn.speaker==="旁述"?"":turn.speaker;
   $("gameUI").dataset.cohabSpeaker=turn.speaker;$("cohabDialogue").dataset.speaker=turn.speaker;
   $("cohabDialogue").classList.toggle("is-narration",turn.speaker==="旁述");
-  $("cohabText").scrollTop=0;if(turn.message){stopTyping($("cohabText"),false);$("cohabText").textContent=turn.text;}else typeDialogue($("cohabText"),turn.text);
-  var choices=flow.index===turns.length-1?endingChoices():[];
+  var choices=flow.index===turns.length-1?endingChoices():[],decision=choices.length>1;
+  var actions=$("endingActions");actions.replaceChildren();actions.hidden=true;actions.classList.remove("is-decided");
+  $("gameUI").classList.remove("ending-choosing");
+  choices.forEach(function(choice){
+    var button=document.createElement("button");button.type="button";button.className="btn";button.textContent=choice.text;
+    button.dataset.choice=choice.value;button.onclick=function(){chooseEndingAction(choice.value)};actions.appendChild(button);
+  });
+  function revealChoices(){
+    if(!choices.length)return;
+    actions.hidden=false;
+    $("gameUI").classList.toggle("ending-choosing",decision);
+    paintSceneDialogueHint(decision?"請選擇":"請選擇下方按鈕");
+    if(decision)actions.firstElementChild.focus({preventScroll:true});
+  }
   $("endingSkip").hidden=!!choices.length||!!turn.message;$("endingPhoneSkip").hidden=!!choices.length||!turn.message;
-  paintSceneDialogueHint(choices.length?"請選擇下方按鈕":"輕觸繼續 ▾");
-  var actions=$("endingActions");actions.replaceChildren();actions.hidden=!choices.length;
-  choices.forEach(function(choice){var button=document.createElement("button");button.type="button";button.className="btn";button.textContent=choice.text;button.onclick=function(){chooseEndingAction(choice.value)};actions.appendChild(button)});
+  paintSceneDialogueHint("輕觸繼續 ▾");
+  $("cohabText").scrollTop=0;
+  if(turn.message){stopTyping($("cohabText"),false);$("cohabText").textContent=turn.text;revealChoices();}
+  else typeDialogue($("cohabText"),turn.text,revealChoices);
   $("endingPhone").classList.remove("on");$("endingPhone").setAttribute("aria-hidden","true");$("gameUI").classList.remove("ending-phone-active");
   if(turn.message)showEndingPhone(turns,flow.index);
-  updatePresentationState();paintEndingState();save();if(!turn.message)$("cohabDialogue").focus({preventScroll:true});return true;
+  updatePresentationState();paintEndingState();save();if(!turn.message&&(!decision||actions.hidden))$("cohabDialogue").focus({preventScroll:true});return true;
 }
 function continueEndingScene(){
   if(!endingSceneActive())return;
@@ -9187,8 +9243,20 @@ function setEndingStage(stage){
 }
 function chooseEndingAction(value){
   if(!endingSceneActive()||stopTyping($("cohabText"),true))return;
-  var flow=S.endingFlow;if(flow.index!==endingTurns().length-1)return;
-  if(!endingChoices().some(function(choice){return choice.value===value}))return;
+  var flow=S.endingFlow,choices=endingChoices();
+  if(flow.pendingChoice||flow.index!==endingTurns().length-1||!choices.some(choice=>choice.value===value))return;
+  if(choices.length===1||prefersReducedMotion()){applyEndingChoice(value);return;}
+  var actions=$("endingActions"),chosen=[...actions.children].find(button=>button.dataset.choice===value);
+  if(!chosen||actions.hidden)return;
+  var frame=$("scene").getBoundingClientRect(),button=chosen.getBoundingClientRect();
+  chosen.style.setProperty("--decision-offset",(frame.top+frame.height/2-button.top-button.height/2)+"px");
+  chosen.classList.add("is-chosen");actions.classList.add("is-decided");
+  [...actions.children].forEach(button=>{button.disabled=true;});
+  flow.pendingChoice=value;save();
+  startUiTransition("ending-choice",320,function(){if(S.endingFlow===flow&&flow.pendingChoice===value)applyEndingChoice(value);},"ending-selecting");
+}
+function applyEndingChoice(value){
+  var flow=S.endingFlow;delete flow.pendingChoice;
   if(flow.stage==="prelude"){
     flow.route=value==="truth"?"truth":"deny";setEndingStage(value==="truth"?"reveal":"denial");return;
   }
@@ -9352,6 +9420,7 @@ function resumeEndingFlow(){
   if(!endingMode())return false;
   var flow=S.endingFlow;
   if(flow.advance){finishEndingAdvance();return true;}
+  if(flow.pendingChoice){applyEndingChoice(flow.pendingChoice);return true;}
   if(flow.stage==="post"){openEndingPost();return true;}
   if(endingSceneActive()){showEndingScene();return true;}
   if(endingDays())endingHomeLine();
@@ -9650,7 +9719,7 @@ function paintDock(){
       (open?'':' disabled aria-disabled="true" aria-label="打電話，親密度 '+OUTING_CALL_AFFINITY+' 解鎖"')+'>'+roomDockContents("call","打電話")+'<small class="roomDockState"></small></button>'+
       (!S.trip.auto&&!endingMode()?'<button type="button" class="roomDockAction" id="roomClean" onclick="openOutingCleaning()">'+roomDockContents("clean","打掃房間")+'</button>':'')+
       '<button type="button" class="roomDockAction" id="roomBathroom" onclick="blankAct(\'jack\')">'+roomDockContents("jack","去廁所")+(blankOptNew("jack")?optNewBadge():"")+'</button>'+
-      forumDockButton()+'<button type="button" class="dockSleep" id="roomNap" onclick="openOutingNap()">'+homeUiIcon("sleep")+'<span>打瞌睡<small>看準時機入睡</small></span></button>';
+      forumDockButton()+'<button type="button" class="dockSleep" id="roomNap" onclick="openOutingNap()">'+homeUiIcon("sleep")+'<span>打瞌睡<small>縮短等待時間</small></span></button>';
     if(open&&!S.callUpgradeShown){S.callUpgradeShown=true;pulsePresentation($("roomContact"),"nav-unlock",700);save()}
     paintRoomTrip();return;
   }
@@ -9675,7 +9744,8 @@ function paintDock(){
   paintAskTab();
 }
 function closePane(){S.journalOpen=null;if(tab)setTab(tab);else syncMoodDim()}
-function setTab(t){if(!t||t==="log"||isStormNight()||(t==="go"&&!outingsOpen()))return;if(S.endingDone&&(t==="home"||t==="go"||t==="ask"||t==="herq")){openEndingReview();return}if(t==="ask"&&!askNavUnlocked()){say("（阿祿親密度到 15 以後，才能提問。）","pout");return}if(t==="story"&&!storyNavUnlocked()){say("（還沒有日常可以看。親密再高一點吧。）","pout");return}if(t==="mem"&&!memNavUnlocked()){say("（回憶還沒浮現。再相處一會兒吧。）","pout");return}if(t==="journal"){return}if(tab===t){tab="";document.querySelectorAll(".dock button,.tabs button,.bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(x){x.classList.remove("on")});var pn0=$("pane");if(pn0){pn0.innerHTML="";pn0.classList.add("is-empty");pn0.classList.remove("is-open")}syncMoodDim();return}tab=t;document.querySelectorAll(".dock button,.tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});document.querySelectorAll(".bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});pane();var pn=$("pane");if(pn){var empty=!(pn.innerHTML&&pn.innerHTML.trim());pn.classList.toggle("is-empty",empty);pn.classList.toggle("is-open",!empty&&!!tab);syncMoodDim();
+function setTab(t){if(!t||t==="log"||isStormNight()||(t==="go"&&!outingsOpen()))return;
+if(t==="go"&&tab!==t&&canArrangeOwnOuting()&&!S.trip&&!S.outToday&&!S.endingDone){go(null);return;}if(S.endingDone&&(t==="home"||t==="go"||t==="ask"||t==="herq")){openEndingReview();return}if(t==="ask"&&!askNavUnlocked()){say("（阿祿親密度到 15 以後，才能提問。）","pout");return}if(t==="story"&&!storyNavUnlocked()){say("（還沒有日常可以看。親密再高一點吧。）","pout");return}if(t==="mem"&&!memNavUnlocked()){say("（回憶還沒浮現。再相處一會兒吧。）","pout");return}if(t==="journal"){return}if(tab===t){tab="";document.querySelectorAll(".dock button,.tabs button,.bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(x){x.classList.remove("on")});var pn0=$("pane");if(pn0){pn0.innerHTML="";pn0.classList.add("is-empty");pn0.classList.remove("is-open")}syncMoodDim();return}tab=t;document.querySelectorAll(".dock button,.tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});document.querySelectorAll(".bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});pane();var pn=$("pane");if(pn){var empty=!(pn.innerHTML&&pn.innerHTML.trim());pn.classList.toggle("is-empty",empty);pn.classList.toggle("is-open",!empty&&!!tab);syncMoodDim();
 if(t==="go"){
   var first=pn.querySelector(".outingNoteSelection button:not(:disabled)");
   if(first)first.focus({preventScroll:true});
@@ -9690,24 +9760,12 @@ function homeActMenu(){
   const used=!!S.homeActToday;
   const summary=used?"今日互動已完成":"每日一次";
 
-  const daisy=$("navMem").querySelector(".uiIcon").outerHTML;
   const cards=HOME_ACTS.map(function(act,index){
     const id=act[0],locked=S.aff<act[3],state=locked?"locked":used?"used":"ready";
     const start=state==="ready",skip=start&&canSkipHomeAct(act);
-    const memory=memByAff(act[5]),reward=memory&&!memoryUnlocked(memory);
-    let detail="";
-    if(locked)detail="親密度 "+act[3]+" 開放";
-    else if(start&&!skip)detail="實玩 1 次後可直接完成";
-
-    const descriptions=[];
-    if(detail)descriptions.push("homeActDetail-"+id);
-    if(reward)descriptions.push("homeActReward-"+id);
-    const flower=start&&reward?'<span class="homeActReward" title="首次完成可解鎖回憶" aria-hidden="true">'+daisy+'</span>':"";
-    const rewardHint=reward?'<span class="homeActMemory" id="homeActReward-'+id+'">首次完成解鎖 <b>〈'+memory[1]+'〉</b></span>':"";
-    const contents='<span class="homeActProp" aria-hidden="true"></span>'+flower+'<span class="homeActCopy"><strong class="homeActTitle">'+act[1]+'</strong>'+
-      (detail?'<span class="'+(locked?"homeActGate":"homeActDetail")+'" id="homeActDetail-'+id+'">'+detail+'</span>':"")+rewardHint+'</span>';
+    const gate=locked?'<span class="homeActGate">親密度 '+act[3]+' 開放</span>':"";
+    const contents='<span class="homeActProp" aria-hidden="true"></span><span class="homeActCopy"><strong class="homeActTitle">'+act[1]+'</strong>'+gate+'</span>';
     const primary=start?'<button type="button" class="homeActMain" data-home-act="'+id+'" aria-label="開始互動：'+act[1]+'"'+
-      (descriptions.length?' aria-describedby="'+descriptions.join(" ")+'"':"")+
       ' onclick="homeAct('+index+',false,this)">'+contents+'</button>':'<div class="homeActMain">'+contents+'</div>';
     const shortcut=skip?'<button type="button" class="homeActSkip" onclick="homeAct('+index+',true)" aria-label="直接完成：'+act[1]+'">直接完成</button>':"";
     return '<li class="homeActCard" data-prop="'+id+'" data-state="'+state+'">'+primary+shortcut+'</li>';
@@ -9728,13 +9786,13 @@ else if(tab=="ask"){QA.forEach(function(q,i){var lk=S.aff<q[2]||!qaGateOk(q),dn=
 else if(tab=="herq"){h='<div class="sm">她有問題時，主畫面會出現「問題」按鈕；點了才打開提問窗。</div>'}
 else if(tab=="journal"){h=""}
 else if(tab=="mem"){ensureMemoryState();h='<p class="memoryIntro">隨著跟小紅的相處愈多，塵封的回憶逐漸浮現</p>';MEMORIES.forEach(function(m,k){if(!memoryUnlocked(m))return;var unread=S.memSeen.indexOf(m[0])<0;h+='<div class="row"><span class="i">'+homeUiIcon("memory")+'</span><div class="m"><b>'+m[1]+'</b></div><button type="button" class="btn" onclick="replayMem('+k+')">'+(unread?"閱讀":"重看")+'</button></div>'});if(!h)h='<p class="sm">暫時沒有可查看的內容。</p>'}
-else if(tab=="story"){h="";h+='<div class="sm" style="margin-bottom:8px;opacity:.75">同居事件紀錄（親密度解鎖）</div>';STORY.forEach(function(s,k){var ok=S.seen.indexOf(s[0])>=0;if(!ok)return;h+='<div class="row '+(ok?"":"lock")+'"><span class="i">'+(ok?"🏠":"🔒")+'</span><div class="m"><b>'+(ok?s[1]:"？？？")+'</b><div class="sm">親密度 '+cohabRequiredAff(s)+' 解鎖</div></div>'+(ok?'<button class="btn" onclick="replay('+k+')">重看</button>':"")+'</div>'});
+else if(tab=="story"){h="";h+='<div class="sm" style="margin-bottom:8px;opacity:.75">同居事件紀錄</div>';STORY.forEach(function(s,k){var ok=S.seen.indexOf(s[0])>=0;if(!ok)return;h+='<div class="row '+(ok?"":"lock")+'"><span class="i">'+(ok?"🏠":"🔒")+'</span><div class="m"><b>'+(ok?s[1]:"？？？")+'</b><div class="sm">'+(s[0]===30?'同居第一天':'親密度 '+cohabRequiredAff(s)+' 解鎖')+'</div></div>'+(ok?'<button class="btn" onclick="replay('+k+')">重看</button>':"")+'</div>'});
 NSTORY.forEach(function(s,k){if(S.seen.indexOf("n"+s[0])<0)return;h+='<div class="row is-secret"><span class="i">💔</span><div class="m"><b>'+s[1]+'</b><div class="sm">已發生的事件</div></div><button class="btn" onclick="replayN('+k+')">重看</button></div>'})}
 else{h=""}
 var panelNames={home:"互動",go:"外出",ask:"提問",mem:"回憶",story:"日常",journal:"日記",herq:"她想問你"};var side=!!panelNames[tab];
 if(side){var heading=tab==="go"&&h.includes('class="outingNoteSelection"')?"想提議去哪裡？":panelNames[tab];
 const title='<h2 class="collectionTitle">'+heading+'</h2>';
-h='<div class="paneHead">'+(homeSummary?'<div class="homeActHeading">'+title+'<p class="homeActSummary">'+homeSummary+'</p></div>':title)+
+h='<div class="paneHead">'+(homeSummary?'<div class="homeActHeading">'+title+'<p class="homeActSummary">'+homeSummary+'</p><p class="homeActSummary homeActMemoryHint">首次完成互動可解鎖對應回憶</p></div>':title)+
 '<button type="button" class="pane-x" aria-label="關閉" onclick="closePane()">×</button></div>'+h}
 $("pane").innerHTML=h;var pn=$("pane");if(pn){pn.classList.toggle("has-x",!!side);pn.dataset.panelKind=tab;pn.dataset.panelSize=pn.querySelectorAll(".row,.homeActCard").length<=3?"compact":"long";}requestAnimationFrame(function(){window.scrollTo(0,y)})}
 function status(){
@@ -9881,6 +9939,9 @@ function validSaveState(state){
     state.roomTransit.kind==="departure"&&(!validSavePlace(state.roomTransit.place)||
       state.roomTransit.trip&&(!validSaveTrip(state.roomTransit.trip)||state.roomTransit.trip.id!==state.roomTransit.place))))return false;
   if(state.endingFlow&&(!saveRecordObject(state.endingFlow)||
+    state.endingFlow.pendingChoice!=null&&!(
+      state.endingFlow.stage==="prelude"&&["truth","deny"].includes(state.endingFlow.pendingChoice)||
+      state.endingFlow.stage==="confession-choice"&&["confess","gift"].includes(state.endingFlow.pendingChoice))||
     state.endingFlow.advance&&(!saveRecordObject(state.endingFlow.advance)||!validSaveDay(state.endingFlow.advance.day))))return false;
   return true;
 }
@@ -10082,23 +10143,25 @@ function resolveOutingNap(trip,key,result){
     maybeReturnHome();
     return;
   }
-  const deduction=applyOutingNapCut(trip,result.seconds);
+  const before=tripSeconds(),deduction=applyOutingNapCut(trip,result.seconds);
   const detail=deduction?"−"+deduction+" 秒":"未縮短外出時間";
   outingNapQte.showResult(key,result.label,detail,()=>settleOutingNap(trip));
   paintRoomTrip();
-  if(deduction)showRoomNapTimeCut(deduction);
+  if(deduction)showRoomNapTimeCut(deduction,before,tripSeconds());
 }
 var roomNapTimeCutTimer=0;
 function clearRoomNapTimeCut(){
   clearTimeout(roomNapTimeCutTimer);
-  $("roomTripTimeCut").hidden=true;
+  $("roomTripTimeCut").hidden=true;$("roomTripCutTrail").hidden=true;
 }
-function showRoomNapTimeCut(seconds){
+function showRoomNapTimeCut(seconds,before,after){
   clearRoomNapTimeCut();
-  var label=$("roomTripTimeCut");
+  var label=$("roomTripTimeCut"),trail=$("roomTripCutTrail");
   label.textContent="−"+seconds+" 秒";
+  trail.style.setProperty("--cut-from",after/OUTING_SECONDS*100+"%");
+  trail.style.setProperty("--cut-width",(before-after)/OUTING_SECONDS*100+"%");
   void label.offsetWidth;
-  label.hidden=false;
+  label.hidden=false;trail.hidden=false;
   pulsePresentation($("tripInspect"),"nap-time-cut",650);
   roomNapTimeCutTimer=setTimeout(clearRoomNapTimeCut,725);
 }
@@ -10137,7 +10200,7 @@ var OPENING_SENDERS={
   "實習通知":{badge:"聘",theme:"internship"},
   "未知號碼":{badge:"？",theme:"unknown"}
 };
-var openingRuntime={timer:0,phoneTimer:0,guideTimer:0,phase:""};
+var openingRuntime={timer:0,phoneTimer:0,guideTimer:0,guidePending:false,phase:""};
 var momReading={index:-1,timer:0,switchTimer:0,active:false,readyAt:0};
 function openingActive(){return !!(typeof S!=="undefined"&&S&&S.opening&&S.opening.version===1&&OPENING_PHASES.indexOf(S.opening.phase)>=0)}
 function openingLineIndex(){
@@ -10158,7 +10221,7 @@ function resetMomReading(){
   $("momPhone").classList.remove("opening-thread-in","opening-thread-out");
 }
 function cancelOpeningPresentation(){
-  clearTimeout(openingRuntime.timer);clearTimeout(openingRuntime.phoneTimer);clearTimeout(openingRuntime.guideTimer);resetMomReading();openingRuntime.phase="";
+  clearTimeout(openingRuntime.timer);clearTimeout(openingRuntime.phoneTimer);clearTimeout(openingRuntime.guideTimer);resetMomReading();openingRuntime.phase="";openingRuntime.guidePending=false;
   var root=$("gameUI");if(root){root.classList.remove("opening-active");delete root.dataset.openingPhase;}
   ["openingChrome","openingSkip","openingGuide"].forEach(function(id){var el=$(id);if(el)el.hidden=true});
   if($("momPhone"))$("momPhone").classList.remove("on","opening-exit");
@@ -10305,6 +10368,13 @@ function continueOpening(){
   }else if(phase==="entrance")setOpeningPhase("first-line");
   return true;
 }
+function showOpeningGuide(){
+  if(!openingRuntime.guidePending||S.cohabScene||presentationHeld()||maskOpen())return;
+  openingRuntime.guidePending=false;
+  $("openingGuide").hidden=false;
+  pulsePresentation(document.querySelector('.dock [data-t="home"]'),"context-arrive",700);
+  openingRuntime.guideTimer=setTimeout(function(){$("openingGuide").hidden=true},4500);
+}
 function completeOpening(skipped){
   if(!openingActive())return;
   var guide=!skipped&&!openingHistory();cancelOpeningPresentation();
@@ -10312,8 +10382,8 @@ function completeOpening(skipped){
   rememberOpening();scenePresentation.phase="";$("gameUI").inert=false;$("nm").textContent="小紅";
   var line=HERO_OPENING_LINES[HERO_OPENING_LINES.length-1];
   stopTyping($("say"),false);$("say").textContent=line.text;syncDlgAv(line.text);setEx(line.expression);
-  save();updatePresentationState();render(false);nextPop();$("dlg").focus({preventScroll:true});
-  if(guide){$("openingGuide").hidden=false;var interact=document.querySelector('.dock [data-t="home"]');pulsePresentation(interact,"context-arrive",700);openingRuntime.guideTimer=setTimeout(function(){$("openingGuide").hidden=true},4500);}
+  save();updatePresentationState();render(false);nextPop();if(!S.cohabScene)$("dlg").focus({preventScroll:true});
+  openingRuntime.guidePending=guide;showOpeningGuide();
 }
 function skipOpening(){if(openingActive()&&openingHistory())completeOpening(true)}
 function queueHeroArrival(){ensureOpeningState();if(openingActive())setOpeningPhase("chapter")}

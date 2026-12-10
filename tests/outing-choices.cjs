@@ -18,7 +18,8 @@ const server=http.createServer((request,response)=>{
     const page=await browser.newPage({viewport:{width:320,height:640},reducedMotion:'reduce'});
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
-    await page.clock.install();
+    await page.clock.install({time:new Date("2026-12-10T12:00:00Z")});
+    await page.clock.pauseAt(new Date("2026-12-10T12:00:01Z"));
     await page.goto('http://127.0.0.1:'+server.address().port+'/?test=1');
 
     async function fixture(day,step,random=.99,extra={}){
@@ -120,16 +121,9 @@ const server=http.createServer((request,response)=>{
     assert(await notes.nth(0).isEnabled());
     await page.evaluate(()=>{Math.random=()=>0});
     await retained.click();
-    assert(await retained.isDisabled());
-    assert.equal(await retainedLabel.innerText(),'上次留下');
-    assert.equal(await hunch.innerText(),hunchText);
-    assert.equal(await retained.locator('.outingRejectSeal').innerText(),'婉拒');
-    await page.reload();await page.locator('.dock [data-t="go"]').click();
-    assert(await retained.isDisabled());
-    assert.equal(await retainedLabel.innerText(),'上次留下');
-    assert.equal(await hunch.innerText(),hunchText);
-    assert(await retained.locator('.outingRejectSeal').isVisible());
-    console.log('PASS rejected and carried suggestions preserve their label, hunch and rejection seal through reload');
+    assert(await page.evaluate(()=>S.roomTransit?.place===0&&S.outingNotes.rejectedSlot==null));
+    assert.equal(await page.locator('.outingRejectSeal').count(),0);
+    console.log('PASS carried hint survives reload and an encounter-marked location cannot be refused');
 
     await fixture(6,0,.99);
     await page.evaluate(()=>{S.outingNotes={day:6,slots:[0,3],risk:[1,0],carriedSlot:0};render()});
@@ -150,7 +144,7 @@ const server=http.createServer((request,response)=>{
     console.log('PASS Day 6 has no uncle label and departure hides controls until the exit transition completes');
 
     await page.emulateMedia({reducedMotion:'no-preference'});
-    await fixture(15,4,.49);
+    await fixture(15,4,.699);
     await page.locator('.dock [data-t="go"]').click();
     assert(await page.evaluate(()=>{
       document.querySelector('[data-note-slot="1"]').click();
@@ -167,9 +161,9 @@ const server=http.createServer((request,response)=>{
     await page.clock.runFor(850);
     assert(await page.evaluate(()=>S.trip.id===0&&S.outingNotes.rejectedSlot===1));
     await page.emulateMedia({reducedMotion:'reduce'});
-    await fixture(15,4,.5);await beginManual(0);
+    await fixture(15,4,.7);await beginManual(0);
     assert(await page.evaluate(()=>S.trip.id===0&&S.outingNotes.rejectedSlot==null));
-    console.log('PASS 50% boundary, one veto, paper animation, seal, and focus on the alternative');
+    console.log('PASS 70% boundary, one veto, paper animation, seal, and focus on the alternative');
 
     for(const [day,risk,random,expected] of [
       [5,2,0,false],[6,0,.6,false],[7,1,.69,true],[15,2,.79,true],
@@ -218,9 +212,14 @@ const server=http.createServer((request,response)=>{
     await page.reload();
     await page.evaluate(()=>{Math.random=()=>.99});
     await page.locator('.dock [data-t="go"]').click();
-    assert.equal(await notes.count(),1);
-    assert.equal(await notes.innerText(),'讓小紅出門');
-    assert(await page.evaluate(()=>!S.nstory.read[100]&&!S.nstory.milestones['10-return']));
+    assert.equal(await notes.count(),0);
+    assert.equal(await page.locator('#say').textContent(),'不用你提議了，我今天想自己出外逛逛……');
+    assert(await page.evaluate(()=>!S.nstory.read[100]&&!S.nstory.milestones['10-return']&&S.roomTransit?.kind==='departure'&&!S.trip));
+    const selected=await page.evaluate(()=>S.roomTransit.place);
+    await page.reload();
+    assert.equal(await page.locator('#say').textContent(),'不用你提議了，我今天想自己出外逛逛……');
+    await page.locator('#dlg').click();await page.clock.runFor(850);
+    assert(await page.evaluate(place=>S.trip?.id===place&&S.outToday,selected));
     console.log('PASS daily post-rain autonomy with no read/return flags, including legacy saves with a failed 50% roll');
 
     const intro=()=>page.evaluate(()=>S.trip?.morningIntro);
@@ -269,8 +268,8 @@ const server=http.createServer((request,response)=>{
     await page.reload();
     assert.equal(await intro(),'notice');
     assert.equal(await page.evaluate(()=>S.morningOutingCount),1);
-    await page.clock.runFor(1750);
-    assert.equal(await intro(),'card');
+    await page.clock.runFor(1700);
+    assert.equal(await intro(),'card',await page.evaluate(()=>JSON.stringify({trip:S.trip?.morningIntro,phase:scenePresentation.phase,day:S.day,count:S.morningOutingCount})));
     assert(await card.isVisible());
     assert(await cue.isHidden());
     assert(await progress.isHidden());
@@ -297,9 +296,12 @@ const server=http.createServer((request,response)=>{
     await page.clock.runFor(850);
     assert.equal(await cue.evaluate(el=>getComputedStyle(el).animationName),'morningCueIn');
     assert.equal(await cue.locator('span').innerText(),'……小紅？已經出外了嗎？');
-    await page.clock.runFor(1550);
-    assert.equal(await cue.innerText(),'你在家找不到小紅，她已經先出外了');
     await page.clock.runFor(1450);
+    assert.equal(await intro(),'listen');
+    assert(await cue.isHidden());
+    await page.clock.runFor(360);
+    assert.equal(await cue.innerText(),'你在家找不到小紅，她已經先出外了');
+    await page.clock.runFor(1620);
     assert.equal(await card.evaluate(el=>getComputedStyle(el).animationName),'morningCardIn');
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.clock.runFor(480);
