@@ -84,8 +84,17 @@ const server = http.createServer((request, response) => {
 
     await page.locator('.dock [data-t="home"]').click();
     await page.locator('[data-home-act="care"]').click();
-    await page.evaluate(() => S.homeQte.sequence.forEach(direction => homeDirectionQte.input(direction)));
+    await page.evaluate(() => {
+      const play = playGameAudio;
+      playGameAudio = (name, options) => {
+        if (name === 'interaction') window.interactionCueState = [$('homeQte').open, !$('homeQte').querySelector('.qte-done').hidden, S.homeActToday];
+        return play(name, options);
+      };
+      S.homeQte.sequence.forEach(direction => homeDirectionQte.input(direction));
+    });
     await cue('interaction');
+    assert.deepEqual(await page.evaluate(() => interactionCueState), [true, true, false]);
+    await page.waitForFunction(() => S.homeActToday);
     assert(await page.evaluate(() => S.homeActToday && S.homeQteCounts.care === 1));
     await fixture();
     await page.evaluate(() => { S.homeQteCounts.care = 1; homeActNow(0, true); });

@@ -3735,8 +3735,6 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 .automaticReviewCopy{position:relative;padding-left:18px;border-left:1px solid #bc92934d}
 .automaticReviewLine{margin:0;font-size:clamp(18px,4.8vw,23px);font-weight:400;line-height:1.9;letter-spacing:.035em;text-wrap:pretty;overflow-wrap:anywhere;opacity:0;translate:0 7px;animation:autoReviewLineIn .5s .12s ease-out forwards}
 .automaticReviewLine[hidden]{display:none!important}
-.automaticReviewLine.missed{margin-top:20px;padding-top:19px;border-top:1px solid #bc92932c;font-size:clamp(14px,3.8vw,16px);line-height:1.95;letter-spacing:.025em;color:#c6acb5;animation-delay:.5s}
-.automaticReview.is-overnight .automaticReviewLine.missed{margin-top:0;padding-top:0;border-top:0;animation-delay:.12s}
 .automaticReviewContinue{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:44px;border:0;background:transparent;color:#c3a7a6;box-shadow:none;padding:0;margin:0;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .automaticReviewContinue span{position:absolute;left:24px;right:24px;bottom:max(34px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;line-height:1.6;letter-spacing:.12em}
 .automaticReviewContinue span::before,.automaticReviewContinue span::after{content:"";display:block;width:27px;height:1px;background:#b28a8d55}
@@ -4443,6 +4441,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightOffer p{color:var(--paper-ink);margin:0 0 13px;font-size:14px;line-height:1.6;text-wrap:balance}
 #nightSealedReason strong{display:inline-block;padding:3px 10px;margin-bottom:7px;border:1px solid #845d60;border-radius:4px;color:#6b4147;background:#e9d1cd}
 #nightSealedReason p{margin:0}
+#nightSealedReason p+p{margin-top:.5em}
 #nightPeek.sealed-unavailable .nightEnvelope{filter:saturate(.55)}
 #nightPeek.sealed-unavailable .nightNoteDaisy{opacity:.8}
 @media(max-height:480px){
@@ -5111,11 +5110,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button id="cleaningContinue" type="button" hidden>繼續</button>
 </dialog>
 
-<section id="automaticReview" class="automaticReview" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="automaticReviewDay" aria-describedby="automaticReviewReturn automaticReviewMissed" hidden>
+<section id="automaticReview" class="automaticReview" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="automaticReviewDay" aria-describedby="automaticReviewReturn" hidden>
   <div class="automaticReviewContent">
     <svg class="automaticReviewEmblem" viewBox="0 0 32 38" aria-hidden="true"><path d="M5 34h23M8 34V6l15-2v30M23 8h4v26M18 19v3"/></svg>
     <h2 class="automaticReviewDay" id="automaticReviewDay">準備休息</h2>
-    <div class="automaticReviewCopy"><p class="automaticReviewLine" id="automaticReviewReturn">她自行出門了一趟,傍晚才回到家中。</p><p class="automaticReviewLine missed" id="automaticReviewMissed">你無法查看她外出期間的心聲及剪影。</p></div>
+    <div class="automaticReviewCopy"><p class="automaticReviewLine" id="automaticReviewReturn">她自行出門了一趟,傍晚才回到家中。</p></div>
   </div>
   <button type="button" class="automaticReviewContinue" id="automaticReviewContinue" aria-label="繼續日結"><span id="automaticReviewHint">輕觸繼續</span></button>
 </section>
@@ -5136,7 +5135,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </header>
       <div id="nightOffer">
         <p id="nightQuestion">要窺探小紅今天外出狀態嗎？</p>
-        <div id="nightSealedReason" hidden><strong>無法窺探</strong><p>今天你直接選擇休息，錯過了窺探小紅外出狀態的機會</p></div>
+        <div id="nightSealedReason" hidden><strong>無法窺探</strong><p>今天你直接選擇息</p><p>錯過了窺探小紅外出狀態的機會</p></div>
         <button type="button" id="nightEnter" onclick="enterNightPeek()">開始窺探</button>
       </div>
     </div>
@@ -5657,7 +5656,7 @@ function syncPresentationControls(){var speed=$("textSpeed");if(speed)speed.valu
 function setPresentationPref(key,value){if(["music","sfx","ambient"].indexOf(key)>=0)value=Math.max(0,Math.min(1,Number(value)||0));else if(key==="textSpeed"&&[0,15,30,50].indexOf(value)<0)return;else if(key==="letterSound")value=!!value;if(!(key in presentationPrefs))return;presentationPrefs[key]=value;try{localStorage.setItem("sakura_presentation_v1",JSON.stringify(presentationPrefs))}catch(e){}if(key==="textSpeed"&&value===0){stopTyping($("say"),true);stopTyping($("thb"),true);finishMemoryReveal()}syncPresentationControls();syncSceneAudio()}
 document.addEventListener("pointerdown",function(e){if(e.isTrusted)unlockPresentationAudio()},{capture:true,passive:true});document.addEventListener("keydown",function(e){if(e.isTrusted&&(e.key==="Enter"||e.key===" "))unlockPresentationAudio()},{capture:true});document.addEventListener("click",function(e){var button=e.target.closest("button");if(e.target.closest("#momPhone,#homeQte,#nightEnter,#mask.memory-notice #mb")||presentationHeld()||!button||button.disabled||button.getAttribute("aria-disabled")==="true")return;playUiSound("click")},true);document.addEventListener("visibilitychange",function(){var ctx=soundRuntime.context;if(document.hidden){stopGameAudio();syncSceneAudio();if(ctx&&ctx.state==="running")ctx.suspend().catch(function(){})}else if(ctx&&soundRuntime.unlocked){unlockPresentationAudio()}});
 function pulsePresentation(el,name,duration){if(!el||prefersReducedMotion())return;var timerKey="_pulse_"+name;clearTimeout(el[timerKey]);el.classList.remove(name);void el.offsetWidth;el.classList.add(name);el[timerKey]=setTimeout(function(){el.classList.remove(name)},duration||650)}
-function interactionFeedback(amount,playedQte){pulsePresentation($("av"),"fx-affection",600);if(playedQte)playGameAudio("interaction",{fallback:"success"});else playUiSound("success");if(amount<=0)return;var host=$("affn")&&$("affn").parentElement;if(!host)return;var badge=document.createElement("span");badge.className="affGainFeedback";badge.textContent="＋"+Math.round(amount);badge.setAttribute("aria-hidden","true");host.appendChild(badge);setTimeout(function(){badge.remove()},850)}
+function interactionFeedback(amount,playedQte){pulsePresentation($("av"),"fx-affection",600);if(!playedQte)playUiSound("success");if(amount<=0)return;var host=$("affn")&&$("affn").parentElement;if(!host)return;var badge=document.createElement("span");badge.className="affGainFeedback";badge.textContent="＋"+Math.round(amount);badge.setAttribute("aria-hidden","true");host.appendChild(badge);setTimeout(function(){badge.remove()},850)}
 function notifyContext(id,token,kind){var el=$(id);if(!el||el._cueToken===token)return;el._cueToken=token;pulsePresentation(el,"context-arrive",650);if(id==="qHomeBtn")pulsePresentation($("av"),"fx-attention",550);playUiSound(kind)}
 var scenePresentation={phase:"",timer:0,departurePending:false};
 function presentationHeld(){return !!(scenePresentation.phase)}
@@ -6934,11 +6933,17 @@ function hideAutomaticReview(){
   el.hidden=true;el.setAttribute("aria-hidden","true");el.classList.remove("is-revealed");
 }
 function showAutomaticOutingNotice(){
+  if(isStormNight()){
+    S.sleepRun.outingReviewSeen=true;
+    S.sleepRun.phase="bonus-events";
+    rememberSleepQueue(null);
+    nextPop();
+    return;
+  }
   finishMemoryReveal();hideSqOpts();hideAutomaticReview();
   $("automaticReviewDay").textContent="第 "+(S.day|0)+" 天・準備休息";
-  $("automaticReviewReturn").hidden=isStormNight();
   $("automaticReviewHint").textContent="輕觸顯示全文";
-  var el=$("automaticReview");el.classList.toggle("is-overnight",isStormNight());el.setAttribute("aria-describedby",isStormNight()?"automaticReviewMissed":"automaticReviewReturn automaticReviewMissed");el.hidden=false;el.setAttribute("aria-hidden","false");
+  var el=$("automaticReview");el.hidden=false;el.setAttribute("aria-hidden","false");
   dayLock=1;syncSleepLock();$("automaticReviewContinue").focus({preventScroll:true});
   if(prefersReducedMotion())finishAutomaticReviewReveal();
   else automaticReview.timer=setTimeout(finishAutomaticReviewReveal,1000);
@@ -8086,8 +8091,8 @@ class DirectionQte {
       this.markCurrent();
       return;
     }
-    this.sound('complete');
     this.done.hidden = false;
+    this.sound('complete');
     if (this.skip) this.skip.hidden = true;
     this.live.textContent = '方向指令已完成';
     this.dialog.dataset.phase = 'done';
@@ -8111,7 +8116,7 @@ class DirectionQte {
   }
 }
 
-const homeDirectionQte = new DirectionQte($("homeQte"), { sound: kind => {if(kind==="step")playUiSound("qte-step")} });
+const homeDirectionQte = new DirectionQte($("homeQte"), { sound: kind => {if(kind==="complete")playGameAudio("interaction",{fallback:"success"});else if(kind==="step")playUiSound("qte-step")} });
 
 const OUTING_NAP = {
   legMs:750, railScale:.5, goodWidth:.20, greatWidth:.05, resultMs:520,
