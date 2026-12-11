@@ -69,6 +69,7 @@ const server = http.createServer((request, response) => {
     assert(await page.evaluate(() => bgm.currentSrc.endsWith('/audio/bgm-living-full.mp3')));
     await page.locator('#gameSettings').evaluate(dialog => dialog.close());
     await page.evaluate(() => goNow(0));
+    await cue('clock');
     const pausedAt = await page.evaluate(() => bgm.currentTime);
     await page.evaluate(() => { render(); render(); });
     assert(await page.evaluate(pausedAt => bgm.paused && bgm.currentTime === pausedAt && soundRuntime.lastMusic === 0, pausedAt));
@@ -79,7 +80,7 @@ const server = http.createServer((request, response) => {
     await page.evaluate(() => setPresentationPref('music', .35));
     await page.waitForFunction(() => !bgm.paused);
     assert.equal(await page.evaluate(async () =>
-      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 6);
+      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 17);
 
     await page.locator('.dock [data-t="home"]').click();
     await page.locator('[data-home-act="care"]').click();
@@ -88,7 +89,7 @@ const server = http.createServer((request, response) => {
     assert(await page.evaluate(() => S.homeActToday && S.homeQteCounts.care === 1));
     await fixture();
     await page.evaluate(() => { S.homeQteCounts.care = 1; homeActNow(0, true); });
-    assert.deepEqual(await page.evaluate(() => startedCues), ['interaction']);
+    assert.equal(await page.evaluate(() => startedCues.filter(name=>name==='interaction').length), 1);
 
     await fixture();
     await page.evaluate(() => replayMem(0));
@@ -115,6 +116,36 @@ const server = http.createServer((request, response) => {
     await cue('nap');
     assert(await page.evaluate(() => tripSeconds() <= OUTING_SECONDS - 20 && bgm.paused));
 
+    await fixture();
+    await page.evaluate(() => { goNow(0); blankActNow('call'); });
+    await cue('phone_dial');
+    await cue('phone_calling');
+    await page.waitForFunction(() => !S.trip.pendingCall && !soundRuntime.samples.has('phone_calling'));
+    assert(await page.evaluate(() => !soundRuntime.samples.has('phone_dial')));
+    await page.evaluate(() => { closeRoomActionDialogue(); openOutingCleaning(); chooseOutingCleaningLocation('sofa'); });
+    await cue('cleaning_item_found');
+    await page.evaluate(() => { finishOutingCleaning(); openOutingCleaning(); });
+    assert.equal(await page.evaluate(() => startedCues.filter(name=>name==='cleaning_item_found').length), 1);
+
+    await fixture();
+    await page.evaluate(() => {
+      goNow(0);
+      S.trip.pendingCall={text:OUTING_CALL_TEXT[0].missed[0],until:Date.now()};
+      finishCallWait();
+    });
+    await cue('phone_unavailable');
+    await page.evaluate(() => { closeRoomActionDialogue(); showOutingActLine('call',S.trip.blankOnce.call,true); });
+    assert(await page.evaluate(() => !soundRuntime.samples.has('phone_unavailable')));
+
+    await fixture();
+    await page.evaluate(() => { S.stormStay={phase:'night'}; playGameAudio('rain_thunder',{ambient:true}); syncSceneAudio(); });
+    await cue('rain_thunder');
+    assert(await page.evaluate(() => !soundRuntime.samples.has('rain') && bgm.paused));
+    await page.evaluate(() => { stopGameAudio('rain_thunder'); syncSceneAudio(); });
+    await cue('rain');
+    await fixture();
+    assert(await page.evaluate(() => !soundRuntime.samples.has('rain')));
+
     await fixture(1);
     await page.evaluate(() => {
       S.sleepRun = { day: S.day, phase: 'ready', nightDone: false };
@@ -134,7 +165,7 @@ const server = http.createServer((request, response) => {
     await page.reload();
     assert(await page.evaluate(() => !soundRuntime.unlocked && !soundRuntime.samples.size && bgm.paused));
     assert.deepEqual(errors, []);
-    console.log('PASS local audio decoding, BGM pauses and resumes, six cues, ducking, settlement and reload');
+    console.log('PASS local audio decoding, BGM pauses and resumes, event cues, clock, phone, cleaning, rain, ducking, settlement and reload');
   } finally {
     if (browser) await browser.close();
     server.close();

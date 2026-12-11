@@ -82,8 +82,8 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  console.log('PASS departure dialogue before exit, first-tap completion, reload in both phases, one decision and full timer');
  await page.evaluate(()=>{
   window.arrivalSounds=[];
-  const original=playUiSound;
-  playUiSound=kind=>{window.arrivalSounds.push(kind);return original(kind)};
+  const original=playGameAudio;
+  playGameAudio=(kind,options)=>{window.arrivalSounds.push(kind);return original(kind,options)};
   S.trip.showDetails=true;back();render(false);
  });
  assert.deepEqual(await page.evaluate(()=>[S.trips,S.dEv.length,S.roomTransit.kind,S.trip]),[1,1,'return',null]);
@@ -91,9 +91,9 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  assert(await page.locator('#roomEntryLight').isVisible());
  assert(await page.locator('#dlg').isHidden());
  assert(await page.locator('#mask.return-window.on').isHidden());
- assert(!await page.evaluate(()=>arrivalSounds.includes('door-latch')));
+ assert(!await page.evaluate(()=>arrivalSounds.includes('door')));
  await page.clock.runFor(130);
- assert.equal(await page.evaluate(()=>arrivalSounds.filter(kind=>kind==='door-latch').length),1);
+ assert.equal(await page.evaluate(()=>arrivalSounds.filter(kind=>kind==='door').length),1);
  assert(await page.locator('#av').evaluate(el=>{
   const animation=el.getAnimations().find(a=>a.animationName==='roomHomeArrival');
   if(!animation)return false;
