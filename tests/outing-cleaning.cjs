@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const documented = fs.readFileSync(path.join(root, 'docs/game-script.md'), 'utf8')
-  .split('## 外出 / 打掃房間\n')[1].split('\n## ')[0];
+  .split('## 外出 / 執拾房屋\n')[1].split('\n## ')[0];
 const expectedCopy = Array.from(
   documented.matchAll(/^### (.+)（(.+)）\n\n(.+)\n\n(.+)$/gm),
   ([, name, location, description, reaction]) => [name, location, description, reaction]
@@ -143,8 +143,8 @@ async function select(page, location, expected) {
     assert(await page.evaluate(()=>validSaveRecord(createSaveRecord(S,Date.now()))));
     await page.locator('#cleaningContinue').tap();
     assert.equal((await status(page)).trip.phase,'done');
-    assert.equal(await button.locator('.roomDockLabel').textContent(),'打掃房間');
-    assert.equal(await button.innerText(),'打掃房間');
+    assert.equal(await button.locator('.roomDockLabel').textContent(),'執拾房屋');
+    assert.equal(await button.innerText(),'執拾房屋');
     await button.tap();
     assert.equal(await page.locator('#cleaningTitle').textContent(),'發圈');
     assert.equal(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
@@ -243,7 +243,9 @@ async function select(page, location, expected) {
           assert.equal(await page.locator('#outingCleaning').getAttribute('data-phase'),'reveal');
           assert.equal(await page.evaluate(()=>S.trips),0);
         }
-        await page.clock.runFor(500);
+        await page.clock.runFor(2490);
+        assert.equal(await page.locator("#outingCleaning").getAttribute("data-phase"),"reveal");
+        await page.clock.runFor(20);
         assert.notEqual(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
       }
       assert.equal(await page.locator('#outingCleaning').getAttribute('data-phase'),'reading');

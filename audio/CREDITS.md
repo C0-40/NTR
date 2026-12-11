@@ -34,4 +34,6 @@
 
 同居事件正文及重看使用 [〈夕餉の街並み〉](https://musmus.main.jp/music_img1_04.html#BGM-097)。NSTORY 正文及重看使用 [〈夢魔〉](https://musmus.main.jp/music_img4_02.html#CT-NAVAO-39)。音檔按原曲嵌入遊戲，依檔內標記循環。
 
+窺探確認頁使用 JGL-004 原檔，由 MusMus／watson 製作。
+
 [MusMus 官方網站](https://musmus.main.jp/) · [使用規約](https://musmus.main.jp/info.html)

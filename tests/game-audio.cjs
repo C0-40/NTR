@@ -188,9 +188,14 @@ const server = http.createServer((request, response) => {
       S.dEv = [{ id: 0, night: { day: S.day, lines: ['測試'], aff: S.aff, beliefs: {} } }];
       showNightPeek();
     });
+    await cue('nightOffer');
+    assert(await page.evaluate(() => bgm.paused && outingBgm.paused && soundRuntime.lastMusic===0));
+    await page.evaluate(() => { showNightPeek(); syncSceneAudio(); });
+    assert.equal(await page.evaluate(() => startedCues.filter(name=>name==='nightOffer').length),1);
     await page.locator('#nightEnter').click();
     await cue('peek');
-    assert(await page.evaluate(() => S.sleepRun.nightReading && !$('nightDetails').hidden));
+    assert(await page.evaluate(() => S.sleepRun.nightReading && !$('nightDetails').hidden && !soundRuntime.samples.has('nightOffer')));
+    await page.waitForFunction(() => !bgm.paused);
 
     await fixture();
     await page.evaluate(() => { S.outToday = true; sleepDay(); });
