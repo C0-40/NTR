@@ -7,6 +7,7 @@
 | 客廳 BGM | [木漏れ日の中で](https://otologic.jp/free/bgm/pop-music01.html) | 速度 94%，保持音高，高音棚架 −4 dB（2500 Hz）、6500 Hz 低通、音量 −3 dB。循環版另去尾端靜音、做 3 秒首尾交叉淡化並調整起點。完整版備援開頭淡入 0.5 秒 |
 | 外出 BGM | [木漏れ日の中で](https://otologic.jp/free/bgm/pop-music01.html) | B 版，速度 88%、降兩個半音、高音棚架 −6 dB（1800 Hz）、4200 Hz 低通、低音棚架 +1.5 dB（180 Hz）、音量 −5 dB，開頭淡入 0.5 秒 |
 | 進入每日結算 | [ベルアクセント07-6（低・短）](https://otologic.jp/free/se/bell-accent01.html) | 原檔 |
+| 執拾時翻找箱子 | [小型紙箱翻找](https://otologic.jp/free/se/packing_materials01.html) | 原檔 |
 | 同居事件解鎖 | [木琴01-05（複音2-1）](https://otologic.jp/free/se/instruments-mallet01.html) | 原檔 |
 | 互動完成 | [木琴01-01(複音1-1)](https://otologic.jp/free/se/instruments-mallet01.html) | 原檔 |
 | 開始窺探 | [カメラモーション04-2(低)](https://otologic.jp/free/se/camera-motion01.html) | 原檔 |
@@ -25,7 +26,7 @@
 - 電話：phone_sound.mp3、phone_calling.mp3、phone_interruption.mp3
 - 暴風雨：rain_loop.mp3、rain_thunder1.mp3
 - 開啟討論區：mobile_phone_O.mp3
-- 打掃整理中：suspicion1.mp3
+- 執拾發現物品時的疑惑音效：suspicion1.mp3
 - 起疑：suspicion3.mp3
 - 發現小紅已自行外出：terror_clock.mp3
 

@@ -78,6 +78,9 @@ async function select(page, location, expected) {
   const option = page.locator('[data-cleaning-location="'+location+'"]');
   assert((await option.boundingBox()).height>=44);
   await option.click();
+  assert.equal(await page.locator('#cleaningTitle').textContent(),'整理中…');
+  assert(await page.locator('#cleaningCopy').isHidden());
+  await page.clock.runFor(2500);
   const state = await status(page);
   assert.deepEqual(state.trip,{location,item:expected,phase:'reading'});
   assert.equal(state.homeActToday,before.homeActToday);
@@ -127,6 +130,7 @@ async function select(page, location, expected) {
     await page.clock.runFor(1200);
     assert.notEqual(await page.locator('#roomTripClock').textContent(),timerText);
     await page.locator('[data-cleaning-location=sofa]').tap();
+    await page.clock.runFor(2500);
     assert.equal(await page.locator('#cleaningTitle').textContent(),'發圈');
     const hairTieReaction='你拿起小紅常戴的髮圈，讓你重新意識到自己正在跟女生同居的事實';
     assert.equal(await page.locator('#cleaningReaction').textContent(),hairTieReaction);
@@ -270,7 +274,7 @@ async function select(page, location, expected) {
 
     await beginTrip(page,0,['lip-balm']);
     await select(page,'table',null);
-    assert.equal(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
+    assert.notEqual(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
     assert(await page.locator('#cleaningMotion').isHidden());
     assert.deepEqual(errors,[]);
     console.log('PASS bottom panel and visible countdown, three one-tap motions, instant reread, mobile, exact copy, unlock order, saved results, reading after expiry and one return');

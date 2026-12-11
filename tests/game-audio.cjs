@@ -83,7 +83,7 @@ const server = http.createServer((request, response) => {
     await page.evaluate(() => setPresentationPref('music', .35));
     await page.waitForFunction(() => !bgm.paused);
     assert.equal(await page.evaluate(async () =>
-      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 19);
+      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 20);
 
     await page.locator('.dock [data-t="home"]').click();
     await page.locator('[data-home-act="care"]').click();
@@ -158,9 +158,18 @@ const server = http.createServer((request, response) => {
     await page.waitForFunction(() => !S.trip.pendingCall && !soundRuntime.samples.has('phone_calling'));
     assert(await page.evaluate(() => !soundRuntime.samples.has('phone_dial')));
     await page.evaluate(() => { closeRoomActionDialogue(); openOutingCleaning(); chooseOutingCleaningLocation('sofa'); });
+    await cue('cleaningRummage');
+    assert(await page.evaluate(() => $('outingCleaning').dataset.phase==='reveal'&&!startedCues.includes('cleaning_item_found')));
     await cue('cleaning_item_found');
+    assert(await page.evaluate(() => $('outingCleaning').dataset.phase==='reading'));
     await page.evaluate(() => { finishOutingCleaning(); openOutingCleaning(); });
     assert.equal(await page.evaluate(() => startedCues.filter(name=>name==='cleaning_item_found').length), 1);
+    await fixture();
+    await page.evaluate(() => { S.cleaningFound=['hair-tie']; goNow(0); openOutingCleaning(); chooseOutingCleaningLocation('sofa'); });
+    await cue('cleaningRummage',2);
+    assert(await page.evaluate(() => $('outingCleaning').dataset.phase==='reveal'));
+    await page.waitForFunction(() => $('outingCleaning').dataset.phase==='reading');
+    assert.equal(await page.evaluate(() => startedCues.filter(name=>name==='cleaning_item_found').length),1);
 
     await fixture();
     await page.evaluate(() => {
@@ -195,7 +204,7 @@ const server = http.createServer((request, response) => {
     await page.locator('#nightEnter').click();
     await cue('peek');
     assert(await page.evaluate(() => S.sleepRun.nightReading && !$('nightDetails').hidden && !soundRuntime.samples.has('nightOffer')));
-    await page.waitForFunction(() => !bgm.paused);
+    assert(await page.evaluate(() => bgm.paused && outingBgm.paused && soundRuntime.lastMusic===0));
 
     await fixture();
     await page.evaluate(() => { S.outToday = true; sleepDay(); });
