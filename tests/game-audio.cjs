@@ -69,6 +69,29 @@ const server = http.createServer((request, response) => {
     await page.waitForFunction(() => !bgm.paused && bgm.currentTime > 0);
     assert(await page.evaluate(() => bgm.currentSrc.endsWith('/audio/bgm-living-loop-approved.ogg')));
     await page.locator('#gameSettings').evaluate(dialog => dialog.close());
+    const gains = await page.evaluate(() => {
+      const gain = [];
+      const ramp = AudioParam.prototype.linearRampToValueAtTime;
+      AudioParam.prototype.linearRampToValueAtTime = function (value, at) {
+        gain.push(value);
+        return ramp.call(this, value, at);
+      };
+      try {
+        delete soundRuntime.last.click;
+        $('settingsBtn').click();
+        closeSettings();
+        delete soundRuntime.last.click;
+        playUiSound('click');
+        delete soundRuntime.last['qte-step'];
+        playUiSound('qte-step');
+        return gain;
+      } finally {
+        AudioParam.prototype.linearRampToValueAtTime = ramp;
+      }
+    });
+    assert.equal(gains.length, 3);
+    assert(Math.abs(20 * Math.log10(gains[0] / gains[1]) - 3) < 1e-9);
+    assert.equal(gains[1], gains[2]);
     await page.evaluate(() => goNow(0));
     await cue('clock');
     await page.waitForFunction(() => !outingBgm.paused && outingBgm.currentTime>0);
