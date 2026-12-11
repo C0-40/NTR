@@ -66,13 +66,15 @@ const server = http.createServer((request, response) => {
     await page.locator('#settingsBtn').click();
     await page.locator('#mus').click();
     await page.waitForFunction(() => !bgm.paused && bgm.currentTime > 0);
-    assert(await page.evaluate(() => bgm.currentSrc.endsWith('/audio/bgm-living-full.mp3')));
+    assert(await page.evaluate(() => bgm.currentSrc.endsWith('/audio/bgm-living-loop-approved.ogg')));
     await page.locator('#gameSettings').evaluate(dialog => dialog.close());
     await page.evaluate(() => goNow(0));
     await cue('clock');
+    await page.waitForFunction(() => !outingBgm.paused && outingBgm.currentTime>0);
+    assert(await page.evaluate(() => outingBgm.currentSrc.endsWith('/audio/bgm-outing-B-full.mp3')&&!outingBgm.loop));
     const pausedAt = await page.evaluate(() => bgm.currentTime);
     await page.evaluate(() => { render(); render(); });
-    assert(await page.evaluate(pausedAt => bgm.paused && bgm.currentTime === pausedAt && soundRuntime.lastMusic === 0, pausedAt));
+    assert(await page.evaluate(pausedAt => bgm.paused && bgm.currentTime === pausedAt && !outingBgm.paused, pausedAt));
     await fixture();
     await page.waitForFunction(pausedAt => !bgm.paused && bgm.currentTime >= pausedAt, pausedAt);
     await page.evaluate(() => setPresentationPref('music', 0));
@@ -80,7 +82,7 @@ const server = http.createServer((request, response) => {
     await page.evaluate(() => setPresentationPref('music', .35));
     await page.waitForFunction(() => !bgm.paused);
     assert.equal(await page.evaluate(async () =>
-      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 17);
+      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 19);
 
     await page.locator('.dock [data-t="home"]').click();
     await page.locator('[data-home-act="care"]').click();
@@ -99,6 +101,29 @@ const server = http.createServer((request, response) => {
     await fixture();
     await page.evaluate(() => { S.homeQteCounts.care = 1; homeActNow(0, true); });
     assert.equal(await page.evaluate(() => startedCues.filter(name=>name==='interaction').length), 1);
+
+    await fixture();
+    await page.evaluate(() => { S.seen = S.seen.filter(id=>id!==30); render(); });
+    await cue('cohabUnlock');
+    assert(await page.evaluate(() => S.cohabOffer===30 && soundRuntime.musicScene==='living'));
+    await page.locator('#cohabOfferPlay').click();
+    await page.waitForFunction(() => soundRuntime.musicSample?.scene==='cohabMusic'&&soundRuntime.musicSample.source);
+    assert(await page.evaluate(() => bgm.paused&&outingBgm.paused&&soundRuntime.musicSample.source.loop));
+    await page.locator('#cohabSkip').click();
+    await page.waitForFunction(() => !soundRuntime.musicSample && !bgm.paused);
+    await page.evaluate(() => replay(0));
+    await page.waitForFunction(() => soundRuntime.musicSample?.scene==='cohabMusic'&&soundRuntime.musicSample.source);
+    assert.equal(await page.evaluate(() => startedCues.filter(name=>name==='cohabUnlock').length),1);
+
+    await fixture();
+    await page.evaluate(() => replayN(0));
+    await page.waitForFunction(() => soundRuntime.musicSample?.scene==='nstoryMusic'&&soundRuntime.musicSample.source);
+    assert.deepEqual(await page.evaluate(() => {
+      const source=soundRuntime.musicSample.source;
+      return [source.loop,source.loopStart,source.loopEnd,bgm.paused,outingBgm.paused];
+    }),[true,412340/44100,2901152/44100,true,true]);
+    await page.locator('#mb').click();
+    await page.waitForFunction(() => !soundRuntime.musicSample && !bgm.paused);
 
     await fixture();
     await page.evaluate(() => replayMem(0));
@@ -168,6 +193,8 @@ const server = http.createServer((request, response) => {
 
     await fixture();
     await page.evaluate(() => { S.outToday = true; sleepDay(); });
+    await cue('settlement');
+    assert(await page.evaluate(() => !startedCues.includes('nextDay')));
     await page.locator('#daySummaryContinue').click();
     await cue('nextDay');
     await page.waitForFunction(() => S.day === 9 && !S._dayAdvancing);

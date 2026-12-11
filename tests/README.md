@@ -2,7 +2,7 @@
 
 本測試使用 Playwright 與 Chromium，沒有錄影、截圖或實錄功能。只在本機 HTTP 伺服器運行，不存取正式遊戲或玩家存檔。
 
-`node tests/game-audio.cjs` 驗證客廳 BGM、外出暫停與回家續播、六個事件音效的播放入口、音樂壓低與重載後不重播。
+`node tests/game-audio.cjs` 驗證客廳、外出、同居及 NSTORY 配樂切換、劇情曲的循環點、解鎖與重看、日結及換日分別播放、音樂壓低與重載。
 
 先提供可用的 `playwright` Node 模組與 Chromium，再執行：
 
