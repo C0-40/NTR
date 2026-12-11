@@ -38,3 +38,8 @@
 窺探確認頁使用 JGL-004 原檔，由 MusMus／watson 製作。
 
 [MusMus 官方網站](https://musmus.main.jp/) · [使用規約](https://musmus.main.jp/info.html)
+
+
+## Kenney
+
+按鈕點擊、取消／返回及選擇分別使用原檔 `click_003.ogg`、`drop_003.ogg`、`select_002.ogg`。[Kenney《Interface Sounds》](https://kenney.nl/assets/interface-sounds) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

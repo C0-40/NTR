@@ -5,7 +5,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const types = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.woff2': 'font/woff2' };
 const server = http.createServer((request, response) => {
   const filename = decodeURIComponent(new URL(request.url, 'http://localhost').pathname.slice(1));
   const file = path.join(root, filename || 'xiaoying-tongju-riji.html');
@@ -25,7 +25,7 @@ const server = http.createServer((request, response) => {
       executablePath: process.env.NTR_CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
       args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required']
     });
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true });
     const errors = [];
     page.on('pageerror', error => errors.push(error.stack));
     await page.goto('http://127.0.0.1:' + server.address().port + '/');
@@ -35,7 +35,10 @@ const server = http.createServer((request, response) => {
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) {
         const sampled = [...soundRuntime.samples].find(([,request])=>request.source===this);
-        if (sampled) startedCues.push(sampled[0]);
+        if (sampled) {
+          startedCues.push(sampled[0]);
+          if (sampled[0] === 'uiClick') window.buttonClickGain = sampled[1].gain.gain.value;
+        }
         if (this.loop&&!sampled&&soundRuntime.musicSample?.source!==this) untrackedLoops++;
         return start.apply(this, args);
       };
@@ -69,29 +72,12 @@ const server = http.createServer((request, response) => {
     await page.waitForFunction(() => !bgm.paused && bgm.currentTime > 0);
     assert(await page.evaluate(() => bgm.currentSrc.endsWith('/audio/bgm-living-loop-approved.ogg')));
     await page.locator('#gameSettings').evaluate(dialog => dialog.close());
-    const gains = await page.evaluate(() => {
-      const gain = [];
-      const ramp = AudioParam.prototype.linearRampToValueAtTime;
-      AudioParam.prototype.linearRampToValueAtTime = function (value, at) {
-        gain.push(value);
-        return ramp.call(this, value, at);
-      };
-      try {
-        delete soundRuntime.last.click;
-        $('settingsBtn').click();
-        closeSettings();
-        delete soundRuntime.last.click;
-        playUiSound('click');
-        delete soundRuntime.last['qte-step'];
-        playUiSound('qte-step');
-        return gain;
-      } finally {
-        AudioParam.prototype.linearRampToValueAtTime = ramp;
-      }
-    });
-    assert.equal(gains.length, 3);
-    assert(Math.abs(20 * Math.log10(gains[0] / gains[1]) - 3) < 1e-9);
-    assert.equal(gains[1], gains[2]);
+    await cue('uiClick', 2);
+    assert(Math.abs(await page.evaluate(() => buttonClickGain) - 0.65 * 10 ** (3 / 20)) < 1e-6);
+    await page.locator('#settingsBtn').press('Enter');
+    await cue('uiClick', 3);
+    await page.locator('#gameSettings .settingsClose').tap();
+    await cue('uiCancel');
     await page.evaluate(() => goNow(0));
     await cue('clock');
     await page.waitForFunction(() => !outingBgm.paused && outingBgm.currentTime>0);
@@ -106,9 +92,16 @@ const server = http.createServer((request, response) => {
     await page.evaluate(() => setPresentationPref('music', .35));
     await page.waitForFunction(() => !bgm.paused);
     assert.equal(await page.evaluate(async () =>
-      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 20);
+      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 23);
 
+    const beforeTalk = await page.evaluate(() => startedCues.filter(value => value === 'uiClick').length);
+    await page.locator('#dlg').tap();
+    await cue('uiClick', beforeTalk + 1);
     await page.locator('.dock [data-t="home"]').click();
+    await page.locator('[data-home-act="care"]').tap();
+    await cue('uiSelect');
+    await page.locator('#homeQte .qte-close').click();
+    await cue('uiCancel', 2);
     await page.locator('[data-home-act="care"]').click();
     await page.evaluate(() => {
       const play = playGameAudio;
