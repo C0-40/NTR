@@ -31,11 +31,12 @@ const server = http.createServer((request, response) => {
     await page.goto('http://127.0.0.1:' + server.address().port + '/');
     await page.evaluate(() => {
       window.startedCues = [];
+      window.untrackedLoops = 0;
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) {
-        for (const [name, request] of soundRuntime.samples) {
-          if (request.source === this) startedCues.push(name);
-        }
+        const sampled = [...soundRuntime.samples].find(([,request])=>request.source===this);
+        if (sampled) startedCues.push(sampled[0]);
+        if (this.loop&&!sampled&&soundRuntime.musicSample?.source!==this) untrackedLoops++;
         return start.apply(this, args);
       };
     });
@@ -77,7 +78,7 @@ const server = http.createServer((request, response) => {
     assert(await page.evaluate(pausedAt => bgm.paused && bgm.currentTime === pausedAt && !outingBgm.paused, pausedAt));
     await fixture();
     await page.waitForFunction(pausedAt => !bgm.paused && bgm.currentTime >= pausedAt, pausedAt);
-    await page.evaluate(() => setPresentationPref('music', 0));
+    await page.evaluate(() => { setPresentationPref('ambient', 1); setPresentationPref('music', 0); });
     assert(await page.evaluate(() => bgm.paused && soundRuntime.lastMusic === 0));
     await page.evaluate(() => setPresentationPref('music', .35));
     await page.waitForFunction(() => !bgm.paused);
@@ -198,6 +199,7 @@ const server = http.createServer((request, response) => {
     await page.locator('#daySummaryContinue').click();
     await cue('nextDay');
     await page.waitForFunction(() => S.day === 9 && !S._dayAdvancing);
+    assert.equal(await page.evaluate(() => untrackedLoops), 0);
     await page.reload();
     assert(await page.evaluate(() => !soundRuntime.unlocked && !soundRuntime.samples.size && bgm.paused));
     assert.deepEqual(errors, []);
