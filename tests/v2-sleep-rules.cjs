@@ -44,8 +44,10 @@ async function sleep(p){
   await p.evaluate(()=>continueReactionReading());
   if(await p.evaluate(()=>S.memoryReading?.phase==='notice')){
    await p.locator('#mb').click();await p.clock.runFor(300);
-   await require('./reach-memory-end.cjs')(p);
-   await p.locator('#mb').click();await p.clock.runFor(350);
+   if(await p.evaluate(()=>S.memoryReading?.phase==='body')){
+    await require('./reach-memory-end.cjs')(p);
+    await p.locator('#mb').click();await p.clock.runFor(350);
+   }
   }
  }
  while(await p.evaluate(()=>$("cohabOffer").open||!!S.cohabScene))await dismiss(p);

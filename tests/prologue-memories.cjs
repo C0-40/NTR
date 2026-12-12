@@ -5,7 +5,6 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const reachMemoryEnd = require('./reach-memory-end.cjs');
-const buildMemoryPreview = require('../scripts/build-memory-preview.cjs');
 
 const root = path.resolve(__dirname, '..');
 const script = fs.readFileSync(path.join(root, 'docs/game-script.md'), 'utf8');
@@ -19,11 +18,6 @@ const mime = { '.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2', '.pn
 const server = http.createServer((request, response) => {
   const filename = decodeURIComponent(new URL(request.url, 'http://localhost').pathname.slice(1)) || 'xiaoying-tongju-riji.html';
   try {
-    if (filename === 'preview/memory/') {
-      response.setHeader('Content-Type', mime['.html']);
-      response.end(buildMemoryPreview(fs.readFileSync(path.join(root, 'xiaoying-tongju-riji.html'), 'utf8')));
-      return;
-    }
     response.setHeader('Content-Type', mime[path.extname(filename)] || 'application/octet-stream');
     response.end(fs.readFileSync(path.join(root, filename)));
   } catch {
@@ -92,6 +86,15 @@ const server = http.createServer((request, response) => {
     for (let index = 0; index < ids.length; index++) {
       const [title, childhood, reflection] = prose[index];
       assert.equal(await page.locator('#memoryEventTitle').textContent(), title);
+      if (ids[index] === 65) {
+        assert.equal(await page.locator('#mb').textContent(), '跳過');
+        assert(await page.locator('#memoryPlay').isVisible());
+        await page.locator('#mb').click();
+        await page.clock.runFor(60);
+        assert(await page.locator('#memoryStage').isHidden());
+        assert(await page.evaluate(() => S.memSeen.includes(65) && !S.memPending.includes(65)));
+        continue;
+      }
       await page.locator('#mb').click();
       await page.clock.runFor(60);
       assert.equal(await page.locator('#mp').textContent(), childhood + '\n\n' + reflection);
@@ -122,11 +125,8 @@ const server = http.createServer((request, response) => {
     await page.locator('#mb').click();
     assert(await page.evaluate(() => S.finalMemoryConfirmed && S.memSeen.length === 6 && S.aff === 100));
     await page.clock.runFor(60);
-    const gameSave = await page.evaluate(() => localStorage.getItem('sakura_v1'));
-    await page.goto('http://127.0.0.1:' + server.address().port + '/preview/memory/');
-    assert(await page.locator('#gameUI').isHidden());
-    await page.locator('#memoryPlay').tap();
-    await page.clock.runFor(60);
+    const beforeReplay = await page.evaluate(() => [S.day, S.aff, S.memSeen.slice(), S.finalMemoryConfirmed]);
+    await page.evaluate(() => replayMem(3));
     const stage = page.locator('#memoryStage');
     const next = page.locator('#memoryStageNext');
     assert(await stage.isVisible());
@@ -136,14 +136,12 @@ const server = http.createServer((request, response) => {
     assert.equal(await stage.getAttribute('data-alu-present'), null);
     await next.tap();
     assert.equal(await page.evaluate(() => S.memoryReading.index), 1);
-    await page.locator('#memoryStageAlt').tap();
+    assert.equal(await page.locator('#memoryStageSkip').textContent(), '跳過');
+    await page.locator('#memoryStageSkip').tap();
     assert(await stage.isHidden());
-    assert(await page.locator('#mb').isDisabled());
-    await reachMemoryEnd(page);
-    await page.locator('#mb').tap();
+    assert(await page.locator('#mask').isHidden());
     await page.clock.runFor(60);
-    await page.locator('#memoryPlay').tap();
-    await page.clock.runFor(60);
+    await page.evaluate(() => replayMem(3));
     const childhoodLines = prose[3][1].split('\n\n');
     const reflections = prose[3][2].split('\n\n');
     let pauses = 0;
@@ -165,9 +163,16 @@ const server = http.createServer((request, response) => {
     }
     await page.clock.runFor(60);
     assert(await stage.isHidden());
-    assert(await page.locator('#memoryPlay').isVisible());
-    assert.equal(await page.evaluate(() => localStorage.getItem('sakura_v1')), gameSave);
-    console.log('PASS hosted playback preview, speaker cues, reading fallback, present-day handoff, and no save changes');
+    assert(await page.locator('#mask').isHidden());
+    assert.deepEqual(await page.evaluate(() => [S.day, S.aff, S.memSeen.slice(), S.finalMemoryConfirmed]), beforeReplay);
+    await page.evaluate(() => { S.memoryReading = {id:65,phase:'body',requiresEnd:true};save(); });
+    await page.reload();
+    assert(await stage.isVisible());
+    assert(await page.evaluate(() => S.memoryReading.phase === 'play' && S.memoryReading.index === 0));
+    await page.locator('#memoryStageSkip').tap();
+    await page.clock.runFor(60);
+    assert.deepEqual(await page.evaluate(() => [S.day, S.aff, S.memSeen.slice(), S.finalMemoryConfirmed]), beforeReplay);
+    console.log('PASS staged playback, speaker cues, skip, present-day handoff, legacy reading save, and no duplicate rewards');
     assert.deepEqual(errors, []);
     console.log('PASS approved memories and reflections, canonical IDs, first-read lock, reload, replay, and final hair event confirmation');
   } finally {

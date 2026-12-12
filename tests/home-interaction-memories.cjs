@@ -124,16 +124,33 @@ const server=http.createServer((request,response)=>{
       await completeReaction();
       assert(await page.evaluate(memory=>S.memoryReading?.id===memory&&S.memoryReading.phase==='notice',memory));
       if(index===0)await page.reload();
-      await advanceMemory();
-      assert.equal(await page.locator('#mp').textContent(),await page.evaluate(memory=>memBody(memByAff(memory)),memory));
-      if(index===0)await page.reload();
-      await advanceMemory();
+      const stage = memory === 65;
+      if(stage){
+        await page.locator('#memoryPlay').click();
+        await page.locator('#memoryStageNext').click();
+        await page.reload();
+        assert(await page.locator('#memoryStage').isVisible());
+        assert(await page.evaluate(()=>S.memoryReading.phase==='play'&&S.memoryReading.index===1));
+        await page.locator('#memoryStageSkip').click();
+        await page.clock.runFor(60);
+      }else{
+        await advanceMemory();
+        assert.equal(await page.locator('#mp').textContent(),await page.evaluate(memory=>memBody(memByAff(memory)),memory));
+        if(index===0)await page.reload();
+        await advanceMemory();
+      }
       assert(await page.evaluate(memory=>S.memSeen.length===1&&S.memSeen[0]===memory&&!S.memoryReading,memory));
       await page.locator('#navMem').click();
       assert.equal(await page.locator('#pane .row').count(),1);
-      await page.getByRole('button',{name:'重看',exact:true}).click();
-      assert.equal(await page.locator('#mp').textContent(),await page.evaluate(memory=>memBody(memByAff(memory)),memory));
-      await advanceMemory();
+      await page.getByRole('button',{name:stage?'播放':'重看',exact:true}).click();
+      if(stage){
+        assert(await page.locator('#memoryStage').isVisible());
+        await page.locator('#memoryStageSkip').click();
+        await page.clock.runFor(60);
+      }else{
+        assert.equal(await page.locator('#mp').textContent(),await page.evaluate(memory=>memBody(memByAff(memory)),memory));
+        await advanceMemory();
+      }
       const [aff,time,count,today]=await snapshot(key);
       assert.deepEqual([aff,count,today],[Math.min(100,threshold+5),1,true]);
       assert(time>=12&&time<24,'Rereading does not charge another interaction');

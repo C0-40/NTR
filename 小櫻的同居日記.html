@@ -5061,7 +5061,6 @@ button.homeActMain:active { background:#d493832a; }
 #mask.memory-play-offer .tl{display:flex;justify-content:center;gap:8px}
 #mask.mask.memory-play-offer .tl #mb{flex:1;min-width:0;background:#fff3e3!important;color:#693e44!important;box-shadow:none!important}
 #mask.memory-play-offer .tl #memoryPlay{flex:1.25;min-width:0;border:1px solid #6a4148;border-radius:10px;background:#8a535c;color:#fff4e1;box-shadow:0 2px 0 #744943}
-.memoryRowActions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 #memoryStage{
   --paper:#fff2d8;--ink:#57352f;--dark:#392b34;
   width:min(100% - 12px,548px);height:min(100svh - 12px,880px);
@@ -5648,7 +5647,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
   <header class="memoryStageHeader">
     <h2 id="memoryStageTitle"></h2>
-    <button type="button" id="memoryStageAlt">改看全文</button>
+    <button type="button" id="memoryStageSkip">跳過</button>
   </header>
   <button type="button" class="memoryStageDialogue" id="memoryStageNext">
     <strong id="memoryStageSpeaker"></strong>
@@ -5943,7 +5942,7 @@ document.addEventListener("click",function(event){
      getComputedStyle(button).visibility!=="visible")return;
   // These controls already play feedback through their own action handlers.
   if(button.closest("#prologueContinue,#momPhone,#homeQte,#nightEnter,#mask.memory-notice #mb,#obsBtn,#navChat,#nstorySkip,#endingSkip,#endingPhoneSkip"))return;
-  if(button.matches(".pane-x,.settingsClose,.title-cancel,#memoryStageAlt,#settingsTitleMenu,#forumBack,#tripRoomBack,#cleaningBack,#privateThoughtBack,#openingSkip,#cohabOfferSkip,#cohabSkip,#outingNapSkip")){
+  if(button.matches(".pane-x,.settingsClose,.title-cancel,#memoryStageSkip,#settingsTitleMenu,#forumBack,#tripRoomBack,#cleaningBack,#privateThoughtBack,#openingSkip,#cohabOfferSkip,#cohabSkip,#outingNapSkip")){
     playUiCue("uiCancel");
   }else if(button.matches("[data-note-slot],[data-home-act],[data-cleaning-location],[data-thought-topic],[data-choice],[data-thread-index],[data-save-action='load'],#sqopts button,#cohabOfferPlay,#titleContinue,#titleConfirmStart")){
     playUiCue("uiSelect");
@@ -7684,7 +7683,7 @@ try{var _validMem={};MEMORIES.forEach(function(m){_validMem[m[0]]=1});S.memSeen=
 var GAME_PROGRESS_KEY="sakura_v1";
 var loadingSaveSlot=false;
 function save(){
-  if(MEMORY_STAGE_PREVIEW||sleepSettlementInProgress||loadingSaveSlot)return;
+  if(sleepSettlementInProgress||loadingSaveSlot)return;
   try{S.savedAt=Date.now();localStorage.setItem(GAME_PROGRESS_KEY,JSON.stringify(S))}catch(e){}
 }
 function doReset(){cancelScenePresentation();S=def();mq=[];busy=0;backLock=0;mbLock=0;dayLock=0;$("mask").classList.remove("on");try{localStorage.removeItem(GAME_PROGRESS_KEY)}catch(e){}startPrologue();say("「哼！才不要多想，只是當初口快答應了而已！」","pout");render();maybeMomIntro()}
@@ -7770,8 +7769,17 @@ function checkMemoryReadingEnd(){
   $("mb").disabled=false;
   save();
 }
+function markMemorySeen(id){
+  if(!S.memSeen.includes(id))S.memSeen.push(id);
+  S.memPending=S.memPending.filter(pending=>pending!==id);
+}
 function showMemoryReading(id,phase){
   var memory=memByAff(id);if(!memoryUnlocked(memory))return false;
+  if(phase==="body"&&memoryStageAvailable(id)){
+    S.memoryReading={id,phase:"play",index:0};
+    paintMemoryStage();
+    return true;
+  }
   finishMemoryReveal();hideSqOpts();sqReply=null;
   var existing=S.memoryReading?.id===id?S.memoryReading:null;
   S.memoryReading={
@@ -7788,17 +7796,14 @@ function showMemoryReading(id,phase){
   const offerStage=notice&&memoryStageAvailable(id);
   mask.classList.toggle("memory-play-offer",offerStage);
   $("memoryPlay").hidden=!offerStage;
-  $("mb").textContent=offerStage?"看全文":"繼續";
+  $("mb").textContent=offerStage?"跳過":"繼續";
   if(notice){
     $("mp").innerHTML='<span class="memoryPhoto" aria-hidden="true"><span class="memoryPhotoBack">'+homeUiIcon("memory")+
       '</span><span class="memoryPhotoFace"></span></span>';
     $("memoryEventTitle").hidden=false;$("memoryEventTitle").textContent=memory[1];
     $("mask").setAttribute("aria-describedby","memoryEventTitle");
   }
-  else{
-    if(S.memSeen.indexOf(id)<0)S.memSeen.push(id);
-    S.memPending=S.memPending.filter(function(pending){return pending!==id});
-  }
+  else markMemorySeen(id);
   mask.classList.add("on");$("modalReading").scrollTop=0;
   syncSceneAudio();
   if(!notice){
@@ -7808,20 +7813,24 @@ function showMemoryReading(id,phase){
     checkMemoryReadingEnd();
   }
   paintMemoryNotice();syncSleepLock();save();
-  $(memoryWaitingForEnd()?"modalReading":"mb").focus({preventScroll:true});
+  $(offerStage?"memoryPlay":memoryWaitingForEnd()?"modalReading":"mb").focus({preventScroll:true});
   return true;
 }
-function openMemoryBody(play=false){
+function openMemoryBody(){
   var reading=S.memoryReading;if(!reading||reading.phase!=="notice"||mbLock)return;
-  const willPlay=play&&memoryStageAvailable(reading.id);
+  const willPlay=memoryStageAvailable(reading.id);
   reading.phase=willPlay?"play":"body";
   if(willPlay)reading.index=0;
   save();mbLock=1;
   function reveal(){
     memoryGateTimer=0;
     if(!S.memoryReading||S.memoryReading.id!==reading.id){mbLock=0;return;}
-    if(willPlay)paintMemoryStage();
-    else{showMemoryReading(reading.id,"body");$("mask").classList.add("memory-arrived");}
+    if(willPlay){
+      mbLock=0;
+      paintMemoryStage();
+      return;
+    }
+    showMemoryReading(reading.id,"body");$("mask").classList.add("memory-arrived");
     memoryGateTimer=setTimeout(function(){memoryGateTimer=0;mbLock=0;},40);
   }
   playGameAudio("memory",{duck:true,fallback:"paper"});
@@ -7841,19 +7850,8 @@ function resumeMemoryReading(){
   return showMemoryReading(reading.id,reading.phase);
 }
 const MEMORY_STAGE_ID=65;
-const MEMORY_STAGE_PREVIEW=false;
 function memoryStageAvailable(id){
-  return MEMORY_STAGE_PREVIEW&&id===MEMORY_STAGE_ID;
-}
-function showMemoryStagePreview(){
-  S=def();
-  Object.assign(S,{day:8,aff:65,momIntroSeen:true,memPending:[MEMORY_STAGE_ID]});
-  S.seen=STORY.map(event=>event[0]);
-  mOn=false;
-  $("titleScreen").hidden=true;
-  $("gameUI").hidden=true;
-  finishMemoryReveal();
-  showMemoryReading(MEMORY_STAGE_ID,"notice");
+  return id===MEMORY_STAGE_ID;
 }
 function memoryStageTurns(memory){
   const childhood=memory[2].split("\n\n").map(line=>{
@@ -7872,7 +7870,6 @@ function paintMemoryStage(){
   $("memoryStageTitle").textContent=memByAff(reading.id)[1];
   $("memoryStageSpeaker").textContent=turn.speaker;
   $("memoryStageHint").textContent=reading.index===turns.length-1?"繼續 ▾":"輕觸繼續 ▾";
-  $("memoryStageAlt").textContent=reading.requiresEnd?"改看全文":"返回";
   const text=$("memoryStageText");
   text.scrollTop=0;
   typeDialogue(text,turn.text);
@@ -7883,8 +7880,7 @@ function paintMemoryStage(){
     dialog.showModal();
     $("memoryStageNext").focus({preventScroll:true});
   }
-  if(!S.memSeen.includes(reading.id))S.memSeen.push(reading.id);
-  S.memPending=S.memPending.filter(id=>id!==reading.id);
+  markMemorySeen(reading.id);
   save();
 }
 var memoryStageCloseTimer=0;
@@ -7902,44 +7898,35 @@ function advanceMemoryStage(){
   if(reading?.phase!=="play"||!dialog.open||memoryStageCloseTimer)return;
   if(stopTyping($("memoryStageText"),true))return;
   if(reading.index===memoryStageTurns(memByAff(reading.id)).length-1){
-    const finish=()=>{
-      closeMemoryStage();
-      if(MEMORY_STAGE_PREVIEW)showMemoryStagePreview();
-      else dismissMaskNow();
-    };
-    if(prefersReducedMotion())finish();
+    if(prefersReducedMotion())finishMemoryStage();
     else{
       dialog.setAttribute("data-closing","");
-      memoryStageCloseTimer=setTimeout(finish,240);
+      memoryStageCloseTimer=setTimeout(finishMemoryStage,240);
     }
     return;
   }
   reading.index++;
   paintMemoryStage();
 }
-function leaveMemoryStage(){
+function finishMemoryStage(){
   const reading=S.memoryReading;
-  if(reading?.phase!=="play"||!$("memoryStage").open||memoryStageCloseTimer)return;
+  if(!memoryStageAvailable(reading?.id))return;
+  markMemorySeen(reading.id);
+  reading.phase="play";
   closeMemoryStage();
-  if(reading.requiresEnd)showMemoryReading(reading.id,"body");
-  else dismissMaskNow();
+  dismissMaskNow();
 }
-function replayMemoryStage(index){
-  if(maskOpen()||presentationHeld()||dayLock||mbLock)return;
-  const memory=MEMORIES[index];
-  if(!memoryStageAvailable(memory?.[0])||!S.memSeen.includes(memory[0]))return;
-  closePane();
-  S.memoryReading={id:memory[0],phase:"play",index:0,requiresEnd:false};
-  playGameAudio("memory",{duck:true,fallback:"paper"});
-  paintMemoryStage();
+function skipMemoryStage(){
+  if(!$("memoryStage").open||memoryStageCloseTimer)return;
+  finishMemoryStage();
 }
 $("memoryStageNext").addEventListener("click",advanceMemoryStage);
 $("memoryStageNext").addEventListener("keydown",event=>{
   if(event.repeat&&(event.key==="Enter"||event.key===" "))event.preventDefault();
 });
-$("memoryStageAlt").addEventListener("click",leaveMemoryStage);
-$("memoryStage").addEventListener("cancel",event=>{event.preventDefault();leaveMemoryStage()});
-$("memoryPlay").addEventListener("click",()=>openMemoryBody(true));
+$("memoryStageSkip").addEventListener("click",skipMemoryStage);
+$("memoryStage").addEventListener("cancel",event=>{event.preventDefault();skipMemoryStage()});
+$("memoryPlay").addEventListener("click",openMemoryBody);
 function confirmFinalMemoryFromContinue(ev){
   if(S&&S.memoryReading&&S.memoryReading.phase==="notice")return;
   if(!S||S.finalMemoryConfirmed||!$("mask").classList.contains("on")||!$("mask").classList.contains("memory-window"))return;
@@ -9581,12 +9568,14 @@ if(m.sq!=null){finishMemoryReveal();showSqMask(m.sq);return}
 if(m.endingPrep){showEndingPrep();if(!endingMode())nextPop();return}
 if(m.memoryId!=null){ensureMemoryState();if(!showMemoryReading(m.memoryId,S.memSeen.indexOf(m.memoryId)>=0?"body":"notice"))nextPop();return;}
 finishMemoryReveal();hideSqOpts();sqReply=null;$("mt").textContent=m[0];$("mp").textContent=m[1];paintMaskChrome(m[0]);var reading=$("mask").querySelector(".modalReading");if(reading)reading.scrollTop=0;$("mask").classList.add("on");revealMemoryText();syncSleepLock();syncSceneAudio()}
-function dismissMaskNow(ev){if(automaticReviewOpen())return;if(ev){try{ev.preventDefault();ev.stopPropagation()}catch(e){}}if(mbLock||(returnWindowOpen()&&returnReading&&returnReading.switching))return;if(S.nstory.active&&(!S.nstory.active.view||(ev&&ev.currentTarget!==$("mb"))))return;if(S.memoryReading&&S.memoryReading.phase==="notice"){if(!ev||ev.currentTarget===$("mb")||$("mb").contains(ev.target))openMemoryBody();return;}var memoryClosed=!!S.memoryReading;
-if(MEMORY_STAGE_PREVIEW&&memoryClosed){
-  $("mask").classList.remove("on");
-  showMemoryStagePreview();
+function dismissMaskNow(ev){if(automaticReviewOpen())return;if(ev){try{ev.preventDefault();ev.stopPropagation()}catch(e){}}if(mbLock||(returnWindowOpen()&&returnReading&&returnReading.switching))return;if(S.nstory.active&&(!S.nstory.active.view||(ev&&ev.currentTarget!==$("mb"))))return;if(S.memoryReading?.phase==="notice"){
+  const buttonPressed=ev&&(ev.currentTarget===$("mb")||$("mb").contains(ev.target));
+  if(memoryStageAvailable(S.memoryReading.id)){
+    if(buttonPressed){playUiCue("uiCancel");finishMemoryStage()}
+  }else if(!ev||buttonPressed)openMemoryBody();
   return;
 }
+var memoryClosed=!!S.memoryReading;
 confirmFinalMemoryFromContinue(ev);if(memoryClosed){S.memoryReading=null;save();}
 if($("gameUI").classList.contains("memory-framing")){
   $("gameUI").classList.remove("memory-framing");syncSceneAudio();
@@ -10526,7 +10515,14 @@ else if(!S.trip)h+=outingNoteMenu();
 else if(tab=="ask"){QA.forEach(function(q,i){var lk=S.aff<q[2]||!qaGateOk(q),dn=S.qa.indexOf(i)>=0,isNew=!lk&&askOptNew(i);if(lk)return;var why=S.aff<q[2]?("需要阿祿親密度 "+q[2]):(!qaGateOk(q)?(q[4]==="uncle"?"巷口事件後解鎖":q[4]==="trip"?"外出一次後解鎖":"未解鎖"):(isNew?"答案好像出現變化":""));h+='<div class="row '+(lk?"lock":"")+'"><span class="i">'+q[0]+'</span><div class="m"><b>'+(lk?"？？？":q[1])+(isNew?optNewBadge():"")+'</b>'+(why?'<div class="sm">'+why+'</div>':'')+'</div><button class="btn" '+(lk||S.trip||S.endingDone?"disabled":"")+' onclick="ask('+i+')">提問</button></div>'});if(S.trip)h+='<div class="sm" style="margin-top:6px">小紅外出中，回來後再問她吧。</div>'}
 else if(tab=="herq"){h='<div class="sm">她有問題時，主畫面會出現「問題」按鈕；點了才打開提問窗。</div>'}
 else if(tab=="journal"){h=""}
-else if(tab=="mem"){ensureMemoryState();h='<p class="memoryIntro">隨著跟小紅的相處愈多，塵封的回憶逐漸浮現</p>';MEMORIES.forEach(function(m,k){if(!memoryUnlocked(m))return;var unread=S.memSeen.indexOf(m[0])<0;h+='<div class="row"><span class="i">'+homeUiIcon("memory")+'</span><div class="m"><b>'+m[1]+'</b></div><div class="memoryRowActions"><button type="button" class="btn" onclick="replayMem('+k+')">'+(unread?"閱讀":memoryStageAvailable(m[0])?"看全文":"重看")+'</button>'+(memoryStageAvailable(m[0])&&!unread?'<button type="button" class="btn" onclick="replayMemoryStage('+k+')">播放</button>':"")+'</div></div>'});if(!h)h='<p class="sm">暫時沒有可查看的內容。</p>'}
+else if(tab=="mem"){
+  ensureMemoryState();h='<p class="memoryIntro">隨著跟小紅的相處愈多，塵封的回憶逐漸浮現</p>';
+  MEMORIES.forEach(function(m,k){
+    if(!memoryUnlocked(m))return;
+    const label=memoryStageAvailable(m[0])?"播放":S.memSeen.includes(m[0])?"重看":"閱讀";
+    h+='<div class="row"><span class="i">'+homeUiIcon("memory")+'</span><div class="m"><b>'+m[1]+'</b></div><button type="button" class="btn" onclick="replayMem('+k+')">'+label+'</button></div>';
+  });
+}
 else if(tab=="story"){h="";h+='<div class="sm" style="margin-bottom:8px;opacity:.75">同居事件紀錄</div>';STORY.forEach(function(s,k){var ok=S.seen.indexOf(s[0])>=0;if(!ok)return;h+='<div class="row '+(ok?"":"lock")+'"><span class="i">'+(ok?"🏠":"🔒")+'</span><div class="m"><b>'+(ok?s[1]:"？？？")+'</b><div class="sm">'+(s[0]===30?'首次增加親密度':'親密度 '+cohabRequiredAff(s)+' 解鎖')+'</div></div>'+(ok?'<button class="btn" onclick="replay('+k+')">重看</button>':"")+'</div>'});
 NSTORY.forEach(function(s,k){if(S.seen.indexOf("n"+s[0])<0)return;h+='<div class="row is-secret"><span class="i">💔</span><div class="m"><b>'+s[1]+'</b><div class="sm">已發生的事件</div></div><button class="btn" onclick="replayN('+k+')">重看</button></div>'})}
 else{h=""}
@@ -11360,8 +11356,7 @@ function bindTitleScreen(){
 }
 $("titleFlower").innerHTML=homeUiIcon("memory");
 bindTitleScreen();
-if(MEMORY_STAGE_PREVIEW)showMemoryStagePreview();
-else if(history.state?.daisyInGame)enterTitleGame(false);
+if(history.state?.daisyInGame)enterTitleGame(false);
 else paintTitleScreen();
 
 </script>
