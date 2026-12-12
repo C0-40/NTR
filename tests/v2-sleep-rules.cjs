@@ -80,7 +80,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  throw new Error('Night stalled '+JSON.stringify(await p.evaluate(()=>({day:S.day,flow:S.sleepRun,queue:mq,phase:scenePresentation.phase,lock:dayLock,summary:daySummaryOpen(),mask:maskOpen()}))));
 }
 (async()=>{
- await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});const url='http://127.0.0.1:'+server.address().port+'/';await p.goto(url);
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});const url='http://127.0.0.1:'+server.address().port+'/';await require('./open-game.cjs')(p, url);
  await fixture(p,{day:6,aff:0,step:1,m:0});await p.evaluate(()=>{Math.random=()=>.99});
  check('All six actions give five at their approved thresholds',await p.evaluate(()=>HOME_ACTS.every(a=>a[4]===5)&&HOME_ACTS.map(a=>a[3]).join(',')==='0,35,50,65,80,95'));
  await sleep(p);check('Automatic events settle on the same day without the old departure prompt',await p.evaluate(()=>S.day===6&&S.aff<=2&&S.trips===1&&!returnWindowOpen()));

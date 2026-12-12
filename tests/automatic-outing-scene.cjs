@@ -62,7 +62,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
 }
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});
- const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'no-preference'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});await p.goto('http://127.0.0.1:'+server.address().port+'/');await p.clock.pauseAt(new Date('2026-11-19T12:00:10Z'));
+ const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'no-preference'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});await require('./open-game.cjs')(p, 'http://127.0.0.1:'+server.address().port+'/');await p.clock.pauseAt(new Date('2026-11-19T12:00:10Z'));
  const copy=()=>p.evaluate(()=>[...document.querySelectorAll('.automaticReviewLine:not([hidden])')].map(x=>x.textContent).join('\n'));
  await fixture(p,{day:6,aff:0,step:1,m:0});await sleep(p);await drainNight(p,6,{stopReview:true});
  check('Ordinary unobserved trip reaches a full-screen transition without a return modal',await p.evaluate(()=>automaticReviewOpen()&&!document.querySelector('#mask').classList.contains('on')&&!returnWindowOpen()&&document.querySelector('#gameUI').inert&&maskOpen()));

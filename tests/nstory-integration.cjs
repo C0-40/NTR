@@ -93,7 +93,7 @@ const server = http.createServer((request, response) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.clock.install();
-    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    await require('./open-game.cjs')(page, 'http://127.0.0.1:' + server.address().port + '/');
     async function fixture(step) {
       await page.evaluate(step => {
         cancelScenePresentation(); resetMomReading(); hideSqOpts(); closePane(); hideAutomaticReview(); hideDaySummary();

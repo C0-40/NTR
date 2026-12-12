@@ -18,9 +18,12 @@ const server=http.createServer((request,response)=>{
     const page=await browser.newPage({viewport:{width:390,height:844}});
     const errors=[],fontRequests=[];
     page.on('pageerror',error=>errors.push(error.message));
-    page.on('request',request=>{if(request.url().endsWith('.woff2'))fontRequests.push(request.url());});
+    page.on('request',request=>{
+      const filename=new URL(request.url()).pathname;
+      if(filename.endsWith('.woff2'))fontRequests.push(filename);
+    });
     await page.route(/https?:\/\/(?!127\.0\.0\.1)/,route=>route.abort());
-    await page.goto('http://127.0.0.1:'+server.address().port);
+    await require('./open-game.cjs')(page, 'http://127.0.0.1:'+server.address().port);
     await page.evaluate(async()=>{
       const element=document.createElement('div');element.id='fontProbe';
       element.textContent='你平常喜歡做什麼？你有後悔過什麼事嗎？叠嫰麽';

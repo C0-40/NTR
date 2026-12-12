@@ -15,7 +15,7 @@ const server=http.createServer((request,response)=>{
   try{
     const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
-    await page.clock.install();await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.clock.install();await require('./open-game.cjs')(page, 'http://127.0.0.1:'+server.address().port);
     async function fixture(aff=20,unread=[20],hair=false){
       await page.evaluate(({aff,unread,hair})=>{
         cancelScenePresentation();resetMomReading();closePane();hideSqOpts();

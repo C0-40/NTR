@@ -42,7 +42,7 @@ const server=http.createServer((request,response)=>{
     const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.clock.install();
-    await page.goto('http://127.0.0.1:'+server.address().port+'/?test=1');
+    await require('./open-game.cjs')(page, 'http://127.0.0.1:'+server.address().port+'/?test=1');
     assert.deepEqual(await page.evaluate(()=>OUTING_LOCATION_TEXT),expected);
     assert.deepEqual(await page.evaluate(()=>ACTIVE_OUTING_PLACES),placeIds);
     assert.deepEqual(await page.evaluate(()=>ACTIVE_OUTING_PLACES.map(id=>PLACES[id][3])),[0,0,0,0]);

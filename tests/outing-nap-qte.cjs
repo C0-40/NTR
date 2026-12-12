@@ -15,7 +15,7 @@ async function setup(browser,url,options={}){
   const page=await browser.newPage({reducedMotion:'reduce',...options});
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now()+1000));
-  await page.goto(url);
+  await require('./open-game.cjs')(page, url);
   return page;
 }
 

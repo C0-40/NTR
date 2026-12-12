@@ -73,7 +73,7 @@ async function openDuringOuting(page, thread) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   page.on('pageerror', error => errors.push(error.message));
   await page.clock.install({ time: new Date('2026-11-19T12:00:00Z') });
-  await page.goto('http://127.0.0.1:' + server.address().port + '/');
+  await require('./open-game.cjs')(page, 'http://127.0.0.1:' + server.address().port + '/');
   await fixture(page, 1);
   await page.evaluate(() => { S.outToday = false; render(); });
   check('Day 1 publishes the first thread before any encounter or affinity gain', await page.evaluate(() => S.day === 1 && S.aff === 0 && S.uncleStep === 0 && chatThreadUnlocked(CHAT_THREADS[0])));

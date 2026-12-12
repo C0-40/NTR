@@ -57,7 +57,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  throw new Error('Night stalled '+JSON.stringify(await p.evaluate(()=>({day:S.day,flow:S.sleepRun,queue:mq,phase:scenePresentation.phase,lock:dayLock,summary:daySummaryOpen(),mask:maskOpen()}))));
 }
 (async()=>{
- await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});await p.goto('http://127.0.0.1:'+server.address().port+'/');
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});await require('./open-game.cjs')(p, 'http://127.0.0.1:'+server.address().port+'/');
  async function empty(o){await fixture(p,{aff:0,...o});await p.evaluate(()=>{S.seen=[];S.memSeen=[];S.memPending=[];S.cohabToday=true;mq=[];save();render()})}
  // The approved requirement is zero, with no extra date beyond the route's original opening.
  for(const day of [6,10,12,13,16,20]){await empty({day,step:4,m:24});check(`Day${day}: stage5 accepts zero cohabitation events`,await p.evaluate(()=>S.seen.length===0&&step5Open()&&canAdvanceUncle()&&!storyComplete()));}

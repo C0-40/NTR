@@ -18,7 +18,7 @@ const server=http.createServer((request,response)=>{
     const page=await browser.newPage({viewport:{width:320,height:640},reducedMotion:'reduce'});
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.clock.install();
-    await page.goto('http://127.0.0.1:'+server.address().port);
+    await require('./open-game.cjs')(page, 'http://127.0.0.1:'+server.address().port);
     await page.evaluate(()=>{
       cancelScenePresentation();resetMomReading();mq=[];dayLock=busy=0;
       S=def();Object.assign(S,{day:4,aff:48,m:0,momIntroSeen:true,cohabToday:true});

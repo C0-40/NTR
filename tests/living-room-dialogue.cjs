@@ -45,7 +45,7 @@ const server=http.createServer((request,response)=>{
     page.on('dialog',dialog=>dialog.accept());
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.clock.install();
-    await page.goto('http://127.0.0.1:'+server.address().port+'/?test=1');
+    await require('./open-game.cjs')(page, 'http://127.0.0.1:'+server.address().port+'/?test=1');
     assert.deepEqual(await page.evaluate(()=>[NT,FLAT_TALK,TALK]),[nt,flat,talk]);
 
     async function fixture(step=0,aff=60,m=0){

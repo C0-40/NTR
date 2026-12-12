@@ -63,7 +63,7 @@ async function fixture(page, options = {}) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   page.on('pageerror', error => errors.push(error.message));
   await page.clock.install({ time: new Date('2026-11-19T12:00:00Z') });
-  await page.goto('http://127.0.0.1:' + server.address().port + '/');
+  await require('./open-game.cjs')(page, 'http://127.0.0.1:' + server.address().port + '/');
   await fixture(page);
   check('Dark masthead and larger reading window apply', await page.evaluate(() => getComputedStyle(document.querySelector('.chatHead')).backgroundColor === 'rgb(75, 41, 47)' && document.querySelector('.chatPanel').getBoundingClientRect().height > innerHeight * .89));
   check('Every list row contains author, views, reply count and unread badge', await page.locator('.cThread').evaluateAll(rows => rows.every(row => row.querySelector('.threadAuthor').textContent.trim() && row.querySelectorAll('.forumMetric').length === 2 && row.querySelector('.forumNew'))));

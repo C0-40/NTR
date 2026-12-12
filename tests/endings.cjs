@@ -43,7 +43,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
 (async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.clock.install();await page.goto('http://127.0.0.1:'+server.address().port);await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));
+ await page.clock.install();await require('./open-game.cjs')(page, 'http://127.0.0.1:'+server.address().port);await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));
  const data=await page.evaluate(()=>ENDING_SCRIPT);
  const night=fs.readFileSync(path.join(root,'docs/confession-third-night-approved-2026-11-27.md'),'utf8').match(/```text\n([\s\S]*?)\n```/)[1];
  assert.equal(data.confessNight,night,'Latest third-night draft is verbatim');

@@ -24,7 +24,7 @@ const server=http.createServer((req,res)=>{
   try {
     const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
-    await page.clock.install();await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.clock.install();await require('./open-game.cjs')(page, 'http://127.0.0.1:'+server.address().port);
     assert.deepEqual(await page.evaluate(()=>Object.fromEntries(PRIVATE_THOUGHTS.map(topic=>[topic.id,topic.entries]))),approved);
     async function fixture(aff=55){
       await page.evaluate(aff=>{

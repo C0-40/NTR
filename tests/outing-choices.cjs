@@ -20,7 +20,7 @@ const server=http.createServer((request,response)=>{
     page.on('pageerror',error=>errors.push(error.message));
     await page.clock.install({time:new Date("2026-12-10T12:00:00Z")});
     await page.clock.pauseAt(new Date("2026-12-10T12:00:01Z"));
-    await page.goto('http://127.0.0.1:'+server.address().port+'/?test=1');
+    await require('./open-game.cjs')(page, 'http://127.0.0.1:'+server.address().port+'/?test=1');
 
     async function fixture(day,step,random=.99,extra={}){
       await page.evaluate(({day,step,random,extra})=>{

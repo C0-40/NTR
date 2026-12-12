@@ -25,7 +25,7 @@ const server=http.createServer((request,response)=>{
     page.on('dialog',dialog=>dialog.accept());
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.addInitScript(()=>localStorage.setItem('sakura_presentation_v1',JSON.stringify({textSpeed:0,music:0,sfx:0})));
-    await page.clock.install();await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.clock.install();await require('./open-game.cjs')(page, 'http://127.0.0.1:'+server.address().port);
     await page.clock.pauseAt(await page.evaluate(()=>Date.now()+500));
     async function fixture(extra={},hair=false){
       await page.evaluate(({extra,hair})=>{

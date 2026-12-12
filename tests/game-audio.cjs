@@ -28,7 +28,7 @@ const server = http.createServer((request, response) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true });
     const errors = [];
     page.on('pageerror', error => errors.push(error.stack));
-    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    await require('./open-game.cjs')(page, 'http://127.0.0.1:' + server.address().port + '/');
     await page.evaluate(() => {
       window.startedCues = [];
       window.untrackedLoops = 0;
@@ -68,6 +68,7 @@ const server = http.createServer((request, response) => {
 
     await fixture();
     await page.locator('#settingsBtn').click();
+    await cue('uiClick');
     await page.locator('#mus').click();
     await page.waitForFunction(() => !bgm.paused && bgm.currentTime > 0);
     assert(await page.evaluate(() => bgm.currentSrc.endsWith('/audio/bgm-living-loop-approved.ogg')));
