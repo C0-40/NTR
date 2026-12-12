@@ -1,0 +1,45 @@
+# 《褪色的雛菊》音訊來源
+
+本版新增的音訊由 [OtoLogic](https://otologic.jp/) 提供，依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。
+
+| 遊戲用途 | 音源 | 修改 |
+|---|---|---|
+| 客廳 BGM | [木漏れ日の中で](https://otologic.jp/free/bgm/pop-music01.html) | 速度 94%，保持音高，高音棚架 −4 dB（2500 Hz）、6500 Hz 低通、音量 −3 dB。循環版另去尾端靜音、做 3 秒首尾交叉淡化並調整起點。完整版備援開頭淡入 0.5 秒 |
+| 外出 BGM | [木漏れ日の中で](https://otologic.jp/free/bgm/pop-music01.html) | B 版，速度 88%、降兩個半音、高音棚架 −6 dB（1800 Hz）、4200 Hz 低通、低音棚架 +1.5 dB（180 Hz）、音量 −5 dB，開頭淡入 0.5 秒 |
+| 進入每日結算 | [ベルアクセント07-6（低・短）](https://otologic.jp/free/se/bell-accent01.html) | 原檔 |
+| 執拾時翻找箱子 | [小型紙箱翻找](https://otologic.jp/free/se/packing_materials01.html) | 原檔 |
+| 同居事件解鎖 | [木琴01-05（複音2-1）](https://otologic.jp/free/se/instruments-mallet01.html) | 原檔 |
+| 互動完成 | [木琴01-01(複音1-1)](https://otologic.jp/free/se/instruments-mallet01.html) | 原檔 |
+| 開始窺探 | [カメラモーション04-2(低)](https://otologic.jp/free/se/camera-motion01.html) | 原檔 |
+| 進入回憶 | [本03-1(めくる)](https://otologic.jp/free/se/books01.html) | 原檔 |
+| 打瞌睡 | [星をかぞえて-1(遅い)](https://otologic.jp/free/bgm/music-box01.html) | 開頭 3 秒，淡入 0.05 秒，第 2.25 秒起淡出 |
+| 換日 | [休日はまったり1](https://otologic.jp/free/jing/long1.html) | 開頭 4 秒，淡入 0.03 秒，第 2 秒起淡出 |
+| 婉拒外出地點 | [システム音セット03-pop down](https://otologic.jp/free/se/game-other01.html) | 原檔 |
+
+
+## 小森平／Taira Komori
+
+音效為原檔，隨遊戲播放。來源為 [小森平音效](https://taira-komori.net/)，使用條款見 [官方規約](https://taira-komori.net/welcome.html)。
+
+- 外出時鐘聲：clock1.mp3
+- 出門及返家：room_door_C.mp3、walking_in_a_house1.mp3
+- 電話：phone_sound.mp3、phone_calling.mp3、phone_interruption.mp3
+- 暴風雨：rain_loop.mp3、rain_thunder1.mp3
+- 開啟討論區：mobile_phone_O.mp3
+- 執拾發現物品時的疑惑音效：suspicion1.mp3
+- 起疑：suspicion3.mp3
+- 發現小紅已自行外出：terror_clock.mp3
+
+
+## MusMus
+
+同居事件正文及重看使用 [〈夕餉の街並み〉](https://musmus.main.jp/music_img1_04.html#BGM-097)。NSTORY 正文及重看使用 [〈夢魔〉](https://musmus.main.jp/music_img4_02.html#CT-NAVAO-39)。音檔按原曲嵌入遊戲，依檔內標記循環。
+
+窺探確認頁使用 JGL-004 原檔，由 MusMus／watson 製作。
+
+[MusMus 官方網站](https://musmus.main.jp/) · [使用規約](https://musmus.main.jp/info.html)
+
+
+## Kenney
+
+按鈕點擊、取消／返回及選擇分別使用原檔 `click_003.ogg`、`drop_003.ogg`、`select_002.ogg`。[Kenney《Interface Sounds》](https://kenney.nl/assets/interface-sounds) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
