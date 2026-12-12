@@ -5,6 +5,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const reachMemoryEnd = require('./reach-memory-end.cjs');
+const buildMemoryPreview = require('../scripts/build-memory-preview.cjs');
 
 const root = path.resolve(__dirname, '..');
 const script = fs.readFileSync(path.join(root, 'docs/game-script.md'), 'utf8');
@@ -18,6 +19,11 @@ const mime = { '.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2', '.pn
 const server = http.createServer((request, response) => {
   const filename = decodeURIComponent(new URL(request.url, 'http://localhost').pathname.slice(1)) || 'xiaoying-tongju-riji.html';
   try {
+    if (filename === 'preview/memory/') {
+      response.setHeader('Content-Type', mime['.html']);
+      response.end(buildMemoryPreview(fs.readFileSync(path.join(root, 'xiaoying-tongju-riji.html'), 'utf8')));
+      return;
+    }
     response.setHeader('Content-Type', mime[path.extname(filename)] || 'application/octet-stream');
     response.end(fs.readFileSync(path.join(root, filename)));
   } catch {
@@ -115,6 +121,53 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#mp').textContent(), prose[0].slice(1).join('\n\n'));
     await page.locator('#mb').click();
     assert(await page.evaluate(() => S.finalMemoryConfirmed && S.memSeen.length === 6 && S.aff === 100));
+    await page.clock.runFor(60);
+    const gameSave = await page.evaluate(() => localStorage.getItem('sakura_v1'));
+    await page.goto('http://127.0.0.1:' + server.address().port + '/preview/memory/');
+    assert(await page.locator('#gameUI').isHidden());
+    await page.locator('#memoryPlay').tap();
+    await page.clock.runFor(60);
+    const stage = page.locator('#memoryStage');
+    const next = page.locator('#memoryStageNext');
+    assert(await stage.isVisible());
+    assert.equal(await page.locator('#memoryStageTitle').textContent(), '澆花');
+    assert.equal(await stage.getAttribute('data-era'), 'then');
+    assert.equal(await stage.getAttribute('data-speaker'), 'offstage');
+    assert.equal(await stage.getAttribute('data-alu-present'), null);
+    await next.tap();
+    assert.equal(await page.evaluate(() => S.memoryReading.index), 1);
+    await page.locator('#memoryStageAlt').tap();
+    assert(await stage.isHidden());
+    assert(await page.locator('#mb').isDisabled());
+    await reachMemoryEnd(page);
+    await page.locator('#mb').tap();
+    await page.clock.runFor(60);
+    await page.locator('#memoryPlay').tap();
+    await page.clock.runFor(60);
+    const childhoodLines = prose[3][1].split('\n\n');
+    const reflections = prose[3][2].split('\n\n');
+    let pauses = 0;
+    for (const line of childhoodLines) {
+      const marker = line.indexOf('：');
+      const speaker = marker < 0 ? '' : line.slice(0, marker);
+      if (line === '……') pauses++;
+      assert.equal(await page.locator('#memoryStageSpeaker').textContent(), speaker);
+      assert.equal(await page.locator('#memoryStageText').textContent(), marker < 0 ? line : line.slice(marker + 1));
+      assert.equal(await stage.getAttribute('data-speaker'), speaker === '小紅' ? 'red' : speaker === '阿祿' ? 'alu' : 'offstage');
+      await next.tap();
+    }
+    assert.equal(pauses, 3);
+    assert.equal(await stage.getAttribute('data-era'), 'now');
+    for (const line of reflections) {
+      assert.equal(await page.locator('#memoryStageSpeaker').textContent(), '現在的阿祿');
+      assert.equal(await page.locator('#memoryStageText').textContent(), line);
+      await next.tap();
+    }
+    await page.clock.runFor(60);
+    assert(await stage.isHidden());
+    assert(await page.locator('#memoryPlay').isVisible());
+    assert.equal(await page.evaluate(() => localStorage.getItem('sakura_v1')), gameSave);
+    console.log('PASS hosted playback preview, speaker cues, reading fallback, present-day handoff, and no save changes');
     assert.deepEqual(errors, []);
     console.log('PASS approved memories and reflections, canonical IDs, first-read lock, reload, replay, and final hair event confirmation');
   } finally {

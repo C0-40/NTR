@@ -5056,6 +5056,92 @@ button.homeActMain:active { background:#d493832a; }
 #mask.memory-window #mp .memory-reflection{color:#713e4c}
 #mask.memory-window #mp .memory-reflection-start{display:inline-block;border-top:1px solid #c8968c;padding-top:.85em}
 #mask.memory-window #mb:disabled{opacity:.62;cursor:default}
+/* MEM-3 playback prototype. Scene layers and child outlines use CSS stand-ins. */
+#memoryPlay[hidden]{display:none!important}
+#mask.memory-play-offer .tl{display:flex;justify-content:center;gap:8px}
+#mask.mask.memory-play-offer .tl #mb{flex:1;min-width:0;background:#fff3e3!important;color:#693e44!important;box-shadow:none!important}
+#mask.memory-play-offer .tl #memoryPlay{flex:1.25;min-width:0;border:1px solid #6a4148;border-radius:10px;background:#8a535c;color:#fff4e1;box-shadow:0 2px 0 #744943}
+.memoryRowActions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+#memoryStage{
+  --paper:#fff2d8;--ink:#57352f;--dark:#392b34;
+  width:min(100% - 12px,548px);height:min(100svh - 12px,880px);
+  margin:auto;padding:0;overflow:hidden;border:1px solid #d4ac80;border-radius:20px;
+  isolation:isolate;background:var(--dark);color:var(--paper);
+}
+#memoryStage::backdrop{background:#261a20}
+@media(prefers-reduced-motion:no-preference){#memoryStage[open]{animation:memoryStageEnter .28s ease-out both}}
+@keyframes memoryStageEnter{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+#memoryStage[data-closing]{pointer-events:none;animation:memoryStageExit .24s ease-in both}
+@keyframes memoryStageExit{to{opacity:0;transform:scale(.99)}}
+.memoryStageView,.memoryStageGarden,.memoryStageRoom{position:absolute;inset:0;pointer-events:none}
+.memoryStageView{overflow:hidden}
+.memoryStageGarden{
+  background:
+    radial-gradient(ellipse at 21% 20%,#ffe5ac 0 5%,#f8c88660 21%,transparent 55%),
+    linear-gradient(155deg,#a17d8166,#715e6870),
+    linear-gradient(#ecc596 0 42%,#aba078 42% 64%,#676044 64% 100%);
+}
+.memoryStageGarden::before,.memoryStageGarden::after{content:"";position:absolute}
+.memoryStageGarden::before{
+  inset:28% -5% 29% 25%;transform:skewY(-7deg);
+  background:repeating-linear-gradient(90deg,#9c72767d 0 8%,#d9b29e 8% 19%);
+  border-top:8px solid #986d66;box-shadow:0 -12px 0 #d7a080;
+  mask-image:linear-gradient(#000 0 68%,transparent 100%);
+}
+.memoryStageGarden::after{
+  height:27%;inset:auto -6% 11%;
+  background:
+    radial-gradient(ellipse at 12% 5%,#f9dc98 0 2%,transparent 3%),
+    radial-gradient(ellipse at 26% 17%,#de9f8c 0 2%,transparent 3%),
+    radial-gradient(ellipse at 90% 14%,#f6cc99 0 2%,transparent 3%),
+    repeating-radial-gradient(ellipse at 50% 110%,#788173 0 6%,#626455 7% 13%);
+  border-radius:50% 43% 0 0;
+}
+.memoryStageRoom{opacity:0;background:linear-gradient(#4a2c2b39,#372320a3),var(--room) center/cover;transition:opacity .66s ease}
+#memoryStage[data-era="now"] .memoryStageRoom{opacity:1}
+.memoryStageFigures{position:absolute;inset:25% 6% 22%;transition:opacity .4s ease}
+.memoryChild{
+  position:absolute;top:18%;bottom:0;width:clamp(62px,23%,116px);color:#322736;
+  filter:drop-shadow(0 0 2px #452838);opacity:.68;transition:opacity .28s ease,filter .28s ease;
+}
+.memoryChild::before,.memoryChild::after{position:absolute;content:"";background:currentColor}
+.memoryChild::before{top:0;left:20%;width:61%;aspect-ratio:.88;border-radius:42% 49% 44% 47%;z-index:1}
+.memoryChild::after{
+  inset:24% 3% 0;border-radius:28% 29% 8% 8%;
+  clip-path:polygon(31% 0,69% 0,85% 16%,97% 62%,82% 64%,74% 38%,72% 72%,76% 100%,55% 100%,49% 76%,43% 100%,24% 100%,28% 72%,26% 40%,16% 65%,3% 60%,14% 18%);
+}
+.memoryChildAlu{left:18%;top:12%}
+.memoryChildRed{right:18%;color:#533443}
+.memoryChildRed::before{width:68%;border-radius:42% 48% 25% 27%;box-shadow:11px 21px 0 -7px currentColor}
+#memoryStage[data-speaker="alu"] .memoryChildAlu,#memoryStage[data-speaker="red"] .memoryChildRed{
+  opacity:1;filter:drop-shadow(0 0 2px #fff5b7) drop-shadow(0 0 8px #ffbd76a6);
+}
+#memoryStage:not([data-alu-present]) .memoryChildAlu,#memoryStage[data-era="now"] .memoryStageFigures{opacity:0}
+.memoryStageHeader{
+  position:absolute;inset:clamp(12px,4vw,24px) clamp(12px,4vw,24px) auto;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+}
+.memoryStageHeader h2{
+  margin:0;padding:8px 18px;border:1px solid #e8c19a;background:#4a3039e8;
+  border-radius:3px 14px 14px 3px;font-size:clamp(18px,5vw,24px);
+}
+.memoryStageHeader button,.memoryStageDialogue{
+  min-height:44px;border:1px solid #edc49d;border-radius:11px;
+  font:inherit;cursor:pointer;touch-action:manipulation;
+}
+.memoryStageHeader button{padding:5px 10px;background:#4d333bed;color:#fff3db}
+.memoryStageDialogue{
+  position:absolute;inset:auto clamp(12px,4vw,24px) clamp(14px,4vw,24px);
+  padding:12px 16px;background:#fff1dbea;color:var(--ink);box-shadow:0 7px 20px #31222c65;text-align:left;
+}
+.memoryStageDialogue:focus-visible,.memoryStageHeader button:focus-visible{outline:2px solid #fff8e4;outline-offset:3px}
+#memoryStageSpeaker{display:block;min-height:1.3em;color:#914d55;font-size:.93rem}
+#memoryStageText{display:block;height:clamp(3.1em,16vh,4.6em);overflow:auto;font-size:clamp(16px,4.6vw,21px);line-height:1.45;white-space:pre-wrap}
+#memoryStageHint{display:block;text-align:right;color:#754653;font-size:.85rem}
+#memoryStage[data-era="now"] .memoryStageDialogue{background:#443037f5;color:var(--paper)}
+#memoryStage[data-era="now"] :is(#memoryStageSpeaker,#memoryStageHint){color:#f0c2a4}
+@media(max-height:470px){.memoryStageFigures{inset:12% 15% 12%}.memoryStageDialogue{padding:7px 12px}}
+@media(prefers-reduced-motion:reduce){.memoryStageRoom,.memoryStageFigures,.memoryChild{transition:none}}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -5554,7 +5640,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="chromeFoot"><span id="momReadHint" role="status">輕觸接收訊息</span><span id="momProgress" aria-label="訊息閱讀進度"></span></div>
   </div>
 </div>
-<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><div class="box"><div class="modalReading" id="modalReading"><div class="face"></div><h3 id="mt"></h3><button type="button" class="btn returnObsButton" id="obsBtn" aria-label="起疑，觀察本次回家的痕跡" hidden onclick="observeTraces()">起疑</button><p id="memoryEventTitle" hidden></p><p id="mp"></p></div><div class="readingHint" id="readingHint" aria-hidden="true">向下捲動閱讀 ↓</div><div class="sqopts" id="sqopts"></div><div class="tl"><button type="button" class="btn" id="mb">繼續</button></div></div></div>
+<dialog id="memoryStage" aria-labelledby="memoryStageTitle">
+  <div class="memoryStageView" aria-hidden="true">
+    <div class="memoryStageGarden"></div>
+    <div class="memoryStageRoom"></div>
+    <div class="memoryStageFigures"><span class="memoryChild memoryChildAlu"></span><span class="memoryChild memoryChildRed"></span></div>
+  </div>
+  <header class="memoryStageHeader">
+    <h2 id="memoryStageTitle"></h2>
+    <button type="button" id="memoryStageAlt">改看全文</button>
+  </header>
+  <button type="button" class="memoryStageDialogue" id="memoryStageNext">
+    <strong id="memoryStageSpeaker"></strong>
+    <span id="memoryStageText"></span>
+    <span id="memoryStageHint"></span>
+  </button>
+</dialog>
+<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><div class="box"><div class="modalReading" id="modalReading"><div class="face"></div><h3 id="mt"></h3><button type="button" class="btn returnObsButton" id="obsBtn" aria-label="起疑，觀察本次回家的痕跡" hidden onclick="observeTraces()">起疑</button><p id="memoryEventTitle" hidden></p><p id="mp"></p></div><div class="readingHint" id="readingHint" aria-hidden="true">向下捲動閱讀 ↓</div><div class="sqopts" id="sqopts"></div><div class="tl"><button type="button" class="btn" id="memoryPlay" hidden>播放</button><button type="button" class="btn" id="mb">繼續</button></div></div></div>
 <div id="endingPhone" class="momPhone" aria-hidden="true"><div class="chromeWin phone" role="dialog" aria-modal="true" aria-labelledby="endingPhoneTitle"><div class="msgHead"><strong id="endingPhoneTitle">小紅</strong><button type="button" id="endingPhoneSkip" onclick="skipEndingScene()" hidden>跳過</button></div><div id="endingMessages" class="msgThread"></div><button id="endingPhoneNext" type="button" class="btn" onclick="continueEndingScene()">輕觸繼續</button></div></div>
 <script>
 
@@ -5841,7 +5943,7 @@ document.addEventListener("click",function(event){
      getComputedStyle(button).visibility!=="visible")return;
   // These controls already play feedback through their own action handlers.
   if(button.closest("#prologueContinue,#momPhone,#homeQte,#nightEnter,#mask.memory-notice #mb,#obsBtn,#navChat,#nstorySkip,#endingSkip,#endingPhoneSkip"))return;
-  if(button.matches(".pane-x,.settingsClose,.title-cancel,#settingsTitleMenu,#forumBack,#tripRoomBack,#cleaningBack,#privateThoughtBack,#openingSkip,#cohabOfferSkip,#cohabSkip,#outingNapSkip")){
+  if(button.matches(".pane-x,.settingsClose,.title-cancel,#memoryStageAlt,#settingsTitleMenu,#forumBack,#tripRoomBack,#cleaningBack,#privateThoughtBack,#openingSkip,#cohabOfferSkip,#cohabSkip,#outingNapSkip")){
     playUiCue("uiCancel");
   }else if(button.matches("[data-note-slot],[data-home-act],[data-cleaning-location],[data-thought-topic],[data-choice],[data-thread-index],[data-save-action='load'],#sqopts button,#cohabOfferPlay,#titleContinue,#titleConfirmStart")){
     playUiCue("uiSelect");
@@ -7450,7 +7552,7 @@ function ask(i){if(endingMode()||busy||S.endingDone||isStormNight())return;var q
 askOptNew(i);var x=qaAnswer(q),st=effM()|0;
 say("「"+x+"」",st>=70?"shy":st>=30?"pout":["joy","wink","shy","calm","joy","shy","calm","wink","joy","sad"][i%10],function(){markAskOptSeen(i,x)});
 addLog("💬 "+q[1]+"→「"+x+"」");if(S.qa.indexOf(i)<0){S.qa.push(i);/* 首次提問不加親密度 */try{save()}catch(e){}}closePane();render()}
-function maskOpen(){if($("cohabOffer").open||$("outingCleaning").open||$("outingUnlockNotice").open||$("homeQte").open||$("outingNapQte").open||$("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
+function maskOpen(){if($("memoryStage").open||$("cohabOffer").open||$("outingCleaning").open||$("outingUnlockNotice").open||$("homeQte").open||$("outingNapQte").open||$("saveMenu").open||daySummaryOpen()||automaticReviewOpen()||$("nightPeek").open)return true;var m=$("mask"),settings=$("gameSettings");return !!((m&&m.classList.contains("on"))||(settings&&settings.open))}
 function prefersReducedMotion(){try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)}catch(e){return false}}
 function ensureDayFade(){var ov=$("dayFade");if(ov)return ov;ov=document.createElement("div");ov.id="dayFade";ov.className="dayFade";ov.setAttribute("aria-live","polite");ov.setAttribute("aria-hidden","true");var host=document.querySelector(".homeui")||document.body;host.appendChild(ov);return ov}
 var daySummaryToneTimer=0,daySummaryExitTimer=0;
@@ -7582,7 +7684,7 @@ try{var _validMem={};MEMORIES.forEach(function(m){_validMem[m[0]]=1});S.memSeen=
 var GAME_PROGRESS_KEY="sakura_v1";
 var loadingSaveSlot=false;
 function save(){
-  if(sleepSettlementInProgress||loadingSaveSlot)return;
+  if(MEMORY_STAGE_PREVIEW||sleepSettlementInProgress||loadingSaveSlot)return;
   try{S.savedAt=Date.now();localStorage.setItem(GAME_PROGRESS_KEY,JSON.stringify(S))}catch(e){}
 }
 function doReset(){cancelScenePresentation();S=def();mq=[];busy=0;backLock=0;mbLock=0;dayLock=0;$("mask").classList.remove("on");try{localStorage.removeItem(GAME_PROGRESS_KEY)}catch(e){}startPrologue();say("「哼！才不要多想，只是當初口快答應了而已！」","pout");render();maybeMomIntro()}
@@ -7644,6 +7746,7 @@ function replayMem(k){
 }
 var memoryGateTimer=0;
 function cancelMemoryTransition(){
+  closeMemoryStage();
   var transitioning=uiTransit.name==="memory-enter"||uiTransit.name==="memory-exit";
   if(transitioning)cancelUiTransition();
   if(transitioning||memoryGateTimer)mbLock=0;
@@ -7682,6 +7785,10 @@ function showMemoryReading(id,phase){
   var mask=$("mask");
   mask.dataset.memoryId=String(id);
   mask.classList.toggle("memory-notice",notice);
+  const offerStage=notice&&memoryStageAvailable(id);
+  mask.classList.toggle("memory-play-offer",offerStage);
+  $("memoryPlay").hidden=!offerStage;
+  $("mb").textContent=offerStage?"看全文":"繼續";
   if(notice){
     $("mp").innerHTML='<span class="memoryPhoto" aria-hidden="true"><span class="memoryPhotoBack">'+homeUiIcon("memory")+
       '</span><span class="memoryPhotoFace"></span></span>';
@@ -7704,13 +7811,17 @@ function showMemoryReading(id,phase){
   $(memoryWaitingForEnd()?"modalReading":"mb").focus({preventScroll:true});
   return true;
 }
-function openMemoryBody(){
-  var reading=S.memoryReading;if(!reading||reading.phase!=="notice")return;
-  reading.phase="body";save();mbLock=1;
+function openMemoryBody(play=false){
+  var reading=S.memoryReading;if(!reading||reading.phase!=="notice"||mbLock)return;
+  const willPlay=play&&memoryStageAvailable(reading.id);
+  reading.phase=willPlay?"play":"body";
+  if(willPlay)reading.index=0;
+  save();mbLock=1;
   function reveal(){
     memoryGateTimer=0;
     if(!S.memoryReading||S.memoryReading.id!==reading.id){mbLock=0;return;}
-    showMemoryReading(reading.id,"body");$("mask").classList.add("memory-arrived");
+    if(willPlay)paintMemoryStage();
+    else{showMemoryReading(reading.id,"body");$("mask").classList.add("memory-arrived");}
     memoryGateTimer=setTimeout(function(){memoryGateTimer=0;mbLock=0;},40);
   }
   playGameAudio("memory",{duck:true,fallback:"paper"});
@@ -7723,10 +7834,112 @@ function openMemoryBody(){
 }
 function resumeMemoryReading(){
   var reading=S.memoryReading;if(!reading)return false;
-  if(!memByAff(reading.id)||["notice","body"].indexOf(reading.phase)<0){S.memoryReading=null;return false;}
+  const playing=memoryStageAvailable(reading.id)&&reading.phase==="play";
+  if(!memByAff(reading.id)||(!playing&&!["notice","body"].includes(reading.phase))){S.memoryReading=null;return false;}
   mq=mq.filter(function(entry){return entry.memoryId!==reading.id});
+  if(playing){paintMemoryStage();return true;}
   return showMemoryReading(reading.id,reading.phase);
 }
+const MEMORY_STAGE_ID=65;
+const MEMORY_STAGE_PREVIEW=false;
+function memoryStageAvailable(id){
+  return MEMORY_STAGE_PREVIEW&&id===MEMORY_STAGE_ID;
+}
+function showMemoryStagePreview(){
+  S=def();
+  Object.assign(S,{day:8,aff:65,momIntroSeen:true,memPending:[MEMORY_STAGE_ID]});
+  S.seen=STORY.map(event=>event[0]);
+  mOn=false;
+  $("titleScreen").hidden=true;
+  $("gameUI").hidden=true;
+  finishMemoryReveal();
+  showMemoryReading(MEMORY_STAGE_ID,"notice");
+}
+function memoryStageTurns(memory){
+  const childhood=memory[2].split("\n\n").map(line=>{
+    const marker=line.indexOf("：");
+    return marker<0?{speaker:"",text:line}:{speaker:line.slice(0,marker),text:line.slice(marker+1)};
+  });
+  return childhood.concat(memory[3].split("\n\n").map(text=>({speaker:"現在的阿祿",text,reflection:true})));
+}
+function paintMemoryStage(){
+  const reading=S.memoryReading,dialog=$("memoryStage"),turns=memoryStageTurns(memByAff(reading.id));
+  reading.index=Math.min(turns.length-1,Math.max(0,reading.index|0));
+  const turn=turns[reading.index];
+  dialog.dataset.era=turn.reflection?"now":"then";
+  dialog.dataset.speaker=turn.speaker==="阿祿"?"alu":turn.speaker==="小紅"?"red":"offstage";
+  dialog.toggleAttribute("data-alu-present",turns.slice(0,reading.index+1).some(line=>line.speaker==="阿祿"));
+  $("memoryStageTitle").textContent=memByAff(reading.id)[1];
+  $("memoryStageSpeaker").textContent=turn.speaker;
+  $("memoryStageHint").textContent=reading.index===turns.length-1?"繼續 ▾":"輕觸繼續 ▾";
+  $("memoryStageAlt").textContent=reading.requiresEnd?"改看全文":"返回";
+  const text=$("memoryStageText");
+  text.scrollTop=0;
+  typeDialogue(text,turn.text);
+  if(!dialog.open){
+    $("mask").classList.remove("on","memory-play-offer");
+    $("memoryPlay").hidden=true;
+    $("gameUI").classList.remove("memory-framing");
+    dialog.showModal();
+    $("memoryStageNext").focus({preventScroll:true});
+  }
+  if(!S.memSeen.includes(reading.id))S.memSeen.push(reading.id);
+  S.memPending=S.memPending.filter(id=>id!==reading.id);
+  save();
+}
+var memoryStageCloseTimer=0;
+function closeMemoryStage(){
+  clearTimeout(memoryStageCloseTimer);
+  memoryStageCloseTimer=0;
+  stopTyping($("memoryStageText"),false);
+  const dialog=$("memoryStage");
+  if(dialog.open)dialog.close();
+  dialog.removeAttribute("data-closing");
+}
+function advanceMemoryStage(){
+  const reading=S.memoryReading;
+  const dialog=$("memoryStage");
+  if(reading?.phase!=="play"||!dialog.open||memoryStageCloseTimer)return;
+  if(stopTyping($("memoryStageText"),true))return;
+  if(reading.index===memoryStageTurns(memByAff(reading.id)).length-1){
+    const finish=()=>{
+      closeMemoryStage();
+      if(MEMORY_STAGE_PREVIEW)showMemoryStagePreview();
+      else dismissMaskNow();
+    };
+    if(prefersReducedMotion())finish();
+    else{
+      dialog.setAttribute("data-closing","");
+      memoryStageCloseTimer=setTimeout(finish,240);
+    }
+    return;
+  }
+  reading.index++;
+  paintMemoryStage();
+}
+function leaveMemoryStage(){
+  const reading=S.memoryReading;
+  if(reading?.phase!=="play"||!$("memoryStage").open||memoryStageCloseTimer)return;
+  closeMemoryStage();
+  if(reading.requiresEnd)showMemoryReading(reading.id,"body");
+  else dismissMaskNow();
+}
+function replayMemoryStage(index){
+  if(maskOpen()||presentationHeld()||dayLock||mbLock)return;
+  const memory=MEMORIES[index];
+  if(!memoryStageAvailable(memory?.[0])||!S.memSeen.includes(memory[0]))return;
+  closePane();
+  S.memoryReading={id:memory[0],phase:"play",index:0,requiresEnd:false};
+  playGameAudio("memory",{duck:true,fallback:"paper"});
+  paintMemoryStage();
+}
+$("memoryStageNext").addEventListener("click",advanceMemoryStage);
+$("memoryStageNext").addEventListener("keydown",event=>{
+  if(event.repeat&&(event.key==="Enter"||event.key===" "))event.preventDefault();
+});
+$("memoryStageAlt").addEventListener("click",leaveMemoryStage);
+$("memoryStage").addEventListener("cancel",event=>{event.preventDefault();leaveMemoryStage()});
+$("memoryPlay").addEventListener("click",()=>openMemoryBody(true));
 function confirmFinalMemoryFromContinue(ev){
   if(S&&S.memoryReading&&S.memoryReading.phase==="notice")return;
   if(!S||S.finalMemoryConfirmed||!$("mask").classList.contains("on")||!$("mask").classList.contains("memory-window"))return;
@@ -9132,7 +9345,7 @@ function isSecretCopy(tt){tt=String(tt||"");return /強叔|大叔|夜景|晚點�
 function isSecretSq(qi){var q=SQ[qi];if(!q)return false;if((q[3]|0)>0||!!q[4])return true;return isSecretCopy(q[1])}
 function isMoodChromeTitle(tt){tt=String(tt||"");if(/^🌙\s*當晚/.test(tt)||tt.indexOf("🚪 她出門了")===0)return false;if(moodPeekOn)return true;return /起疑|仔細觀察|發訊息|打電話|翻找|尻槍|去廁所|沒說出口|沒有說的|心聲|空白|已讀|輸入中|來電|震動|貼圖|定位|背景聲|靜音|收回|窺|痕跡|強叔|大叔|夜景|晚點回家|更懂我|一個人住|⏳|🔍|💔/.test(tt)||/^⏳|^🔍|^💔/.test(tt)}
 function isObsMaskTitle(tt){tt=String(tt||"");return /^🔍/.test(tt)||/起疑/.test(tt)}
-function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;$("mb").disabled=false;$("modalReading").removeAttribute("tabindex");mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.removeAttribute("aria-busy");delete mask.dataset.memoryId;mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));$("gameUI").classList.toggle("memory-framing",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
+function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;$("memoryPlay").hidden=true;mask.classList.remove("memory-play-offer");$("mb").textContent="繼續";$("mb").disabled=false;$("modalReading").removeAttribute("tabindex");mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.removeAttribute("aria-busy");delete mask.dataset.memoryId;mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));$("gameUI").classList.toggle("memory-framing",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
 /* 起疑: older dark square window (mood-chrome), never thin strip / never light paper box */
 mask.classList.toggle("obs-dark",!!obs);mask.classList.toggle("mood-chrome",!returned&&(obs||(!soft&&isMoodChromeTitle(tt))));mask.classList.toggle("mem-soft",!obs&&!!soft);mask.classList.remove("obs-strip");
 var face=mask.querySelector(".face");if(face)face.style.display="";
@@ -9368,7 +9581,13 @@ if(m.sq!=null){finishMemoryReveal();showSqMask(m.sq);return}
 if(m.endingPrep){showEndingPrep();if(!endingMode())nextPop();return}
 if(m.memoryId!=null){ensureMemoryState();if(!showMemoryReading(m.memoryId,S.memSeen.indexOf(m.memoryId)>=0?"body":"notice"))nextPop();return;}
 finishMemoryReveal();hideSqOpts();sqReply=null;$("mt").textContent=m[0];$("mp").textContent=m[1];paintMaskChrome(m[0]);var reading=$("mask").querySelector(".modalReading");if(reading)reading.scrollTop=0;$("mask").classList.add("on");revealMemoryText();syncSleepLock();syncSceneAudio()}
-function dismissMaskNow(ev){if(automaticReviewOpen())return;if(ev){try{ev.preventDefault();ev.stopPropagation()}catch(e){}}if(mbLock||(returnWindowOpen()&&returnReading&&returnReading.switching))return;if(S.nstory.active&&(!S.nstory.active.view||(ev&&ev.currentTarget!==$("mb"))))return;if(S.memoryReading&&S.memoryReading.phase==="notice"){if(!ev||ev.currentTarget===$("mb")||$("mb").contains(ev.target))openMemoryBody();return;}var memoryClosed=!!S.memoryReading;confirmFinalMemoryFromContinue(ev);if(memoryClosed){S.memoryReading=null;save();}
+function dismissMaskNow(ev){if(automaticReviewOpen())return;if(ev){try{ev.preventDefault();ev.stopPropagation()}catch(e){}}if(mbLock||(returnWindowOpen()&&returnReading&&returnReading.switching))return;if(S.nstory.active&&(!S.nstory.active.view||(ev&&ev.currentTarget!==$("mb"))))return;if(S.memoryReading&&S.memoryReading.phase==="notice"){if(!ev||ev.currentTarget===$("mb")||$("mb").contains(ev.target))openMemoryBody();return;}var memoryClosed=!!S.memoryReading;
+if(MEMORY_STAGE_PREVIEW&&memoryClosed){
+  $("mask").classList.remove("on");
+  showMemoryStagePreview();
+  return;
+}
+confirmFinalMemoryFromContinue(ev);if(memoryClosed){S.memoryReading=null;save();}
 if($("gameUI").classList.contains("memory-framing")){
   $("gameUI").classList.remove("memory-framing");syncSceneAudio();
 }
@@ -10307,7 +10526,7 @@ else if(!S.trip)h+=outingNoteMenu();
 else if(tab=="ask"){QA.forEach(function(q,i){var lk=S.aff<q[2]||!qaGateOk(q),dn=S.qa.indexOf(i)>=0,isNew=!lk&&askOptNew(i);if(lk)return;var why=S.aff<q[2]?("需要阿祿親密度 "+q[2]):(!qaGateOk(q)?(q[4]==="uncle"?"巷口事件後解鎖":q[4]==="trip"?"外出一次後解鎖":"未解鎖"):(isNew?"答案好像出現變化":""));h+='<div class="row '+(lk?"lock":"")+'"><span class="i">'+q[0]+'</span><div class="m"><b>'+(lk?"？？？":q[1])+(isNew?optNewBadge():"")+'</b>'+(why?'<div class="sm">'+why+'</div>':'')+'</div><button class="btn" '+(lk||S.trip||S.endingDone?"disabled":"")+' onclick="ask('+i+')">提問</button></div>'});if(S.trip)h+='<div class="sm" style="margin-top:6px">小紅外出中，回來後再問她吧。</div>'}
 else if(tab=="herq"){h='<div class="sm">她有問題時，主畫面會出現「問題」按鈕；點了才打開提問窗。</div>'}
 else if(tab=="journal"){h=""}
-else if(tab=="mem"){ensureMemoryState();h='<p class="memoryIntro">隨著跟小紅的相處愈多，塵封的回憶逐漸浮現</p>';MEMORIES.forEach(function(m,k){if(!memoryUnlocked(m))return;var unread=S.memSeen.indexOf(m[0])<0;h+='<div class="row"><span class="i">'+homeUiIcon("memory")+'</span><div class="m"><b>'+m[1]+'</b></div><button type="button" class="btn" onclick="replayMem('+k+')">'+(unread?"閱讀":"重看")+'</button></div>'});if(!h)h='<p class="sm">暫時沒有可查看的內容。</p>'}
+else if(tab=="mem"){ensureMemoryState();h='<p class="memoryIntro">隨著跟小紅的相處愈多，塵封的回憶逐漸浮現</p>';MEMORIES.forEach(function(m,k){if(!memoryUnlocked(m))return;var unread=S.memSeen.indexOf(m[0])<0;h+='<div class="row"><span class="i">'+homeUiIcon("memory")+'</span><div class="m"><b>'+m[1]+'</b></div><div class="memoryRowActions"><button type="button" class="btn" onclick="replayMem('+k+')">'+(unread?"閱讀":memoryStageAvailable(m[0])?"看全文":"重看")+'</button>'+(memoryStageAvailable(m[0])&&!unread?'<button type="button" class="btn" onclick="replayMemoryStage('+k+')">播放</button>':"")+'</div></div>'});if(!h)h='<p class="sm">暫時沒有可查看的內容。</p>'}
 else if(tab=="story"){h="";h+='<div class="sm" style="margin-bottom:8px;opacity:.75">同居事件紀錄</div>';STORY.forEach(function(s,k){var ok=S.seen.indexOf(s[0])>=0;if(!ok)return;h+='<div class="row '+(ok?"":"lock")+'"><span class="i">'+(ok?"🏠":"🔒")+'</span><div class="m"><b>'+(ok?s[1]:"？？？")+'</b><div class="sm">'+(s[0]===30?'首次增加親密度':'親密度 '+cohabRequiredAff(s)+' 解鎖')+'</div></div>'+(ok?'<button class="btn" onclick="replay('+k+')">重看</button>':"")+'</div>'});
 NSTORY.forEach(function(s,k){if(S.seen.indexOf("n"+s[0])<0)return;h+='<div class="row is-secret"><span class="i">💔</span><div class="m"><b>'+s[1]+'</b><div class="sm">已發生的事件</div></div><button class="btn" onclick="replayN('+k+')">重看</button></div>'})}
 else{h=""}
@@ -11141,7 +11360,8 @@ function bindTitleScreen(){
 }
 $("titleFlower").innerHTML=homeUiIcon("memory");
 bindTitleScreen();
-if(history.state?.daisyInGame)enterTitleGame(false);
+if(MEMORY_STAGE_PREVIEW)showMemoryStagePreview();
+else if(history.state?.daisyInGame)enterTitleGame(false);
 else paintTitleScreen();
 
 </script>

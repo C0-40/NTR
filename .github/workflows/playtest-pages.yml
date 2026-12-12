@@ -32,6 +32,7 @@ jobs:
           cp -R fonts _site/fonts
           cp -R audio _site/audio
           cp xiaoying-tongju-riji.html _site/index.html
+          node scripts/build-memory-preview.cjs _site/preview/memory/index.html
           cp '小櫻的同居日記.html' xiaoying-tongju-riji.html sakura-portrait.png xiaohong-normal.png sil-*.png home-interaction-props.webp _site/
 
       - uses: actions/configure-pages@v5
