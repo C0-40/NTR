@@ -6,5 +6,7 @@ module.exports = async function openGame(page, url) {
     if (title.hidden) return;
     const resume = title.querySelector('#titleContinue');
     (resume.hidden ? title.querySelector('#titleStart') : resume).click();
+    // The prologue-specific test exercises the black-screen sequence.
+    if (S.opening?.phase === 'prologue') setOpeningPhase('notice');
   });
 };

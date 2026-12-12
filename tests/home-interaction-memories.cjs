@@ -76,7 +76,7 @@ const server=http.createServer((request,response)=>{
       assert(await page.evaluate(()=>!S.homeQte&&!homeDirectionQte.run));
       assert(await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true,cancelable:true}))));
     }
-    async function advanceMemory(){await page.locator('#mb').click();await page.clock.runFor(350);}
+    async function advanceMemory(){await require('./reach-memory-end.cjs')(page);await page.locator('#mb').click();await page.clock.runFor(350);}
     async function completeReaction(){await page.locator('#dlg').click();await page.clock.runFor(300);}
     async function snapshot(id){
       return page.evaluate(id=>[S.aff,S.dsec,S.homeActCounts[id]||0,S.homeActToday],id);
@@ -243,10 +243,10 @@ const server=http.createServer((request,response)=>{
     await page.locator('#mask').dispatchEvent('click');
     await page.clock.runFor(350);
     assert(await page.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)&&!canAdvanceUncle()));
-    await page.locator('#navMem').click();
-    await page.getByRole('button',{name:'重看',exact:true}).click();
+    assert(await page.locator('#mb').isDisabled());
     await page.reload();
     assert(await page.evaluate(()=>S.memoryReading?.id===95&&!S.finalMemoryConfirmed));
+    assert(await page.locator('#mb').isDisabled());
     await advanceMemory();
     assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.cohabToday&&S.cohabOffer===100&&storyComplete()&&canAdvanceUncle()));
     assert.equal(await page.locator('#cohabOfferTitle').innerText(),'替她整理頭髮');

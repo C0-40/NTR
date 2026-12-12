@@ -4,7 +4,7 @@ const {applyApprovedRainMessage}=require('./approved-rain-message.cjs');
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'xiaoying-tongju-riji.html'),'utf8');
 const previous=cp.execFileSync('git',['show','22c1d7c:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
 assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buffer.from(source)));
-for(const name of ['STORY','MEMORIES','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES']){
+for(const name of ['STORY','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES']){
  const literal=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
  const previousData=literal(previous);
  if(name==='NSTORY'){
@@ -118,7 +118,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   return $('mbox').classList.contains('off')&&Math.abs(bar.top+bar.height/2-date.top-date.height/2)<2;
  }));
  console.log('PASS exact opening prose, unread notification inside the phone, sender colors, transitions, rapid taps/sounds/order, one doorbell after phone closes, chapter/room/entrance/three separate lines, input lock and reload at every scene phase');
- await page.evaluate(()=>doReset());assert.equal(await phase(),'notice');assert(await page.locator('#openingSkip').isVisible());await page.keyboard.press('Tab');assert(['openingSkip','momOpen'].includes(await page.evaluate(()=>document.activeElement.id)));await page.locator('#openingSkip').click();assert.equal(await phase(),'done');assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.momIntroSeen,S.heroIntroPending]),[1,0,true,false]);
+ await page.evaluate(()=>{doReset();setOpeningPhase("notice")});assert.equal(await phase(),'notice');assert(await page.locator('#openingSkip').isVisible());await page.keyboard.press('Tab');assert(['openingSkip','momOpen'].includes(await page.evaluate(()=>document.activeElement.id)));await page.locator('#openingSkip').click();assert.equal(await phase(),'done');assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.momIntroSeen,S.heroIntroPending]),[1,0,true,false]);
  await fresh();await page.locator('#momOpen').click();const delay=await page.evaluate(()=>messageReadDelay(OPENING_MESSAGES[0].text));await page.clock.runFor(1000);assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.reload();assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.clock.runFor(delay+150);assert.equal(await page.evaluate(()=>S.opening.messageIndex),1);await page.clock.runFor(15000);assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);
  console.log('PASS replay skip, optional acceleration, length-based automatic message timing, each conversation waits for reader and does not auto-dismiss');
  for(const legacy of [{momIntroSeen:false,heroIntroPending:false,expected:'notice'},{momIntroSeen:true,heroIntroPending:true,expected:'chapter'},{momIntroSeen:true,heroIntroPending:false,expected:null}]){

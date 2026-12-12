@@ -1,0 +1,124 @@
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const reachMemoryEnd = require('./reach-memory-end.cjs');
+
+const root = path.resolve(__dirname, '..');
+const script = fs.readFileSync(path.join(root, 'docs/game-script.md'), 'utf8');
+const prologue = script.match(/^## 開場 \/ OPEN-PROLOGUE\n\n[^\n]+\n\n(.*?)\n\n## /ms)[1];
+const chapters = script.split(/^## /m).filter(section => section.startsWith('回憶 / MEM-'));
+const prose = chapters.map(section => section.match(/標題：([^\n]+)\n\n[^\n]+\n\n### 童年對話\n\n(.*?)\n\n### 現在的阿祿｜回望\n\n(.*)/s).slice(1).map(part => part.trimEnd()));
+assert.equal(chapters.length, 6);
+assert.equal(createHash('sha256').update(JSON.stringify([prologue, ...prose.flatMap(([, childhood, reflection]) => [childhood, reflection])])).digest('hex'),
+  '84a7d5e7741edee70443e0ff2c49d66703270e2eaff5b7d12ff209a9045e11d3');
+const mime = { '.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };
+const server = http.createServer((request, response) => {
+  const filename = decodeURIComponent(new URL(request.url, 'http://localhost').pathname.slice(1)) || 'xiaoying-tongju-riji.html';
+  try {
+    response.setHeader('Content-Type', mime[path.extname(filename)] || 'application/octet-stream');
+    response.end(fs.readFileSync(path.join(root, filename)));
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+
+(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  let browser;
+  try {
+    browser = await chromium.launch({
+      executablePath: process.env.NTR_CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+      args: ['--no-sandbox']
+    });
+    const page = await browser.newPage({ viewport: { width: 320, height: 640 }, hasTouch: true, reducedMotion: 'no-preference' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.stack));
+    await page.clock.install();
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+    await page.goto('http://127.0.0.1:' + server.address().port);
+    await page.evaluate(() => setPresentationPref('textSpeed', 30));
+    await page.locator('#titleStart').tap();
+    const surface = page.locator('#prologueScreen');
+    const control = page.locator('#prologueContinue');
+    const line = page.locator('#prologueText');
+    assert(await surface.isVisible());
+    assert.equal(await surface.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 0)');
+    assert(await page.locator('#momPhone').isHidden());
+    assert(await page.locator('#openingSkip').isHidden());
+    assert(await page.evaluate(() => isTyping($('prologueText'))));
+    await control.press('Enter');
+    assert.deepEqual(await page.evaluate(() => [S.opening.prologueIndex, $('prologueText').textContent]), [0, '我是一個普通人。']);
+    await control.tap();
+    await page.reload();
+    assert.equal(await page.evaluate(() => S.opening.prologueIndex), 1);
+    await page.evaluate(() => setPresentationPref('textSpeed', 0));
+    const paragraphs = prologue.split('\n\n');
+    for (let index = 1; index < paragraphs.length; index++) {
+      assert.equal(await line.textContent(), paragraphs[index]);
+      assert.equal(await page.evaluate(() => S.opening.prologueIndex), index);
+      assert(await page.locator('#momOpen').isHidden());
+      if (index === 13) assert.equal(await surface.getAttribute('data-beat'), 'impact');
+      await control.tap();
+    }
+    assert.equal(await surface.getAttribute('data-beat'), 'blackout');
+    await page.reload();
+    await page.clock.runFor(270);
+    assert(await surface.isHidden());
+    assert(await page.locator('#momOpen').isVisible());
+    await page.reload();
+    assert(await surface.isHidden());
+    assert.equal(await page.evaluate(() => S.opening.phase), 'notice');
+    console.log('PASS exact 15 prologue paragraphs, black screen, keyboard and tap, typing, mid-scene/blackout reload and notification handoff');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const ids = [20, 35, 50, 65, 80, 95];
+    assert.deepEqual(await page.evaluate(() => MEMORIES), prose.map((chapter, i) => [ids[i], ...chapter]));
+    await page.evaluate(() => {
+      cancelScenePresentation();
+      S = def();
+      Object.assign(S, { day: 8, aff: 100, momIntroSeen: true, memPending: MEMORIES.map(memory => memory[0]) });
+      S.seen = STORY.filter(event => event[0] !== 100).map(event => event[0]);
+      render();
+    });
+    for (let index = 0; index < ids.length; index++) {
+      const [title, childhood, reflection] = prose[index];
+      assert.equal(await page.locator('#memoryEventTitle').textContent(), title);
+      await page.locator('#mb').click();
+      await page.clock.runFor(60);
+      assert.equal(await page.locator('#mp').textContent(), childhood + '\n\n' + reflection);
+      assert.deepEqual(await page.locator('.memory-reflection').allTextContents(), reflection.split('\n\n'));
+      assert(await page.locator('#mb').isDisabled());
+      await page.locator('#mask').dispatchEvent('click');
+      assert.equal(await page.evaluate(() => S.memoryReading?.id), ids[index]);
+      if (index === 0) {
+        await page.reload();
+        assert(await page.locator('#mb').isDisabled());
+      }
+      await reachMemoryEnd(page);
+      assert(await page.locator('#mb').isEnabled());
+      if (index === 5) {
+        await page.reload();
+        assert(await page.locator('#mb').isEnabled());
+        assert(await page.evaluate(() => !S.finalMemoryConfirmed && !S.seen.includes(100)));
+      }
+      await page.locator('#mb').click();
+      await page.clock.runFor(330);
+    }
+    assert(await page.evaluate(() => S.finalMemoryConfirmed && S.seen.includes(100) && S.cohabOffer === 100));
+    await page.locator('#cohabOfferSkip').click();
+    await page.clock.runFor(330);
+    await page.evaluate(() => replayMem(0));
+    assert(await page.locator('#mb').isEnabled());
+    assert.equal(await page.locator('#mp').textContent(), prose[0].slice(1).join('\n\n'));
+    await page.locator('#mb').click();
+    assert(await page.evaluate(() => S.finalMemoryConfirmed && S.memSeen.length === 6 && S.aff === 100));
+    assert.deepEqual(errors, []);
+    console.log('PASS approved memories and reflections, canonical IDs, first-read lock, reload, replay, and final hair event confirmation');
+  } finally {
+    await browser?.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

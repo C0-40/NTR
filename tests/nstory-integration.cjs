@@ -52,7 +52,7 @@ const rainScript=script.split('## 日常 / NSTORY-4\n')[1].split(/^## /m)[0].spl
 assert.equal(rainScript,expected[4][1]);
 
 const previous=require('node:child_process').execFileSync('git',['show','5a06d6b:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
-for(const name of ['CHAT_THREADS','STORY','MEMORIES','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','PLACES','PLACE_TH']){
+for(const name of ['CHAT_THREADS','STORY','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','PLACES','PLACE_TH']){
  if(name==='CHAT_THREADS')continue; // Full final-post/afterword and earlier-post preservation checks live in endings.cjs.
   const expectedData=arrayData(previous,name);
   if(name==='STORY'){

@@ -7,7 +7,7 @@ function check(name,pass,detail){checks.push({name,pass:!!pass,detail});if(!pass
 function literal(s,n){s=s.replaceAll('龜頭孛力介','龜頭孛力丸');return vm.runInNewContext('('+s.match(new RegExp('var '+n+'=(\\[.*?\\]);','s'))[1]+')');}
 check('Production HTML files are identical',Buffer.from(source).equals(fs.readFileSync(path.join(root,'小櫻的同居日記.html'))));
 for(const m of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
-for(const name of ['UNCLE_ARC','CHAT_THREADS','STORY','MEMORIES','NSTORY','HOME_TH','PLACE_TH','NIGHT','FLAT_NIGHT']){
+for(const name of ['UNCLE_ARC','CHAT_THREADS','STORY','NSTORY','HOME_TH','PLACE_TH','NIGHT','FLAT_NIGHT']){
  if(name==='CHAT_THREADS')continue; // Full final-post/afterword and earlier-post preservation checks live in endings.cjs.
  if(name==='STORY')continue; // All eight entries and the approved daisy replacements are checked in nstory-integration.cjs.
  if(name==='NSTORY')continue; // Approved replacement is verified in nstory-integration.cjs.
@@ -60,7 +60,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});await require('./open-game.cjs')(p, 'http://127.0.0.1:'+server.address().port+'/');
  async function hair({aff=100,used=false}={}){await fixture(p,{day:18,aff,step:4,m:24});await p.evaluate(used=>{S.seen=STORY.slice(0,7).map(x=>x[0]);S.memSeen=MEMORIES.map(m=>m[0]);S.finalMemoryConfirmed=false;S.cohabToday=used;mq=[];save()},used)}
  await hair();await p.evaluate(()=>queueCohabUnlock());check('Opening/unlocking the last memory alone cannot unlock hair',await p.evaluate(()=>S.memSeen.includes(95)&&!S.finalMemoryConfirmed&&!S.seen.includes(100)&&mq.length===0));
- await p.evaluate(()=>replayMem(5));check('Last memory is displayed with exact existing text',await p.evaluate(()=>document.querySelector('#mask').classList.contains('memory-window')&&document.querySelector('#memoryEventTitle').textContent==='離別與約定'&&document.querySelector('#mp').textContent===memBody(memByAff(95))));
+ await p.evaluate(()=>replayMem(5));check('Last memory is displayed with exact existing text',await p.evaluate(()=>document.querySelector('#mask').classList.contains('memory-window')&&document.querySelector('#memoryEventTitle').textContent==='約定'&&document.querySelector('#mp').textContent===memBody(memByAff(95))));
  await p.locator('#mp').click();check('Tapping memory text does not count as confirmation',await p.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));
  await p.locator('#mask').click({position:{x:2,y:2}});await p.clock.runFor(100);check('Closing via backdrop does not confirm the memory',await p.evaluate(()=>!maskOpen()&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
  await p.evaluate(()=>replayMem(5));await p.locator('#mb').click();await p.clock.runFor(100);check('A real Continue confirms memory and unlocks hair at affinity100',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabToday&&document.querySelector('#cohabOfferTitle').textContent.includes('替她整理頭髮')));

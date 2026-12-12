@@ -5038,6 +5038,24 @@ button.homeActMain:active { background:#d493832a; }
   .title-hero{top:3%;height:125%;left:68%}
 }
 @media(prefers-reduced-motion:reduce){.title-light,.title-wipe{animation:none}}
+
+/* The accident plays on a full-screen black stage. */
+#prologueScreen[hidden]{display:none!important}
+#prologueScreen{position:fixed;inset:0;z-index:9900;display:grid;place-items:center;padding:24px;background:#000;color:#fff0df}
+#prologueContinue{
+  position:absolute;inset:0;width:100%;height:100%;border:0;
+  background:transparent;color:inherit;cursor:pointer;touch-action:manipulation;
+}
+#prologueContinue:focus-visible{outline:2px solid #f2cda5;outline-offset:-8px}
+#prologueText{width:min(100%,570px);font-size:clamp(19px,5vw,28px);line-height:1.75;text-align:center;white-space:pre-wrap}
+#prologueHint{position:absolute;left:0;right:0;bottom:max(25px,env(safe-area-inset-bottom));font-size:14px;color:#d5b9a2}
+#prologueScreen[data-beat="impact"] #prologueText{animation:prologueImpact .22s ease-out}
+#prologueScreen[data-beat="blackout"] :is(#prologueContinue,#prologueText){visibility:hidden}
+@keyframes prologueImpact{25%{transform:translateX(-4px)}55%{transform:translateX(3px)}80%{transform:translateX(-1px)}}
+@media(prefers-reduced-motion:reduce){#prologueScreen[data-beat="impact"] #prologueText{animation:none}}
+#mask.memory-window #mp .memory-reflection{color:#713e4c}
+#mask.memory-window #mp .memory-reflection-start{display:inline-block;border-top:1px solid #c8968c;padding-top:.85em}
+#mask.memory-window #mb:disabled{opacity:.62;cursor:default}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -5510,6 +5528,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="chatFeed" id="chatFeed" tabindex="-1"></div>
   </div>
 </div>
+<section id="prologueScreen" aria-label="事故開場" hidden>
+  <p id="prologueText" aria-live="polite" aria-atomic="true"></p>
+  <button type="button" id="prologueContinue" aria-label="輕觸繼續">
+    <span id="prologueHint" aria-hidden="true">輕觸繼續 ▾</span>
+  </button>
+</section>
 <button type="button" id="openingSkip" hidden>跳過開場</button>
 <div class="momPhone" id="momPhone" aria-hidden="true" role="dialog" aria-modal="true" aria-label="未讀訊息" tabindex="0">
   <div class="chromeWin phone" role="document">
@@ -5770,7 +5794,7 @@ function syncSceneAudio(){
   var intro=1;
   if(openingActive()){
     var phase=S.opening.phase;
-    intro=phase==="notice"||phase==="messages"?0:phase==="doorbell"||phase==="chapter"||phase==="narration"?.25:.65;
+    intro=prologuePhase(phase)||phase==="notice"||phase==="messages"?0:phase==="doorbell"||phase==="chapter"||phase==="narration"?.25:.65;
   }
   var duck=presentationPrefs.sfx>0&&Array.from(soundRuntime.samples.values()).some(request=>request.duck&&request.source);
   syncMusic(trip,intro,duck);
@@ -5805,7 +5829,7 @@ function unlockPresentationAudio(){
   syncSceneAudio();
 }
 function syncPresentationControls(){var speed=$("textSpeed");if(speed)speed.value=String(presentationPrefs.textSpeed);var letters=$("letterSound");if(letters)letters.checked=presentationPrefs.letterSound;[["music","musicVolume","musicValue"],["sfx","sfxVolume","sfxValue"],["ambient","ambientVolume","ambientValue"]].forEach(function(row){var input=$(row[1]),output=$(row[2]);if(input)input.value=String(Math.round(presentationPrefs[row[0]]*100));if(output)output.textContent=Math.round(presentationPrefs[row[0]]*100)+"%"})}
-function setPresentationPref(key,value){if(["music","sfx","ambient"].indexOf(key)>=0)value=Math.max(0,Math.min(1,Number(value)||0));else if(key==="textSpeed"&&[0,15,30,50].indexOf(value)<0)return;else if(key==="letterSound")value=!!value;if(!(key in presentationPrefs))return;presentationPrefs[key]=value;try{localStorage.setItem("sakura_presentation_v1",JSON.stringify(presentationPrefs))}catch(e){}if(key==="textSpeed"&&value===0){stopTyping($("say"),true);stopTyping($("thb"),true);finishMemoryReveal()}syncPresentationControls();syncSceneAudio()}
+function setPresentationPref(key,value){if(["music","sfx","ambient"].indexOf(key)>=0)value=Math.max(0,Math.min(1,Number(value)||0));else if(key==="textSpeed"&&[0,15,30,50].indexOf(value)<0)return;else if(key==="letterSound")value=!!value;if(!(key in presentationPrefs))return;presentationPrefs[key]=value;try{localStorage.setItem("sakura_presentation_v1",JSON.stringify(presentationPrefs))}catch(e){}if(key==="textSpeed"&&value===0){stopTyping($("say"),true);stopTyping($("thb"),true);stopTyping($("prologueText"),true);finishMemoryReveal()}syncPresentationControls();syncSceneAudio()}
 document.addEventListener("pointerdown",function(e){if(e.isTrusted)unlockPresentationAudio()},{capture:true,passive:true});document.addEventListener("keydown",function(e){if(e.isTrusted&&(e.key==="Enter"||e.key===" "))unlockPresentationAudio()},{capture:true});
 function playUiCue(name){
   playGameAudio(name,{fallback:"click",volumeScale:name==="uiClick"?BUTTON_CLICK_GAIN:1});
@@ -5816,7 +5840,7 @@ document.addEventListener("click",function(event){
      button.closest("[hidden],[inert]")||!button.getClientRects().length||
      getComputedStyle(button).visibility!=="visible")return;
   // These controls already play feedback through their own action handlers.
-  if(button.closest("#momPhone,#homeQte,#nightEnter,#mask.memory-notice #mb,#obsBtn,#navChat,#nstorySkip,#endingSkip,#endingPhoneSkip"))return;
+  if(button.closest("#prologueContinue,#momPhone,#homeQte,#nightEnter,#mask.memory-notice #mb,#obsBtn,#navChat,#nstorySkip,#endingSkip,#endingPhoneSkip"))return;
   if(button.matches(".pane-x,.settingsClose,.title-cancel,#settingsTitleMenu,#forumBack,#tripRoomBack,#cleaningBack,#privateThoughtBack,#openingSkip,#cohabOfferSkip,#cohabSkip,#outingNapSkip")){
     playUiCue("uiCancel");
   }else if(button.matches("[data-note-slot],[data-home-act],[data-cleaning-location],[data-thought-topic],[data-choice],[data-thread-index],[data-save-action='load'],#sqopts button,#cohabOfferPlay,#titleContinue,#titleConfirmStart")){
@@ -5839,7 +5863,7 @@ function cancelScenePresentation(){stopGameAudio();if($("cohabOffer").open)$("co
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiCue("uiClick");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
-function guardPresentationInput(e){if(!presentationHeld())return;if(openingActive()&&e.type==="keydown"&&e.key==="Tab"){trapOpeningFocus(e);return;}if(openingActive()&&e.target.closest&&e.target.closest("#momPhone,#openingSkip,#openingChapter,#dlg,#av"))return;var target=e.target,reading=scenePresentation.phase==="reaction-reading"||scenePresentation.phase==="departure-dialogue",allowed=reading&&target&&target.closest&&target.closest("#dlg,#av");if(allowed||(scenePresentation.phase==="cohab-reading"&&target.closest&&target.closest("#cohabPlay,#cohabDialogue,#endingPhone")))return;if(e.type==="keydown"&&["Tab","Enter"," "].indexOf(e.key)<0)return;e.preventDefault();e.stopImmediatePropagation()}
+function guardPresentationInput(e){if(!presentationHeld())return;if(openingActive()&&e.type==="keydown"&&e.key==="Tab"){trapOpeningFocus(e);return;}if(openingActive()&&e.target.closest&&e.target.closest("#prologueContinue,#momPhone,#openingSkip,#openingChapter,#dlg,#av"))return;var target=e.target,reading=scenePresentation.phase==="reaction-reading"||scenePresentation.phase==="departure-dialogue",allowed=reading&&target&&target.closest&&target.closest("#dlg,#av");if(allowed||(scenePresentation.phase==="cohab-reading"&&target.closest&&target.closest("#cohabPlay,#cohabDialogue,#endingPhone")))return;if(e.type==="keydown"&&["Tab","Enter"," "].indexOf(e.key)<0)return;e.preventDefault();e.stopImmediatePropagation()}
 document.addEventListener("click",guardPresentationInput,true);document.addEventListener("keydown",guardPresentationInput,true);
 var navigationFeedback={};function refreshPresentationFeedback(){var unlocked=false;["navAsk","navStory","navMem","navChat"].forEach(function(id){var el=$(id);if(!el)return;var next=!el.disabled;if(navigationFeedback[id]===false&&next){pulsePresentation(el,"nav-unlock",700);unlocked=true}navigationFeedback[id]=next});if(unlocked)playUiSound("unlock");syncSceneAudio()}
 
@@ -6722,33 +6746,39 @@ var ENDING_SCRIPT={
 var MEMORIES=[
   [
     20,
-    "伸出援手",
-    "同學A：哇！是妖怪！\n\n同學B：很可怕～接近她的話會被詛咒的！\n\n小紅：……吵死了。\n\n同學A：妳說甚麼？\n\n同學B：看招！妖怪制服！\n\n小紅：……！\n\n阿祿：喂！你們在做甚麼？\n\n同學B：關你甚麼事？\n\n阿祿：欺負別人很好玩嗎？\n\n同學A：我們只是在跟她玩而已！\n\n阿祿：那我現在跟老師報告！\n\n同學B：切，真多管閒事。\n\n同學A：我們才沒空跟你吵，去捉蟲子還比較有趣。\n\n小紅：……\n\n阿祿：妳還好嗎？\n\n小紅：……不用你管。\n\n阿祿：那個……我們也一起捉蟲子嗎？\n\n小紅：為什麼偏偏是玩蟲子啊！\n\n阿祿：哈哈，那代表玩其他就會答應嗎？\n\n小紅：真是的，明明我沒有說答應……"
+    "初見",
+    "同學甲：哇，妖怪來了！\n\n小紅：……\n\n同學乙：臉很可怕，別靠近她，會被詛咒的！\n\n小紅：……你們很煩呀。\n\n同學甲：生氣了！妖怪生氣了！\n\n同學乙：她看起來想攻擊我們了！不用怕，看我的妖滅飛踢！\n\n小紅：痛……！\n\n同學甲：效果超群！\n\n阿祿：喂，你們在做甚麼！\n\n同學乙：沒甚麼，我們只是跟她玩而已。\n\n阿祿：她都在喊痛了。\n\n同學甲：關你甚麼事？\n\n阿祿：那我去叫老師過來，你們也跟老師這樣說吧。\n\n同學乙：動不動就找老師，真沒意思。\n\n同學甲：走啦，別理他，西瓜蟲還比較好玩。\n\n阿祿：哼，跑得還真快。\n\n阿祿：他們已經走了。剛才被踢的地方，還痛嗎？\n\n小紅：……不用你管，我又不是走不動。\n\n阿祿：可是他們剛才一直欺負你。\n\n小紅：我又沒叫你幫忙。\n\n阿祿：你又沒叫我不幫忙。\n\n小紅：多管閒事。\n\n阿祿：對了，你現在有空嗎？\n\n小紅：幹甚麼？\n\n阿祿：要不要一起捉蟲子？我知道哪裡有！\n\n小紅：誰要跟你捉蟲子呀！還有，為甚麼偏偏是蟲子？\n\n阿祿：因為我知道哪裡有呀。\n\n小紅：那你自己去玩好了。\n\n阿祿：可是兩個人一起玩，會比較有趣吧。\n\n小紅：……你沒有其他人可以找嗎？\n\n阿祿：我沒有其他人可以找啊。\n\n小紅：……你也沒有人陪嗎？\n\n阿祿：不喜歡蟲子的話，那就玩別的？\n\n小紅：跟你玩也不是不可以……\n\n阿祿：那你喜歡玩甚麼？\n\n小紅：反正不要蟲子……啊！\n\n小紅：是古菇顧！\n\n阿祿：甚麼古菇顧？\n\n小紅：古菇顧就是古菇顧！\n\n小紅：我不管你了，我先跟牠玩，再不過去牠就要飛走了！\n\n阿祿：先等等呀！",
+    "那時候的我，到底是年少氣盛，還是臉皮太厚。\n\n總感覺自己是世界的中心。\n\n只是平日看多了英雄片，就想像主角一樣，幫助眼前被欺負的人。\n\n然而，隨著年紀長大，面對各種的人與事，感覺內心的一部分也逐漸枯萎。\n\n那時純粹的自己，實在過於遙遠。\n\n而如今的我，甚麼也辦不到——"
   ],
   [
     35,
-    "你不在意嗎？",
-    "小紅：走開點！明明大家都不敢接近我，你卻常常擅自黏過來。\n\n阿祿：不行嗎？\n\n小紅：我……我又沒說不行，不過你不會在意嗎？\n\n阿祿：嗯？\n\n小紅：我的臉，這些……燒傷。\n\n阿祿：……當然在意呀！\n\n小紅：果然你也覺得很噁心嗎？\n\n阿祿：才不覺得！\n\n小紅：嘴上這麽說，反正心裡也像爸爸一樣厭棄……\n\n阿祿：你說甚麼呀？你有看《牛牛戰隊》嗎？裡面也有個燒傷的怪人幹部，非常帥氣！\n\n小紅：為什麼忽然激動起來呀……真、真是怪人！\n\n阿祿：好耶，我是帥氣的怪人幹部！\n\n小紅：真是笨蛋……"
+    "傷疤",
+    "小紅：你今天又來幹甚麼？\n\n阿祿：沒有事幹啊。\n\n小紅：沒事幹就走開！\n\n阿祿：就是沒事幹，所以才找你，看看有甚麼可以玩呀。\n\n小紅：你當我是打發時間的玩具嗎？\n\n阿祿：我當你是朋友。\n\n小紅：……！\n\n小紅：朋、朋友甚麼……\n\n小紅：明明其他人都不肯靠近我，你真奇怪，每天都跑過來。\n\n阿祿：不行嗎？\n\n小紅：我又沒說不行……\n\n小紅：只是……那個……\n\n阿祿：……？\n\n小紅：你不在意嗎？\n\n阿祿：在意甚麼？\n\n小紅：就是那個……\n\n小紅：……我……臉……\n\n阿祿：你是指臉上的燒傷疤痕？\n\n小紅：嗯嗯。\n\n阿祿：哦，當然在意呀！\n\n小紅：果然你也覺得很噁心嗎？\n\n阿祿：才不覺得！\n\n小紅：……騙人，明明連爸爸都……\n\n阿祿：你說甚麼呀？你有看《牛牛戰隊》嗎？\n\n小紅：吃早餐的時候，在電視上看過……\n\n小紅：不對，為甚麼忽然說這個？\n\n阿祿：裡面也有個燒傷的怪人幹部，我覺得他超帥的！\n\n小紅：……\n\n小紅：……哈？你拿我跟怪人比？\n\n阿祿：不是啦！我是說，臉上有傷也可以很帥呀！\n\n小紅：忽然在激動甚麼呀……還有，誰想變得帥呀！\n\n阿祿：總之，我沒有覺得你可怕，也沒有覺得噁心。\n\n小紅：……真的嗎？\n\n阿祿：我找你玩不就證明了嗎？\n\n小紅：……真、真是個怪人。\n\n阿祿：你是說我很帥的怪人嗎？\n\n小紅：才不是，你是怪人，最醜的那款！\n\n小紅：一、一點都不帥氣……",
+    "帶著那樣的傷疤長大，面對別人異樣的目光，想必很不容易。\n\n那時候只覺得她難以親近。現在回想起來，大概是怕再受到傷害，才先跟人保持距離。\n\n如今的我，不也變成了這個樣子嗎。\n\n不過，看見她現在這麼有精神，還會主動幫助別人，心裡總有點欣慰。\n\n就像從她身上，看見了以前的自己……"
   ],
   [
     50,
-    "讓你幫忙也可以",
-    "小紅：藥膏……討厭塗。\n\n阿祿：為什麼？\n\n小紅：不想照到鏡……\n\n阿祿：那麼把藥膏拿來吧。\n\n小紅：甚麼？\n\n阿祿：我幫你塗！\n\n小紅：住手！沒有人要你幫……！……好癢呀。\n\n阿祿：你再亂動的話就戳到眼睛啊。\n\n小紅：……\n\n阿祿：好，這樣就塗好了。\n\n小紅：我、我才不會跟你說謝謝……\n\n阿祿：沒關係，是我自己想塗。\n\n小紅：真是笨蛋呢，如果你那麼想塗的話……下次也不是不可以讓你幫忙……"
+    "塗藥",
+    "阿祿：小紅，你怎麼還坐在座位上發呆？\n\n阿祿：快過來玩呀，午息都快結束了。\n\n小紅：還不行，我要先塗藥膏。\n\n阿祿：你從午息開始就說要塗了，怎麼還沒塗？\n\n小紅：討厭塗……\n\n阿祿：是會痛嗎？\n\n小紅：又不是……\n\n阿祿：那為甚麼？\n\n小紅：……不想照鏡子。\n\n阿祿：那麼把藥膏拿來吧。\n\n小紅：……？\n\n阿祿：我幫你塗！\n\n小紅：才不需要你幫忙呀！\n\n阿祿：我已經擠了一點出來啊，不用就太浪費了。\n\n小紅：……那就這一次。你真的會嗎？\n\n阿祿：你可以教我呀。\n\n小紅：那……只塗這邊就好了。\n\n阿祿：這裡？\n\n小紅：嗯……等一下！你靠得太近了！\n\n阿祿：不靠近一點的話我怎樣看清楚呀。\n\n小紅：嗯……知道了啦，那你快一點……啊！\n\n阿祿：抱歉，弄痛你了嗎？\n\n小紅：沒有，只是有點癢。\n\n阿祿：那我輕一點。\n\n小紅：嗯……\n\n阿祿：好，塗好了。\n\n小紅：這麼快？\n\n阿祿：輕鬆，這樣我們就可以出去玩了。\n\n小紅：我、我才不會跟你說謝謝啊！\n\n阿祿：沒關係，反正是我自己想幫。\n\n小紅：你就那麼喜歡替人塗藥膏嗎？\n\n阿祿：我又沒幫別人塗過，怎麼知道？\n\n小紅：那、那下次也讓你塗好了。多塗幾次，你就知道了……\n\n阿祿：真的嗎？好呀，下次記得叫我。\n\n小紅：知道了，笨蛋……",
+    "小時候的自己太過單純，對男女之間的距離，根本沒有甚麼概念。\n\n見她需要幫忙，自己又做得到，就自然而然地伸出了手，根本沒有想過那麼多。\n\n長大以後，反而連幫忙之前，都會想東想西。\n\n何況，現在的小紅已經長得這麼有魅力。\n\n以前明明能毫不猶豫地靠近她，現在卻連坐近一點，都會不自覺地在意起來……\n\n變得不知所措的人，反而是我了。"
   ],
   [
     65,
-    "我的志願",
-    "阿祿：在煩惱甚麼？\n\n小紅：老師要我寫《我的志願》。\n\n阿祿：我的志願是成為牛牛戰士！\n\n小紅：沒人問你，還有為什麼忽然擺出變身姿勢呀。\n\n阿祿：那你的志願是甚麼？\n\n小紅：就是想不到。\n\n阿祿：那當提起《我的志願》，你第一時間想起甚麼？\n\n小紅：嗯……有是有。\n\n阿祿：是甚麼？\n\n小紅：關、關你甚麼事！\n\n阿祿：明明有我你才想到。\n\n小紅：不說！\n\n阿祿：我很好奇！\n\n小紅：我的志願是成為阿祿甚麼，什麼可以說呀……（喃喃自語）"
+    "澆花",
+    "同學X：嘻，我們去踢球吧。\n\n同學Y：不行呀，今天輪到我值日澆花，沒有空。\n\n同學X：真麻煩。不過，只是值日的話，這不是很簡單嗎？\n\n同學Y：那個……你！可以幫忙嗎？\n\n小紅：甚麼呀……在叫我？\n\n同學X：對呀，你可以幫我們到花圃澆花嗎？\n\n小紅：哈？為甚麼要我幫？\n\n同學X：我們今日放學要去補習社，不去的話會被爸爸罵的。\n\n小紅：……\n\n同學Y：對！求求你！\n\n小紅：這樣的話……好吧。\n\n小紅：……先說好，只有這一次啊！\n\n同學X：好耶！說好了啊，接下來就靠你了！\n\n同學Y：那我們先走了，謝謝！\n\n小紅：……\n\n……\n\n……\n\n……\n\n阿祿：小紅，原來你在這裡。\n\n阿祿：不是說好今天放學一起回家嗎？為甚麼在這裡澆花？\n\n小紅：那個……同學剛好有事，實在沒有辦法，所以我出手幫忙了。\n\n阿祿：你昨天也說只是幫這一次，前天也是。\n\n小紅：反正對我來說只是小事，我很快就能澆完了。\n\n老師：小紅，澆得不錯啊。\n\n阿祿：小紅已經澆了好幾天了，明明不是她當值。\n\n老師：原來是這樣……怪不得這些花看起來那麼有精神。\n\n老師：小紅，你照顧得很用心呢，多謝你的幫忙。\n\n小紅：那、那也沒甚麼……\n\n老師：那澆完就記得回家啊，放學就不要留在學校太久。我先去教員室。\n\n小紅：嗯，老師再見！\n\n阿祿：……看你一副得意的樣子，澆花就這麼開心嗎？\n\n小紅：開、開心不是很正常嗎？\n\n小紅：哼，你是看見老師稱讚我，所以不服氣吧？\n\n阿祿：你說是就是。所以，花澆好了嗎？\n\n小紅：差一點點，不要催我呀。\n\n阿祿：既然澆花那麼開心，那下次找我一起澆吧。兩個人一起澆，就開心加開心了。\n\n小紅：嗯……\n\n小紅：……不行，這個不準跟我搶。\n\n阿祿：澆花也要搶？又不是種食人花。\n\n小紅：我喜歡就喜歡，你少管我！",
+    "不知從甚麼時候開始，她就喜歡上了幫助別人。\n\n每當我問起原因，她總會反問，那我當初為甚麼要幫她。\n\n我早已從老好人畢業，沒想到她卻把那份善良，一直留到了現在。\n\n而這一次，輪到她出現在我身邊，向我伸出援手了。"
   ],
   [
     80,
-    "果然傲嬌最可愛了",
-    "阿祿：終於找到你了。\n\n小紅：阿祿……我是不是很討人厭？\n\n阿祿：怎麼突然這樣問？\n\n小紅：我總是忍不住對你發脾氣，又無法好好說話。\n\n阿祿：嗯……確實呢。\n\n小紅：……\n\n阿祿：不過，我覺得這樣才可愛。\n\n小紅：……甚麼？\n\n阿祿：傲嬌可是現在的人氣屬性！\n\n小紅：甚麼？傲甚麼？\n\n阿祿：所以說，我喜歡妳現在這個樣子。\n\n小紅：……騙人！\n\n阿祿：你看，就是這樣子。\n\n小紅：笨蛋！\n\n阿祿：可愛。\n\n小紅：很吵呀！\n\n阿祿：嘿嘿，果然傲嬌最可愛。\n\n小紅：所以甚麼是傲嬌啊！"
+    "傲嬌",
+    "阿祿：甚麼事？你今天好安靜。\n\n小紅：……安靜不就好了嗎？\n\n阿祿：甚麼？換作平時，早就叫我笨蛋了。\n\n小紅：你是特地來討罵的嗎？\n\n阿祿：這樣才像你嘛。\n\n小紅：……\n\n小紅：阿祿，我是不是很討人厭？\n\n阿祿：怎麼突然這樣問？\n\n小紅：我惹爸爸生氣了，都怪我不夠坦率……\n\n小紅：明明想好好說話，一開口卻又變成那樣，連一句謝謝也說不出口。\n\n阿祿：嗯嗯，我的確常常被你罵呢。\n\n小紅：……\n\n阿祿：不過，我覺得這樣也很可愛。\n\n小紅：……甚麼？\n\n阿祿：傲嬌呀！我看的漫畫裡，這樣的角色超有人氣！\n\n小紅：傲甚麼？你怎麼又突然說些奇怪的話？\n\n阿祿：就是說，我喜歡你現在這個樣子。\n\n小紅：騙人，哪有人會喜歡被罵呀！\n\n小紅：而且我才不想當甚麼傲嬌。我就是討厭自己不夠坦率。\n\n阿祿：嗯，我覺得有些事即使說不出口，也可以做出來啊。\n\n阿祿：對方一定會感受到的，尤其是你的家人。\n\n小紅：說得容易，那你有感受到嗎？\n\n阿祿：感受到啊。\n\n小紅：……！\n\n小紅：你……感受到甚麼？\n\n阿祿：就是其實你心地很好，所以才一直跟你玩啊。\n\n小紅：……笨蛋！\n\n阿祿：痛！為甚麼忽然拍我呀？\n\n小紅：哼，你不是說感受得到嗎？\n\n阿祿：果然這方面也很像傲嬌。\n\n小紅：所以傲嬌到底是甚麼呀！",
+    "「只要心意是真的，即使說不出口，對方也一定會明白。」\n\n現在的我已經無法挺起胸膛，說出這種理想化的話。\n\n長大以後才發現，原來人與人之間沒有那麼簡單。\n\n不過，小紅倒是一直沒有變。\n\n她嘴上嫌我麻煩，這段時間卻一直悉心照顧著我。\n\n至少這份心意，我確確實實地感受到了。\n\n——至於傲嬌很可愛這件事，我至今依然這樣覺得。"
   ],
   [
     95,
-    "離別與約定",
-    "小紅：阿祿，我要走了……\n\n阿祿：為什麼？\n\n小紅：媽媽跟爸爸離婚了，我要跟媽媽搬到外國生活……\n\n阿祿：那……甚麼時候回來？\n\n小紅：這個嘛……\n\n阿祿：妳不開心嗎？\n\n小紅：才沒有！我只是覺得終於可以擺脫你這個麻煩的傢伙而已！\n\n阿祿：哈哈，原來我這麼麻煩啊。\n\n小紅：不過……嗯，我已經習慣你的麻煩了。\n\n阿祿：嗯。\n\n小紅：不，明明一路以來麻煩的是我才對……\n\n阿祿：那我也習慣了你的麻煩。\n\n小紅：笨蛋……\n\n阿祿：果然傲嬌最可愛。\n\n小紅：其實我……\n\n阿祿：嗯？\n\n小紅：其實……其實我、我不喜歡欠人人情，所以下次見面時，就特別允許你盡情麻煩我吧！\n\n阿祿：小紅……\n\n小紅：答覆呢？\n\n阿祿：嗯，我很期待呢。\n\n小紅：哼！"
+    "約定",
+    "小紅：阿祿，我以後不能跟你一起回家了。\n\n阿祿：發生甚麼事了？\n\n小紅：我要搬到外國去，跟媽媽一起。\n\n阿祿：那你爸爸呢？\n\n小紅：爸爸……以後不會跟我們走了。\n\n阿祿：……\n\n阿祿：那你還會回來嗎？\n\n小紅：這個……我也不知道。\n\n阿祿：……那以後，我要找誰玩？\n\n小紅：哼！\n\n小紅：這下子，終於可以擺脫你這個麻煩的傢伙了。\n\n阿祿：原來我這麼麻煩啊。\n\n小紅：當然，你現在才知道嗎？\n\n小紅：每天都跑來，有時還說些奇怪的東西。\n\n阿祿：可是你每次都會理我，不是嗎？\n\n小紅：那、那只是我習慣了而已！\n\n阿祿：但之後就不能再這樣了……\n\n小紅：其實，不……\n\n小紅：現在想想……感覺一直麻煩你的，好像都是我。\n\n阿祿：可是我沒有覺得麻煩啊。\n\n小紅：我知道……但是，我都還沒幫過你甚麼。\n\n阿祿：那就等下次見面再說吧。\n\n小紅：……下次？\n\n阿祿：就是等你回來呀，到時候再說。\n\n小紅：……嗯！\n\n小紅：我先說好，我不喜歡欠人人情。\n\n小紅：所以下次見面，就特別允許你盡情麻煩我吧！\n\n阿祿：小紅……\n\n阿祿：所以甚麼都可以嗎？\n\n小紅：不要得寸進尺啊，難道你又想叫我一起捉蟲子嗎？\n\n阿祿：哈哈，才不會呀。\n\n小紅：所以，答覆呢？\n\n阿祿：嗯嗯，我很期待呢。\n\n小紅：哼！你記住就好！\n\n小紅：……不准忘記我啊。",
+    "那時候雖然許下了再見面的約定，心裡卻覺得，這一別，大概就不會再見了。\n\n日子久了，那個約定漸漸被擱在記憶的角落，連小紅的模樣，也變得有些模糊。\n\n沒想到，她現在真的回來了，還跟我過著同居的生活。\n\n當年那句讓我盡情麻煩她的話，竟然以這種形式兌現了。\n\n說不定，這是神明給我的第二次機會。\n\n等我的腿康復以後，我就……"
   ]
 ];
 var STORY=[
@@ -7555,7 +7585,7 @@ function save(){
   if(sleepSettlementInProgress||loadingSaveSlot)return;
   try{S.savedAt=Date.now();localStorage.setItem(GAME_PROGRESS_KEY,JSON.stringify(S))}catch(e){}
 }
-function doReset(){cancelScenePresentation();S=def();mq=[];busy=0;backLock=0;mbLock=0;dayLock=0;$("mask").classList.remove("on");try{localStorage.removeItem(GAME_PROGRESS_KEY)}catch(e){}say("「哼！才不要多想，只是當初口快答應了而已！」","pout");render();maybeMomIntro()}
+function doReset(){cancelScenePresentation();S=def();mq=[];busy=0;backLock=0;mbLock=0;dayLock=0;$("mask").classList.remove("on");try{localStorage.removeItem(GAME_PROGRESS_KEY)}catch(e){}startPrologue();say("「哼！才不要多想，只是當初口快答應了而已！」","pout");render();maybeMomIntro()}
 var rc=0,rt;
 function debugJumpEnding(){if(!S)return;if(!confirm("跳到第29天、阿祿親密度100，解鎖全部日常／回憶，返回首頁供測試？"))return;closeSettings();
 S.endingFlow=null;S.endingPreludePending=false;S.day=29;S.aff=100;S.m=90;clampAff();S.taken=false;S.endingDone=false;S.ending=0;S.trip=null;S.homeActToday=false;S.outToday=false;
@@ -7592,7 +7622,7 @@ function flashAffTierFx(){
 }
 
 function memByAff(a){for(var i=0;i<MEMORIES.length;i++)if(MEMORIES[i][0]===a)return MEMORIES[i];return null}
-function memBody(m){if(!m)return"";return (m.length>=4&&m[3]!=null)?m[3]:m[2]}
+function memBody(m){return m?m[2]+"\n\n"+m[3]:""}
 function memType(m){return""}
 function ensureMemoryState(){if(!Array.isArray(S.memSeen))S.memSeen=[];if(!Array.isArray(S.memPending))S.memPending=[];S.memVersion=3}
 function memoryUnlocked(m){
@@ -7625,10 +7655,27 @@ function cancelMemoryTransition(){
   delete mask.dataset.memoryId;
   syncSceneAudio();
 }
+function memoryWaitingForEnd(){
+  var reading=S?.memoryReading;
+  return !!(reading?.phase==="body"&&reading.requiresEnd&&!reading.endReached);
+}
+function checkMemoryReadingEnd(){
+  if(!memoryWaitingForEnd()||!$("mask").classList.contains("on"))return;
+  var area=$("modalReading");
+  if(area.clientHeight<1||area.scrollHeight-area.clientHeight-area.scrollTop>3)return;
+  S.memoryReading.endReached=true;
+  $("mb").disabled=false;
+  save();
+}
 function showMemoryReading(id,phase){
   var memory=memByAff(id);if(!memoryUnlocked(memory))return false;
   finishMemoryReveal();hideSqOpts();sqReply=null;
-  S.memoryReading={id:id,phase:phase};
+  var existing=S.memoryReading?.id===id?S.memoryReading:null;
+  S.memoryReading={
+    id:id,phase:phase,
+    requiresEnd:existing?.requiresEnd??phase==="notice",
+    endReached:!!existing?.endReached
+  };
   var notice=phase==="notice",title=notice?"浮現一段塵封的回憶":memory[1];
   $("mt").textContent=title;$("mp").textContent=notice?"":memBody(memory);
   paintMaskChrome(title);
@@ -7647,8 +7694,15 @@ function showMemoryReading(id,phase){
   }
   mask.classList.add("on");$("modalReading").scrollTop=0;
   syncSceneAudio();
-  if(!notice)revealMemoryText();
-  paintMemoryNotice();syncSleepLock();save();$("mb").focus({preventScroll:true});return true;
+  if(!notice){
+    revealMemoryText();
+    $("modalReading").tabIndex=0;
+    $("mb").disabled=memoryWaitingForEnd();
+    checkMemoryReadingEnd();
+  }
+  paintMemoryNotice();syncSleepLock();save();
+  $(memoryWaitingForEnd()?"modalReading":"mb").focus({preventScroll:true});
+  return true;
 }
 function openMemoryBody(){
   var reading=S.memoryReading;if(!reading||reading.phase!=="notice")return;
@@ -7834,7 +7888,7 @@ function $(i){return document.getElementById(i)}
 function fmt(n){return Math.floor(n).toLocaleString()}
 function isTyping(el){return !!(el&&el._typeRun)}
 function stopTyping(el,complete){if(!el||!el._typeRun)return false;var run=el._typeRun;clearTimeout(run.timer);el._typeRun=null;el.classList.remove("is-typing");el.textContent=run.text;if(complete&&run.done)run.done();return true}
-function typeDialogue(el,text,done){if(!el)return;stopTyping(el,false);text=String(text||"");if(prefersReducedMotion()||presentationPrefs.textSpeed===0||!text){el.textContent=text;if(done)done();return}var parts=typeof Intl.Segmenter==="function"?Array.from(new Intl.Segmenter("zh-Hant",{granularity:"grapheme"}).segment(text),function(p){return p.segment}):Array.from(text);var reserve=document.createElement("span"),ink=document.createElement("span");reserve.className="typeReserve";reserve.setAttribute("aria-hidden","true");reserve.textContent=text;ink.className="typeInk";el.replaceChildren(reserve,ink);el.classList.add("typeTarget","is-typing");var run={text:text,done:done,index:0,timer:0};el._typeRun=run;function tick(){if(el._typeRun!==run)return;run.index++;ink.textContent=parts.slice(0,run.index).join("");if(run.index>=parts.length){stopTyping(el,true);return}var c=parts[run.index-1];if(presentationPrefs.letterSound&&run.index%3===0&&!/[\s，。！？……、]/.test(c))playUiSound("letter");run.timer=setTimeout(tick,/[，。！？……、\n]/.test(c)?Math.max(60,presentationPrefs.textSpeed*3.5):presentationPrefs.textSpeed)}tick()}
+function typeDialogue(el,text,done,silent=false){if(!el)return;stopTyping(el,false);text=String(text||"");if(prefersReducedMotion()||presentationPrefs.textSpeed===0||!text){el.textContent=text;if(done)done();return}var parts=typeof Intl.Segmenter==="function"?Array.from(new Intl.Segmenter("zh-Hant",{granularity:"grapheme"}).segment(text),function(p){return p.segment}):Array.from(text);var reserve=document.createElement("span"),ink=document.createElement("span");reserve.className="typeReserve";reserve.setAttribute("aria-hidden","true");reserve.textContent=text;ink.className="typeInk";el.replaceChildren(reserve,ink);el.classList.add("typeTarget","is-typing");var run={text:text,done:done,index:0,timer:0};el._typeRun=run;function tick(){if(el._typeRun!==run)return;run.index++;ink.textContent=parts.slice(0,run.index).join("");if(run.index>=parts.length){stopTyping(el,true);return}var c=parts[run.index-1];if(!silent&&presentationPrefs.letterSound&&run.index%3===0&&!/[\s，。！？……、]/.test(c))playUiSound("letter");run.timer=setTimeout(tick,/[，。！？……、\n]/.test(c)?Math.max(60,presentationPrefs.textSpeed*3.5):presentationPrefs.textSpeed)}tick()}
 function say(t,k,done){if(S.trip){typeDialogue($("thb"),t,done);var tb=$("thbox")&&$("thbox").querySelector("b");if(tb)tb.textContent="💭 心聲";faceTf(k||"shy")}else{var line=String(t==null?"":t).replace(/^「([\s\S]*)」$/,"$1").replace(/^“([\s\S]*)”$/,"$1").replace(/^"([\s\S]*)"$/,"$1");typeDialogue($("say"),line,function(){livingRoomDialogueDue=Date.now()+5000;if(done)done()});syncDlgAv(t)}setEx(k||detect(t))}
 function addLog(t){S.log.unshift(t);if(S.log.length>40)S.log.pop()}
 function hearts(n){var sc=$("scene");if(!sc)return;for(var i=0;i<n;i++){var h=document.createElement("span");h.className="heart";h.innerHTML=homeUiIcon("care");h.style.color="#ca8177";h.style.cssText="position:absolute;left:"+(35+Math.random()*30)+"%;top:"+(35+Math.random()*20)+"%;margin:0;pointer-events:none";sc.appendChild(h);setTimeout(function(x){if(x&&x.parentNode)x.parentNode.removeChild(x)}.bind(null,h),1100)}}
@@ -8766,6 +8820,10 @@ function resumeRoomPresentation(){
 }
 function dismissMask(ev){
   if(uiTransit.name==="memory-enter"||uiTransit.name==="memory-exit")return;
+  if(S.memoryReading?.phase==="body"&&S.memoryReading.requiresEnd){
+    if(!ev||(ev.currentTarget!==$("mb")&&!(ev.target&&$("mb").contains(ev.target))))return;
+    if(memoryWaitingForEnd())return;
+  }
   var memory=$("mask").classList.contains("on")&&$("mask").classList.contains("memory-window")&&!$("mask").classList.contains("memory-notice");
   if(memory&&!mbLock&&!prefersReducedMotion()){
     if(ev){ev.preventDefault();ev.stopPropagation()}
@@ -9074,7 +9132,7 @@ function isSecretCopy(tt){tt=String(tt||"");return /強叔|大叔|夜景|晚點�
 function isSecretSq(qi){var q=SQ[qi];if(!q)return false;if((q[3]|0)>0||!!q[4])return true;return isSecretCopy(q[1])}
 function isMoodChromeTitle(tt){tt=String(tt||"");if(/^🌙\s*當晚/.test(tt)||tt.indexOf("🚪 她出門了")===0)return false;if(moodPeekOn)return true;return /起疑|仔細觀察|發訊息|打電話|翻找|尻槍|去廁所|沒說出口|沒有說的|心聲|空白|已讀|輸入中|來電|震動|貼圖|定位|背景聲|靜音|收回|窺|痕跡|強叔|大叔|夜景|晚點回家|更懂我|一個人住|⏳|🔍|💔/.test(tt)||/^⏳|^🔍|^💔/.test(tt)}
 function isObsMaskTitle(tt){tt=String(tt||"");return /^🔍/.test(tt)||/起疑/.test(tt)}
-function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.removeAttribute("aria-busy");delete mask.dataset.memoryId;mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));$("gameUI").classList.toggle("memory-framing",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
+function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;$("mb").disabled=false;$("modalReading").removeAttribute("tabindex");mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.removeAttribute("aria-busy");delete mask.dataset.memoryId;mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));$("gameUI").classList.toggle("memory-framing",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
 /* 起疑: older dark square window (mood-chrome), never thin strip / never light paper box */
 mask.classList.toggle("obs-dark",!!obs);mask.classList.toggle("mood-chrome",!returned&&(obs||(!soft&&isMoodChromeTitle(tt))));mask.classList.toggle("mem-soft",!obs&&!!soft);mask.classList.remove("obs-strip");
 var face=mask.querySelector(".face");if(face)face.style.display="";
@@ -9083,11 +9141,37 @@ if(obs){var box=mask.querySelector(".box");if(box){box.classList.remove("obs-win
 }
 var memoryReveal=null;
 function finishMemoryReveal(){var run=memoryReveal;if(!run)return;memoryReveal=null;if(run.observer)run.observer.disconnect();run.el.classList.remove("memory-revealing");run.el.removeAttribute("tabindex");run.el.querySelectorAll(".memoryLine").forEach(function(line){line.style.transition="none";line.style.animation="none";line.classList.add("is-recalled")})}
-function revealMemoryText(){var el=$("mp"),area=$("modalReading");if(!el||!area||!$("mask").classList.contains("memory-window")||prefersReducedMotion()||presentationPrefs.textSpeed===0||!window.IntersectionObserver)return;
-var text=el.textContent,lines=text.split(/\n\s*\n/),run={el:el,text:text,observer:null};memoryReveal=run;el.textContent="";el.classList.add("memory-revealing");el.setAttribute("tabindex","0");
-lines.forEach(function(line,i){if(i)el.appendChild(document.createTextNode("\n\n"));var span=document.createElement("span");span.className="memoryLine";span.textContent=line;el.appendChild(span)});
-run.observer=new IntersectionObserver(function(entries){if(memoryReveal!==run)return;var visible=entries.filter(function(entry){return entry.isIntersecting}).sort(function(a,b){return a.boundingClientRect.top-b.boundingClientRect.top});visible.forEach(function(entry,i){entry.target.style.setProperty("--memory-delay",Math.min(i*300,1200)+"ms");entry.target.classList.add("is-recalled");run.observer.unobserve(entry.target)})},{root:area,threshold:0});
-Array.from(el.children).forEach(function(line){run.observer.observe(line)});
+function revealMemoryText(){
+  var el=$("mp"),area=$("modalReading");
+  if(!el||!area||!$("mask").classList.contains("memory-window"))return;
+  var memory=memByAff(S?.memoryReading?.id);
+  var reflectionStart=memory?memory[2].split(/\n\s*\n/).length:Infinity;
+  var animate=!prefersReducedMotion()&&presentationPrefs.textSpeed!==0&&!!window.IntersectionObserver;
+  if(!animate&&!memory)return;
+  var text=el.textContent,lines=text.split(/\n\s*\n/);
+  el.textContent="";
+  lines.forEach(function(line,i){
+    if(i)el.appendChild(document.createTextNode("\n\n"));
+    var span=document.createElement("span");
+    if(animate)span.className="memoryLine";
+    if(i>=reflectionStart)span.classList.add("memory-reflection");
+    if(i===reflectionStart)span.classList.add("memory-reflection-start");
+    span.textContent=line;
+    el.appendChild(span);
+  });
+  if(!animate)return;
+  var run={el:el,observer:null};
+  memoryReveal=run;el.classList.add("memory-revealing");el.tabIndex=0;
+  run.observer=new IntersectionObserver(function(entries){
+    if(memoryReveal!==run)return;
+    var visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
+    visible.forEach(function(entry,i){
+      entry.target.style.setProperty("--memory-delay",Math.min(i*300,1200)+"ms");
+      entry.target.classList.add("is-recalled");
+      run.observer.unobserve(entry.target);
+    });
+  },{root:area,threshold:.05});
+  Array.from(el.children).forEach(line=>run.observer.observe(line));
 }
 $("mp").addEventListener("click",function(){finishMemoryReveal()});
 $("mp").addEventListener("keydown",function(e){if(memoryReveal&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();finishMemoryReveal()}});
@@ -10655,7 +10739,24 @@ var HERO_OPENING_LINES=[
   {text:"啊……腿傷一定很辛苦吧。",expression:"calm"},
   {text:"還有，才不要誤會！我剛好在找地方住，照顧你只是順便而已。",expression:"pout"}
 ];
-var OPENING_PHASES=["notice","messages","doorbell","chapter","narration","entrance","first-line","handoff"];
+const PROLOGUE_LINES=[
+  "我是一個普通人。",
+  "每天把飯吃得一乾二淨。",
+  "賺來的錢，就花在自己喜歡的事物上。",
+  "朋友的話……姑且有幾個一起打機的網友。",
+  "沒有甚麼特別值得一提的地方。",
+  "光是顧好自己的生活，就已經竭盡所能。",
+  "自己的事，自己做好。別人的事，少管一點。",
+  "我明明是這樣想的。",
+  "所以，這次大概是多管閒事的報應吧？",
+  "……",
+  "嗯？為甚麼忽然回想起這些？",
+  "啊，這就是所謂的走馬燈吧——",
+  "同事：小心呀！",
+  "啪啦啪啦——！",
+  "一陣鈍痛猛然襲來，眼前頓時一黑。"
+];
+var OPENING_PHASES=["prologue","prologue-end","notice","messages","doorbell","chapter","narration","entrance","first-line","handoff"];
 var OPENING_MESSAGES=Array.from(document.querySelectorAll("#momBubbles .msgBubble"),function(bubble){
   return {bubble:bubble,sender:bubble.querySelector(".who").textContent,text:bubble.querySelector(".momText").textContent};
 });
@@ -10672,6 +10773,11 @@ function openingLineIndex(){
 }
 function openingHistory(){try{return localStorage.getItem("ntr_opening_seen_v1")==="1"}catch(e){return false}}
 function rememberOpening(){try{localStorage.setItem("ntr_opening_seen_v1","1")}catch(e){}}
+function prologuePhase(phase){return phase==="prologue"||phase==="prologue-end"}
+function startPrologue(){
+  S.opening={version:1,phase:"prologue",prologueIndex:0,messageIndex:-1};
+  save();
+}
 function ensureOpeningState(){
   if(!S.opening||S.opening.version!==1||OPENING_PHASES.concat("done").indexOf(S.opening.phase)<0){
     if(S.momIntroSeen&&!S.heroIntroPending)return null;
@@ -10685,6 +10791,8 @@ function resetMomReading(){
   $("momPhone").classList.remove("opening-thread-in","opening-thread-out");
 }
 function cancelOpeningPresentation(){
+  stopTyping($("prologueText"),false);
+  $("prologueScreen").hidden=true;
   clearTimeout(openingRuntime.timer);clearTimeout(openingRuntime.phoneTimer);clearTimeout(openingRuntime.guideTimer);resetMomReading();openingRuntime.phase="";openingRuntime.guidePending=false;
   var root=$("gameUI");if(root){root.classList.remove("opening-active");delete root.dataset.openingPhase;}
   ["openingChrome","openingSkip","openingGuide"].forEach(function(id){var el=$(id);if(el)el.hidden=true});
@@ -10695,10 +10803,12 @@ function paintOpeningPresentation(){
   var active=openingActive(),root=$("gameUI"),phase=active?S.opening.phase:"";
   root.classList.toggle("opening-active",active);
   if(active)root.dataset.openingPhase=phase;else delete root.dataset.openingPhase;
-  $("openingChrome").hidden=!active||phase==="notice"||phase==="messages"||phase==="doorbell"||phase==="handoff";
+  $("prologueScreen").hidden=!prologuePhase(phase);
+  if(!prologuePhase(phase))stopTyping($("prologueText"),false);
+  $("openingChrome").hidden=!active||prologuePhase(phase)||phase==="notice"||phase==="messages"||phase==="doorbell"||phase==="handoff";
   $("openingChapter").classList.toggle("is-label",phase!=="chapter");
   $("openingChapter").tabIndex=phase==="chapter"?0:-1;
-  $("openingSkip").hidden=!active||!openingHistory()||phase==="handoff";
+  $("openingSkip").hidden=!active||prologuePhase(phase)||!openingHistory()||phase==="handoff";
   $("openingHint").hidden=phase!=="narration"&&phase!=="first-line";
   $("openingHint").textContent="輕觸對話繼續";
 }
@@ -10788,6 +10898,25 @@ function advanceMomReading(){
   if(next){switchOpeningThread();return;}
   S.momIntroSeen=true;S.heroIntroPending=true;addLog("🚪 第一章：小紅拎著行李搬進來");setOpeningPhase("doorbell");
 }
+function prologueIndex(){
+  return Math.max(0,Math.min(PROLOGUE_LINES.length-1,S.opening.prologueIndex|0));
+}
+function paintPrologue(){
+  var stage=$("prologueScreen"),line=$("prologueText");
+  if(S.opening.phase==="prologue-end"){
+    stopTyping(line,false);
+    stage.dataset.beat="blackout";
+    openingDelay(function(){
+      setOpeningPhase("notice");
+      playUiSound("message");
+    },prefersReducedMotion()?1:260);
+    return;
+  }
+  var index=prologueIndex();
+  stage.dataset.beat=index===PROLOGUE_LINES.length-2?"impact":"reading";
+  typeDialogue(line,PROLOGUE_LINES[index],null,true);
+  $("prologueContinue").focus({preventScroll:true});
+}
 function resumeOpening(){
   if(!openingActive())return false;
   clearTimeout(openingRuntime.timer);resetMomReading();var phase=S.opening.phase,previous=openingRuntime.phase;openingRuntime.phase=phase;
@@ -10796,6 +10925,7 @@ function resumeOpening(){
   paintOpeningPresentation();updatePresentationState();syncSceneAudio();
   if(phase==="notice"||phase==="messages"){showMomIntro();return true;}
   hideOpeningPhone(previous==="messages"&&phase==="doorbell");
+  if(prologuePhase(phase)){$("gameUI").inert=true;paintPrologue();return true;}
   if(phase==="doorbell"){
     if(S.opening.doorbellPlayed){openingDelay(function(){setOpeningPhase("chapter")},prefersReducedMotion()?1:380);}
     else openingDelay(function(){
@@ -10819,7 +10949,15 @@ function resumeOpening(){
 function continueOpening(){
   if(!openingActive())return false;
   var phase=S.opening.phase;
-  if(phase==="chapter"){playUiCue("uiClick");setOpeningPhase("narration");}
+  if(phase==="prologue"){
+    if(stopTyping($("prologueText"),true))return true;
+    var index=prologueIndex();
+    if(index===PROLOGUE_LINES.length-1)setOpeningPhase("prologue-end");
+    else{
+      S.opening.prologueIndex=index+1;
+      save();paintPrologue();
+    }
+  }else if(phase==="chapter"){playUiCue("uiClick");setOpeningPhase("narration");}
   else if(phase==="narration"||phase==="first-line"){
     playUiCue("uiClick");
     if(stopTyping($("say"),true))return true;
@@ -10849,7 +10987,7 @@ function completeOpening(skipped){
   save();updatePresentationState();render(false);nextPop();if(!S.cohabScene)$("dlg").focus({preventScroll:true});
   openingRuntime.guidePending=guide;showOpeningGuide();
 }
-function skipOpening(){if(openingActive()&&openingHistory())completeOpening(true)}
+function skipOpening(){if(openingActive()&&!prologuePhase(S.opening.phase)&&openingHistory())completeOpening(true)}
 function queueHeroArrival(){ensureOpeningState();if(openingActive())setOpeningPhase("chapter")}
 function beginHeroArrival(){if(openingActive())setOpeningPhase("entrance")}
 function maybeMomIntro(){
@@ -10859,12 +10997,16 @@ function maybeMomIntro(){
   hideOpeningPhone(false);paintOpeningPresentation();if(S.momIntroSeen&&!S.heroIntroPending)rememberOpening();
 }
 function trapOpeningFocus(event){
-  event.preventDefault();var phase=S.opening.phase,main=phase==="notice"?$("momOpen"):phase==="messages"?$("momPhone"):phase==="chapter"?$("openingChapter"):$("dlg");
+  event.preventDefault();var phase=S.opening.phase,main=prologuePhase(phase)?$("prologueContinue"):phase==="notice"?$("momOpen"):phase==="messages"?$("momPhone"):phase==="chapter"?$("openingChapter"):$("dlg");
   var targets=[$("openingSkip"),main].filter(function(el){return el&&!el.hidden&&el.getClientRects().length});
   var index=targets.indexOf(document.activeElement),next=(index+(event.shiftKey?-1:1)+targets.length)%targets.length;
   if(targets[next])targets[next].focus({preventScroll:true});
 }
 function bindMomIntro(){
+  $("prologueContinue").addEventListener("click",continueOpening);
+  $("prologueContinue").addEventListener("keydown",function(event){
+    if(event.repeat&&(event.key==="Enter"||event.key===" "))event.preventDefault();
+  });
   $("momPhone").addEventListener("click",function(){if(openingActive()&&S.opening.phase==="notice")openMomMessages();else advanceMomReading()});
   $("momPhone").addEventListener("keydown",function(event){if((event.key==="Enter"||event.key===" ")&&!event.target.closest("button")){event.preventDefault();if(S.opening.phase==="notice")openMomMessages();else advanceMomReading()}});
   $("openingChapter").addEventListener("click",continueOpening);
@@ -10885,7 +11027,7 @@ $("chatRoom").querySelector(".chatMark").innerHTML=homeUiIcon("chat");
 function skinUiLabel(el,key){if(!el)return;var raw=el.textContent||"",label=raw.replace(/^[\s\p{Extended_Pictographic}\uFE0F\u200D\u23F3\u23E9]+/u,"");el.dataset.uiLabel=label;el.classList.add("uiIconLabel");el.style.setProperty("--label-icon",'url("data:image/svg+xml,'+encodeURIComponent(homeUiIcon(key).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))+'")')}
 function skinWindowUi(){var title=$("mt"),text=title?title.textContent:"",key=/她出門了/.test(text)?"go":/她回來了/.test(text)?"daily":/^(?:🌙\s*)?當晚$/.test(text)?"sleep":/起疑|觀察/.test(text)?"eye":/發訊息/.test(text)?"msg":/電話/.test(text)?"call":/廁所/.test(text)?"jack":/問/.test(text)?"ask":/回憶/.test(text)?"memory":"daily";skinUiLabel(title,key);skinUiLabel($("thbox")&&$("thbox").querySelector("b"),"thought");skinUiLabel($("outingActLine")&&$("outingActLine").querySelector("b"),"msg");var pane=$("pane");if(pane)pane.querySelectorAll(".row>.i").forEach(function(el){if(el.classList.contains("j-sil-dot"))return;var row=el.closest(".row"),button=row.querySelector("button"),handler=button?(button.getAttribute("onclick")||""):"",match=handler.match(/(?:homeAct|ask|go)\((\d+)\)/),index=match?Number(match[1]):-1;var item=tab==="home"?HOME_ACTS[index]:tab==="go"?PLACES[index]:null,gateLocked=!!item&&(S.aff|0)<(item[3]|0);var key=tab==="home"&&index>=0?(HOME_ACTS[index]&&HOME_ACTS[index][0]||"home"):tab==="ask"&&index>=0?(["hobby","bond","encounter","regret","future","uncle"][index]||"ask"):(tab==="go"?(gateLocked?"lock":"go"):(row.classList.contains("lock")?"lock":({story:"daily",mem:"memory"}[tab]||"daily")));var disabled=!button||button.disabled,state=disabled?"locked":"ready";if(disabled&&((S&&S.endingDone)||(S&&S.taken)))state="unavailable";else if(tab==="home"&&S.homeActToday&&!gateLocked)state="used";else if(tab==="go"&&S.outToday&&!S.trip&&!gateLocked)state="used";else if(tab==="ask"&&!disabled&&S.qa.indexOf(index)>=0)state="revisit";row.dataset.actionState=state;var info=row.querySelector(".m");if(info)info.dataset.actionHint=({locked:"尚未解鎖",used:"今日已完成",revisit:"可再次提問",unavailable:"目前無法使用",ready:tab==="ask"?"可提問":tab==="home"?"可互動":"可開啟"}[state]);if(el.dataset.uiIcon===key)return;el.dataset.uiIcon=key;el.setAttribute("aria-hidden","true");el.innerHTML=homeUiIcon(key)})}
 
-function updateReadingHint(){var area=returnWindowOpen()?$("mp"):$("modalReading"),hint=$("readingHint");if(!area||!hint)return;hint.classList.toggle("is-visible",area.scrollHeight>area.clientHeight+3&&area.scrollTop+area.clientHeight<area.scrollHeight-3)}
+function updateReadingHint(){checkMemoryReadingEnd();var area=returnWindowOpen()?$("mp"):$("modalReading"),hint=$("readingHint");if(!area||!hint)return;hint.classList.toggle("is-visible",area.scrollHeight>area.clientHeight+3&&area.scrollTop+area.clientHeight<area.scrollHeight-3)}
 new ResizeObserver(function(entries){$("gameUI").style.setProperty("--room-dock-height",entries[0].target.getBoundingClientRect().height+"px")}).observe(document.querySelector(".dock.tabs"));
 var readingArea=$("modalReading");readingArea.addEventListener("scroll",updateReadingHint,{passive:true});new ResizeObserver(updateReadingHint).observe(readingArea);new MutationObserver(function(){requestAnimationFrame(updateReadingHint)}).observe(readingArea,{childList:true,subtree:true,characterData:true});new MutationObserver(function(){readingArea.scrollTop=0;requestAnimationFrame(updateReadingHint)}).observe($("mp"),{childList:true,subtree:true,characterData:true});window.addEventListener("resize",updateReadingHint);
 
@@ -10894,8 +11036,9 @@ $("mp").addEventListener("scroll",updateReadingHint,{passive:true});new ResizeOb
 var windowSkinObserver=new MutationObserver(skinWindowUi);["mt","thbox","outingActLine","pane"].forEach(function(id){var el=$(id);if(el)windowSkinObserver.observe(el,{childList:true,subtree:true,characterData:true})});skinWindowUi();
 
 function syncUpdatedEarlyThoughts(){var a=uncleArcByStep(S.uncleStep|0);if(a&&a.step>=1&&a.step<=11)S.uncleTh=(a.th||[]).slice()}
-function initializeGame(){
+function initializeGame(fresh){
   load();
+  if(fresh)startPrologue();
   migrateDesire();
   ensureOpeningState();
   migrateEndingFlow();
@@ -10939,7 +11082,7 @@ function paintTitleScreen(){
   $("titleStart").classList.toggle("title-primary",!latest);
   $("titleStart").textContent=latest?"開始新遊戲":"開始遊戲";
 }
-function enterTitleGame(animate){
+function enterTitleGame(animate,fresh=false){
   if(S)return;
   if(!history.state?.daisyInGame)history.replaceState({...history.state,daisyInGame:true},"");
   if(animate&&!prefersReducedMotion()){
@@ -10952,7 +11095,7 @@ function enterTitleGame(animate){
   $("titleScreen").hidden=true;
   $("gameUI").hidden=false;
   last=Date.now();
-  initializeGame();
+  initializeGame(fresh);
   if(!document.activeElement||document.activeElement===document.body){
     if(!maskOpen()&&!presentationHeld())$("dlg").focus({preventScroll:true});
   }
@@ -10967,7 +11110,7 @@ function startTitleGame(){
     return;
   }
   if($("titleNewGame").open)$("titleNewGame").close();
-  enterTitleGame(true);
+  enterTitleGame(true,true);
 }
 function returnToTitle(){
   save();

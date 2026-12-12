@@ -61,10 +61,10 @@ const server = http.createServer((request, response) => {
 
     await page.locator('#titleStart').tap();
     assert(await title.isHidden());
-    await page.locator('#momOpen').waitFor({ state: 'visible' });
+    await page.locator('#prologueContinue').waitFor({ state: 'visible' });
     assert.equal(await page.evaluate(() => presentationPrefs.textSpeed), 0);
     await page.reload();
-    await page.locator('#momOpen').waitFor({ state: 'visible' });
+    await page.locator('#prologueContinue').waitFor({ state: 'visible' });
     assert(await title.isHidden());
 
     await page.evaluate(() => {
@@ -98,7 +98,7 @@ const server = http.createServer((request, response) => {
     await title.waitFor({ state: 'visible' });
     await page.locator('#titleStart').tap();
     await page.locator('#titleConfirmStart').tap();
-    assert.deepEqual(await page.evaluate(() => [S.day,S.opening.phase]), [1,'notice']);
+    assert.deepEqual(await page.evaluate(() => [S.day,S.opening.phase]), [1,'prologue']);
     assert.deepEqual(await page.evaluate(() => [1,6].map(index => localStorage.getItem(saveSlotKey(index)))), savesBefore.slice(1));
 
     await page.evaluate(() => {

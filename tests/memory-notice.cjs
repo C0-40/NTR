@@ -27,7 +27,7 @@ const server=http.createServer((request,response)=>{
         Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDailyBase();render();
       },{aff,unread,hair});
     }
-    async function advance(){await page.locator('#mb').click();await page.clock.runFor(300);}
+    async function advance(){await require('./reach-memory-end.cjs')(page);await page.locator('#mb').click();await page.clock.runFor(300);}
     await fixture();
     assert.equal(await page.locator('#mt').innerText(),'浮現一段塵封的回憶');
     assert(await page.locator('#mask.memory-notice.on').isVisible());
@@ -87,6 +87,7 @@ const server=http.createServer((request,response)=>{
     await page.locator('#mb').click();
     await page.clock.runFor(660);
     assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&!S.finalMemoryConfirmed));
+    await require('./reach-memory-end.cjs')(page);
     await page.locator('#mb').click();
     assert.equal(await page.evaluate(()=>uiTransit.name),'memory-exit');
     await page.clock.runFor(290);

@@ -10,7 +10,7 @@ function arrayData(text,name){
  for(let i=start;i<text.length;i++){const c=text[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote=null;continue;}if(c==='"'||c==="'"){quote=c;continue;}if(c==='[')depth++;if(c===']'&&--depth===0)return JSON.parse(JSON.stringify(vm.runInNewContext(text.slice(start,i+1),{OUTING_SECONDS:120})));}throw Error(name);
 }
 const previous=cp.execFileSync('git',['show','f14e2b4:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
-for(const name of ['STORY','NSTORY','MEMORIES','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA']){
+for(const name of ['STORY','NSTORY','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA']){
  const expected=arrayData(previous,name);
  if(name==='NSTORY'){
   const rain=expected.find(event=>event[0]===100);
@@ -55,7 +55,7 @@ try{
  for(const [key,[section,index]] of Object.entries(exact))assert.equal(data[key],sections[section][index],key);
  for(const [key,section,index] of [['truthBefore','4.3',1],['truthAfter','4.3',2],['confessHome','4.9',0],['confessThoughts','4.9',3]])assert.deepEqual(data[key],sections[section][index].split('\n\n'),key);
  assert.deepEqual(data.confessBeliefs,Object.fromEntries(['alu','uncle','intimacy'].map((key,i)=>[key,sections['4.9'][i+4]])));
- console.log('PASS every approved ending paragraph, unchanged mainline/memories/return prose and final post/afterword');
+ console.log('PASS every approved ending paragraph, unchanged mainline and return prose and final post/afterword');
  async function fixture(extra={}){await page.evaluate(extra=>{
   cancelScenePresentation();resetMomReading();closePane();hideSqOpts();document.querySelectorAll('#mask,#momPhone,#chatRoom,#endingPhone').forEach(e=>e.classList.remove('on'));$('gameUI').inert=false;
   S=def();Object.assign(S,{day:30,aff:100,m:100,uncleStep:11,uncleStarted:true,momIntroSeen:true,heroIntroPending:false,finalMemoryConfirmed:true,lateOutingCompleted:true,...extra});
