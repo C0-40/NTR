@@ -43,3 +43,7 @@
 ## Kenney
 
 按鈕點擊、取消／返回及選擇分別使用原檔 `click_003.ogg`、`drop_003.ogg`、`select_002.ogg`。[Kenney《Interface Sounds》](https://kenney.nl/assets/interface-sounds) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+## 回憶短劇
+
+六篇回憶共用製作人提供的原檔 `maou_bgm_acoustic52.mp3`（約 1 分 56 秒）。檔名指向[魔王魂](https://maou.audio/) Acoustic 52。正式發售前仍須核對曲目頁、作者署名及使用條款。未剪輯音檔，遊戲內循環播放，回望時降低音量。

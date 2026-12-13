@@ -158,9 +158,18 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await fixture();await page.evaluate(()=>startCohabEvent(30));await page.locator('#cohabOfferPlay').click();await page.reload();assert.equal(await page.evaluate(()=>S.cohabScene.index),0);assert(await page.locator('#cohabOffer').isHidden());assert.equal(await page.evaluate(()=>scenePresentation.phase),'cohab-reading');
  console.log('PASS cohab playback after confirmation, first line not skipped, exit cleanup and reload');
  await fixture({aff:100});await page.evaluate(()=>{S.finalMemoryConfirmed=false;S.memSeen=S.memSeen.filter(id=>id!==95);S.memPending=[95];showMemoryReading(95,'notice')});await page.locator('#mb').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>uiTransit.name),'memory-enter');await settle();await page.clock.runFor(50);assert.equal(await page.evaluate(()=>S.finalMemoryConfirmed),false);assert(await page.locator('#memoryStage').isVisible());
+ assert(await page.locator('#memoryStageNext').isDisabled());
+ await page.clock.runFor(1600);
+ assert(await page.locator('#memoryStageNext').isEnabled());
+ await page.evaluate(()=>{S.memoryReading.index=memoryStageTurns(memByAff(95)).findIndex(t=>t.reflection)-1;paintMemoryStage();stopTyping($('memoryStageText'),true);advanceMemoryStage()});
+ assert(await page.locator('#memoryStage[data-beat="reflect"]').count());
+ await page.clock.runFor(620);
+ assert(await page.locator('#memoryStageNext').isDisabled());
+ await page.clock.runFor(620);
+ assert.equal(await page.locator('#memoryStageSpeaker').textContent(),'現在的阿祿');
  await page.evaluate(()=>{S.memoryReading.index=memoryStageTurns(memByAff(95)).length-1;paintMemoryStage();stopTyping($('memoryStageText'),true)});
  await page.locator('#memoryStageNext').click();assert(await page.locator('#memoryStage[data-closing]').count());await page.reload();assert.equal(await page.evaluate(()=>S.memoryReading.phase),'play');assert.equal(await page.evaluate(()=>S.memSeen.filter(id=>id===95).length),1);assert.equal(await page.evaluate(()=>S.finalMemoryConfirmed),false);
- await page.evaluate(()=>stopTyping($('memoryStageText'),true));await page.locator('#memoryStageNext').click();await page.clock.runFor(330);assert.equal(await page.evaluate(()=>S.finalMemoryConfirmed),true);assert.equal(await page.locator('#mask.on').count(),0);assert.equal(await page.locator('#gameUI').evaluate(e=>e.classList.contains('memory-framing')),false);
+ await page.evaluate(()=>stopTyping($('memoryStageText'),true));await page.locator('#memoryStageNext').click();await page.clock.runFor(1520);assert(await page.locator('#memoryStage').isVisible());await page.clock.runFor(510);assert.equal(await page.evaluate(()=>S.finalMemoryConfirmed),true);assert.equal(await page.locator('#mask.on').count(),0);assert.equal(await page.locator('#gameUI').evaluate(e=>e.classList.contains('memory-framing')),false);
  console.log('PASS memory atmosphere/original body, automatic transition does not confirm reading, exit reload preserves explicit final-memory confirmation');
  for(const [width,height] of [[320,568],[390,844],[844,390]]){await page.setViewportSize({width,height});await fixture();await page.evaluate(()=>go(todaysOutingNotes().slots[0]));assert.equal(await page.locator('#transitionContinue').count(),0);await readDeparture();await settle();}
  await page.emulateMedia({reducedMotion:'reduce'});await fixture();await page.evaluate(()=>go(todaysOutingNotes().slots[0]));await readDeparture();await page.clock.runFor(5);assert.equal(await page.evaluate(()=>!!S.trip),true);assert.equal(await page.locator('#transitionContinue').count(),0);await page.evaluate(()=>{back();render(false)});await page.clock.runFor(5);assert(await page.locator('#mask.return-window.on').isVisible());

@@ -93,7 +93,7 @@ const server = http.createServer((request, response) => {
     await page.evaluate(() => setPresentationPref('music', .35));
     await page.waitForFunction(() => !bgm.paused);
     assert.equal(await page.evaluate(async () =>
-      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 23);
+      (await Promise.all(soundRuntime.sampleBuffers.values())).filter(Boolean).length), 24);
 
     const beforeTalk = await page.evaluate(() => startedCues.filter(value => value === 'uiClick').length);
     await page.locator('#dlg').tap();
@@ -146,7 +146,18 @@ const server = http.createServer((request, response) => {
     await fixture();
     await page.evaluate(() => replayMem(0));
     await cue('memory');
-    assert(await page.evaluate(() => soundRuntime.lastMusic === presentationPrefs.music * .33));
+    await page.waitForFunction(()=>soundRuntime.musicSample?.scene==='memoryMusic' && soundRuntime.musicSample.source);
+    assert(await page.evaluate(()=>{
+      const source=soundRuntime.musicSample.source;
+      window.memorySource=source;
+      return source.loop&&source.buffer.duration>115&&bgm.paused&&outingBgm.paused;
+    }));
+    await page.waitForFunction(()=>soundRuntime.lastMusic===presentationPrefs.music*.30);
+    await page.evaluate(()=>{S.memoryReading.index=memoryStageTurns(memByAff(20)).length-1;paintMemoryStage()});
+    assert(await page.evaluate(()=>soundRuntime.lastMusic===presentationPrefs.music*.19&&soundRuntime.musicSample.source===memorySource));
+    await page.locator('#memoryStageSkip').click();
+    await page.waitForFunction(()=>!soundRuntime.musicSample&&!bgm.paused);
+    console.log('PASS memory BGM decodes, loops, softens without restart and returns to living room');
     await page.evaluate(() => cancelScenePresentation());
     assert(await page.evaluate(() => !soundRuntime.samples.size && soundRuntime.lastMusic === presentationPrefs.music));
 

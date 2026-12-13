@@ -3625,10 +3625,10 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 @keyframes privateThoughtReveal{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.privateThoughtChoices button{transition:none;transform:none!important}}
 /* Photo back, paper reading surface, and a single flip on first reading. */
-#mask.mask.memory-window{--memory-tint:#935c63;--memory-line:#c69a83;--memory-shadow:#442c35}
+#mask.mask.memory-window{--memory-tint:#865731;--memory-line:#c69a83;--memory-shadow:#442c35}
 
 #mask.mask.memory-window .box{
-  background:linear-gradient(154deg,#fff9ed,#f0e0d2)!important;
+  background:linear-gradient(154deg,#fff9ed,#ead4af)!important;
   border-color:var(--memory-line)!important;
 }
 #mask.mask.memory-window .face{display:none!important}
@@ -3663,8 +3663,8 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #mask.mask.memory-notice :is(.readingHint,.sqopts,.returnObsButton){display:none!important}
 #mask.mask.memory-notice .tl{grid-row:2;height:44px;min-height:44px;padding:0;margin:0!important}
 #mask.mask.memory-notice #mb{
-  width:100%;min-width:0;font-size:14px!important;font-weight:600;background:#8a535c!important;
-  color:#fff4e1!important;border-color:#6a4148!important;border-radius:10px!important;
+  width:100%;min-width:0;font-size:14px!important;font-weight:600;background:#845834!important;
+  color:#fff4e1!important;border-color:#633b23!important;border-radius:10px!important;
   box-shadow:inset 0 1px 0 #fff1e329,0 2px 0 #744943!important;
 }
 .memoryPhoto{
@@ -5055,40 +5055,71 @@ button.homeActMain:active { background:#d493832a; }
 #memoryStage{
   width:min(100%,480px);height:100dvh;max-width:100%;max-height:100dvh;
   margin:auto;padding:0;overflow:hidden;border:0;isolation:isolate;
-  background:linear-gradient(#e1b4b3,#fff1d5 58%,#e1c7ab);color:#554137;
-  font-family:var(--game-font);--foot:max(28px,env(safe-area-inset-bottom));--head:max(20px,env(safe-area-inset-top));
+  background:radial-gradient(ellipse at 51% 47%,#fff1d5,#e8d5b8 53%,#b79370);
+  color:#493328;font-family:var(--game-font);--foot:max(28px,env(safe-area-inset-bottom));--head:max(20px,env(safe-area-inset-top));
 }
-#memoryStage::backdrop{background:#302a29}
-@media(prefers-reduced-motion:no-preference){#memoryStage[open]{animation:memoryStageEnter .28s ease-out both}}
-@keyframes memoryStageEnter{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
-#memoryStage[data-closing]{pointer-events:none;animation:memoryStageExit .24s ease-in both}
-@keyframes memoryStageExit{to{opacity:0;transform:scale(.99)}}
-#memoryStage::before{content:"";position:absolute;inset:0;background:linear-gradient(#997e75,#f1d3af);opacity:0;transition:opacity .65s}
+#memoryStage::backdrop{background:#291c14}
+#memoryStage::before,#memoryStage::after,.memoryDust,.memoryLight{content:"";position:absolute;inset:0;pointer-events:none}
+#memoryStage::before{background:linear-gradient(#493328,#745137 55%,#372319);opacity:0;transition:opacity .65s}
 #memoryStage[data-era="now"]::before{opacity:1}
-#memoryStage .cohabHeading{top:var(--head);border-color:#b98b80;border-left-color:#9e606b;background:linear-gradient(115deg,#fff7e5,#f2d9c8)}
-#memoryStage .cohabHeadingText small{color:#855360}
-#memoryStageTitle{margin:0;font:600 23px var(--game-font);color:#70464a;letter-spacing:.1em}
-#memoryStage .cohabHeadingDaisy{color:#9e606b;background:#f6f0d7;border-color:#ca9d89}
+#memoryStage::after{
+  background:radial-gradient(ellipse,#49332800 48%,#36211555),
+    repeating-linear-gradient(104deg,#73411608 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(23deg,#ffefc814 0 1px,transparent 1px 3px);
+}
+.memoryDust{inset:-12%;background:radial-gradient(circle,#fff9dc 0 1px,transparent 2px) 0 0/143px 177px,
+ radial-gradient(circle,#fff4cf99 0 1.5px,transparent 3px) 43px 35px/226px 193px;opacity:.56}
+.memoryLight{display:grid;place-items:center;z-index:2;background:#fff6df;opacity:0;color:#b18b58}
+.memoryLight svg{width:68px;height:68px}
+#memoryStage :is(.cohabHeading,#memoryStageNext){z-index:1}
+#memoryStage[data-closing]{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  #mask.memory-opening::after{content:"";position:absolute;inset:0;z-index:5;background:#fff6df;animation:photoAppear .25s .35s both;pointer-events:none}
+  .memoryDust{animation:dustDrift 9s ease-in-out infinite alternate}
+  #memoryStage[data-beat="enter"] .memoryLight{animation:photoAppear .78s ease-out reverse both}
+  #memoryStage[data-beat="enter"] .memoryLight svg{visibility:hidden}
+  #memoryStage[data-beat="enter"] .cohabHeading{animation:memoryGateIn .4s .74s both}
+  #memoryStage[data-beat="enter"] .memoryStageFigures{animation:photoAppear .4s 1.1s both}
+  #memoryStage[data-beat] #memoryStageNext{opacity:0;pointer-events:none}
+  #memoryStage[data-beat="enter"] .cohabHeading{pointer-events:none}
+  #memoryStage[data-beat="reflect"] #memoryStageNext{animation:photoAppear .25s reverse both}
+  #memoryStage[data-beat="reflect"] .memoryStageFigures{opacity:0;transition:opacity .52s .6s}
+  #memoryStage[data-beat="reflect"]::before{opacity:1;transition:opacity .65s .52s}
+  #memoryStage:not([data-beat]):not([data-closing]) #memoryStageNext{animation:memoryGateIn .25s both}
+  #memoryStage[data-closing] .memoryLight{animation:photoAppear .5s both}
+  #memoryStage[data-closing] .memoryLight svg{animation:memorySeal var(--out) both}
+  #memoryStage[data-closing="skip"] .memoryLight svg{visibility:hidden}
+  #memoryStage[data-closing="skip"] .memoryLight{animation-duration:.3s}
+  #memoryStage[data-closing] :is(.cohabHeading,#memoryStageNext,.memoryStageFigures){opacity:0;transition:opacity .26s}
+}
+@keyframes photoAppear{from{opacity:0}to{opacity:1}}
+@keyframes memorySeal{0%,20%,100%{opacity:0}45%,68%{opacity:.85;transform:scale(1.07) rotate(8deg)}}
+@keyframes dustDrift{to{transform:translate(12px,-50px)}}
+#memoryStage .cohabHeading{top:var(--head);border-color:#b18b58;border-left-color:#966338;background:linear-gradient(115deg,#fff7e5,#e5ca9f)}
+#memoryStage .cohabHeadingText small{color:#82572e}
+#memoryStageTitle{margin:0;font:600 23px var(--game-font);color:#583821;letter-spacing:.1em}
+#memoryStage .cohabHeadingDaisy{color:#966338;background:#f6f0d7;border-color:#c49d66}
 #memoryStageFlower svg{width:29px;height:29px}
-#memoryStageSkip{font-family:inherit;color:#774652;background:#fff8e7;border-color:#bd9086}
+#memoryStageSkip{font-family:inherit;color:#644124;background:#fff8e7;border-color:#c0955d}
 #memoryStageSkip::after{content:" »";font-size:16px}
 .memoryStageFigures{position:absolute;inset:calc(var(--head) + 90px) 6% calc(var(--foot) + 126px);display:flex;align-items:end;justify-content:center;gap:6%;pointer-events:none;transition:opacity .4s}
-.memoryChild{width:42%;height:92%;color:#543845;opacity:.58;transition:opacity .3s,filter .3s}
-.memoryChildAlu{height:100%;color:#493941}
+.memoryChild{width:42%;height:92%;color:#49362d;opacity:.58;transition:opacity .3s,filter .3s}
+.memoryChildAlu{height:100%;color:#49362d}
 #memoryStage[data-speaker="alu"] .memoryChildAlu,#memoryStage[data-speaker="red"] .memoryChildRed{
   opacity:1;filter:drop-shadow(0 0 7px #fff6c6);
 }
 #memoryStage:not([data-alu-present]) .memoryChildAlu,#memoryStage[data-era="now"] .memoryStageFigures{opacity:0}
 #memoryStageNext{
   display:grid;position:absolute;left:14px;bottom:var(--foot);width:calc(100% - 28px);
-  color:#503d35;border-color:#ad7c73;font:14px/1.5 var(--game-font);text-align:left;cursor:pointer;touch-action:manipulation;
+  background:#f8ebd5;color:#493328;border-color:#996c44;font:14px/1.5 var(--game-font);text-align:left;cursor:pointer;touch-action:manipulation;
 }
-#memoryStageSpeaker{background:#805d58;border-color:#653f40}
+#memoryStageSpeaker{background:#875937;border-color:#653f26}
 #memoryStageSpeaker:empty{display:none}
-#memoryStage[data-speaker="red"] #memoryStageSpeaker{background:#935f69;border-color:#70454b}
+#memoryStage[data-speaker="red"] #memoryStageSpeaker{background:#996439;border-color:#704326}
 #memoryStageText{min-height:0;overflow:auto;white-space:pre-wrap}
-#memoryStageHint{justify-self:end;font-size:11px;line-height:12px;color:#82535b}
-#memoryStage[data-era="now"] #memoryStageNext{border-color:#805d4a;background:#fff0dc}
+#memoryStageHint{justify-self:end;font-size:11px;line-height:12px;color:#71482d}
+#memoryStage[data-era="now"] #memoryStageNext{border-color:#c9a674;background:#321f17e6;color:#fff0d8}
+#memoryStage[data-era="now"] #memoryStageHint{color:#e8ca99}
 #memoryStage[data-era="now"] #memoryStageSpeaker{background:#80624c;border-color:#684b3a}
 #memoryStage button:focus-visible{outline:3px solid #6c544a;outline-offset:3px}
 @media(max-height:470px){#memoryStage{--head:8px;--foot:10px}#memoryStage .cohabHeading{padding-block:4px}.memoryStageFigures{top:75px}}
@@ -5592,6 +5623,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
 </div>
 <dialog id="memoryStage" aria-labelledby="memoryStageTitle">
+  <div class="memoryDust" aria-hidden="true"></div>
+  <div class="memoryLight" id="memoryLight" aria-hidden="true"></div>
   <div class="memoryStageFigures" aria-hidden="true">
     <svg class="memoryChild memoryChildAlu" viewBox="0 0 120 300" preserveAspectRatio="xMidYMax meet" fill="currentColor">
       <path d="M44 72Q23 64 22 42L14 45 23 25 16 23 38 14 34 6 54 10Q78 -2 94 23L104 38 93 36 92 49 97 54 91 56Q89 72 72 73L72 82Q94 86 97 97L107 131 100 134 109 180Q110 196 98 191L82 139 79 137 87 185 83 186 87 226 79 227 80 282Q101 288 96 298H63L62 226 56 193 50 227 43 227 39 282Q54 288 51 298H19L21 227 15 226 26 184 21 183 31 133 27 132 15 184Q6 197 3 181L11 131 6 129 18 95Q22 86 44 81Z"/>
@@ -5620,6 +5653,7 @@ try{var savedPrefs=JSON.parse(localStorage.getItem("sakura_presentation_v1")||"{
 var NON_MUSIC_GAIN=4;
 var BUTTON_CLICK_GAIN=10**(3/20);
 var GAME_AUDIO={
+  memoryMusic:"maou_bgm_acoustic52.mp3",
   interaction:"sfx-interaction-complete.mp3",
   peek:"sfx-peek-open.mp3",
   memory:"sfx-memory-open.mp3",
@@ -5782,6 +5816,7 @@ function nightPeekAudioStageOpen(){
   return dialog.open&&!dialog.classList.contains("sealed-unavailable");
 }
 function chooseMusicScene(trip){
+  if($("memoryStage").open)return "memoryMusic";
   if(nightPeekAudioStageOpen())return null;
   var reading=$("mask").classList.contains("on")?$("mt").textContent:"";
   var story=S.nstory?.active;
@@ -5799,7 +5834,7 @@ function syncStoryMusic(scene,target){
     soundRuntime.musicSample=null;
     active=null;
   }
-  if(active||!Object.hasOwn(MUSMUS_AUDIO,scene)||!target||!soundRuntime.unlocked||!soundRuntime.musicGain)return;
+  if(active||(scene!=="memoryMusic"&&!Object.hasOwn(MUSMUS_AUDIO,scene))||!target||!soundRuntime.unlocked||!soundRuntime.musicGain)return;
   var entry={scene,source:null};
   soundRuntime.musicSample=entry;
   loadGameAudio(scene).then(buffer=>{
@@ -5818,6 +5853,19 @@ function syncStoryMusic(scene,target){
 function syncMusic(trip,intro,duck){
   var scene=chooseMusicScene(trip),ctx=soundRuntime.context;
   var level=scene==="outing"?.62:scene?1:0;
+  const stage=$("memoryStage");
+  const memory=scene==="memoryMusic";
+  // The supplied recording averages about 10 dB above the living room loop.
+  if(memory){
+    const reflection=stage.dataset.era==="now"||stage.dataset.beat==="reflect";
+    level=stage.hasAttribute("data-closing") ? 0 : reflection ? .19 : .30;
+    if(soundRuntime.musicScene!==scene&&soundRuntime.musicGain){
+      const gain=soundRuntime.musicGain.gain;
+      gain.cancelScheduledValues(ctx.currentTime);
+      gain.setValueAtTime(0,ctx.currentTime);
+      soundRuntime.lastMusic=-1;
+    }
+  }
   var target=mOn&&!document.hidden?presentationPrefs.music*intro*level*(duck?.33:1):0;
   soundRuntime.musicScene=scene;
   if(trip!==soundRuntime.musicTrip){
@@ -5826,7 +5874,7 @@ function syncMusic(trip,intro,duck){
   }
   if(target!==soundRuntime.lastMusic){
     soundRuntime.lastMusic=target;
-    if(soundRuntime.musicGain)soundRuntime.musicGain.gain.setTargetAtTime(target,ctx.currentTime,.08);
+    if(soundRuntime.musicGain)soundRuntime.musicGain.gain.setTargetAtTime(target,ctx.currentTime,memory&&stage.dataset.closing!=="skip" ? .28 : .08);
   }
   var track=scene==="living"?bgm:scene==="outing"?outingBgm:null;
   for(const player of [bgm,outingBgm]){
@@ -7697,7 +7745,7 @@ function replayMem(k){
   ensureMemoryState();var m=MEMORIES[k];if(!memoryUnlocked(m))return;
   closePane();mq=mq.filter(function(entry){return entry.memoryId!==m[0]});
   var seen=S.memSeen.includes(m[0]);
-  if(showMemoryReading(m[0],seen?"body":"notice")&&seen)playGameAudio("memory",{duck:true,fallback:"paper"});
+  if(showMemoryReading(m[0],seen?"replay":"notice")&&seen)playGameAudio("memory",{duck:true,fallback:"paper"});
 }
 
 function cancelMemoryTransition(){
@@ -7723,7 +7771,7 @@ function showMemoryReading(id,phase){
   if(phase!=="notice"){
     // Legacy scroll views did not store a paragraph index.
     S.memoryReading={id,phase:"play",index:0};
-    paintMemoryStage();
+    paintMemoryStage(phase==="replay");
     return true;
   }
   S.memoryReading={id,phase:"notice"};
@@ -7748,7 +7796,7 @@ function openMemoryBody(){
   save();mbLock=1;
   function reveal(){
     mbLock=0;
-    if(S.memoryReading===reading)paintMemoryStage();
+    if(S.memoryReading===reading)paintMemoryStage(true);
   }
   playGameAudio("memory",{duck:true,fallback:"paper"});
   if(prefersReducedMotion())reveal();
@@ -7766,7 +7814,7 @@ function resumeMemoryReading(){
   if(playing){paintMemoryStage();return true;}
   return showMemoryReading(reading.id,reading.phase);
 }
-$("memoryStageFlower").innerHTML=homeUiIcon("memory");
+$("memoryLight").innerHTML=$("memoryStageFlower").innerHTML=homeUiIcon("memory");
 function memoryStageTurns(memory){
   const childhood=memory[2].split("\n\n").map(line=>{
     const marker=line.indexOf("：");
@@ -7774,7 +7822,22 @@ function memoryStageTurns(memory){
   });
   return childhood.concat(memory[3].split("\n\n").map(text=>({speaker:"現在的阿祿",text,reflection:true})));
 }
-function paintMemoryStage(){
+var memoryBeatTimer=0;
+function memoryBeat(beat,duration,done){
+  const dialog=$("memoryStage");
+  dialog.dataset.beat=beat;
+  $("memoryStageNext").disabled=true;
+  $("memoryStageSkip").disabled=beat==="enter";
+  syncSceneAudio();
+  memoryBeatTimer=setTimeout(()=>{
+    memoryBeatTimer=0;
+    delete dialog.dataset.beat;
+    $("memoryStageNext").disabled=false;
+    $("memoryStageSkip").disabled=false;
+    done();
+  },duration);
+}
+function paintMemoryStage(enter=false){
   const reading=S.memoryReading,dialog=$("memoryStage"),turns=memoryStageTurns(memByAff(reading.id));
   reading.index=Math.min(turns.length-1,Math.max(0,reading.index|0));
   const turn=turns[reading.index];
@@ -7786,20 +7849,30 @@ function paintMemoryStage(){
   $("memoryNextLabel").textContent=reading.index===turns.length-1?"繼續":"輕觸繼續";
   const text=$("memoryStageText");
   text.scrollTop=0;
-  typeDialogue(text,turn.text);
   if(!dialog.open){
     $("mask").classList.remove("on","memory-notice","memory-opening","memory-window");
     $("mask").removeAttribute("aria-busy");
     $("mask").setAttribute("aria-describedby","mp");
     $("gameUI").classList.remove("memory-framing");
     dialog.showModal();
-    $("memoryStageNext").focus({preventScroll:true});
+  }
+  if(enter&&!prefersReducedMotion()){
+    text.textContent="";
+    memoryBeat("enter",1550,()=>paintMemoryStage());
+  }else{
+    typeDialogue(text,turn.text);
+    if(document.activeElement!==$("memoryStageNext"))$("memoryStageNext").focus({preventScroll:true});
+    syncSceneAudio();
   }
   markMemorySeen(reading.id);
   save();
 }
 var memoryStageCloseTimer=0;
 function closeMemoryStage(){
+  clearTimeout(memoryBeatTimer);memoryBeatTimer=0;
+  delete $("memoryStage").dataset.beat;
+  $("memoryStageNext").disabled=false;
+  $("memoryStageSkip").disabled=false;
   clearTimeout(memoryStageCloseTimer);
   memoryStageCloseTimer=0;
   stopTyping($("memoryStageText"),false);
@@ -7810,18 +7883,27 @@ function closeMemoryStage(){
 function advanceMemoryStage(){
   const reading=S.memoryReading;
   const dialog=$("memoryStage");
-  if(reading?.phase!=="play"||!dialog.open||memoryStageCloseTimer)return;
+  if(reading?.phase!=="play"||!dialog.open||memoryStageCloseTimer||memoryBeatTimer)return;
   if(stopTyping($("memoryStageText"),true))return;
-  if(reading.index===memoryStageTurns(memByAff(reading.id)).length-1){
-    if(prefersReducedMotion())finishMemoryStage();
-    else{
-      dialog.setAttribute("data-closing","");
-      memoryStageCloseTimer=setTimeout(finishMemoryStage,240);
-    }
-    return;
-  }
+  const turns=memoryStageTurns(memByAff(reading.id));
+  if(reading.index===turns.length-1)return exitMemoryStage(false);
   reading.index++;
-  paintMemoryStage();
+  if(turns[reading.index].reflection&&dialog.dataset.era==="then"&&!prefersReducedMotion()){
+    save();
+    memoryBeat("reflect",1180,()=>paintMemoryStage());
+  }else paintMemoryStage();
+}
+function exitMemoryStage(skip){
+  const dialog=$("memoryStage");
+  if(!dialog.open||memoryStageCloseTimer)return;
+  if(prefersReducedMotion())return finishMemoryStage();
+  clearTimeout(memoryBeatTimer);memoryBeatTimer=0;
+  stopTyping($("memoryStageText"),false);
+  const duration=skip?400:S.memoryReading.id===95?1950:1500;
+  dialog.style.setProperty("--out",duration+"ms");
+  dialog.dataset.closing=skip?"skip":"end";
+  syncSceneAudio();
+  memoryStageCloseTimer=setTimeout(finishMemoryStage,duration);
 }
 function finishMemoryStage(){
   const reading=S.memoryReading;
@@ -7830,10 +7912,16 @@ function finishMemoryStage(){
   markMemorySeen(reading.id);
   closeMemoryStage();
   dismissMaskNow();
+  if(!prefersReducedMotion()&&!maskOpen()){
+    const light=document.createElement("div");
+    light.setAttribute("aria-hidden","true");
+    light.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:99999;background:#fff6df";
+    document.body.append(light);
+    light.animate([{opacity:1},{opacity:0}],{duration:260,easing:"ease-out",fill:"forwards"}).finished.finally(()=>light.remove());
+  }
 }
 function skipMemoryStage(){
-  if(!$("memoryStage").open||memoryStageCloseTimer)return;
-  finishMemoryStage();
+  exitMemoryStage(true);
 }
 $("memoryStageNext").addEventListener("click",advanceMemoryStage);
 $("memoryStageNext").addEventListener("keydown",event=>{
@@ -8661,7 +8749,7 @@ function finishHomeActReaction(){
   var id=act[5],seen=S.memSeen.includes(id);
   if(!seen||(id===95&&!S.finalMemoryConfirmed)){
     mq=mq.filter(function(entry){return entry.memoryId!==id});
-    showMemoryReading(id,seen?"body":"notice");
+    showMemoryReading(id,seen?"replay":"notice");
   }else save();
   render(false);
 }
@@ -9495,7 +9583,7 @@ if(returnWindowOpen()){
 }
 if(S.activeMorningCohab!=null){
 S.morningCohab=(S.morningCohab||[]).filter(function(item){return item.id!==S.activeMorningCohab});S.activeMorningCohab=null;save();
-}if(isEndingFour()&&$("mask").classList.contains("ending-four-window")){S.ending4Read=true;$("mask").classList.remove("ending-four-window");save()}if(isStormNight()&&$("mask").classList.contains("storm-window")){S.stormStay.nightShown=true;save()}if(returnWindowOpen()){S.pendingObs=null;setObsBtn(false);save();resetReturnReading();$("gameUI").inert=false;$("mask").classList.remove("return-window");clearMoodPeek();if(endingDays("confess"))endingHomeLine()}if(scenePresentation.departurePending&&$("mask").classList.contains("departure-window")){scenePresentation.departurePending=false;if(S.trip){S.trip.departureRead=true;save()}updatePresentationState()}finishMemoryReveal();mbLock=1;var mask=$("mask"),heroArrival=!!(mask&&mask.classList.contains("intro-arrival"));if(mask){mask.classList.remove("on");mask.classList.remove("obs-dark");var _box=mask.querySelector(".box");if(_box)_box.classList.remove("obs-win-appear");if(!mq.length&&!moodPeekOn)mask.classList.remove("mood-chrome")}paintReturnDialogue();syncSceneAudio();if(heroArrival)beginHeroArrival();setTimeout(function(){if(acknowledgeSleepEntry()){mbLock=0;paintStats();return}try{if(memoryClosed)queueCohabUnlock();nextPop()}catch(e){}if(S&&S.sleepAwaitClose&&!maskOpen()&&!(mq&&mq.length)){advanceAfterSleep(!!S.sleepForce)}else{releaseDayLock()}mbLock=0;paintStats()},30)}
+}if(isEndingFour()&&$("mask").classList.contains("ending-four-window")){S.ending4Read=true;$("mask").classList.remove("ending-four-window");save()}if(isStormNight()&&$("mask").classList.contains("storm-window")){S.stormStay.nightShown=true;save()}if(returnWindowOpen()){S.pendingObs=null;setObsBtn(false);save();resetReturnReading();$("gameUI").inert=false;$("mask").classList.remove("return-window");clearMoodPeek();if(endingDays("confess"))endingHomeLine()}if(scenePresentation.departurePending&&$("mask").classList.contains("departure-window")){scenePresentation.departurePending=false;if(S.trip){S.trip.departureRead=true;save()}updatePresentationState()}finishMemoryReveal();mbLock=1;var mask=$("mask"),heroArrival=!!(mask&&mask.classList.contains("intro-arrival"));if(mask){mask.classList.remove("on");mask.classList.remove("obs-dark");var _box=mask.querySelector(".box");if(_box)_box.classList.remove("obs-win-appear");if(!mq.length&&!moodPeekOn)mask.classList.remove("mood-chrome")}paintReturnDialogue();syncSceneAudio();if(heroArrival)beginHeroArrival();if(memoryClosed&&homeHairFollowupReady()){mbLock=0;playHomeHairFollowup();paintStats();return}setTimeout(function(){if(acknowledgeSleepEntry()){mbLock=0;paintStats();return}try{if(memoryClosed)queueCohabUnlock();nextPop()}catch(e){}if(S&&S.sleepAwaitClose&&!maskOpen()&&!(mq&&mq.length)){advanceAfterSleep(!!S.sleepForce)}else{releaseDayLock()}mbLock=0;paintStats()},30)}
 (function(){var mb=$("mb");if(!mb)return;mb.onpointerup=null;mb.onclick=null;mb.addEventListener("click",dismissMask,false);mb.addEventListener("pointerup",function(e){if(e.pointerType==="mouse"&&e.button!==0)return;dismissMask(e)},false);
 var mask=$("mask");if(mask&&!mask._outsideBound){mask._outsideBound=1;mask.addEventListener("click",function(e){if(e.target===mask)dismissMask(e)},false);var box=mask.querySelector(".box");if(box&&!mask._boxStop){mask._boxStop=1;box.addEventListener("click",function(e){e.stopPropagation()},false)}}})();
 function replay(k){if(maskOpen()||presentationHeld()||mbLock||dayLock)return;var s=STORY[k];if(!s)return;mq.push(["📌 同居事件："+s[1],s[2]]);nextPop()}
