@@ -35,6 +35,10 @@ await p.locator('.outingNote').nth(1).click();await p.locator('#dlg').click();aw
 assert.deepEqual(await p.evaluate(()=>[S.trip.id,S.outingNotes.chosen]),[slots[1],1]);
 assert(await p.locator('#roomTripLabel').isVisible());assert.equal(await p.evaluate(()=>$("gameUI").classList.contains("outing-shell")),false);
 assert(await p.locator('#roomTripProgress').isVisible());
+assert.deepEqual(await p.locator('#tripInspect').evaluate(card=>{
+ const css=getComputedStyle(card);
+ return ['--paper','--ink','--berry'].map(name=>css.getPropertyValue(name).trim());
+}),['#cebab0','#3a2626','#783939']);
 assert(await p.locator('#tripInspect').evaluate(card=>{
   const flower=card.querySelector('.roomTripFlower'),title=$('roomTripLabel'),clock=$('roomTripClock');
   const progress=$('roomTripProgress'),bounds=card.getBoundingClientRect();

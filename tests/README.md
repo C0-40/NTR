@@ -1,4 +1,7 @@
 # v2 日結回歸測試
+
+`node tests/outing-pause-return.cjs` 同時核對外出留言牌的 D4 配色。`node tests/endings.cjs` 另驗證兩個決策畫面的選項配色一致，以及四種結局舊檔載入後的路線樣式。
+
 `node tests/home-b1.cjs` 驗證 [D1 霧感奶茶首頁](../docs/home-design.md) 五種視窗尺寸、五個延伸介面、35 字對白、資訊對齊、提問入口、完成狀態、數字動態及場景切換。
 
 `node tests/cohab-water-scene.cjs` 驗證同居日記提示卡、四種螢幕尺寸、入場防連點、跳過、八篇正文、讀檔與同居名額。

@@ -154,7 +154,9 @@ try{
  await fixture({day:20,aff:95});await page.evaluate(()=>{homeActNow(0);continueReactionReading();sleepDay()});await drainDay(20);assert.equal((await state()).day,21);assert.equal((await state()).aff,100);assert.equal((await state()).ending,0);
  await fixture({day:20,aff:90});await page.evaluate(()=>sleepDay());await drainDay();assert.equal((await state()).stage,'early-proposal');assert.equal((await state()).day,20);assert.equal((await state()).done,false);await page.reload();await scene('early-proposal');assert.equal((await state()).day,21);await scene('early-farewell');assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day]),[4,true,21]);assert.equal(await page.evaluate(()=>canOfferFinalEnding()),false);
  console.log('PASS Day20 after interaction/daily +2, exactly 100 passes, failed day proposes leaving and next day farewells without later branches');
- for(const ending of [1,2,3,4]){await fixture({endingDone:true,ending,day:38});await page.evaluate(()=>{delete S.endingFlow;save()});await page.reload();assert.deepEqual(await page.evaluate(()=>[S.endingFlow.stage,S.ending,S.day]),['complete',ending,38]);}
+ for(const ending of [1,2,3,4]){await fixture({endingDone:true,ending,day:38});await page.evaluate(()=>{delete S.endingFlow;save()});await page.reload();assert.deepEqual(await page.evaluate(()=>[S.endingFlow.stage,S.ending,S.day]),['complete',ending,38]);
+   assert.equal(await page.locator('#gameUI[data-finale-complete]').getAttribute('data-finale'),[null,'confess','gift','truth','early'][ending]);
+ }
  await fixture({endingFlow:{version:1,route:'truth',stage:'reveal',index:0,advance:{day:60,stage:'truth-month',dayIndex:0,applied:false}}});await page.reload();assert.equal((await state()).day,60);await page.reload();assert.equal((await state()).day,60);
  for(const truth of [false,true]){await fixture();await page.evaluate(truth=>{delete S.endingFlow;S._endTruth=truth;save()},truth);await page.reload();assert.equal((await state()).stage,truth?'reveal':'denial');assert.equal((await state()).day,30);}
  await fixture();await page.evaluate(()=>{S.castOff=true;delete S.endingFlow;save()});await page.reload();assert.equal((await state()).stage,'post');
@@ -181,6 +183,16 @@ try{
  assert.equal(await page.locator('#cohabDialogue').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 234, 216)');
  assert(!await page.locator('#cohabSpeaker').isVisible());
  await skip.click();assert(await page.locator('#endingActions').isVisible());
+ async function neutralDecision(){
+   assert.equal(await page.locator('#gameUI').getAttribute('data-finale'),null);
+   const surfaces=await page.locator('#endingActions button').evaluateAll(buttons=>buttons.map(button=>{
+     const style=getComputedStyle(button);
+     return [style.background,style.color,style.borderColor];
+   }));
+   assert.equal(surfaces.length,2);
+   assert.deepEqual(surfaces[0],surfaces[1]);
+ }
+ await neutralDecision();
  assert.deepEqual(await page.evaluate(()=>[S.endingFlow.stage,S.endingFlow.route,document.activeElement.parentElement.id]),['prelude',null,'endingActions']);
  await page.reload();assert(await page.getByRole('button',{name:'向小紅問清楚',exact:true}).isVisible());
  assert(!await skip.isVisible());
@@ -189,6 +201,7 @@ try{
  await page.locator('#sleepBtn').click();await skip.click();
  assert.equal(await page.locator('#endingActions button').count(),2);
  assert.equal((await state()).route,'deny');
+ await neutralDecision();
 
  await fixture({day:60,endingFlow:{version:1,route:'gift',stage:'gift-invite',index:0}});
  await page.evaluate(()=>{

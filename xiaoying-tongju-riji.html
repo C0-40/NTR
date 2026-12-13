@@ -3327,7 +3327,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 
 
 /* E2 · 深可可與酒紅 */
-#nightPeek,#gameUI.nstory-playing,#mask.return-observing{
+#nightPeek,#gameUI.nstory-playing,#mask.return-observing,#outingCleaning[data-found],#chatRoom,#daySummary,#gameUI[data-finale]{
   --e2-base:#211a1b;--e2-tint:#503937;--e2-paper:#372929;--e2-line:#966d66;
   --e2-ink:#fff6ef;--e2-accent:#e88d94;--e2-foil:#e2c2ac;
   --e2-stamp:linear-gradient(125deg,#994b54,#77323e);
@@ -3532,8 +3532,8 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 .daySummary.has-aff.has-uncle .daySummary-uncle{animation-delay:.7s}
 .daySummary.has-aff.has-uncle::before{animation-delay:.55s}
 .daySummaryGlow{display:none;position:absolute;z-index:-1;left:50%;top:43%;width:min(130vw,560px);height:390px;border-radius:50%;pointer-events:none}
-.daySummary.has-aff .daySummaryGlow.warmth{display:block;background:radial-gradient(ellipse,#a5705f2c,transparent 66%);animation:recapWarmGlow 2.2s ease-out both}
-.daySummary.has-uncle .daySummaryGlow.secret{display:block;background:radial-gradient(ellipse,#824d6d3d,transparent 68%);animation:recapSecretGlow 2.7s .25s ease-out both}
+.daySummary.has-aff .daySummaryGlow.warmth{display:block;background:radial-gradient(ellipse,#d69b7e40,transparent 66%);animation:recapWarmGlow 2.2s ease-out both}
+.daySummary.has-uncle .daySummaryGlow.secret{display:block;background:radial-gradient(ellipse,#ac344a59,transparent 68%);animation:recapSecretGlow 2.7s .25s ease-out both}
 .daySummary.has-aff.has-uncle .daySummaryGlow.secret{animation-delay:.65s}
 .daySummary.is-leaving:not(.to-night-peek){animation:recapExit .16s ease-in both}
 .daySummary.to-night-peek{animation:none}
@@ -3542,7 +3542,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 @keyframes recapEnter{from{opacity:0}to{opacity:1}}
 @keyframes recapCardEnter{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
 @keyframes recapDaisyDraw{to{stroke-dashoffset:0}}
-@keyframes recapAffLand{0%{opacity:0;transform:translateY(5px) scale(.9)}65%{opacity:1;transform:translateY(-1px) scale(1.08)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes recapAffLand{0%{opacity:0;transform:translateY(5px) scale(.9)}65%{opacity:1;transform:translateY(-1px) scale(1.12);text-shadow:0 0 12px #ffc4a2aa}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes recapWarmLine{0%{opacity:0;scale:.2 1}45%{opacity:.85;scale:1 1}100%{opacity:0;scale:1 1}}
 @keyframes recapSecretEnter{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 @keyframes recapWarmGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.88)}40%{opacity:.95}100%{opacity:.48;transform:translate(-50%,-54%) scale(1.07)}}
@@ -4128,14 +4128,14 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #mask.departure-window #mp{color:#6c5040!important}
 #mask.return-window .box{animation:returnLetterOpen .3s ease-out both!important}
 #mask.return-window.obs-dark .box{animation:returnLetterOpen .3s ease-out both!important}
-#daySummary{background:radial-gradient(ellipse at 50% 32%,#775447,#231c1d) #231c1d!important}
+#daySummary{background:radial-gradient(ellipse at 50% 32%,#65423f,#231c1d) #231c1d!important}
 #daySummary .daySummary-card{border-color:#b28b75;box-shadow:inset 0 0 0 5px #fff1da20,0 12px 40px #1e151a55}
 #daySummary .daySummary-aff{animation:summaryWarm .65s .15s ease-out both!important}
 #daySummary .daySummary-uncle{animation:summarySecret .75s .3s ease-out both!important}
 #daySummary.has-aff .daySummary-uncle{animation-delay:.8s!important}
 #daySummary .daySummaryContinue{animation:summaryWarm .3s .2s ease-out both}
-#gameUI .dayFade.on{background:radial-gradient(ellipse at center,#644636eb,#2e2022f5)!important}
-#gameUI .dayFade.out{background:#f4e5cbbb!important}
+#gameUI .dayFade.on{background:radial-gradient(ellipse at center,#694b46,#251a1b)!important}
+#gameUI .dayFade.out{background:#e7dcd5bb!important}
 #gameUI .dayCalendar{border-radius:19px 9px 19px 9px;border-color:#b18870;box-shadow:inset 0 0 0 4px #fff9ea66,0 5px 0 #8e6854,0 14px 30px #1c111a55}
 #gameUI .dayCalendar::before{border-radius:17px 7px 0 0}
 #gameUI .dayCalendar::after{content:none!important;display:none!important}
@@ -4274,10 +4274,10 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 }
 #gameUI[data-morning-outing] .dock{visibility:hidden!important}
 #gameUI:is([data-morning-outing="empty"],[data-morning-outing="call"],[data-morning-outing="listen"]) #morningShade{
-  background:radial-gradient(ellipse at 50% 57%,transparent 10%,#40314365 58%,#211722ac);
+  background:radial-gradient(ellipse at 50% 57%,transparent 10%,#482f2b80 58%,#211716c4);
 }
 #gameUI[data-morning-outing="listen"] #morningShade{
-  background:radial-gradient(ellipse at 49% 57%,transparent 7%,#3c2c3e81 57%,#211722bd);
+  background:radial-gradient(ellipse at 49% 57%,transparent 7%,#42282498 57%,#201615d9);
 }
 @media(prefers-reduced-motion:no-preference){
   #gameUI:is([data-morning-outing="empty"],[data-morning-outing="listen"]) #morningShade{animation:morningRoomHold .45s ease-out both}
@@ -5411,19 +5411,19 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 .b1-home .topHud .meterStack{padding-inline:3px!important}
 .b1-home #navAsk{width:64px!important}
 }
-/* Common stationery. The other collections and story dialogs keep their own chrome. */
-.b1-home #pane:is([data-panel-kind=home],[data-panel-kind=go],[data-panel-kind=ask]),
+/* Common stationery. Collections share the daily menu frame. */
+.b1-home #pane:is([data-panel-kind=home],[data-panel-kind=go],[data-panel-kind=ask],[data-panel-kind=story],[data-panel-kind=mem]),
 #homeQte,#mask:has(#sqopts button) .box{
  background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;
  border-radius:14px!important;box-shadow:var(--rim),0 12px 32px #29191047!important
 }
-.b1-home #pane:is([data-panel-kind=home],[data-panel-kind=go],[data-panel-kind=ask]) .paneHead{
+.b1-home #pane:is([data-panel-kind=home],[data-panel-kind=go],[data-panel-kind=ask],[data-panel-kind=story],[data-panel-kind=mem]) .paneHead{
  background:linear-gradient(105deg,var(--paper),var(--paper-hi))!important;border-bottom:1px solid #ba947699!important;box-shadow:none!important
 }
-.b1-home #pane:is([data-panel-kind=home],[data-panel-kind=go],[data-panel-kind=ask]) .collectionTitle{
+.b1-home #pane:is([data-panel-kind=home],[data-panel-kind=go],[data-panel-kind=ask],[data-panel-kind=story],[data-panel-kind=mem]) .collectionTitle{
  border-left:3px solid var(--berry)!important;padding-left:8px!important;color:#82434a!important;letter-spacing:.05em!important
 }
-.b1-home #pane:is([data-panel-kind=home],[data-panel-kind=go],[data-panel-kind=ask]) .pane-x,
+.b1-home #pane:is([data-panel-kind=home],[data-panel-kind=go],[data-panel-kind=ask],[data-panel-kind=story],[data-panel-kind=mem]) .pane-x,
 #homeQte .qte-close{
  background:#fffafa99!important;color:var(--ink)!important;border:1px solid #bf9e81!important;border-radius:50%!important;box-shadow:none!important
 }
@@ -5505,47 +5505,48 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 @keyframes paperAppear{from{opacity:.25;translate:0 5px}}
 @keyframes paperStamp{from{scale:1.14;opacity:.2}65%{scale:.97}to{scale:1;opacity:1}}
 
-/* Outing living room: D1 stationery with B2 accents. */
+/* Outing living room: D4 smoked cocoa. */
 .outing-room,#outingCleaning,#outingNapQte{
- --claret:#873747;--copper:#a68064;--plum:#402b30;--ash:#504857;--parchment:#e4d3c1;
- --private-surface:linear-gradient(125deg,#492b34,#30232b 86%);
- --private-rim:inset 0 0 0 3px #312127,inset 0 0 0 4px #a6806445,0 6px 15px #28192240
+ --paper:#cebab0;--paper-hi:#ecded7;--edge:#573b39;--ink:#3a2626;--berry:#783939;--night:#473d49;--gold:#a17e72;
+ --claret:#873747;--copper:#a17e72;--plum:#432a2a;--ash:#473d49;--parchment:#cebab0;
+ --private-surface:linear-gradient(125deg,#513936,#302321 86%);
+ --private-rim:inset 0 0 0 3px #312127,inset 0 0 0 4px #a17e7245,0 6px 15px #28192240
 }
 @layer afternoon{
  .outing-room #roomOutingLight{
-   background:linear-gradient(180deg,#32293c32,#402b3040 62%,#281a26a6),radial-gradient(ellipse at 52% 38%,transparent 20%,#36243463)!important
+   background:linear-gradient(180deg,#502b2026,#432a2a40 62%,#301c20ac),radial-gradient(ellipse at 52% 38%,transparent 20%,#391b236e)!important
  }
  .outing-room .topHud #roomUnease{
    background:var(--private-surface)!important;border-color:var(--copper)!important;border-radius:7px!important;
    color:#f6e6d6!important;box-shadow:0 2px 5px #26141c45!important
  }
  .outing-room .topHud #roomUnease.is-ready{border-color:#e6b69a!important}
- .outing-room #roomUneaseFill{background:linear-gradient(90deg,#aa465a,#e2978d)!important}
+ .outing-room #roomUneaseFill{background:linear-gradient(90deg,#983340,#eb9096)!important}
  .outing-room #roomUneaseGain{background:var(--claret)!important;color:#fff1d9!important}
  .outing-room #tripInspect{
    --room-plaque-paper:var(--surface)!important;
    background:radial-gradient(circle at 50% 7px,#573633 0 2px,#bd916d 2px 3px,transparent 4px),var(--room-plaque-paper)!important;
    border-radius:9px 9px 18px 9px!important;border:1px solid var(--edge)!important;
-   box-shadow:0 3px #b89a7c,0 4px #6f4b40,0 12px 22px #27151d59,inset 0 0 22px #92603718!important
+   box-shadow:0 3px #aa897c,0 4px #6f4b40,0 12px 22px #27151d59,inset 0 0 22px #92603718!important
  }
- .outing-room.early-outing #tripInspect{--room-plaque-paper:linear-gradient(130deg,#faeadd,#e6c9bf)!important}
- .outing-room #tripInspect::before{border:1px solid #b4936596!important;border-radius:6px 6px 14px 6px!important}
+ .outing-room.early-outing #tripInspect{--room-plaque-paper:linear-gradient(130deg,#eddcd6,#caaaa5)!important}
+ .outing-room #tripInspect::before{border:1px solid #a17e7296!important;border-radius:6px 6px 14px 6px!important}
  .outing-room #roomTripLabel{
    display:flex;align-items:center;justify-content:center;gap:1px;width:100%;color:#793e48!important;letter-spacing:.06em!important
  }
  .outing-room #roomTripLabel::before,.outing-room #roomTripLabel::after{
-   content:"";flex:1;margin:0 8px;height:3px;border-block:1px solid #b4936599
+   content:"";flex:1;margin:0 8px;height:3px;border-block:1px solid #a17e7299
  }
  .outing-room #roomTripClock{color:var(--plum)!important;letter-spacing:.035em!important}
  .outing-room .return-soon #roomTripClock{color:var(--claret)!important}
  .outing-room #roomTripRail{box-shadow:0 1px #fff4d8,0 0 0 1px var(--copper)!important}
  .outing-room #roomTripProgress{background:#3b2831!important}
  .outing-room #roomTripProgress::-webkit-progress-bar{background:linear-gradient(#32232c,#55404a)!important}
- .outing-room #roomTripProgress::-webkit-progress-value{background:linear-gradient(100deg,#8e3648,#bd5966 85%,#edaf93)!important}
- .outing-room #roomTripProgress::-moz-progress-bar{background:linear-gradient(100deg,#8e3648,#bd5966 85%,#edaf93)!important}
+ .outing-room #roomTripProgress::-webkit-progress-value{background:linear-gradient(100deg,#873747,#bb5261 85%,#ed9d94)!important}
+ .outing-room #roomTripProgress::-moz-progress-bar{background:linear-gradient(100deg,#873747,#bb5261 85%,#ed9d94)!important}
  .outing-room.room-trip .dialogueZone{bottom:calc(var(--room-dock-height,146px) + 18px)!important}
  .outing-room .dock.tabs{
-   background:linear-gradient(180deg,transparent,#35232ec4 28%,#271c27ed)!important;
+   background:linear-gradient(180deg,transparent,#362524bf 28%,#291b1bec)!important;
    border:none!important;box-shadow:none!important;border-radius:0!important
  }
  .outing-room .dock.tabs .roomDockAction{
@@ -5553,12 +5554,12 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
    border-radius:9px!important;text-shadow:none!important
  }
  .outing-room .dock.tabs .roomDockAction .uiIcon{color:#744744!important}
- .outing-room .dock.tabs .roomDockAction:disabled{background:#d1bfaf!important;color:#654f4a!important;box-shadow:none!important}
- .outing-room .dock.tabs #navChat{background:linear-gradient(130deg,#f4e2da,#dbb6b4)!important;color:#743344!important}
+ .outing-room .dock.tabs .roomDockAction:disabled{background:#c7b5ac!important;color:#654f4a!important;box-shadow:none!important}
+ .outing-room .dock.tabs #navChat{background:linear-gradient(130deg,#ecd6d4,#d3a3a6)!important;color:#743344!important}
  .outing-room .dock.tabs #navChat .uiIcon{color:var(--claret)!important}
  .outing-room .dock.tabs #roomNap{
-   background:var(--button),#5c5064!important;border:1px solid #bc9e8a!important;border-radius:9px!important;
-   box-shadow:inset 0 0 0 3px #45394c,inset 0 0 0 4px #d8b6955e!important
+   background:var(--button),#56403e!important;border:1px solid #bc9e8a!important;border-radius:9px!important;
+   box-shadow:inset 0 0 0 3px #47312f,inset 0 0 0 4px #d8b6955e!important
  }
  .outing-room .dock.tabs #roomNap,.outing-room .dock.tabs #roomNap :is(span,small,svg){color:#fff0da!important;text-shadow:none!important}
  .outing-room .dock.tabs button:enabled:active{filter:brightness(.9)!important;box-shadow:none!important}
@@ -5579,18 +5580,18 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 #outingCleaning,#outingNapQte{
  background:var(--surface);border:1px solid var(--edge);border-radius:13px;color:var(--ink);box-shadow:var(--rim)
 }
-#outingCleaning #cleaningChoices button{background:#fff4e2;border-radius:8px;border-color:#b59578}
-#outingCleaning #cleaningChoices button:active{background:#e7cdc0}
-#outingCleaning #cleaningMotion{background:#fbefda;border:1px dashed var(--gold)}
-#outingCleaning[data-found]{background:var(--private-surface);color:#fff0dc;box-shadow:var(--private-rim);border-color:var(--copper)}
-#outingCleaning[data-found] #cleaningTitle{color:#ffd6ba}
+#outingCleaning #cleaningChoices button{background:#f6ece7;border-radius:8px;border-color:#a17e72}
+#outingCleaning #cleaningChoices button:active{background:#dac2b8}
+#outingCleaning #cleaningMotion{background:#ecded7;border:1px dashed var(--gold)}
+#outingCleaning[data-found]{background:var(--e2-leather);color:var(--e2-ink);box-shadow:var(--private-rim);border-color:var(--copper)}
+#outingCleaning[data-found] #cleaningTitle{color:var(--e2-foil)}
 #outingCleaning[data-found] #cleaningPlace{color:#f2d3bc;background:#ffffff10;border:1px solid #ad806b}
-#outingCleaning[data-found] #cleaningReaction{color:#f5e5d3;background:#25171f77;border-left:2px solid #c18a72}
+#outingCleaning[data-found] #cleaningReaction{color:#f5e5d3;background:#25171f77;border-left:2px solid var(--e2-accent)}
 #outingCleaning #cleaningContinue,#outingNapQte .nap-qte__confirm{
  background:var(--button),var(--berry);border:1px solid #795053;border-radius:8px;
  color:#fff7e7;box-shadow:inset 0 0 0 3px #f7dfc534,0 2px #693b40
 }
-#outingCleaning[data-found] #cleaningContinue{background:var(--claret);border-color:#c78d7f}
+#outingCleaning[data-found] #cleaningContinue{background:var(--e2-stamp);border-color:var(--e2-line)}
 #outingNapQte :is(.nap-qte__hint,.nap-qte__legend,.nap-qte__skip){color:var(--ink)}
 #outingNapQte .nap-qte__pointer{filter:drop-shadow(0 0 1px #2b2024)}
 #outingNapQte .nap-qte__result{background:var(--ash);border-radius:8px}
@@ -5628,6 +5629,161 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 @media(prefers-reduced-motion:no-preference){
  #gameUI:is(.b1-home,.outing-room) #homeLight{transition:opacity .5s ease}
  #gameUI.outing-room #homeLight{display:block;opacity:0;position:absolute;inset:0;pointer-events:none;overflow:hidden}
+}
+
+/* D4 extends only to the empty room. Keep the character and the QTE zones unfiltered. */
+@layer afternoon {
+ .outing-room .scene::before{filter:contrast(.9) saturate(.59) brightness(.9) blur(.85px)!important}
+ .outing-room .scene::after{
+   background:linear-gradient(135deg,#bf9e9566,transparent 68%),linear-gradient(transparent 44%,#391b23b0)!important;
+   box-shadow:inset 0 0 66px #391b23b0!important
+ }
+ /* D1 controls and catalogue sheets */
+ dialog.gameSettings{
+   background:linear-gradient(120deg,#f6efeb,var(--daisy-paper))!important;color:var(--daisy-umber)!important;
+   border:1px solid #76544c!important;border-radius:15px!important;
+   box-shadow:0 14px 44px #25181666,inset 0 0 0 4px #ffffff50!important
+ }
+ dialog.gameSettings::backdrop{background:#26191988}
+ .gameSettings .settingsHead{background:linear-gradient(110deg,#dbcac2,#eee4de)!important;border-bottom:1px solid #b69c94!important}
+ .gameSettings :is(.settingsHead h2,.prefRow,.saveSlotInfo h3,.saveSlotScene){color:#4b3531!important}
+ .gameSettings :is(.settingsAction,.settingsClose,select,.saveSlotActions button,.saveBackup button,.title-modal-actions button){
+   color:#593b36!important;background:#f9f3ef!important;border:1px solid #b99e94!important;
+   border-radius:9px!important;box-shadow:0 2px #67403828!important;min-height:44px
+ }
+ .gameSettings :is(#saveMenuButton,#mus[aria-pressed=true],button[data-save-action=store]:enabled,#saveImportForm button[type=submit],.title-confirm){
+   background:linear-gradient(110deg,#995653,#7c4145)!important;color:#fff9f5!important;border-color:#693738!important
+ }
+ .gameSettings :is(.settingsReset,#saveFeedback[data-error]){color:#8b303b!important}
+ .gameSettings :is(.presentationPrefs,.saveSlot){background:#fffcf882!important;border:1px solid #cbb5ab!important;border-radius:10px!important;box-shadow:none!important}
+ .gameSettings .presentationPrefs{padding-inline:10px}
+ .gameSettings .prefRow select{max-width:58%}
+ .gameSettings .saveSlot:first-child{border-left:4px solid var(--daisy-rose)!important}
+ .gameSettings :is(.saveSlotTime,.settingsCredits){color:#6b504b!important}
+ .gameSettings .prefRow input{accent-color:#8b4549!important}
+ .gameSettings .prefVolume input{min-height:36px;touch-action:pan-y}
+ .gameSettings .prefVolume output{color:#813c42!important;font-variant-numeric:tabular-nums}
+ .gameSettings button:disabled{opacity:.56!important;box-shadow:none!important}
+ .gameSettings button:enabled:active,#pane button:enabled:active{filter:brightness(.92);translate:0 1px}
+ .b1-home #pane:is([data-panel-kind=story],[data-panel-kind=mem],[data-panel-kind=ask]) .row{
+   background:#faf4f0!important;border-color:#c4a89c!important;box-shadow:0 2px 3px #41262115!important;color:#493630!important
+ }
+ .b1-home #pane:is([data-panel-kind=story],[data-panel-kind=mem]) .row.is-secret{background:#ecdad9!important;border-left:3px solid #954954!important}
+ .b1-home #pane:is([data-panel-kind=story],[data-panel-kind=mem]) :is(.sm,.memoryIntro){color:#69504b!important}
+ .b1-home #pane:is([data-panel-kind=story],[data-panel-kind=mem],[data-panel-kind=ask]) .row button.btn:enabled{
+   background:#89484a!important;border-color:#743939!important;color:#fff9f6!important;box-shadow:0 2px #602729!important
+ }
+}
+
+/* Forum: latest thread has an inset rule. Only unread threads carry a stamp. */
+#chatRoom .chatHead{background:linear-gradient(112deg,var(--e2-tint),var(--e2-base)) #4b292f!important;border-bottom:2px solid var(--e2-line)!important}
+#chatRoom .chatPanel{border-color:#78534f!important;background:#f4ebe6!important}
+#chatRoom .chatFeed{background:#f4ebe6!important;color:#442d2a;overscroll-behavior:contain;scrollbar-color:#a57a74 #ece0da;scroll-padding-block:12px}
+#chatRoom .chatFeed.is-list .cThread{border-bottom-color:#c7ada4!important;padding-inline:13px!important}
+#chatRoom .cThread:first-child{box-shadow:inset 3px 0 #934453!important}
+#chatRoom .cThread:has(.forumNew){background:linear-gradient(105deg,#e8d3ce,#f5ebe7)!important}
+#chatRoom .forumNew,#chatRoom .forumLike.is-liked{color:#fff8f3;background:var(--e2-stamp);border-color:#763742}
+#chatRoom .forumFloor{margin-left:auto;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#chatRoom :is(.threadAuthor,.threadStats,.forumFloor,.forumMetrics){color:#674e49}
+#chatRoom .forumAvatar{border-color:#926f635c;box-shadow:inset 0 0 0 1px #ffffff70}
+#chatRoom .forumTitle{border-left:3px solid #88424a;padding-left:11px;color:#492f2e}
+#chatRoom .cPost .body{color:#372929!important;overflow-wrap:anywhere;letter-spacing:.012em}
+#chatRoom .forumReplyHeading{background:#e3d0c9;border-color:#b89991;color:#533436}
+#chatRoom .forumAuthor{background:#ecd6d4;color:#75313f;border-color:#c59996}
+#chatRoom .forumLike{border-radius:22px;color:#793944;background:#fff8f4}
+#chatRoom .forumLike:active,#chatRoom .cThread:active{filter:brightness(.93)}
+@media(prefers-reduced-motion:no-preference){
+ #chatRoom .cPost.is-main{animation:folioEnter .22s ease-out}
+}
+@keyframes folioEnter{from{opacity:.45;translate:0 5px}}
+
+/* Day close: opaque all the way to the sealed fragment. */
+#daySummary .daySummary-card{
+ box-sizing:border-box;max-height:100%;overflow:auto;overscroll-behavior:contain;
+ background:linear-gradient(150deg,#503937,#2e2222 82%);border:1px solid #99736a;border-radius:18px 8px;
+ box-shadow:inset 0 0 0 4px #332323,inset 0 0 0 5px #e2c2ac45,0 14px 32px #1b101061
+}
+#daySummary :is(.daySummaryDaisy,.daySummary-kicker){color:var(--e2-foil)}
+#daySummary h2{color:var(--e2-ink)}
+#daySummary .daySummary-aff{background:linear-gradient(90deg,transparent,#ffcfad10,transparent);border-color:#dda88145}
+#daySummary .daySummary-aff strong{color:#ffceb2}
+#daySummary .daySummary-uncle{background:linear-gradient(90deg,transparent,#941d383b,transparent);color:#efd7d4}
+#daySummary .daySummary-uncle em{color:#ff9aa5;text-shadow:0 0 14px #e1314a8c}
+#daySummary .daySummaryContinue{border-color:#c39a8b;background:#24181855;color:#f2dad1;border-radius:9px}
+#daySummary .daySummaryContinue:active{background:#714643}
+#gameUI .dayCalendar{background:linear-gradient(#f8f2ef,#dfcfc6);border-color:#95716a}
+#gameUI .dayCalendar::before{background:linear-gradient(#ab6965,#8a4946)}
+#gameUI .dayCalendar strong{color:#874849}
+@media(max-height:520px){
+ #daySummary{padding:8px}
+ #daySummary .daySummary-card{padding-block:12px}
+ #daySummary h2{margin-bottom:10px}
+ #daySummary :is(.daySummary-uncle,.daySummaryContinue){margin-top:12px}
+}
+
+/* The two decisions share one neutral palette, including keyboard focus. */
+#gameUI.ending-choosing #endingActions{
+ background:linear-gradient(120deg,#4e3735,#291e1f);border-color:#a88276;
+ box-shadow:inset 0 0 0 4px #392726,inset 0 0 0 5px #dab69755,0 12px 28px #211414aa
+}
+#gameUI.ending-choosing #endingActions .btn{
+ background:linear-gradient(115deg,#f7efeb,#dfccc2);color:#492c2c;border-color:#bf9a8c;
+ box-shadow:inset 0 0 0 3px #fff7f45c,0 2px #29191b;letter-spacing:.035em
+}
+#gameUI.ending-choosing #endingActions .btn:is(:active,.is-chosen){background:#8e434c;color:#fff8f4}
+#gameUI[data-finale=early]{--final-ink:#54454d;--final-paper:#e4dedf;--final-edge:#988690}
+#gameUI[data-finale=truth]{--final-ink:#74423d;--final-paper:#f3e6dc;--final-edge:#b98470}
+#gameUI[data-finale=gift]{--final-ink:#48322c;--final-paper:#decabd;--final-edge:#966a57}
+#gameUI[data-finale=confess]{--final-ink:#672d39;--final-paper:#eedbdd;--final-edge:#a86974}
+@layer afternoon{
+ #gameUI.ending-scene .cohabHeading{
+   background:linear-gradient(110deg,var(--final-ink,#513934),#281d1f)!important;
+   color:#fff8f4!important;border:1px solid var(--final-edge,#a77f74)!important;
+   box-shadow:inset 0 0 0 3px #ffebe20f,0 5px 18px #25141750!important
+ }
+ #gameUI.ending-scene #cohabTitle{color:#fff8f4!important}
+ #gameUI.ending-scene #cohabKicker{color:#edc9b8!important}
+ #gameUI.ending-scene #endingSkip,#endingPhoneSkip{
+   background:#342122!important;color:#fce7df!important;border:1px solid #c79b8e!important;border-radius:9px!important
+ }
+ #gameUI[data-finale].ending-scene #cohabDialogue{border-color:var(--final-edge)!important}
+ #gameUI[data-finale].ending-scene #cohabDialogue:not(.is-narration){
+   background:var(--final-paper)!important;color:#3b2929!important
+ }
+ #gameUI[data-finale] .dock.tabs:is([aria-label="後日談行動"],[aria-label="結局行動"]) button:enabled,
+ #gameUI[data-finale-complete] #note.on{
+   background:linear-gradient(130deg,#faf4ef,var(--final-paper))!important;border-color:var(--final-edge)!important;
+   color:var(--final-ink)!important;box-shadow:inset 0 0 0 3px #fff8f450,0 3px 9px #23121242!important
+ }
+ #gameUI[data-finale-complete] .dock.tabs[aria-label="結局行動"] #reviewEndingFour:enabled{
+   background:var(--final-ink)!important;color:#fff7f3!important
+ }
+ #gameUI[data-finale-complete] #note :is(#ne,#nh,#nt){color:var(--final-ink)!important;text-shadow:none!important}
+ #endingPhone .phone{background:#e8dcd6!important;color:#493434!important;border-color:#956966!important}
+ #endingPhone .msgBubble{background:#fffaf6!important;color:#392827!important;border-color:#c5aaa2!important}
+ #endingPhone .ending-own-message{background:#e5c6c7!important}
+ #endingPhoneNext{background:#82444a!important;color:#fff8f4!important;border-radius:9px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ #gameUI.ending-scene .cohabHeading,#gameUI[data-finale-complete] #note.on,
+ #gameUI[data-finale-complete] .dock.tabs[aria-label="結局行動"]{animation:folioEnter .32s ease-out}
+ #gameUI.ending-scene #cohabDialogue{transition:border-color .25s,background-color .25s,opacity .2s}
+}
+@layer afternoon{
+ #mask.on:not(.memory-window,.return-window,.departure-window,.intro-arrival,.storm-window):has(#sqopts:empty) .box{
+   background:linear-gradient(125deg,#f7efeb,var(--daisy-paper))!important;
+   color:var(--daisy-umber)!important;border-color:#ac8c83!important;border-radius:14px!important
+ }
+ #mask.on:not(.memory-window,.return-window,.departure-window,.intro-arrival,.storm-window):has(#sqopts:empty) :is(#mt,#mp){
+   color:var(--daisy-umber)!important;text-shadow:none!important
+ }
+ #mask.on:not(.memory-window,.return-window,.departure-window,.intro-arrival,.storm-window):has(#sqopts:empty) #mb{
+   background:#89464b!important;color:#fff7f4!important;border:1px solid #6b3339!important;border-radius:9px!important;min-height:44px
+ }
+ #gameUI[data-finale] .scene{box-shadow:inset 0 0 60px color-mix(in srgb,var(--final-ink) 52%,transparent)!important}
+ #gameUI[data-finale] #cohabSpeaker{background:var(--final-ink)!important;color:#fff9f6!important}
+ #gameUI[data-finale] .dock.tabs[aria-label="後日談行動"] button:enabled:active,
+ #gameUI[data-finale] .dock.tabs[aria-label="結局行動"] button:enabled:active{filter:brightness(.89)}
 }
 </style>
 <!-- Zen Maru Gothic title subset
@@ -10682,6 +10838,10 @@ function paintEndingDock(dock){
 }
 function paintEndingState(){
   var root=$("gameUI"),flow=endingMode()?S.endingFlow:null;
+  // Keep the shared prelude neutral until a route is actually chosen.
+  if(flow&&["early","truth","gift","confess"].includes(flow.route))root.dataset.finale=flow.route;
+  else delete root.dataset.finale;
+  root.toggleAttribute("data-finale-complete",!!flow&&flow.stage==="complete");
   root.classList.toggle("ending-at-door",!!flow&&flow.route==="gift"&&(flow.stage==="gift-door"||flow.stage==="complete"));
   root.classList.toggle("ending-empty",!!flow&&((flow.route==="truth"||flow.route==="early")&&flow.stage==="complete"||flow.route==="gift"));
   root.classList.toggle("ending-scene",endingSceneActive());
