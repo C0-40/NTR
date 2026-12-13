@@ -3326,6 +3326,13 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI.homeui:not(.outing-shell) .dock.tabs button.dock-used .statusText{font-size:12px!important;white-space:nowrap}
 
 
+/* E2 · 深可可與酒紅 */
+#nightPeek,#gameUI.nstory-playing,#mask.return-observing{
+  --e2-base:#211a1b;--e2-tint:#503937;--e2-paper:#372929;--e2-line:#966d66;
+  --e2-ink:#fff6ef;--e2-accent:#e88d94;--e2-foil:#e2c2ac;
+  --e2-stamp:linear-gradient(125deg,#994b54,#77323e);
+  --e2-leather:linear-gradient(120deg,#503835,var(--e2-paper));
+}
 /* Return and observation share one stable reading window. */
 #mask.mask.return-window{
   --return-surface:#f2eae4;--return-edge:#ad8b79;--return-ink:var(--daisy-umber);
@@ -3333,9 +3340,9 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
   --return-continue:var(--daisy-paper);--return-continue-ink:#503a35;
 }
 #mask.mask.return-window.return-observing{
-  --return-surface:#402b30;--return-edge:#a68064;--return-ink:#fff0de;
-  --return-muted:#e4d3c1;--return-line:#87674e88;--return-shadow:inset 0 0 42px #08050444,0 12px 32px #160f0b99;
-  --return-continue:#e4d3c1;--return-continue-ink:#503a35;
+  --return-surface:var(--e2-paper);--return-edge:var(--e2-line);--return-ink:var(--e2-ink);
+  --return-muted:var(--e2-foil);--return-line:#966d6688;--return-shadow:inset 0 0 42px #211a1b66,0 12px 32px #160f0b99;
+  --return-continue:var(--e2-stamp);--return-continue-ink:var(--e2-ink);
 }
 #mask.mask #obsBtn{display:none!important}
 #mask.mask.return-window::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,#0b070622 0%,#08050499 100%);opacity:0;transition:opacity .18s ease}
@@ -3930,25 +3937,25 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 @media(prefers-reduced-motion:reduce){#gameUI.cohab-playing #av{transition:none}}
 
 /* Main-story chapters use the room stage with their own lighting and reading cues. */
-#gameUI.nstory-playing{--chapter-paper:#402b30;--chapter-line:#bf967d;--chapter-ink:#fff0de}
+#gameUI.nstory-playing{--chapter-paper:var(--e2-paper);--chapter-line:var(--e2-line);--chapter-ink:var(--e2-ink)}
 #gameUI.nstory-playing .dialogueZone{z-index:16}
 #gameUI.nstory-playing #cohabPlay{isolation:isolate}
 #gameUI.nstory-playing #cohabPlay::before{
   content:"";position:absolute;inset:0;z-index:-1;
-  background:radial-gradient(ellipse at 50% 43%,#48303912 14%,#311e2959 76%,#291a24a6);
+  background:radial-gradient(ellipse at 50% 43%,#50393712 14%,#37292959 76%,#211a1ba6);
 }
 #gameUI.nstory-playing .cohabHeading{
-  border:1px solid var(--chapter-line);border-left:4px solid var(--chapter-line);
+  border:1px solid var(--chapter-line);border-left:4px solid #873747;
   border-radius:8px 20px 8px 20px;
-  background:linear-gradient(135deg,var(--chapter-paper),#261e24);
+  background:linear-gradient(135deg,var(--e2-tint),var(--e2-base));
   box-shadow:0 4px 16px #2a182455;
 }
 #gameUI.nstory-playing .cohabHeading::after{
   content:"";position:absolute;inset:auto 14px 0;height:2px;
-  background:var(--chapter-line);transform-origin:left;transform:scaleX(var(--chapter-progress,0));
+  background:var(--e2-accent);transform-origin:left;transform:scaleX(var(--chapter-progress,0));
 }
 #gameUI.nstory-playing .cohabHeadingDaisy{border-color:#b282865e;background:#b2828628;box-shadow:none}
-#gameUI.nstory-playing .cohabDaisy{color:var(--chapter-line)}
+#gameUI.nstory-playing .cohabDaisy{color:var(--e2-foil)}
 #gameUI.nstory-playing #cohabKicker{color:#d4a7a8}
 #gameUI.nstory-playing #cohabTitle{color:var(--chapter-ink);font-size:clamp(17px,5vw,23px)}
 #gameUI.nstory-playing #cohabTitle::after{content:none}
@@ -3963,13 +3970,12 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
   color:var(--chapter-ink);font:inherit;font-size:13px;cursor:pointer;
 }
 #nstorySkip:focus-visible{outline:2px solid var(--chapter-ink);outline-offset:3px}
-#gameUI.nstory-playing:not([data-chapter="rain"]){
-  --chapter-accent:#873747;
-  & .cohabHeading{border-left-color:var(--chapter-accent);background:linear-gradient(125deg,#552d38,#2a1c24)}
-  & #nstorySkip,& #cohabSpeaker{background:var(--chapter-accent);color:var(--chapter-ink);border-color:var(--chapter-line)}
-  & #cohabDialogue:not(.is-narration){background:linear-gradient(115deg,var(--chapter-paper),#30232b);box-shadow:inset 0 0 0 3px #30232b,inset 0 0 0 4px #a6806444,0 4px 12px #23182466}
+#gameUI.nstory-playing :is(#nstorySkip,#cohabSpeaker){
+  background:var(--e2-stamp);color:var(--chapter-ink);border-color:var(--chapter-line)
 }
-#gameUI.nstory-playing[data-chapter="rain"]{--chapter-paper:#262a3a;--chapter-line:#8d99b4;--chapter-ink:#f5ebee}
+#gameUI.nstory-playing #cohabDialogue:not(.is-narration){
+  background:var(--e2-leather);box-shadow:inset 0 0 0 3px #37252277,inset 0 0 0 4px #d7b89e33,0 4px 12px #23182466
+}
 #gameUI.nstory-playing[data-chapter="rain"] #cohabPlay::before{
   background:linear-gradient(150deg,#2428395c,#252636c2),repeating-linear-gradient(109deg,transparent 0 52px,#bdc9ed26 53px,transparent 54px 86px);
 }
@@ -4338,9 +4344,6 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightPeek::backdrop{background:#2a211e}
 #nightPeek [hidden]{display:none!important}
 .nightSheet{position:relative;box-sizing:border-box;height:100%;display:grid;grid-template-rows:minmax(0,1fr);text-align:center}
-#nightPeek:not(.viewing-fragment){
-  background:radial-gradient(ellipse at 50% 43%,#523840 0%,#33262c 49%,#21191f 86%);
-}
 #nightLoading{
   position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
   clip-path:inset(50%);white-space:nowrap;
@@ -4593,21 +4596,18 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
   @keyframes nightSealedExit{to{opacity:0;translate:0 4px}}
 }
 
-/* B2 · 暗紅秘密. Confine the theme to the sealed offer and its fragment. */
+/* E2 · 深可可與酒紅。確認、拆封及片段共用底色。 */
 #nightPeek{
- --wine:#873747;--ivory:#e4d3c1;--plum:#402b30;--smoke:#504857;--bronze:#a68064;
- --foil:#e0b893;--parchment:#fff0de;--stamp:linear-gradient(125deg,#a44d58,var(--wine) 50%,#672637);
- --leather:linear-gradient(130deg,#4d3038,#32222a 84%);
- --keyline:inset 0 0 0 3px #27181f88,inset 0 0 0 4px #d0a17d47;
+ --base:var(--e2-base);--tint:var(--e2-tint);--shade:#342429;--line:var(--e2-line);--accent:var(--e2-accent);
+ --wine:#873747;--ivory:#e2d6cc;--smoke:#504857;--bronze:#a37b72;
+ --foil:var(--e2-foil);--parchment:#fff5ed;--stamp:var(--e2-stamp);
+ --leather:var(--e2-leather);
+ --keyline:inset 0 0 0 3px #37252277,inset 0 0 0 4px #d7b89e33;
  color:var(--ivory);
- background:radial-gradient(ellipse at 15% 0%,#69344285,transparent 55%),linear-gradient(158deg,#35212a,#211820 81%)
+ background:repeating-linear-gradient(6deg,#ffffff03 0 1px,transparent 1px 4px),radial-gradient(ellipse at 18% 0%,var(--tint),transparent 65%),var(--base)
 }
-#nightPeek::backdrop{background:#20161d}
-#nightPeek:not(.viewing-fragment){
- background:radial-gradient(ellipse at 50% 44%,#75394777 0%,#351d29a8 47%,#19131cf7 90%),
- repeating-linear-gradient(115deg,#ffffff04 0 1px,transparent 1px 4px),var(--plum)
-}
-#nightPeek .nightLead{--paper:var(--ivory);--paper-edge:#f8ead6;--paper-ink:#522933}
+#nightPeek::backdrop{background:#211a1b}
+#nightPeek .nightLead{--paper:#493431;--paper-edge:var(--bronze);--paper-ink:var(--ivory)}
 #nightPeek:not(.viewing-fragment) .nightSheet::before{
  content:"";position:absolute;pointer-events:none;inset:10px;border:1px solid #bb896836;
  background:linear-gradient(var(--bronze),var(--bronze)) top center/42px 1px no-repeat;
@@ -4620,13 +4620,13 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightPeek:not(.viewing-fragment) #nightDate{color:var(--foil);letter-spacing:.08em}
 #nightPeek:not(.viewing-fragment) #nightPlace{color:var(--ivory)}
 #nightPeek .nightEnvelope{
- border-color:#c79d79;border-radius:5px 5px 9px 9px;
- background:repeating-linear-gradient(6deg,#74433208 0 1px,transparent 1px 3px),linear-gradient(140deg,#f7eada,var(--ivory) 73%,#d6bca4);
- box-shadow:inset 0 0 0 5px #f2dfc9,inset 0 0 0 6px #96674566,0 3px #b99574,0 18px 36px #160d16aa
+ border-color:var(--bronze);border-radius:5px 5px 9px 9px;
+ background:repeating-linear-gradient(6deg,#ffffff04 0 1px,transparent 1px 3px),var(--leather);
+ box-shadow:inset 0 0 0 5px #493431,inset 0 0 0 6px #c39a8266,0 3px #694c43,0 18px 36px #140d0daa
 }
-#nightPeek .nightEnvelope::before{bottom:5px;left:50%;translate:-50% 0;width:6px;height:6px;rotate:45deg;background:#986747;box-shadow:0 0 0 3px var(--ivory);border:none}
+#nightPeek .nightEnvelope::before{bottom:5px;left:50%;translate:-50% 0;width:6px;height:6px;rotate:45deg;background:#c69680;box-shadow:0 0 0 3px var(--paper);border:none}
 #nightPeek .nightEnvelopeFlap{
- background:linear-gradient(115deg,#602434,var(--wine) 38%,#702637 76%,#502032);
+ background:linear-gradient(115deg,#50322f,#754c43 38%,#67413c 76%,#472f2c);
  border:none;box-shadow:inset 0 3px 5px #f9c68d29
 }
 #nightPeek .nightEnvelopeFlap::before,#nightPeek .nightEnvelopeFlap::after{
@@ -4638,11 +4638,11 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
  box-shadow:0 0 0 3px #752e3b,0 0 0 4px #b87956,0 5px 8px #2b101d88,inset 0 0 0 3px #531827,inset 0 0 0 4px #daa079
 }
 #nightPeek .nightNoteDaisy svg{filter:drop-shadow(0 1px #381b21)}
-#nightPeek:not(.viewing-fragment) #nightTitle{color:var(--plum);letter-spacing:.1em;font-weight:600}
+#nightPeek:not(.viewing-fragment) #nightTitle{color:var(--parchment);letter-spacing:.1em;font-weight:600}
 #nightPeek #nightOffer{position:relative;border-color:#ab856980}
 #nightPeek #nightOffer::before{
  content:"";position:absolute;left:50%;top:-3px;width:6px;height:6px;rotate:45deg;
- background:var(--wine);box-shadow:0 0 0 3px var(--ivory)
+ background:var(--accent);box-shadow:0 0 0 3px var(--paper)
 }
 #nightPeek #nightEnter,#nightPeek.viewing-fragment #nightContinue{
  background:var(--stamp);border:1px solid var(--bronze);border-radius:6px;color:var(--parchment);
@@ -4655,12 +4655,12 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightPeek #nightEnter::before{left:16px}
 #nightPeek #nightEnter::after{right:16px}
 #nightPeek:not(.viewing-fragment) #nightContinue{
- background:#291e27aa;color:var(--ivory);border-color:#a68064b3;border-radius:7px;box-shadow:none
+ background:#322525aa;color:var(--ivory);border-color:#a68064b3;border-radius:7px;box-shadow:none
 }
 #nightPeek:not(.viewing-fragment) #nightContinue svg{color:var(--foil)}
 #nightPeek.sealed-unavailable .nightEnvelopeFlap{background:linear-gradient(125deg,var(--smoke),#362c37)}
 #nightPeek.sealed-unavailable .nightNoteDaisy{filter:grayscale(.85);opacity:1}
-#nightPeek #nightSealedReason strong{background:var(--smoke);border:1px solid #463c46;color:var(--parchment);border-radius:4px}
+#nightPeek #nightSealedReason strong{background:var(--smoke);border:1px solid #94807c;color:var(--parchment);border-radius:4px}
 #nightPeek.viewing-fragment .nightHead{border-color:#b68b705e}
 #nightPeek.viewing-fragment #nightDate{
  background:var(--stamp);color:var(--parchment);box-shadow:var(--keyline);border-left:2px solid var(--foil)
@@ -4669,46 +4669,42 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightPeek.viewing-fragment #nightPlace{color:#e2bfa9}
 #nightPeek.viewing-fragment #nightContinue{color:var(--foil)}
 #nightPeek #nightWindow{
- border:1px solid #aa7968;border-radius:9px;
- background:linear-gradient(165deg,#e4d3c11f,transparent 42%,#2b16274d),radial-gradient(ellipse at 44% 35%,#c6aba0 0%,#97777a 43%,#533946 83%,#332432);
- box-shadow:inset 0 0 36px #25142382,0 5px 12px #170d143b
+ border:1px solid var(--line);border-radius:9px;
+ background:radial-gradient(ellipse at 45% 37%,#b69b94,#695053 65%,var(--shade));
+ box-shadow:inset 0 0 45px #22161991,0 4px 9px #1d101533
 }
-#nightPeek #nightPortrait{border-color:var(--foil);box-shadow:0 0 0 2px #301b25,0 0 0 3px #946958,0 4px 10px #100913aa}
-#nightPeek .nightVoice{border-radius:9px;background:var(--leather);border-color:#aa7968;box-shadow:var(--keyline)}
+#nightPeek #nightPortrait{border-color:var(--foil);box-shadow:0 0 0 2px var(--base),0 0 0 3px var(--line),0 4px 10px #10091377}
+#nightPeek .nightVoice{border-radius:9px;background:var(--leather);border-color:var(--line);box-shadow:var(--keyline)}
 #nightPeek .nightVoiceHead{
- background:var(--stamp);color:var(--parchment);border:1px solid #c18a72;border-radius:4px;
+ background:var(--stamp);color:var(--parchment);border:1px solid var(--line);border-radius:4px;
  box-shadow:0 2px 3px #180f1944;letter-spacing:.055em
 }
-#nightPeek #nightLine{color:#fff1e2;scrollbar-color:var(--bronze) transparent}
+#nightPeek #nightLine{color:var(--e2-ink);scrollbar-color:var(--bronze) transparent}
 #nightPeek #nightNext{color:var(--foil)}
 #nightPeek .nightDesire{
- background:linear-gradient(110deg,#4c2733,#34212b);border:1px solid #8d5c57;border-radius:8px;color:var(--parchment)
+ background:linear-gradient(110deg,#5c2e38,#392327);border:1px solid var(--line);border-radius:8px;color:var(--parchment)
 }
-#nightPeek #nightDesireTitle{color:#ffb0ae;letter-spacing:.06em}
+#nightPeek #nightDesireTitle{color:var(--accent);letter-spacing:.06em}
 #nightPeek #nightDesireValue{color:var(--foil)}
-#nightPeek #nightDesireTrack span{background:#1e121a;box-shadow:inset 0 0 0 1px #996f6b63}
-#nightPeek #nightDesireTrack span:nth-child(1){--desire-color:#e0b893}
-#nightPeek #nightDesireTrack span:nth-child(2){--desire-color:#de9984}
-#nightPeek #nightDesireTrack span:nth-child(3){--desire-color:#d57875}
-#nightPeek #nightDesireTrack span:nth-child(4){--desire-color:#ca5d67}
-#nightPeek #nightDesireTrack span:nth-child(5){--desire-color:#b84158}
+#nightPeek #nightDesireTrack span{background:#211818;--desire-color:var(--accent);box-shadow:inset 0 0 0 1px #996f6b63}
 #nightPeek .privateThoughtHeading{color:var(--ivory);font-size:13px}
-#nightPeek #privateThoughtTitle{border-left:2px solid #cd846e;padding-left:7px}
+#nightPeek #privateThoughtTitle{border-left:2px solid var(--accent);padding-left:7px}
 #nightPeek #privateThoughtLock,#nightPeek #privateThoughtBack{color:var(--foil)}
 #nightPeek .privateThoughtChoices button{
- border:1px solid var(--bronze);border-radius:6px;background:var(--leather);color:#f8e5d0;font-size:15px;box-shadow:var(--keyline)
+ border:1px solid var(--bronze);border-radius:6px;background:var(--leather);color:#f9ede4;font-size:15px;box-shadow:var(--keyline)
 }
+#nightPeek .privateThoughtChoices button:enabled span{color:var(--accent)}
 #nightPeek .privateThoughtChoices button:disabled{opacity:1;background:#322a35;color:#bcb1b1;border-color:#60525f;box-shadow:none}
 #nightPeek .privateThoughtChoices button:disabled>span{color:#bcb1b1}
-#nightPeek #privateThoughtView{background:var(--leather);border:1px solid #956755;border-radius:7px;color:var(--parchment)}
+#nightPeek #privateThoughtView{background:var(--leather);border:1px solid var(--line);border-radius:7px;color:var(--parchment)}
 #nightPeek button:enabled:active:not(#privateThoughtBack){filter:brightness(1.17)}
 @media(prefers-reduced-motion:no-preference){
- #nightPeek[data-transition=opening] .nightEnvelope{animation:b2SealLight var(--night-transition-duration) ease-out}
+ #nightPeek[data-transition=opening] .nightEnvelope{animation:peekSealLight var(--night-transition-duration) ease-out}
  #nightPeek.viewing-fragment .nightDesire{animation:nightSettle .36s .18s backwards}
  #nightPeek.viewing-fragment #privateThoughts{animation:nightSettle .36s .26s backwards}
  #nightPeek button{transition:filter .12s,background-color .16s}
 }
-@keyframes b2SealLight{38%{box-shadow:0 0 32px #cf6c7780,inset 0 0 0 5px #f2dfc9,inset 0 0 0 6px #96674566}}
+@keyframes peekSealLight{38%{box-shadow:0 0 32px #cf6c7780,inset 0 0 0 5px #493431,inset 0 0 0 6px #c39a8266}}
 
 #gameUI.storm-stay #silPair{display:none!important}
 #gameUI.storm-stay #silStage{background:repeating-linear-gradient(113deg,transparent 0 19px,#e2dde41c 20px,transparent 21px 45px),radial-gradient(ellipse at 36% 27%,#777180,#393743 64%,#2c2733)}

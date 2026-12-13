@@ -78,6 +78,7 @@ const server=http.createServer((req,res)=>{
       await page.locator('#daySummaryContinue').click();
       await page.clock.runFor(200);
       assert(await page.locator('#nightPeek').isVisible());
+      assert.equal(await page.locator('#nightPeek').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(33, 26, 27)');
       assert(!await page.locator('#daySummary').isVisible());
       assert(await page.getByRole('button',{name:'進入下一天',exact:true}).isVisible());
       assert(!await page.locator('#nightWindow').isVisible());
@@ -90,6 +91,7 @@ const server=http.createServer((req,res)=>{
       await openNight(aff);
       assert.equal(await page.locator('#nightPortrait').evaluate(el=>getComputedStyle(el).filter),'none');
       assert(await page.locator('#nightLine').isVisible());
+      assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).color),'rgb(255, 246, 239)');
       const topics=await page.locator("[data-thought-topic]").all();
       assert.equal(topics.length,3);
       for(const topic of topics)assert(await topic.isEnabled());
@@ -149,7 +151,7 @@ const server=http.createServer((req,res)=>{
     await openNight(60,false,0,false);
     assert.equal(await page.locator('#nightOffer #nightQuestion:visible').textContent(),'要窺探小紅今天外出狀態嗎？');
     assert(await page.locator('.nightEnvelope').isVisible());
-    assert(await page.locator('#nightEnter').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgb(135, 55, 71)')));
+    assert(await page.locator('#nightEnter').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgb(153, 75, 84)')));
     assert(await page.locator('#nightOther').isHidden());
     for(const [width,height] of [[320,568],[390,844],[844,390]]){
       await page.setViewportSize({width,height});

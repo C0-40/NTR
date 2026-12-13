@@ -106,9 +106,9 @@ const server=http.createServer((request,response)=>{
       assert((await returnBox.boundingBox()).height<340);
       await page.locator('#obsBtn').click();await page.clock.runFor(300);
       assert.equal(await page.locator('.returnObservationText').innerText(),copy.trace);
-      assert.equal(await returnBox.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(64, 43, 48)');
-      assert.equal(await returnColor('#mt'),'rgb(255, 240, 222)');
-      assert.equal(await returnColor('.returnObservationText'),'rgb(255, 240, 222)');
+      assert.equal(await returnBox.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(55, 41, 41)');
+      assert.equal(await returnColor('#mt'),'rgb(255, 246, 239)');
+      assert.equal(await returnColor('.returnObservationText'),'rgb(255, 246, 239)');
       assert(await page.locator('#obsBtn').isHidden());
       assert.equal(await page.locator('#returnBack,#returnStatus').count(),0);
       await page.locator('#mb').click();await page.clock.runFor(450);
