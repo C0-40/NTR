@@ -5194,6 +5194,94 @@ button.homeActMain:active { background:#d493832a; }
 @keyframes diaryFocus{from{opacity:0;transform:scale(1)}to{opacity:1;transform:scale(1.055)}}
 @keyframes diaryWarm{0%,100%{opacity:0}49%{opacity:.73}}
 @keyframes diaryFade{from{opacity:0}to{opacity:1}}
+/* A2 · Cherry tea. Palette shared by opt-in components only. */
+:root{
+ --daisy-cherry:#be4358;--daisy-edge:#79313d;--daisy-cream:#fff0d8;--daisy-lavender:#746087;--daisy-gold:#d6a354;--daisy-cocoa:#503329;
+ --daisy-press:80ms;--daisy-release:150ms;--daisy-radius:16px;
+}
+#homeLight{display:none}
+/* Layered priority isolates legacy important overrides. */
+@layer cherryHome{
+.a2-home{
+ --a2-daisy:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22%23fffae0%22%20stroke%3D%22%23ad7147%22%20stroke-width%3D%22.7%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%280%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%2830%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%2860%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%2890%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28120%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28150%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28180%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28210%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28240%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28270%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28300%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28330%2012%2012%29%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%20fill%3D%22%23d6a354%22/%3E%3C/svg%3E");
+ --berry:var(--daisy-cherry);--wine:var(--daisy-edge);--paper:var(--daisy-cream);--gold:var(--daisy-gold);
+ --ink:#592b30;--line:#863f3d;--cream:linear-gradient(var(--paper),#f3d1c1);
+ --glaze:linear-gradient(#e88c92,var(--berry) 64%);--rim:inset 0 0 0 2px #fff9e899,0 2px #a95a3c96,0 4px 7px #52201e26;
+ --u:clamp(3px,1vw,4.6px)
+}
+.a2-home .gameFrame{border:3px solid var(--ink)!important;border-radius:22px!important;background:var(--ink)!important;box-shadow:0 5px 12px #68402925!important;padding:3px!important}
+.a2-home .scene{border-radius:17px!important;background:#eac79e!important;isolation:isolate!important}
+.a2-home .scene::before,.a2-home .scene::after{content:""!important;position:absolute!important;inset:-1%!important;pointer-events:none!important;display:block!important;z-index:-2!important}
+.a2-home .scene::before{background:var(--room) 56% center/cover!important;filter:contrast(.84) saturate(.86) blur(.9px)!important}
+.a2-home .scene::after{z-index:-1!important;background:linear-gradient(#793f3436,transparent 21%,#ffbb8222 60%,#64263680)!important;box-shadow:inset 0 0 38px #67332959!important}
+.a2-home #av:not(.away){width:min(202vw,calc(100svh - 14px),880px)!important;background-size:auto 91%!important;bottom:0!important}
+.a2-home #homeLight{display:block!important;position:absolute!important;inset:0!important;overflow:hidden!important;pointer-events:none!important;z-index:1!important;background:radial-gradient(ellipse at 82% 25%,#ffe09429,transparent 61%)!important}
+.a2-home .topHud{grid-template-columns:minmax(0,1fr) calc(17 * var(--u)) minmax(0,1fr)!important;gap:calc(2 * var(--u))!important;padding:calc(4 * var(--u)) calc(2.3 * var(--u)) 0!important;align-items:center!important}
+.a2-home :where(.meterStack,.hudToolFace,#qHomeBtn,#navAsk){background:var(--cream)!important;border:1.5px solid var(--line)!important;box-shadow:var(--rim)!important;color:var(--ink)!important}
+.a2-home .topHud .meterStack{padding:calc(1.95 * var(--u)) 5px!important;gap:calc(1.5 * var(--u))!important;border-radius:14px!important;align-self:center!important}
+.a2-home .meterStack::before,.a2-home .meterStack::after,.a2-home .diaryPaperEdge::after,.a2-home #mbarwrap::after{display:none!important}
+.a2-home .meterCard{--indent:calc(11.2 * var(--u))}
+.a2-home .meterHeart{font-size:calc(3.7 * var(--u))!important;color:var(--berry)!important;line-height:1!important}
+.a2-home #mbox .meterHeart{color:#916078!important}
+.a2-home .meterName{font-size:calc(3.35 * var(--u))!important;margin-left:calc(4.1 * var(--u))!important;color:var(--ink)!important}
+.a2-home .meterCard .bar{height:calc(4.3 * var(--u))!important;width:calc(100% - var(--indent))!important;border:0!important;border-radius:20px!important;background:#e3b699!important;box-shadow:inset 0 2px 3px #8248396e!important}
+.a2-home #affbar{background:var(--glaze)!important;border-radius:inherit!important}
+.a2-home #mbarwrap{background:repeating-linear-gradient(120deg,#765468 0 5px,#815e71 5px 10px)!important;background-size:145% 100%!important}
+.a2-home .meterNum{justify-self:stretch!important;text-align:center!important;margin:0 0 0 var(--indent)!important;color:white!important;font:bold calc(3.1 * var(--u))/1 var(--game-font)!important;text-shadow:0 1px 2px #381e22,-1px 0 2px #381e22!important}
+.a2-home .affGainFeedback{z-index:3!important;top:-1px!important;color:var(--wine)!important}
+.a2-home #dayl{overflow:visible!important;min-height:0!important;height:calc(16.8 * var(--u))!important;padding:calc(3.2 * var(--u)) 0 0!important;border:1.5px solid var(--line)!important;border-radius:11px!important;background:linear-gradient(var(--berry) 0 24%,var(--paper) 24%)!important;box-shadow:0 2px var(--gold),0 4px var(--line)!important;gap:1px!important}
+.a2-home #dayl::before,.a2-home #dayl::after{content:""!important;display:block!important;position:absolute!important;top:-5px!important;width:4px!important;height:11px!important;border:1px solid #81533c!important;border-radius:6px!important;background:#ffe8a8!important;transform:none!important;box-shadow:none!important;left:24%!important}
+.a2-home #dayl::after{left:66%!important}
+.a2-home .dayMark-n{font:bold calc(8 * var(--u))/1 Georgia,serif!important;color:var(--wine)!important;letter-spacing:-.055em!important}
+.a2-home .dayMark-k{font-size:calc(2.8 * var(--u))!important;color:var(--ink)!important}
+.a2-home .calendarDaisy{top:-6px!important;right:-9px!important}
+.a2-home .collectionNav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;gap:calc(1.1 * var(--u))!important}
+.a2-home .collectionNav button{min-width:0!important;width:100%!important;height:max(44px,calc(11.4 * var(--u)))!important}
+.a2-home .hudToolFace{width:100%!important;height:calc(10.8 * var(--u))!important;border-radius:11px!important}
+.a2-home .hudToolFace svg{width:calc(6.3 * var(--u))!important;height:calc(6.3 * var(--u))!important;color:inherit!important}
+.a2-home .collectionNav :disabled .hudToolFace,.a2-home #navAsk:disabled{background:#e6d6c5!important;box-shadow:none!important;border-color:#b59684!important;color:#896e60!important}
+.a2-home #qHomeBtn,.a2-home #navAsk{height:44px!important;min-height:44px!important;border-radius:24px!important;color:var(--wine)!important}
+.a2-home #qHomeBtn{font-size:calc(3.7 * var(--u))!important;width:calc(31 * var(--u))!important;gap:5px!important;padding:0 5px!important}
+.a2-home #qHomeBtn svg{width:19px!important;color:var(--berry)!important}
+.a2-home #qHomeBtn:after{background:#f3d1c1!important;border-color:var(--line)!important}
+.a2-home #dlg:not(.is-narration){background:linear-gradient(120deg,#fff0d8f7,#f3d1c1fa)!important;border:2px solid var(--line)!important;border-radius:var(--daisy-radius)!important;box-shadow:inset 0 0 0 3px #fff6de,inset 0 0 0 4px var(--gold),0 3px #69282d75!important}
+.a2-home .diaryPaperEdge{inset:10px 18px auto 33%!important;height:1px!important;border:none!important;background:repeating-linear-gradient(90deg,var(--gold) 0 4px,transparent 4px 7px)!important}
+.a2-home #dlg:not(.is-narration) #nm{top:-15px!important;transform:none!important;left:15px!important;min-width:calc(24 * var(--u))!important;height:30px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;border-radius:9px!important;background:var(--glaze)!important;border:2px solid var(--wine)!important;color:#fff7df!important;font-size:16px!important;letter-spacing:.16em!important;box-shadow:inset 0 0 0 1.5px #e5c495!important}
+.a2-home #dlg:not(.is-narration) #nm::before,.a2-home #dlg::after{content:""!important;background:var(--a2-daisy) center/contain no-repeat!important;pointer-events:none!important;transform:none!important;position:static!important;width:20px!important;height:20px!important;opacity:1!important;display:block!important;border:none!important}
+.a2-home #dlg::after{position:absolute!important;bottom:5px!important;right:8px!important;width:58px!important;height:58px!important;opacity:.14!important;rotate:19deg!important}
+.a2-home #say{color:var(--ink)!important;position:relative!important;z-index:1!important}
+.a2-home #dlgNext{color:var(--berry)!important;font-size:15px!important;bottom:8px!important}
+.a2-home .dock.tabs{gap:calc(2.6 * var(--u))!important;padding:0 calc(2 * var(--u)) 12px!important;background:none!important}
+.a2-home .dock.tabs button:not([data-t=herq]){border-radius:calc(4.8 * var(--u))!important;min-height:50px!important;height:calc(14.4 * var(--u))!important;gap:calc(1.6 * var(--u))!important;align-self:center!important;position:relative!important}
+.a2-home .dock.tabs button:not(:disabled){--base:var(--wine);--face:var(--glaze);background:var(--face)!important;color:#fffdf4!important;border:2px solid var(--base)!important;box-shadow:inset 0 0 0 2px #ffddbd9c,0 4px var(--base),0 6px 4px #38152055!important}
+.a2-home .dock.tabs #sleepBtn{--base:#574668;--face:linear-gradient(#aa96b8,var(--daisy-lavender) 64%)}
+.a2-home .dock.tabs button:not(:disabled) :is(.homeActionLabel,.dockSleep-lab){color:#fffdf4!important;font-size:calc(4.75 * var(--u))!important;text-shadow:0 1px 2px #521827aa!important}
+.a2-home .dock.tabs button:not(:disabled) .uiIcon{width:calc(7 * var(--u))!important;height:calc(7 * var(--u))!important;color:#fff6e2!important;stroke:currentColor!important}
+.a2-home .dockSleep-sub{display:none!important}
+.a2-home .dock.tabs button:not(:disabled)::after{content:""!important;position:absolute!important;top:4px!important;left:10%!important;width:43%!important;height:2px!important;border-radius:80%!important;background:#fff6dd85!important;pointer-events:none!important}
+@media(prefers-reduced-motion:no-preference){
+.a2-home #homeLight::before{content:""!important;position:absolute!important;inset:-10%!important;background:radial-gradient(circle,#fff6c6a1 1px,transparent 2px) 0 0/137px 161px,radial-gradient(circle,#fff7d47a 1px,transparent 2px) 0 0/210px 109px!important;animation:homeMotes 11s ease-in-out infinite alternate!important}
+.a2-home #affbar{transition:width .55s ease-out!important}
+.a2-home #mbarwrap{animation:homeHaze 9s ease-in-out infinite alternate!important}
+.a2-home :is(.dock,.topHud,.dialogueTools) button:not(:disabled){transition:translate var(--daisy-release) cubic-bezier(.22,1.55,.42,1),filter var(--daisy-release)!important}
+.a2-home :is(.dock,.topHud,.dialogueTools) button:not(:disabled):active{translate:0 3px!important;filter:brightness(.94)!important;transition-duration:var(--daisy-press)!important;transform:none!important}
+.a2-home .dock.tabs button:not(:disabled):active{box-shadow:inset 0 2px 5px #50212360,0 1px var(--base)!important}
+.a2-home .nav-unlock{overflow:hidden!important}
+.a2-home :is(#navStory,#navMem,#navAsk).nav-unlock:after{content:""!important;position:absolute!important;inset:0!important;pointer-events:none!important;background:linear-gradient(115deg,transparent 26%,#ffefabcf,transparent 74%)!important;animation:homeUnlock .68s ease-out both!important}
+}
+@keyframes homeMotes{from{opacity:.32}to{opacity:.82;transform:translate(10px,-38px)}}
+@keyframes homeHaze{to{background-position:100% 0}}
+@keyframes homeUnlock{from{translate:-100% 0}to{translate:100% 0}}
+@media(max-height:660px){
+.a2-home #av:not(.away){width:min(202vw,calc(100svh - 38px))!important}
+}
+@media(max-width:355px){
+.a2-home #dlg:not(.is-narration) #nm{top:-9px!important;left:8px!important;padding-inline:5px!important}
+.a2-home .topHud{padding-inline:6px!important;gap:5px!important}
+.a2-home .topHud .meterStack{padding-inline:3px!important}
+.a2-home #navAsk{width:64px!important}
+}
+}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -5442,6 +5530,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="w homeui" id="gameUI" hidden>
   <div class="gameFrame">
   <div class="stick" id="homeStick"><div class="scene" id="scene">
+    <div id="homeLight" aria-hidden="true"></div>
         <div class="topHud">
       <div class="topMeta meterStack" role="group" aria-label="親密度">
             <div class="meterCard meterAlu">
@@ -6030,9 +6119,47 @@ function notifyContext(id,token,kind){var el=$(id);if(!el||el._cueToken===token)
 var scenePresentation={phase:"",timer:0,departurePending:false};
 function presentationHeld(){return !!(scenePresentation.phase)}
 function paintReturnDialogue(){var hold=scenePresentation.phase==="returning"||returnWindowOpen()||!!(S&&S.roomTransit&&S.roomTransit.kind==="return");$("gameUI").classList.toggle("return-reading",hold&&!isStormNight());var leaving=scenePresentation.phase==="leaving"||scenePresentation.departurePending;$("gameUI").classList.toggle("departure-reading",leaving)}
+// Presentation only. Never derive story state from an animated value.
+function syncHomeTheme(){
+  const root=$("gameUI");
+  if(!root||typeof S==="undefined"||!S)return;
+  const active=!S.taken&&!S.trip&&!S.endingDone&&!S.cohabScene&&!S.nstory?.active&&!S.roomTransit&&
+    !openingActive()&&!endingMode()&&!isStormNight()&&
+    !root.matches(".opening-active,.room-trip,.outing-shell,.cohab-playing,.ending-scene,.departure-scene,.return-reading,.fx-leave,.fx-return");
+  root.classList.toggle("a2-home",active);
+}
+function homeMotion(){
+  return $("gameUI").classList.contains("a2-home")&&!prefersReducedMotion();
+}
+function homeSpeechMotion(expression){
+  if(!homeMotion())return;
+  $("say").animate([{opacity:.24},{opacity:1}],170);
+  const motion={shy:"0 3px",pout:"-3px 0",surprise:"0 -6px",joy:"0 -5px",cold:"1px 1px"};
+  $("av").animate([{translate:"0 0"},{translate:motion[expression]||"0 -2px"},{translate:"0 0"}],{duration:390,easing:"ease-out"});
+}
+function homeGainMotion(old,next){
+  if(!homeMotion()||next<=old||!Number.isFinite(old))return;
+  document.querySelector(".meterAlu .meterHeart").animate([{scale:1},{scale:1.55},{scale:1}],490);
+  const num=$("affn");
+  num.animate([{transform:"translateY(4px)",opacity:.45},{transform:"translateY(0)",opacity:1}],350);
+  let start=performance.now();
+  cancelAnimationFrame(num.roll);
+  function roll(time){
+    if(num.parentNode==null||Number($("affbar").dataset.meterValue)!==next)return;
+    const t=Math.max(0,Math.min(1,(time-start)/520));
+    num.textContent=fmt(old+(next-old)*(1-(1-t)**2));
+    if(t<1)num.roll=requestAnimationFrame(roll);
+  }
+  num.roll=requestAnimationFrame(roll);
+}
+function homePageFlip(){
+  if(!homeMotion())return;
+  $("dayl").animate([{transform:"perspective(240px) rotateX(-74deg)",filter:"brightness(.7)"},{transform:"perspective(240px) rotateX(6deg)"},{transform:"none",filter:"brightness(1)"}],{duration:510,easing:"ease-out"});
+}
 function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hint=$("presentationHint"),phase=scenePresentation.phase;if(!root)return;
 root.classList.toggle("diary-scene",!!S?.cohabScene||phase==="cohab-exiting");
 root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
+syncHomeTheme();
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?(isStormNight()?"暴風雨之夜…":"小紅回來了…"):phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
   syncSceneAudio();
 }
@@ -7709,7 +7836,7 @@ function playDayAdvance(newDay,onDark,done){
  clearTimeout(playDayAdvance._t1);clearTimeout(playDayAdvance._t2);clearTimeout(playDayAdvance._t3);
  ov.classList.remove("on","hold","out","reduced");ov.innerHTML="";ov.setAttribute("aria-hidden","false");
  function calendar(){ov.innerHTML='<div class="dayCalendar" aria-hidden="true"><div class="dayCalendar-bind"></div><div class="dayCalendar-old">第 <strong>'+oldDay+'</strong> 天</div><div class="dayCalendar-new">第 <strong>'+newDay+'</strong> 天</div></div><span class="dayAdvanceAnnouncement">'+label+'</span>'}
- function finish(){if(ended)return;ended=true;clearTimeout(playDayAdvance._t1);clearTimeout(playDayAdvance._t2);clearTimeout(playDayAdvance._t3);applyOnce();if(uiTransit.name==="day-advance")cancelUiTransition();ov.classList.remove("on","hold","out","reduced");ov.innerHTML="";ov.setAttribute("aria-hidden","true");if(done)done()}
+ function finish(){if(ended)return;ended=true;clearTimeout(playDayAdvance._t1);clearTimeout(playDayAdvance._t2);clearTimeout(playDayAdvance._t3);applyOnce();if(uiTransit.name==="day-advance")cancelUiTransition();ov.classList.remove("on","hold","out","reduced");ov.innerHTML="";ov.setAttribute("aria-hidden","true");if(done)done();homePageFlip()}
  if(prefersReducedMotion()){applyOnce();calendar();ov.classList.add("on","hold","reduced");playDayAdvance._t1=setTimeout(finish,300);return}
  startUiTransition("day-advance",null,finish);calendar();void ov.offsetWidth;ov.classList.add("on");
  playDayAdvance._t1=setTimeout(function(){applyOnce();ov.classList.add("hold");playDayAdvance._t2=setTimeout(function(){ov.classList.add("out");playDayAdvance._t3=setTimeout(finish,420)},600)},300);
@@ -8433,7 +8560,7 @@ if(dissonanceOn()&&Math.random()<.72){
   if(!expression&&effM()<45&&talkTier>=4)expression="wink";
   say("「"+line+"」",expression);
 }
-save();}
+homeSpeechMotion(ex);save();}
 function livingRoomTalkTier(){return Math.min(TALK.length-1,Math.max(0,Math.floor(S.aff/20)))}
 function livingRoomNTStep(){
   var event=S.livingRoomEvent;
@@ -10539,9 +10666,10 @@ function paintDock(){
   dock.classList.remove("is-blank-acts");
   dock.setAttribute("aria-label","主要行動");
   var ended=!!(S.endingDone), homeUsed=!!S.homeActToday, outUsed=!!S.outToday;
+  const dailyIcons={home:'<svg class="uiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18C7 16 1 12 1 7.6 1 3 7 2 10 6c3-4 8-3 8 1M17 21c-2-2-6-4-6-7.5 0-3 4-4 6-1.6 2-2.4 6-1.4 6 1.6 0 3.5-4 5.5-6 7.5Z"/></svg>',go:'<svg class="uiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l2 13H3ZM8 10V6a4 4 0 0 1 8 0v4M9 14q3 4 6 0"/></svg>'};
   function mkDock(t,ico,lab,used){
     var locked=t==="go"&&!outingsOpen(),dead=ended||used||locked;
-    var label=used?completedActionLabel(lab+"已完成"):homeUiIcon(t)+'<span class="homeActionLabel">'+lab+
+    var label=used?completedActionLabel(lab+"已完成"):(endingMode()?homeUiIcon(t):dailyIcons[t])+'<span class="homeActionLabel">'+lab+
       (locked?'<small class="outingUnlockDay">第 '+OUTING_OPEN_DAY+' 天開放</small>':'')+'</span>';
     return '<button type="button" data-t="'+t+'"'+(used?' class="dock-used"':'')+(dead?' disabled aria-disabled="true"':'')+'>'+label+'</button>';
   }
@@ -10631,8 +10759,8 @@ if(ot)ot.classList.add("off");if(note){var showNote=!!(S.taken||(S.endingDone&&(
 if(away){var ne=$("ne"),nh=$("nh"),nt=$("nt");if(S.taken||(S.endingDone&&(S.ending|0)===2)){if(ne)ne.textContent="空屋";if(nh)nh.textContent="女主已搬走";if(nt)nt.textContent="小紅搬去強叔那裡了。互動／外出／提問／睡覺都已關閉。"}}
 var tb=$("thbox")&&$("thbox").querySelector("b");if(tb){var cur=tb.textContent||"";if(cur.indexOf("⏳")!==0){var wantLab="💭 心聲";if(cur!==wantLab)tb.textContent=wantLab}}
 if(S.taken||(S.endingDone&&(S.ending|0)===2)){if($("nh").textContent!=="女主已搬走"){$("nh").textContent="女主已搬走";$("nt").textContent="小紅搬去強叔那裡了。互動／外出／提問／睡覺都已關閉。"}}
-paintStormStay();paintEndingFour();paintEndingState();paintReturnDialogue()}
-function paintMeterValue(el,width){if(!el)return;var next=parseFloat(width),old=parseFloat(el.dataset.meterValue);el.style.width=width;el.dataset.meterValue=String(next);if(isFinite(old)&&next>old){el.classList.remove("meter-rise");void el.offsetWidth;el.classList.add("meter-rise");clearTimeout(el._meterGlow);el._meterGlow=setTimeout(function(){el.classList.remove("meter-rise")},650)}}
+paintStormStay();paintEndingFour();paintEndingState();paintReturnDialogue();syncHomeTheme()}
+function paintMeterValue(el,width){if(!el)return;var next=parseFloat(width),old=parseFloat(el.dataset.meterValue);el.style.width=width;el.dataset.meterValue=String(next);if(isFinite(old)&&next>old){if(el===$("affbar"))homeGainMotion(old,next);el.classList.remove("meter-rise");void el.offsetWidth;el.classList.add("meter-rise");clearTimeout(el._meterGlow);el._meterGlow=setTimeout(function(){el.classList.remove("meter-rise")},650)}}
 function maybeUncleUneaseCue(){
   if(!S||!S.uncleCuePending||!S.uncleStarted||S.trip||S.taken||isStormNight()||dayLock||S._dayAdvancing||maskOpen()||presentationHeld()||(mq&&mq.length))return;
   var fade=$("dayFade");if(fade&&fade.getAttribute("aria-hidden")!=="true")return;
