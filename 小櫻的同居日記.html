@@ -4585,6 +4585,123 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
   @keyframes nightSealedExit{to{opacity:0;translate:0 4px}}
 }
 
+/* B2 · 暗紅秘密. Confine the theme to the sealed offer and its fragment. */
+#nightPeek{
+ --wine:#873747;--ivory:#e4d3c1;--plum:#402b30;--smoke:#504857;--bronze:#a68064;
+ --foil:#e0b893;--parchment:#fff0de;--stamp:linear-gradient(125deg,#a44d58,var(--wine) 50%,#672637);
+ --leather:linear-gradient(130deg,#4d3038,#32222a 84%);
+ --keyline:inset 0 0 0 3px #27181f88,inset 0 0 0 4px #d0a17d47;
+ color:var(--ivory);
+ background:radial-gradient(ellipse at 15% 0%,#69344285,transparent 55%),linear-gradient(158deg,#35212a,#211820 81%)
+}
+#nightPeek::backdrop{background:#20161d}
+#nightPeek:not(.viewing-fragment){
+ background:radial-gradient(ellipse at 50% 44%,#75394777 0%,#351d29a8 47%,#19131cf7 90%),
+ repeating-linear-gradient(115deg,#ffffff04 0 1px,transparent 1px 4px),var(--plum)
+}
+#nightPeek .nightLead{--paper:var(--ivory);--paper-edge:#f8ead6;--paper-ink:#522933}
+#nightPeek:not(.viewing-fragment) .nightSheet::before{
+ content:"";position:absolute;pointer-events:none;inset:10px;border:1px solid #bb896836;
+ background:linear-gradient(var(--bronze),var(--bronze)) top center/42px 1px no-repeat;
+ mask-image:linear-gradient(black,transparent 38%,transparent 74%,black)
+}
+#nightPeek:not(.viewing-fragment) .nightSheet::after{
+ content:"";position:absolute;pointer-events:none;top:7px;left:calc(50% - 3px);width:7px;height:7px;
+ background:var(--foil);rotate:45deg;box-shadow:0 0 0 4px #231820
+}
+#nightPeek:not(.viewing-fragment) #nightDate{color:var(--foil);letter-spacing:.08em}
+#nightPeek:not(.viewing-fragment) #nightPlace{color:var(--ivory)}
+#nightPeek .nightEnvelope{
+ border-color:#c79d79;border-radius:5px 5px 9px 9px;
+ background:repeating-linear-gradient(6deg,#74433208 0 1px,transparent 1px 3px),linear-gradient(140deg,#f7eada,var(--ivory) 73%,#d6bca4);
+ box-shadow:inset 0 0 0 5px #f2dfc9,inset 0 0 0 6px #96674566,0 3px #b99574,0 18px 36px #160d16aa
+}
+#nightPeek .nightEnvelope::before{bottom:5px;left:50%;translate:-50% 0;width:6px;height:6px;rotate:45deg;background:#986747;box-shadow:0 0 0 3px var(--ivory);border:none}
+#nightPeek .nightEnvelopeFlap{
+ background:linear-gradient(115deg,#602434,var(--wine) 38%,#702637 76%,#502032);
+ border:none;box-shadow:inset 0 3px 5px #f9c68d29
+}
+#nightPeek .nightEnvelopeFlap::before,#nightPeek .nightEnvelopeFlap::after{
+ content:"";position:absolute;inset:5px 6px 7px;clip-path:inherit;background:var(--foil);opacity:.8
+}
+#nightPeek .nightEnvelopeFlap::after{inset:6px 7px 8.5px;background:inherit;opacity:1}
+#nightPeek .nightNoteDaisy{
+ color:#ffdda9;border-color:#d59a73;background:radial-gradient(ellipse at 40% 28%,#ac5058,#6d2436 64%,#411c27);
+ box-shadow:0 0 0 3px #752e3b,0 0 0 4px #b87956,0 5px 8px #2b101d88,inset 0 0 0 3px #531827,inset 0 0 0 4px #daa079
+}
+#nightPeek .nightNoteDaisy svg{filter:drop-shadow(0 1px #381b21)}
+#nightPeek:not(.viewing-fragment) #nightTitle{color:var(--plum);letter-spacing:.1em;font-weight:600}
+#nightPeek #nightOffer{position:relative;border-color:#ab856980}
+#nightPeek #nightOffer::before{
+ content:"";position:absolute;left:50%;top:-3px;width:6px;height:6px;rotate:45deg;
+ background:var(--wine);box-shadow:0 0 0 3px var(--ivory)
+}
+#nightPeek #nightEnter,#nightPeek.viewing-fragment #nightContinue{
+ background:var(--stamp);border:1px solid var(--bronze);border-radius:6px;color:var(--parchment);
+ box-shadow:var(--keyline),0 2px 4px #27121b52
+}
+#nightPeek #nightEnter{position:relative;letter-spacing:.14em;min-height:48px}
+#nightPeek #nightEnter::before,#nightPeek #nightEnter::after{
+ content:"";position:absolute;top:calc(50% - 3px);height:6px;width:6px;background:var(--foil);rotate:45deg
+}
+#nightPeek #nightEnter::before{left:16px}
+#nightPeek #nightEnter::after{right:16px}
+#nightPeek:not(.viewing-fragment) #nightContinue{
+ background:#291e27aa;color:var(--ivory);border-color:#a68064b3;border-radius:7px;box-shadow:none
+}
+#nightPeek:not(.viewing-fragment) #nightContinue svg{color:var(--foil)}
+#nightPeek.sealed-unavailable .nightEnvelopeFlap{background:linear-gradient(125deg,var(--smoke),#362c37)}
+#nightPeek.sealed-unavailable .nightNoteDaisy{filter:grayscale(.85);opacity:1}
+#nightPeek #nightSealedReason strong{background:var(--smoke);border:1px solid #463c46;color:var(--parchment);border-radius:4px}
+#nightPeek.viewing-fragment .nightHead{border-color:#b68b705e}
+#nightPeek.viewing-fragment #nightDate{
+ background:var(--stamp);color:var(--parchment);box-shadow:var(--keyline);border-left:2px solid var(--foil)
+}
+#nightPeek.viewing-fragment #nightTitle{color:var(--parchment);text-shadow:0 2px 4px #150e17}
+#nightPeek.viewing-fragment #nightPlace{color:#e2bfa9}
+#nightPeek.viewing-fragment #nightContinue{color:var(--foil)}
+#nightPeek #nightWindow{
+ border:1px solid #aa7968;border-radius:9px;
+ background:linear-gradient(165deg,#e4d3c11f,transparent 42%,#2b16274d),radial-gradient(ellipse at 44% 35%,#c6aba0 0%,#97777a 43%,#533946 83%,#332432);
+ box-shadow:inset 0 0 36px #25142382,0 5px 12px #170d143b
+}
+#nightPeek #nightPortrait{border-color:var(--foil);box-shadow:0 0 0 2px #301b25,0 0 0 3px #946958,0 4px 10px #100913aa}
+#nightPeek .nightVoice{border-radius:9px;background:var(--leather);border-color:#aa7968;box-shadow:var(--keyline)}
+#nightPeek .nightVoiceHead{
+ background:var(--stamp);color:var(--parchment);border:1px solid #c18a72;border-radius:4px;
+ box-shadow:0 2px 3px #180f1944;letter-spacing:.055em
+}
+#nightPeek #nightLine{color:#fff1e2;scrollbar-color:var(--bronze) transparent}
+#nightPeek #nightNext{color:var(--foil)}
+#nightPeek .nightDesire{
+ background:linear-gradient(110deg,#4c2733,#34212b);border:1px solid #8d5c57;border-radius:8px;color:var(--parchment)
+}
+#nightPeek #nightDesireTitle{color:#ffb0ae;letter-spacing:.06em}
+#nightPeek #nightDesireValue{color:var(--foil)}
+#nightPeek #nightDesireTrack span{background:#1e121a;box-shadow:inset 0 0 0 1px #996f6b63}
+#nightPeek #nightDesireTrack span:nth-child(1){--desire-color:#e0b893}
+#nightPeek #nightDesireTrack span:nth-child(2){--desire-color:#de9984}
+#nightPeek #nightDesireTrack span:nth-child(3){--desire-color:#d57875}
+#nightPeek #nightDesireTrack span:nth-child(4){--desire-color:#ca5d67}
+#nightPeek #nightDesireTrack span:nth-child(5){--desire-color:#b84158}
+#nightPeek .privateThoughtHeading{color:var(--ivory);font-size:13px}
+#nightPeek #privateThoughtTitle{border-left:2px solid #cd846e;padding-left:7px}
+#nightPeek #privateThoughtLock,#nightPeek #privateThoughtBack{color:var(--foil)}
+#nightPeek .privateThoughtChoices button{
+ border:1px solid var(--bronze);border-radius:6px;background:var(--leather);color:#f8e5d0;font-size:15px;box-shadow:var(--keyline)
+}
+#nightPeek .privateThoughtChoices button:disabled{opacity:1;background:#322a35;color:#bcb1b1;border-color:#60525f;box-shadow:none}
+#nightPeek .privateThoughtChoices button:disabled>span{color:#bcb1b1}
+#nightPeek #privateThoughtView{background:var(--leather);border:1px solid #956755;border-radius:7px;color:var(--parchment)}
+#nightPeek button:enabled:active:not(#privateThoughtBack){filter:brightness(1.17)}
+@media(prefers-reduced-motion:no-preference){
+ #nightPeek[data-transition=opening] .nightEnvelope{animation:b2SealLight var(--night-transition-duration) ease-out}
+ #nightPeek.viewing-fragment .nightDesire{animation:nightSettle .36s .18s backwards}
+ #nightPeek.viewing-fragment #privateThoughts{animation:nightSettle .36s .26s backwards}
+ #nightPeek button{transition:filter .12s,background-color .16s}
+}
+@keyframes b2SealLight{38%{box-shadow:0 0 32px #cf6c7780,inset 0 0 0 5px #f2dfc9,inset 0 0 0 6px #96674566}}
+
 #gameUI.storm-stay #silPair{display:none!important}
 #gameUI.storm-stay #silStage{background:repeating-linear-gradient(113deg,transparent 0 19px,#e2dde41c 20px,transparent 21px 45px),radial-gradient(ellipse at 36% 27%,#777180,#393743 64%,#2c2733)}
 #roomTripRail{position:relative;height:10px;border-radius:5px;overflow:hidden;box-shadow:0 1px #fff7e9,0 0 0 1px #745043}

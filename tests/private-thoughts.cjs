@@ -111,6 +111,7 @@ const server=http.createServer((req,res)=>{
       assert(button.width>=44&&button.height>=44&&button.y<26);
       assert.equal(await advance.innerText(),'');
       const scene=page.locator('#nightSheet .outingSceneBody');
+      assert(await scene.evaluate(el=>el.scrollWidth<=el.clientWidth));
       await scene.evaluate(el=>el.scrollTop=el.scrollHeight);
       assert.deepEqual(await advance.boundingBox(),button);
       await scene.evaluate(el=>el.scrollTop=0);
@@ -146,8 +147,9 @@ const server=http.createServer((req,res)=>{
     assert(await page.locator('#nightOther').isVisible());
     await page.emulateMedia({reducedMotion:'no-preference'});
     await openNight(60,false,0,false);
-    assert.equal(await page.locator('#nightOffer p').textContent(),'要窺探小紅今天外出狀態嗎？');
+    assert.equal(await page.locator('#nightOffer #nightQuestion:visible').textContent(),'要窺探小紅今天外出狀態嗎？');
     assert(await page.locator('.nightEnvelope').isVisible());
+    assert(await page.locator('#nightEnter').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgb(135, 55, 71)')));
     assert(await page.locator('#nightOther').isHidden());
     for(const [width,height] of [[320,568],[390,844],[844,390]]){
       await page.setViewportSize({width,height});
