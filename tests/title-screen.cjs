@@ -35,7 +35,7 @@ const server = http.createServer((request, response) => {
     assert(await page.locator('#titleContinue').isHidden());
     assert(await page.locator('#gameUI').isHidden());
     assert.equal(await page.evaluate(() => localStorage.getItem(GAME_PROGRESS_KEY)), null);
-    assert(await page.locator('.title-hero').evaluate(img => img.complete && img.naturalWidth > 0));
+    assert(await page.locator('.title-hero').evaluate(img => img.complete && img.naturalWidth === 1911 && img.naturalHeight === 3920));
 
     for (const viewport of [{ width: 320, height: 640 }, { width: 640, height: 360 }, { width: 1280, height: 800 }]) {
       await page.setViewportSize(viewport);

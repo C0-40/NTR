@@ -94,10 +94,10 @@ const server=http.createServer((request,response)=>{
       assert.equal(await page.locator('#mp').innerText(),copy.home);
       const returnBox=page.locator('#mask .box');
       const returnColor=selector=>page.locator('#mask '+selector).evaluate(el=>getComputedStyle(el).color);
-      assert.equal(await returnColor('#mt'),'rgb(82, 52, 43)');
-      assert.equal(await returnColor('.returnNarrative'),'rgb(82, 52, 43)');
-      assert.equal(await returnColor('#mb'),'rgb(87, 59, 51)');
-      assert.equal(await returnBox.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 242, 222)');
+      assert.equal(await returnColor('#mt'),'rgb(80, 58, 53)');
+      assert.equal(await returnColor('.returnNarrative'),'rgb(80, 58, 53)');
+      assert.equal(await returnColor('#mb'),'rgb(80, 58, 53)');
+      assert.equal(await returnBox.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(242, 234, 228)');
       assert.deepEqual(await page.evaluate(()=>S.dEv[0].outingText),{period:'middle',index});
       const heading=await page.locator('#mt').boundingBox();
       const observe=await page.locator('#obsBtn').boundingBox();
@@ -106,9 +106,9 @@ const server=http.createServer((request,response)=>{
       assert((await returnBox.boundingBox()).height<340);
       await page.locator('#obsBtn').click();await page.clock.runFor(300);
       assert.equal(await page.locator('.returnObservationText').innerText(),copy.trace);
-      assert.equal(await returnBox.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(47, 33, 26)');
-      assert.equal(await returnColor('#mt'),'rgb(244, 227, 205)');
-      assert.equal(await returnColor('.returnObservationText'),'rgb(244, 227, 205)');
+      assert.equal(await returnBox.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(64, 43, 48)');
+      assert.equal(await returnColor('#mt'),'rgb(255, 240, 222)');
+      assert.equal(await returnColor('.returnObservationText'),'rgb(255, 240, 222)');
       assert(await page.locator('#obsBtn').isHidden());
       assert.equal(await page.locator('#returnBack,#returnStatus').count(),0);
       await page.locator('#mb').click();await page.clock.runFor(450);

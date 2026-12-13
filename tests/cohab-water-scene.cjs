@@ -48,7 +48,7 @@ await p.clock.runFor(900);
 assert(await p.evaluate(()=>!$('cohabOffer').open&&$('gameUI').classList.contains('diary-scene')&&!$('cohabText').textContent));
 await p.evaluate(()=>continueCohabScene());
 await p.clock.runFor(930);
-assert(await p.evaluate(()=>S.cohabScene.index===0&&getComputedStyle($('diaryRoom')).filter==='blur(2px)'));
+assert(await p.evaluate(()=>S.cohabScene.index===0&&getComputedStyle($('diaryRoom')).filter==='saturate(0.68) contrast(0.9) blur(2px)'));
 await p.locator('#cohabSkip').click();
 await p.clock.runFor(210);
 assert(await p.evaluate(()=>!S.cohabScene&&uiTransit.name==='cohab-exit'&&$('gameUI').hasAttribute('data-diary-skip')));
