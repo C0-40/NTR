@@ -80,7 +80,9 @@ async function select(page, location, expected) {
   await option.click();
   assert.equal(await page.locator('#cleaningTitle').textContent(),'整理中…');
   assert(await page.locator('#cleaningCopy').isHidden());
+  assert.equal(await page.locator('#outingCleaning[data-found]').count(),0);
   await page.clock.runFor(2500);
+  assert.equal(await page.locator('#outingCleaning[data-found]').count(),expected===null?0:1);
   const state = await status(page);
   assert.deepEqual(state.trip,{location,item:expected,phase:'reading'});
   assert.equal(state.homeActToday,before.homeActToday);

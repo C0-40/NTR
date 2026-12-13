@@ -44,11 +44,14 @@ assert(await p.locator('#tripInspect').evaluate(card=>{
     parseFloat(getComputedStyle(clock).fontSize)>parseFloat(getComputedStyle(title).fontSize) &&
     getComputedStyle(clock).fontVariantNumeric==='tabular-nums';
 }));
-for(const width of [320,390,430]){
-await p.setViewportSize({width,height:740});
+for(const [width,height] of [[320,568],[320,740],[390,740],[430,740]]){
+await p.setViewportSize({width,height});
 assert(await p.locator('#roomNap').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
 await p.locator('#roomBathroom').click();await p.clock.runFor(100);
-assert(await p.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().bottom<document.querySelector('.dock').getBoundingClientRect().top));
+assert(await p.locator('#roomActionDialogue').evaluate(e=>{
+  const r=e.getBoundingClientRect();
+  return $('roomTripRail').getBoundingClientRect().bottom<r.top&&r.bottom<document.querySelector('.dock').getBoundingClientRect().top;
+}));
 await p.evaluate(()=>closeRoomActionDialogue());
 }
 await p.locator('#navChat').click();const remaining=await p.evaluate(()=>S.trip.forumRemaining);
