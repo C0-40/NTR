@@ -3929,26 +3929,6 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI.cohab-playing[data-cohab-speaker="阿祿"] #av{filter:brightness(.9) drop-shadow(0 6px 10px #5a3b422e)!important}
 @media(prefers-reduced-motion:reduce){#gameUI.cohab-playing #av{transition:none}}
 
-#cohabOffer{
-  width:min(84vw,330px);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;
-  padding:22px 20px 18px;border:2px solid #ac8167;border-radius:26px;
-  background:radial-gradient(ellipse at top,#fff9e8,#f5e1c9);color:#644437;text-align:center;
-  box-shadow:inset 0 0 0 4px #fff1da,0 10px 35px #36231d55
-}
-#cohabOffer::backdrop{background:#30221f80}
-#cohabOffer p{font-size:12px;letter-spacing:.12em;color:#95695d;margin:10px 0 6px}
-#cohabOffer h2{font:600 24px var(--game-font);margin:0 0 22px;color:#774c4b}
-.cohabOfferActions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cohabOfferActions button{min-height:44px;border:1px solid #ab8370;border-radius:12px;font:inherit;cursor:pointer;touch-action:manipulation}
-#cohabOfferPlay{background:#a36b78;color:#fff1db;border-color:#83515f;box-shadow:0 2px 0 #713a4333}
-#cohabOfferSkip{background:#edddc6;color:#7c5b49}
-#cohabOffer button:focus-visible{outline:2px solid #be9079;outline-offset:3px}
-.cohabOfferFlower{display:grid;place-items:center;width:50px;height:50px;margin:0 auto;border-radius:50%;border:1px solid #c49c80;background:#f2ddc2;box-shadow:inset 0 1px 0 #fff8e7}
-.cohabOfferFlower .cohabDaisy{width:35px;height:35px}
-@keyframes cohabCardIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
-@keyframes cohabDaisyHello{0%,100%{transform:rotate(0)}45%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}}
-@media(prefers-reduced-motion:no-preference){#cohabOffer[open]{animation:cohabCardIn .3s ease-out}#cohabOffer[open] .cohabDaisy{animation:cohabDaisyHello .3s ease-out}}
-
 /* Main-story chapters use the room stage with their own lighting and reading cues. */
 #gameUI.nstory-playing{--chapter-paper:#3d292d;--chapter-line:#b98488;--chapter-ink:#ffebe1}
 #gameUI.nstory-playing .dialogueZone{z-index:16}
@@ -5124,6 +5104,96 @@ button.homeActMain:active { background:#d493832a; }
 #memoryStage button:focus-visible{outline:3px solid #6c544a;outline-offset:3px}
 @media(max-height:470px){#memoryStage{--head:8px;--foot:10px}#memoryStage .cohabHeading{padding-block:4px}.memoryStageFigures{top:75px}}
 @media(prefers-reduced-motion:reduce){#memoryStage::before,.memoryStageFigures,.memoryChild{transition:none}}
+/* Cohabitation invitation and diary. Other stories share the dialogue DOM. */
+#cohabOffer{
+  width:min(88vw,342px);max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;
+  padding:22px 25px 20px;border:1.5px solid #be7566;border-radius:28px 16px;
+  text-align:center;color:#663c34;font-family:var(--game-font);
+  background:radial-gradient(ellipse at 50% 18%,#fffdf3 12%,transparent 62%),linear-gradient(140deg,#ffeed7,#fff6e7 55%,#ffdfd1);
+  box-shadow:inset 0 0 0 5px #fff6e6,inset 0 0 0 6px #e7bc8e,0 14px 40px #48252a42;
+}
+#cohabOffer::backdrop{background:#45232c75;backdrop-filter:blur(2px)}
+.cohabOfferFlower{position:relative;isolation:isolate;display:grid;place-items:center;height:55px}
+.cohabOfferFlower::before{
+  content:"";position:absolute;width:152px;height:25px;background:linear-gradient(#e7a391,#d38379);
+  clip-path:polygon(0 0,50% 18%,100% 0,94% 50%,100% 100%,50% 83%,0 100%,6% 50%);z-index:-1
+}
+.cohabOfferFlower::after{content:"✦";position:absolute;left:8%;top:4px;color:#d0a05d;font-size:14px;text-shadow:24px 33px #e9bd79,138px 29px #d4a768,162px 5px #edc781}
+.cohabOfferFlower .cohabDaisy{border-radius:50%;width:40px;height:40px;padding:6px;border:1px solid #cd9657;background:#fff0cf;color:#a46944;box-shadow:0 2px 4px #b5614430}
+#cohabOffer p{margin:9px 0 0;font-size:14px;letter-spacing:.15em;color:#955156}
+#cohabOffer h2{font:600 clamp(22px,6.5vw,28px)/1.4 var(--game-font);margin:0 0 18px;color:#663734}
+#cohabOffer h2::before{content:"♥";display:block;margin:5px auto;width:122px;font-size:13px;color:#cc7676;background:linear-gradient(90deg,transparent,#d8a370 38%,transparent 38% 62%,#d8a370 62%,transparent) center/100% 1px no-repeat}
+.cohabOfferActions{display:grid;justify-items:center;gap:10px}
+.cohabOfferActions button{min-height:44px;touch-action:manipulation;cursor:pointer;border-radius:24px;font:600 15px var(--game-font)}
+#cohabOfferPlay{width:100%;min-height:49px;background:linear-gradient(#c45c70,#a94259);color:#fff9ec;border:1px solid #95394e;box-shadow:inset 0 1px #f4aba6,0 3px #843c4738}
+#cohabOfferPlay::before{content:"";display:inline-block;margin-right:8px;border:6px solid transparent;border-right:0;border-left:9px solid currentColor}
+#cohabOfferSkip{width:65%;font-size:14px;background:#fff9ed94;border:1px solid #c99480;color:#84524a}
+#cohabOffer button:active{translate:0 2px}
+#cohabOffer button:focus-visible{outline:2px solid #9c5156;outline-offset:3px}
+@media(max-height:385px){
+  #cohabOffer{padding:13px 22px}.cohabOfferFlower{height:40px}.cohabOfferFlower .cohabDaisy{width:30px;height:30px}
+  #cohabOffer p{margin:4px 0 0}#cohabOffer h2{margin-bottom:9px;font-size:22px}#cohabOffer h2::before{margin:1px auto}
+}
+@media(min-width:601px) and (max-height:700px){
+  #gameUI.homeui.diary-scene:not(.outing-shell) .scene{height:calc(100dvh - 44px)!important;min-height:0!important}
+}
+@media(max-height:500px){
+  #gameUI.homeui.diary-scene .dialogueZone{bottom:12px!important}
+  #gameUI.diary-scene .cohabHeading{top:6px;padding-block:5px}
+  #gameUI.diary-scene .cohabHeadingDaisy::after{height:6px}
+}
+#diaryRoom{display:none}
+#gameUI.diary-scene{
+  --narration-paper:#fff2dbe8;--narration-edge:#bb8768;--narration-ink:#603f35;
+  --diary-zoom:1.024;
+}
+#gameUI.diary-scene #diaryRoom{
+  display:block;position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(150deg,#fff0c943,#ffb59d22),var(--room) 56% center/cover;
+  transform:scale(1.055);filter:blur(2px)
+}
+#gameUI.diary-scene .cohabHeading{
+  background:linear-gradient(115deg,#fff6de 20%,#ffe0cf);border:1px solid #ba8664;border-left:5px solid #d58780;
+  box-shadow:inset 0 0 0 3px #fff6e1,inset 0 0 0 4px #edc599,0 3px 9px #78462925
+}
+#gameUI.diary-scene .cohabHeadingDaisy{background:#ffedce;border-color:#c79865;box-shadow:0 2px 2px #9844361c}
+#gameUI.diary-scene .cohabHeadingDaisy::after{content:"";position:absolute;top:100%;width:18px;height:11px;background:#d48277;clip-path:polygon(0 0,100% 0,100% 100%,50% 60%,0 100%)}
+#gameUI.diary-scene #cohabKicker{color:#964e51;letter-spacing:.16em}
+#gameUI.diary-scene #cohabTitle{color:#653732;font-size:clamp(17px,5.55vw,23px);line-height:1.22}
+#gameUI.diary-scene #cohabTitle::after{border-color:#cf9758}
+#gameUI.diary-scene #cohabSkip{background:#fff5e5;color:#88494b;border-color:#cd9380;font-size:13px;box-shadow:0 2px 2px #86422e15}
+#gameUI.diary-scene #cohabDialogue:not(.is-narration){background:linear-gradient(112deg,#fff8e9,#ffecdf);border-color:#b87a63;color:#593431;box-shadow:inset 0 0 0 3px #fff9ed,inset 0 0 0 4px #ebc693,0 3px 8px #64352124}
+#gameUI.diary-scene #cohabSpeaker{border-radius:12px;box-shadow:0 2px 3px #773f2826}
+#gameUI.diary-scene #cohabDialogue[data-speaker="小紅"] #cohabSpeaker{color:#642e34;background:#ffb8aa;border-color:#bc6c62}
+#gameUI.diary-scene #cohabDialogue[data-speaker="阿祿"] #cohabSpeaker{background:#82553e;color:#fff4da;border-color:#623e30}
+#gameUI.diary-scene #cohabNext{color:#965252}
+#gameUI.diary-scene[data-cohab-speaker="阿祿"] #av{filter:brightness(.88) drop-shadow(0 6px 10px #5a3b422e)!important}
+#gameUI.diary-scene[data-cohab-speaker="小紅"]{--diary-zoom:1.044}
+#cohabSceneCurtain{place-items:center}
+#cohabSceneCurtain svg{color:#edca8a;width:54px;height:54px}
+@media(prefers-reduced-motion:no-preference){
+  #cohabOffer[open]{animation:diaryCard .42s ease-out both}
+  #cohabOffer[open] .cohabOfferFlower::after{animation:diaryGlimmer 2.2s ease-in-out infinite alternate}
+  #cohabOffer.leaving,#cohabOffer.leaving::backdrop{pointer-events:none;animation:diaryFade .28s ease-in reverse both}
+  #gameUI.diary-scene #av{transform:translateX(-50%) scale(var(--diary-zoom))!important;transition:transform .3s ease,filter .22s ease}
+  #gameUI[data-transition="cohab-enter"] #av{transition-delay:.95s,0s}
+  #gameUI[data-transition="cohab-enter"] #diaryRoom{animation:diaryFocus .8s .4s both}
+  #gameUI[data-transition="cohab-enter"] #cohabSceneCurtain{display:grid;background:#fff1cf;animation:diaryWarm 1.25s both}
+  #gameUI[data-transition="cohab-enter"] #cohabSceneCurtain svg{visibility:hidden}
+  #gameUI[data-transition="cohab-enter"] .cohabHeading{animation:cohabHeadingIn .33s 1.2s both}
+  #gameUI[data-transition="cohab-enter"] #cohabDialogue{opacity:1!important;animation:diaryFade .3s 1.5s both}
+  #gameUI[data-transition="cohab-exit"] #cohabSceneCurtain{display:grid;animation:cohabTimeCut .45s .25s ease-in both}
+  #gameUI[data-transition="cohab-exit"] #cohabSceneCurtain svg{animation:diaryFade .23s .49s both}
+  #gameUI[data-transition="cohab-exit"]:not(.cohab-playing) #cohabSceneCurtain svg{animation:diaryFade .36s .07s reverse both}
+  #gameUI[data-transition="cohab-exit"][data-diary-skip] #cohabSceneCurtain{animation:cohabTimeCut .2s both}
+  #gameUI[data-transition="cohab-exit"][data-diary-skip]:not(.cohab-playing) #cohabSceneCurtain{animation:cohabTimeCutOut .2s both}
+  #gameUI[data-diary-skip] #cohabSceneCurtain svg{visibility:hidden}
+}
+@keyframes diaryCard{0%{opacity:0;transform:translateY(10px) scale(.94)}68%{opacity:1;transform:scale(1.018)}100%{transform:none}}
+@keyframes diaryGlimmer{from{opacity:.45;translate:0 1px}to{opacity:1;translate:0 -3px}}
+@keyframes diaryFocus{from{opacity:0;transform:scale(1)}to{opacity:1;transform:scale(1.055)}}
+@keyframes diaryWarm{0%,100%{opacity:0}49%{opacity:.73}}
+@keyframes diaryFade{from{opacity:0}to{opacity:1}}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -5262,8 +5332,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </dialog>
 <dialog id="cohabOffer" aria-labelledby="cohabOfferTitle">
   <div class="cohabOfferFlower" aria-hidden="true"><svg class="cohabDaisy" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg></div>
-  <p>新同居事件</p><h2 id="cohabOfferTitle"></h2>
-  <div class="cohabOfferActions"><button type="button" id="cohabOfferSkip" onclick="chooseCohabOffer(false)">跳過</button><button type="button" id="cohabOfferPlay" onclick="chooseCohabOffer(true)">播放</button></div>
+  <p>新的同居事件</p><h2 id="cohabOfferTitle"></h2>
+  <div class="cohabOfferActions"><button type="button" id="cohabOfferPlay" onclick="chooseCohabOffer(true)">播放事件</button><button type="button" id="cohabOfferSkip" onclick="chooseCohabOffer(false)">跳過</button></div>
 </dialog>
 <dialog id="outingUnlockNotice" class="outing-unlock" aria-labelledby="outingUnlockTitle" aria-describedby="outingUnlockQuote">
   <span class="outing-unlock__day" id="outingUnlockDay"></span>
@@ -5435,10 +5505,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <span class="roomTripFace"><strong id="roomTripLabel"></strong><span id="roomTripClockWrap"><time id="roomTripClock"></time><span id="roomTripTimeCut" role="status" hidden></span></span></span>
       <div id="roomTripRail"><progress id="roomTripProgress" aria-label="外出剩餘時間"></progress><span id="roomTripCutTrail" aria-hidden="true" hidden></span></div>
     </div>
+    <div id="diaryRoom" aria-hidden="true"></div>
     <div id="cohabSceneCurtain" aria-hidden="true"></div>
     <div id="openingChrome" hidden><div id="openingChapter" role="button" tabindex="0" aria-label="不請自來的同居，輕觸繼續"><span id="openingFlower" aria-hidden="true"></span><small>第一章</small><strong>不請自來的同居</strong></div><span id="openingHint" hidden>輕觸對話繼續</span></div><div id="openingGuide" hidden>試試和小紅互動</div>
     <section id="cohabPlay" aria-label="同居事件" hidden>
-      <div class="cohabHeading"><span class="cohabHeadingDaisy" aria-hidden="true"><svg class="cohabDaisy" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg></span><div class="cohabHeadingText"><small id="cohabKicker">同居事件</small><span id="cohabTitle"></span></div><button type="button" id="cohabSkip" onclick="finishCohabScene()">跳過<span aria-hidden="true"> »</span></button><button type="button" id="nstorySkip" onclick="skipNstoryScene()" hidden>跳過</button><button type="button" id="endingSkip" onclick="skipEndingScene()" hidden>跳過</button></div>
+      <div class="cohabHeading"><span class="cohabHeadingDaisy" aria-hidden="true"><svg class="cohabDaisy" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff2d9"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg></span><div class="cohabHeadingText"><small id="cohabKicker">同居事件</small><span id="cohabTitle"></span></div><button type="button" id="cohabSkip" onclick="finishCohabScene(true)">跳過<span aria-hidden="true"> »</span></button><button type="button" id="nstorySkip" onclick="skipNstoryScene()" hidden>跳過</button><button type="button" id="endingSkip" onclick="skipEndingScene()" hidden>跳過</button></div>
 
       <div id="endingActions" hidden aria-label="結局選項"></div>
     </section>
@@ -5960,6 +6031,7 @@ var scenePresentation={phase:"",timer:0,departurePending:false};
 function presentationHeld(){return !!(scenePresentation.phase)}
 function paintReturnDialogue(){var hold=scenePresentation.phase==="returning"||returnWindowOpen()||!!(S&&S.roomTransit&&S.roomTransit.kind==="return");$("gameUI").classList.toggle("return-reading",hold&&!isStormNight());var leaving=scenePresentation.phase==="leaving"||scenePresentation.departurePending;$("gameUI").classList.toggle("departure-reading",leaving)}
 function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hint=$("presentationHint"),phase=scenePresentation.phase;if(!root)return;
+root.classList.toggle("diary-scene",!!S?.cohabScene||phase==="cohab-exiting");
 root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?(isStormNight()?"暴風雨之夜…":"小紅回來了…"):phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
   syncSceneAudio();
@@ -8905,6 +8977,8 @@ function cancelUiTransition(){
   uiTransit.name="";uiTransit.done=null;uiTransit.phase="";
   var root=$("gameUI");
   if(root){
+    if($("cohabOffer").classList.contains("leaving"))closeDiaryCard();
+    delete root.dataset.diarySkip;
     delete root.dataset.transition;
     root.classList.remove("hanging-plaque","return-home-arrival");
   }
@@ -8920,17 +8994,28 @@ function startUiTransition(name,duration,done,phase){
   if(phase){scenePresentation.phase=phase;updatePresentationState()}
   if(duration!=null)uiTransit.timer=setTimeout(finishUiTransition,prefersReducedMotion()?0:duration);
 }
+$("cohabSceneCurtain").innerHTML=homeUiIcon("memory");
+function closeDiaryCard(){
+  const offer=$("cohabOffer");
+  offer.close();offer.classList.remove("leaving");
+}
 function enterCohabPresentation(id){
   if(prefersReducedMotion()){showCohabScene(id);return}
   showCohabScene(id);stopTyping($("cohabText"),false);$("cohabText").textContent="";
-  startUiTransition("cohab-enter",380,function(){showCohabScene(id)},"cohab-entering");
+  startUiTransition("cohab-enter",1800,function(){showCohabScene(id)},"cohab-entering");
+  if($("cohabOffer").open){
+    $("cohabOffer").classList.add("leaving");
+    uiTransit.midTimer=setTimeout(closeDiaryCard,280);
+  }
 }
-function startCohabExit(){
+function startCohabExit(skip){
+  const half=skip?200:750;
   startUiTransition("cohab-exit",null,function(){$("cohabPlay").hidden=true;render(false);nextPop();showOpeningGuide()},"cohab-exiting");
+  $("gameUI").toggleAttribute("data-diary-skip",skip);
   uiTransit.midTimer=setTimeout(function(){
     if(uiTransit.name!=="cohab-exit")return;
-    $("cohabPlay").hidden=true;uiTransit.phase="cohab-returning";scenePresentation.phase="cohab-returning";updatePresentationState();render(false);uiTransit.timer=setTimeout(finishUiTransition,750);
-  },750);
+    $("cohabPlay").hidden=true;uiTransit.phase="cohab-returning";scenePresentation.phase="cohab-returning";updatePresentationState();render(false);uiTransit.timer=setTimeout(finishUiTransition,half);
+  },half);
 }
 function showDepartureDialogue(pending){
   if(!pending.trip){
@@ -9391,7 +9476,7 @@ function chooseCohabOffer(play){
   var offer=$("cohabOffer"),id=S.cohabOffer;
   if(!offer.open||id==null)return;
   S.cohabOffer=null;
-  offer.close();
+  if(!play||prefersReducedMotion())closeDiaryCard();
   if(play){
     S.cohabScene={id:id,index:0};
     if(sleepFlowHeld())rememberSleepQueue({cohabScene:id});
@@ -9484,9 +9569,14 @@ function showCohabScene(id){
   if(id===100)grantDesire("hair");
   scenePresentation.phase="cohab-reading";
   $("cohabPlay").hidden=false;
+  $("cohabKicker").textContent="同居日記";
   $("cohabTitle").textContent=event[1];
+  const previous=$("cohabDialogue").dataset.speaker;
   var turns=cohabTurns(event),turn=turns[S.cohabScene.index]||turns[0];
   paintRoomSceneTurn(turn,S.cohabScene.index===turns.length-1?"結束 ▾":"輕觸繼續 ▾");
+  if(turn.speaker!==previous&&turn.speaker!=="旁述"&&!prefersReducedMotion()){
+    $("cohabSpeaker").animate([{opacity:0,translate:"0 3px"},{opacity:1,translate:"0 0"}],{duration:200});
+  }
   updatePresentationState();$("gameUI").inert=false;save();
   $("cohabDialogue").focus({preventScroll:true});
 }
@@ -9500,7 +9590,7 @@ function continueCohabScene(){
   if(S.cohabScene.index+1>=cohabTurns(event).length){finishCohabScene();return}
   S.cohabScene.index++;showCohabScene(S.cohabScene.id);
 }
-function finishCohabScene(){
+function finishCohabScene(skip=false){
   if(uiTransit.name==="cohab-enter"||uiTransit.name==="cohab-exit")return;
   if(endingSceneActive())return;
   if(!S.cohabScene)return;
@@ -9509,7 +9599,7 @@ function finishCohabScene(){
   S.cohabScene=null;if(prefersReducedMotion())$("cohabPlay").hidden=true;
   scenePresentation.phase="";updatePresentationState();
   settleCohabQueue(id);
-  if(prefersReducedMotion()){render(false);nextPop();showOpeningGuide()}else startCohabExit();
+  if(prefersReducedMotion()){render(false);nextPop();showOpeningGuide()}else startCohabExit(skip);
 }
 $("cohabDialogue").addEventListener("keydown",function(event){
   if(event.key==="Enter"||event.key===" "){event.preventDefault();continueCohabScene()}

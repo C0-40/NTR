@@ -1,4 +1,5 @@
 # v2 日結回歸測試
+`node tests/cohab-water-scene.cjs` 驗證同居日記提示卡、四種螢幕尺寸、入場防連點、跳過、八篇正文、讀檔與同居名額。
 `node tests/prologue-memories.cjs` 核對事故開場及六篇回憶的 13 個定稿區塊、黑幕與通知銜接、單一「打開」入口、六篇剪影短劇、跳過、重播、讀檔及梳髮接續。
 `node tests/title-screen.cjs` 驗證手機與桌面的標題頁、語言和設定、開始確認、最新及指定存檔、舊自動存檔與返回標題。
 

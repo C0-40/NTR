@@ -24,6 +24,38 @@ Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDai
 },aff)}
 
 
+for(const [width,height] of [[320,568],[390,844],[740,320],[1280,860]]){
+  await p.setViewportSize({width,height});
+  await fixture(100);
+  await p.evaluate(()=>startCohabEvent(100));
+  assert(await p.evaluate(()=>{
+    const rect=id=>$(id).getBoundingClientRect(),play=rect('cohabOfferPlay'),skip=rect('cohabOfferSkip');
+    return rect('cohabOffer').top>=0&&skip.bottom<=innerHeight&&play.bottom<skip.top&&play.height>=44&&skip.height>=44;
+  }), 'invitation fits '+width);
+  await p.locator('#cohabOfferPlay').click();
+  assert(await p.evaluate(()=>{
+    const rect=id=>$(id).getBoundingClientRect(),title=rect('cohabTitle'),skip=rect('cohabSkip'),box=rect('cohabDialogue');
+    return $('cohabKicker').textContent==='同居日記'&&title.right<skip.left&&skip.height>=44&&box.bottom<=innerHeight&&box.top>skip.bottom&&box.height===104;
+  }), 'diary controls fit '+width);
+  await p.locator('#cohabSkip').click();
+}
+await p.setViewportSize({width:360,height:740});
+await fixture(100);
+await p.emulateMedia({reducedMotion:'no-preference'});
+await p.evaluate(()=>startCohabEvent(100));
+await p.locator('#cohabOfferPlay').click();
+await p.clock.runFor(900);
+assert(await p.evaluate(()=>!$('cohabOffer').open&&$('gameUI').classList.contains('diary-scene')&&!$('cohabText').textContent));
+await p.evaluate(()=>continueCohabScene());
+await p.clock.runFor(930);
+assert(await p.evaluate(()=>S.cohabScene.index===0&&getComputedStyle($('diaryRoom')).filter==='blur(2px)'));
+await p.locator('#cohabSkip').click();
+await p.clock.runFor(210);
+assert(await p.evaluate(()=>!S.cohabScene&&uiTransit.name==='cohab-exit'&&$('gameUI').hasAttribute('data-diary-skip')));
+await p.clock.runFor(210);
+assert(await p.evaluate(()=>!presentationHeld()&&!$('gameUI').classList.contains('diary-scene')&&!$('gameUI').hasAttribute('data-diary-skip')));
+await p.emulateMedia({reducedMotion:'reduce'});
+console.log('PASS diary card, title and controls at four sizes, protected entrance and short skip');
 await fixture(0);
 await p.evaluate(()=>{S.day=1;S.seen=S.seen.filter(id=>id!==30);S.memSeen=[];S.cohabToday=false;render()});
 assert(await p.evaluate(()=>!S.cohabOffer&&!S.seen.includes(30)&&S.aff===0));
@@ -69,7 +101,7 @@ const homeBounds=await p.locator("#dlg").boundingBox();
 await p.evaluate(()=>{presentationPrefs.textSpeed=30;S.seen=S.seen.filter(id=>id!==30);S.cohabToday=false;render()});
 assert(await p.locator('#cohabOffer').isVisible());
 await p.locator('#cohabOfferPlay').click();
-assert.equal(await p.evaluate(()=>scenePresentation.phase),'cohab-entering');await p.clock.runFor(400);
+assert.equal(await p.evaluate(()=>scenePresentation.phase),'cohab-entering');await p.clock.runFor(1820);
 assert(await p.locator('#cohabPlay').isVisible());
 assert.deepEqual(await p.locator('#cohabDialogue').boundingBox(),homeBounds);
 assert.equal(await p.locator('.topHud').isVisible(),false);
@@ -81,7 +113,7 @@ await p.locator('#cohabDialogue').dispatchEvent('click');
 assert.equal(await p.evaluate(()=>S.cohabScene.index),0);
 assert.equal(await p.locator('#cohabText').innerText(),'……只是倒杯水而已。');
 await p.clock.runFor(250);
-assert((await p.locator('#av').evaluate(e=>getComputedStyle(e).filter)).includes('brightness(0.9)'));
+assert((await p.locator('#av').evaluate(e=>getComputedStyle(e).filter)).includes('brightness(0.88)'));
 const maleBadge=await p.locator('#cohabSpeaker').evaluate(e=>getComputedStyle(e).backgroundColor);
 
 await p.locator('#cohabDialogue').click();
