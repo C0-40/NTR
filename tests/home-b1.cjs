@@ -23,6 +23,11 @@ S.seen=STORY.map(x=>x[0]).concat(NSTORY.map(x=>'n'+x[0]));S.memSeen=MEMORIES.map
 Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDailyBase();render();
 },aff)}
 await fixture(68);
+assert.deepEqual(await p.evaluate(()=>{
+  const css=getComputedStyle($('gameUI'));
+  return ['--paper','--edge','--ink','--berry','--night','--gold'].map(k=>css.getPropertyValue(k).trim());
+}),['#e2d6cc','#79564c','#503a35','#975854','#6d6067','#b39584']);
+assert(!await p.locator('.b1-home .scene').evaluate(el=>getComputedStyle(el,'::before').filter.includes('sepia')));
 for(const [width,height] of [[320,568],[360,740],[390,776],[430,932],[1024,900]]){
   await p.setViewportSize({width,height});
   await p.evaluate(()=>document.fonts.ready);
@@ -48,7 +53,7 @@ for(const [width,height] of [[320,568],[360,740],[390,776],[430,932],[1024,900]]
     for(const [key,value] of Object.entries(checks))assert.ok(value,width+' '+both+' '+key);
   }
 }
-// Check all five B1 surfaces at the narrowest phone width and a typical phone width.
+// Check all five D1 surfaces at the narrowest phone width and a typical phone width.
 for (const width of [320,390]) {
   await p.setViewportSize({width,height:width===320?568:776});
   for (const panel of ['home','ask','go','sq','qte']) {
@@ -81,5 +86,5 @@ assert.equal(await p.evaluate(()=>{S.homeActToday=true;S.outToday=true;render();
 await p.evaluate(()=>{scenePresentation.phase='cohab-entering';updatePresentationState()});
 assert.equal(await p.locator('.b1-home').count(),0);
 assert.deepEqual(errors,[]);
-console.log('PASS B1 layout, single/dual meters, privacy, prompts, actions, five panels, motion and scene isolation');
+console.log('PASS D1 layout, single/dual meters, privacy, prompts, actions, five panels, motion and scene isolation');
 } finally {await b.close();server.close()}})()
