@@ -34,7 +34,7 @@ for(const [width,height] of [[320,568],[360,740],[390,776],[430,932],[1024,900]]
       const mid=b=>(b.left+b.right)/2;
       const calendar=box('#dayl'),meters=box('.meterStack'),dlg=box('#dlg'),q=box('#qHomeBtn');
       return {
-        theme:$('gameUI').classList.contains('a2-home'),
+        theme:$('gameUI').classList.contains('b1-home'),
         day:Math.abs(mid(calendar)-mid(dlg))<1,
         rows:Math.abs(meters.top+meters.height/2-calendar.top-calendar.height/2)<2,
         privacy:!!box('#mbox').height===both&&(!both||$('mnum').textContent==='不明'),
@@ -48,13 +48,38 @@ for(const [width,height] of [[320,568],[360,740],[390,776],[430,932],[1024,900]]
     for(const [key,value] of Object.entries(checks))assert.ok(value,width+' '+both+' '+key);
   }
 }
+// Check all five B1 surfaces at the narrowest phone width and a typical phone width.
+for (const width of [320,390]) {
+  await p.setViewportSize({width,height:width===320?568:776});
+  for (const panel of ['home','ask','go','sq','qte']) {
+    await fixture(68);
+    const result=await p.evaluate(panel=>{
+      say('字'.repeat(35));
+      const sayBox=$('say');
+      const fits=sayBox.scrollHeight<=sayBox.clientHeight+1;
+      if(panel==='sq')openPendingSq();
+      else if(panel==='qte'){setTab('home');document.querySelector('button.homeActMain').click()}
+      else setTab(panel);
+      const surface=document.querySelector(panel==='sq'?'#mask.on .box':panel==='qte'?'#homeQte[open]':'#pane.is-open');
+      const targets={home:'button.homeActMain',go:'.outingNote',ask:'.row button',sq:'#sqopts button',qte:'.qte-key'};
+      const buttons=[...surface.querySelectorAll(targets[panel])];
+      const rect=surface.getBoundingClientRect();
+      return {fits, paper:getComputedStyle(surface).backgroundImage.includes('repeating-linear-gradient'),
+        bounds:rect.left>=0&&rect.right<=innerWidth&&rect.top>=0&&rect.bottom<=innerHeight+1,
+        buttons:buttons.length>0&&buttons.every(b=>b.offsetHeight>=44&&b.scrollWidth<=b.clientWidth+1)};
+    },panel);
+    for(const [key,value] of Object.entries(result))assert.ok(value,width+' '+panel+' '+key);
+  }
+}
+await fixture(68);
 await p.emulateMedia({reducedMotion:'no-preference'});
+assert.equal(await p.locator('#homeLight').evaluate(e=>getComputedStyle(e).display),'block');
 await p.evaluate(()=>{S.aff=73;paintStats();homePageFlip();homeSpeechMotion('joy')});
 await p.clock.runFor(700);
 assert.equal(await p.locator('#affn').textContent(),'73');
 assert.equal(await p.evaluate(()=>{S.homeActToday=true;S.outToday=true;render();return document.querySelectorAll('.dock .dock-used:disabled').length}),2);
 await p.evaluate(()=>{scenePresentation.phase='cohab-entering';updatePresentationState()});
-assert.equal(await p.locator('.a2-home').count(),0);
+assert.equal(await p.locator('.b1-home').count(),0);
 assert.deepEqual(errors,[]);
-console.log('PASS A2 layout, single/dual meters, privacy, prompts, actions, motion and scene isolation');
+console.log('PASS B1 layout, single/dual meters, privacy, prompts, actions, five panels, motion and scene isolation');
 } finally {await b.close();server.close()}})()

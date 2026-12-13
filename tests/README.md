@@ -1,5 +1,5 @@
 # v2 日結回歸測試
-`node tests/home-a2.cjs` 驗證 [A2 櫻桃紅茶首頁](../docs/home-design.md) 五種視窗尺寸、資訊對齊、提問入口、完成狀態、數字動態及場景切換。
+`node tests/home-b1.cjs` 驗證 [B1 褪色的午後首頁](../docs/home-design.md) 五種視窗尺寸、五個延伸介面、35 字對白、資訊對齊、提問入口、完成狀態、數字動態及場景切換。
 
 `node tests/cohab-water-scene.cjs` 驗證同居日記提示卡、四種螢幕尺寸、入場防連點、跳過、八篇正文、讀檔與同居名額。
 `node tests/prologue-memories.cjs` 核對事故開場及六篇回憶的 13 個定稿區塊、黑幕與通知銜接、單一「打開」入口、六篇剪影短劇、跳過、重播、讀檔及梳髮接續。
