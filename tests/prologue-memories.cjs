@@ -131,6 +131,17 @@ const server = http.createServer((request, response) => {
     const next = page.locator('#memoryStageNext');
     assert(await stage.isVisible());
     assert.equal(await page.locator('#memoryStageTitle').textContent(), '澆花');
+    for (const [width, height] of [[390, 844], [640, 320], [320, 640]]) {
+      await page.setViewportSize({width, height});
+      assert(await stage.evaluate(dialog => {
+        const bounds = selector => dialog.querySelector(selector).getBoundingClientRect();
+        const header = bounds('.cohabHeading'), figures = bounds('.memoryStageFigures');
+        const box = bounds('#memoryStageNext'), skip = bounds('#memoryStageSkip');
+        return header.bottom <= figures.top && figures.height > 0 && figures.bottom <= box.top &&
+          box.bottom <= innerHeight && box.height === 104 && skip.height >= 44 &&
+          dialog.querySelectorAll('.memoryStageFigures svg').length === 2;
+      }), 'Memory layout at ' + width);
+    }
     assert.equal(await stage.getAttribute('data-era'), 'then');
     assert.equal(await stage.getAttribute('data-speaker'), 'offstage');
     assert.equal(await stage.getAttribute('data-alu-present'), null);
