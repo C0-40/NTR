@@ -30,6 +30,8 @@ const server = http.createServer((request, response) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.stack));
     await page.goto(url);
+    assert(await page.locator('#titleStart').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgb(226, 214, 204)')));
+    assert.equal(await page.locator('.title-art').evaluate(el=>getComputedStyle(el,'::before').filter.includes('sepia')),false);
     const title = page.locator('#titleScreen');
     assert(await title.isVisible());
     assert(await page.locator('#titleContinue').isHidden());
