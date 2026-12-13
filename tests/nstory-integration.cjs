@@ -146,6 +146,27 @@ const server = http.createServer((request, response) => {
       assert(await page.evaluate(step=>!hasReturnObservation()&&livingRoomNTStep()===step,step));
     }
     console.log('PASS stages 4, 6, 7, 9 and 11 render exact return and one-time observation copy');
+    await fixture(6);
+    const sleepStart=await page.evaluate(()=>{Math.random=()=>.01;sleepDay();return [$("gameUI").className,scenePresentation.phase,S.uncleStep,!!S.sleepRun?.autoTrip]});
+    assert(sleepStart[0].includes("b1-home")&&!sleepStart[0].includes("fx-return"),JSON.stringify(sleepStart));
+    await page.clock.runFor(1100);
+    assert(await page.evaluate(()=>S.uncleStep===6&&returnWindowOpen()&&!!S.sleepRun.autoTrip));
+    await page.reload();
+    assert(await page.locator('#obsBtn').isVisible());
+    await page.locator('#obsBtn').click();
+    assert.equal(await page.locator('#mp').innerText(),await page.evaluate(()=>uncleRouteReturn(6).trace));
+    await page.reload();
+    assert(await page.evaluate(()=>returnWindowOpen()&&$('obsBtn').hidden&&$('mp').innerText===uncleRouteReturn(6).trace&&S.trips===1));
+    await dismiss();
+    console.log('PASS sleep-settled stage 6 has one observation and restores its trace');
+
+    await fixture(1);await settle(true);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.evaluate(()=>{finishNstoryScene();finishNstoryScene()});
+    assert.equal(await page.locator('#cohabSceneCurtain svg').evaluate(el=>getComputedStyle(el).animationName),'memorySeal');
+    await page.clock.runFor(1550);
+    assert(await page.evaluate(()=>!S.nstory.active&&S.nstory.read[1]&&!returnWindowOpen()&&!presentationHeld()));
+    await page.emulateMedia({reducedMotion:'reduce'});
     const uncleDesire={value:0,awarded:[]};
     for(const [step,points] of [[3,5],[4,10],[7,15],[8,15],[9,0],[10,20],[11,25]]){
       await fixture(step);
@@ -406,7 +427,7 @@ const server = http.createServer((request, response) => {
     await page.reload();
     await page.clock.runFor(5500);
     await expectChapter(firstChapter);
-    assert.equal(await skip.innerText(),'跳過');
+    assert.equal(await skip.getAttribute('aria-label'),'跳過');
     await skip.click();
     assert(await page.evaluate(()=>S.nstory.read[1]&&!S.nstory.active&&!S.pendingObs&&!maskOpen()));
     await page.reload();

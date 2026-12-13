@@ -41,6 +41,11 @@ for(const [width,height] of [[320,568],[360,740],[390,776],[430,932],[1024,900]]
       return {
         theme:$('gameUI').classList.contains('b1-home'),
         day:Math.abs(mid(calendar)-mid(dlg))<1,
+        dayCentre:[...document.querySelectorAll('#dayl span')].every(span=>{
+          const rect=span.getBoundingClientRect(),paper=box('#dayl');
+          return Math.abs(rect.top+rect.height/2-paper.top-paper.height*.61)<1;
+        }),
+        wrap:getComputedStyle($('say')).textWrap!=='balance',
         rows:Math.abs(meters.top+meters.height/2-calendar.top-calendar.height/2)<2,
         privacy:!!box('#mbox').height===both&&(!both||$('mnum').textContent==='不明'),
         question:q.width>0&&Math.abs(mid(q)-mid(dlg))<1&&q.right<box('#navAsk').left,

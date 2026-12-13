@@ -180,7 +180,7 @@ try{
    S.endingFlow.index=endingTurns().findIndex(turn=>turn.speaker==='旁述');
    showEndingScene();
  });
- assert.equal(await page.locator('#cohabDialogue').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 234, 216)');
+ assert.equal(await page.locator('#cohabDialogue').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(238, 227, 220)');
  assert(!await page.locator('#cohabSpeaker').isVisible());
  await skip.click();assert(await page.locator('#endingActions').isVisible());
  async function neutralDecision(){
@@ -212,7 +212,7 @@ try{
  assert(!await skip.isVisible());
  await page.locator('#endingPhoneSkip').click();
  await choose('外出前往她家');await skip.click();await choose('上樓');
- assert.equal(await page.locator('#cohabDialogue').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(66, 46, 37)');
+ assert.equal(await page.locator('#cohabDialogue').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(57, 39, 36)');
  await skip.click();await choose('結束');assert.equal((await state()).ending,2);
 
  await fixture({day:33,endingFlow:{version:1,route:'confess',stage:'confess-night',index:0}});

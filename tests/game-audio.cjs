@@ -35,6 +35,7 @@ const server = http.createServer((request, response) => {
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) {
         const sampled = [...soundRuntime.samples].find(([,request])=>request.source===this);
+        if(soundRuntime.musicSample?.scene==='memoryMusic'&&soundRuntime.musicSample.source===this)window.memoryOffset=args[1];
         if (sampled) {
           startedCues.push(sampled[0]);
           if (sampled[0] === 'uiClick') window.buttonClickGain = sampled[1].gain.gain.value;
@@ -83,6 +84,15 @@ const server = http.createServer((request, response) => {
     await cue('clock');
     await page.waitForFunction(() => !outingBgm.paused && outingBgm.currentTime>0);
     assert(await page.evaluate(() => outingBgm.currentSrc.endsWith('/audio/bgm-outing-B-full.mp3')&&!outingBgm.loop));
+    await page.evaluate(()=>{S.uncleStep=10;syncSceneAudio()});
+    await page.waitForFunction(()=>soundRuntime.samples.get('unannounced_outing_discovered')?.source?.loop);
+    assert(await page.evaluate(()=>{
+      const key='unannounced_outing_discovered', source=soundRuntime.samples.get(key).source;
+      syncSceneAudio();render();
+      return !soundRuntime.samples.has('clock')&&soundRuntime.samples.get(key).source===source;
+    }));
+    await page.evaluate(()=>{S.uncleStep=9;syncSceneAudio()});
+    assert(await page.evaluate(()=>!soundRuntime.samples.has('unannounced_outing_discovered')));
     const pausedAt = await page.evaluate(() => bgm.currentTime);
     await page.evaluate(() => { render(); render(); });
     assert(await page.evaluate(pausedAt => bgm.paused && bgm.currentTime === pausedAt && !outingBgm.paused, pausedAt));
@@ -150,7 +160,7 @@ const server = http.createServer((request, response) => {
     assert(await page.evaluate(()=>{
       const source=soundRuntime.musicSample.source;
       window.memorySource=source;
-      return source.loop&&source.buffer.duration>115&&bgm.paused&&outingBgm.paused;
+      return window.memoryOffset===6.6&&source.loop&&source.buffer.duration>115&&bgm.paused&&outingBgm.paused;
     }));
     await page.waitForFunction(()=>soundRuntime.lastMusic===presentationPrefs.music*.30);
     await page.evaluate(()=>{S.memoryReading.index=memoryStageTurns(memByAff(20)).length-1;paintMemoryStage()});

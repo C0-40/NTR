@@ -137,7 +137,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await stage.getAttribute('data-alu-present'), null);
     await next.tap();
     assert.equal(await page.evaluate(() => S.memoryReading.index), 1);
-    assert.equal(await page.locator('#memoryStageSkip').textContent(), '跳過');
+    assert.equal(await page.locator('#memoryStageSkip').getAttribute('aria-label'), '跳過');
     await page.locator('#memoryStageSkip').tap();
     assert(await stage.isHidden());
     assert(await page.locator('#mask').isHidden());

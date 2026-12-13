@@ -28,7 +28,7 @@
 - 開啟討論區：mobile_phone_O.mp3
 - 執拾發現物品時的疑惑音效：suspicion1.mp3
 - 起疑：suspicion3.mp3
-- 發現小紅已自行外出：terror_clock.mp3
+- 發現小紅已自行外出及暴風雨之夜後外出的大時鐘循環：terror_clock.mp3（循環期間停用 clock1.mp3）
 
 
 ## MusMus
@@ -46,4 +46,4 @@
 
 ## 回憶短劇
 
-六篇回憶共用製作人提供的原檔 `maou_bgm_acoustic52.mp3`（約 1 分 56 秒）。檔名指向[魔王魂](https://maou.audio/) Acoustic 52。正式發售前仍須核對曲目頁、作者署名及使用條款。未剪輯音檔，遊戲內循環播放，回望時降低音量。
+六篇回憶共用製作人提供的原檔 `maou_bgm_acoustic52.mp3`（約 1 分 56 秒）。檔名指向[魔王魂](https://maou.audio/) Acoustic 52。正式發售前仍須核對曲目頁、作者署名及使用條款。保留原檔，首次播放從 6.6 秒切入，循環時使用完整樂曲，回望時降低音量。
