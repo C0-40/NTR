@@ -3626,12 +3626,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 @media(prefers-reduced-motion:reduce){.privateThoughtChoices button{transition:none;transform:none!important}}
 /* Photo back, paper reading surface, and a single flip on first reading. */
 #mask.mask.memory-window{--memory-tint:#935c63;--memory-line:#c69a83;--memory-shadow:#442c35}
-#mask.mask.memory-window[data-memory-id="20"]{--memory-tint:#855a52;--memory-line:#c79c82}
-#mask.mask.memory-window[data-memory-id="35"]{--memory-tint:#8c5962;--memory-line:#ca9d9e}
-#mask.mask.memory-window[data-memory-id="50"]{--memory-tint:#79603c;--memory-line:#c4a474}
-#mask.mask.memory-window[data-memory-id="65"]{--memory-tint:#5d6955;--memory-line:#a6aa88}
-#mask.mask.memory-window[data-memory-id="80"]{--memory-tint:#695a78;--memory-line:#b1a1ba}
-#mask.mask.memory-window[data-memory-id="95"]{--memory-tint:#865363;--memory-line:#c4929d}
+
 #mask.mask.memory-window .box{
   background:linear-gradient(154deg,#fff9ed,#f0e0d2)!important;
   border-color:var(--memory-line)!important;
@@ -5056,15 +5051,11 @@ button.homeActMain:active { background:#d493832a; }
 #mask.memory-window #mp .memory-reflection{color:#713e4c}
 #mask.memory-window #mp .memory-reflection-start{display:inline-block;border-top:1px solid #c8968c;padding-top:.85em}
 #mask.memory-window #mb:disabled{opacity:.62;cursor:default}
-/* MEM-3 shares the cohabitation layout. Temporary silhouettes live inside memoryStageFigures. */
-#memoryPlay[hidden]{display:none!important}
-#mask.memory-play-offer .tl{display:flex;justify-content:center;gap:8px}
-#mask.mask.memory-play-offer .tl #mb{flex:1;min-width:0;background:#fff3e3!important;color:#693e44!important;box-shadow:none!important}
-#mask.memory-play-offer .tl #memoryPlay{flex:1.25;min-width:0;border:1px solid #6a4148;border-radius:10px;background:#8a535c;color:#fff4e1;box-shadow:0 2px 0 #744943}
+/* Shared memory stage with temporary childhood silhouettes. */
 #memoryStage{
   width:min(100%,480px);height:100dvh;max-width:100%;max-height:100dvh;
   margin:auto;padding:0;overflow:hidden;border:0;isolation:isolate;
-  background:linear-gradient(#cbd8ce,#fff1d5 58%,#e1c7ab);color:#554137;
+  background:linear-gradient(#e1b4b3,#fff1d5 58%,#e1c7ab);color:#554137;
   font-family:var(--game-font);--foot:max(28px,env(safe-area-inset-bottom));--head:max(20px,env(safe-area-inset-top));
 }
 #memoryStage::backdrop{background:#302a29}
@@ -5074,28 +5065,29 @@ button.homeActMain:active { background:#d493832a; }
 @keyframes memoryStageExit{to{opacity:0;transform:scale(.99)}}
 #memoryStage::before{content:"";position:absolute;inset:0;background:linear-gradient(#997e75,#f1d3af);opacity:0;transition:opacity .65s}
 #memoryStage[data-era="now"]::before{opacity:1}
-#memoryStage .cohabHeading{top:var(--head);border-color:#7b9080;border-left-color:#537767;background:linear-gradient(115deg,#fff7e5,#e4ebda)}
-#memoryStage .cohabHeadingText small{color:#546e60}
-#memoryStageTitle{margin:0;font:600 23px var(--game-font);color:#395e54;letter-spacing:.1em}
-#memoryStage .cohabHeadingDaisy{color:#537767;background:#f6f0d7;border-color:#9ca68b}
-#memoryStageSkip{font-family:inherit;color:#405b52;background:#fff8e7;border-color:#94a291}
+#memoryStage .cohabHeading{top:var(--head);border-color:#b98b80;border-left-color:#9e606b;background:linear-gradient(115deg,#fff7e5,#f2d9c8)}
+#memoryStage .cohabHeadingText small{color:#855360}
+#memoryStageTitle{margin:0;font:600 23px var(--game-font);color:#70464a;letter-spacing:.1em}
+#memoryStage .cohabHeadingDaisy{color:#9e606b;background:#f6f0d7;border-color:#ca9d89}
+#memoryStageFlower svg{width:29px;height:29px}
+#memoryStageSkip{font-family:inherit;color:#774652;background:#fff8e7;border-color:#bd9086}
 #memoryStageSkip::after{content:" »";font-size:16px}
 .memoryStageFigures{position:absolute;inset:calc(var(--head) + 90px) 6% calc(var(--foot) + 126px);display:flex;align-items:end;justify-content:center;gap:6%;pointer-events:none;transition:opacity .4s}
 .memoryChild{width:42%;height:92%;color:#543845;opacity:.58;transition:opacity .3s,filter .3s}
-.memoryChildAlu{height:100%;color:#344747}
+.memoryChildAlu{height:100%;color:#493941}
 #memoryStage[data-speaker="alu"] .memoryChildAlu,#memoryStage[data-speaker="red"] .memoryChildRed{
   opacity:1;filter:drop-shadow(0 0 7px #fff6c6);
 }
 #memoryStage:not([data-alu-present]) .memoryChildAlu,#memoryStage[data-era="now"] .memoryStageFigures{opacity:0}
 #memoryStageNext{
   display:grid;position:absolute;left:14px;bottom:var(--foot);width:calc(100% - 28px);
-  color:#503d35;border-color:#758579;font:14px/1.5 var(--game-font);text-align:left;cursor:pointer;touch-action:manipulation;
+  color:#503d35;border-color:#ad7c73;font:14px/1.5 var(--game-font);text-align:left;cursor:pointer;touch-action:manipulation;
 }
-#memoryStageSpeaker{background:#566f63;border-color:#44594f}
+#memoryStageSpeaker{background:#805d58;border-color:#653f40}
 #memoryStageSpeaker:empty{display:none}
 #memoryStage[data-speaker="red"] #memoryStageSpeaker{background:#935f69;border-color:#70454b}
 #memoryStageText{min-height:0;overflow:auto;white-space:pre-wrap}
-#memoryStageHint{justify-self:end;font-size:11px;line-height:12px;color:#516a60}
+#memoryStageHint{justify-self:end;font-size:11px;line-height:12px;color:#82535b}
 #memoryStage[data-era="now"] #memoryStageNext{border-color:#805d4a;background:#fff0dc}
 #memoryStage[data-era="now"] #memoryStageSpeaker{background:#80624c;border-color:#684b3a}
 #memoryStage button:focus-visible{outline:3px solid #6c544a;outline-offset:3px}
@@ -5609,7 +5601,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </svg>
   </div>
   <header class="cohabHeading">
-    <span class="cohabHeadingDaisy" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M14 24Q15 14 8 9M14 18Q15 12 21 9M13 15Q2 16 3 5Q15 5 13 15ZM16 14Q14 4 25 4Q26 15 16 14Z"/></svg></span>
+    <span class="cohabHeadingDaisy" id="memoryStageFlower" aria-hidden="true"></span>
     <div class="cohabHeadingText"><small>童年回憶</small><h2 id="memoryStageTitle"></h2></div>
     <button type="button" id="memoryStageSkip">跳過</button>
   </header>
@@ -5619,7 +5611,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <span id="memoryStageHint"><span id="memoryNextLabel"></span><span class="dialogueArrow" aria-hidden="true">▾</span></span>
   </button>
 </dialog>
-<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><div class="box"><div class="modalReading" id="modalReading"><div class="face"></div><h3 id="mt"></h3><button type="button" class="btn returnObsButton" id="obsBtn" aria-label="起疑，觀察本次回家的痕跡" hidden onclick="observeTraces()">起疑</button><p id="memoryEventTitle" hidden></p><p id="mp"></p></div><div class="readingHint" id="readingHint" aria-hidden="true">向下捲動閱讀 ↓</div><div class="sqopts" id="sqopts"></div><div class="tl"><button type="button" class="btn" id="memoryPlay" hidden>播放</button><button type="button" class="btn" id="mb">繼續</button></div></div></div>
+<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><div class="box"><div class="modalReading" id="modalReading"><div class="face"></div><h3 id="mt"></h3><button type="button" class="btn returnObsButton" id="obsBtn" aria-label="起疑，觀察本次回家的痕跡" hidden onclick="observeTraces()">起疑</button><p id="memoryEventTitle" hidden></p><p id="mp"></p></div><div class="readingHint" id="readingHint" aria-hidden="true">向下捲動閱讀 ↓</div><div class="sqopts" id="sqopts"></div><div class="tl"><button type="button" class="btn" id="mb">繼續</button></div></div></div>
 <div id="endingPhone" class="momPhone" aria-hidden="true"><div class="chromeWin phone" role="dialog" aria-modal="true" aria-labelledby="endingPhoneTitle"><div class="msgHead"><strong id="endingPhoneTitle">小紅</strong><button type="button" id="endingPhoneSkip" onclick="skipEndingScene()" hidden>跳過</button></div><div id="endingMessages" class="msgThread"></div><button id="endingPhoneNext" type="button" class="btn" onclick="continueEndingScene()">輕觸繼續</button></div></div>
 <script>
 
@@ -7707,31 +7699,19 @@ function replayMem(k){
   var seen=S.memSeen.includes(m[0]);
   if(showMemoryReading(m[0],seen?"body":"notice")&&seen)playGameAudio("memory",{duck:true,fallback:"paper"});
 }
-var memoryGateTimer=0;
+
 function cancelMemoryTransition(){
   closeMemoryStage();
   var transitioning=uiTransit.name==="memory-enter"||uiTransit.name==="memory-exit";
   if(transitioning)cancelUiTransition();
-  if(transitioning||memoryGateTimer)mbLock=0;
+  if(transitioning)mbLock=0;
   $("gameUI").classList.remove("memory-framing");
-  clearTimeout(memoryGateTimer);memoryGateTimer=0;
+
   var mask=$("mask");
   mask.classList.remove("memory-opening","memory-arrived","memory-notice");
   mask.removeAttribute("aria-busy");
   delete mask.dataset.memoryId;
   syncSceneAudio();
-}
-function memoryWaitingForEnd(){
-  var reading=S?.memoryReading;
-  return !!(reading?.phase==="body"&&reading.requiresEnd&&!reading.endReached);
-}
-function checkMemoryReadingEnd(){
-  if(!memoryWaitingForEnd()||!$("mask").classList.contains("on"))return;
-  var area=$("modalReading");
-  if(area.clientHeight<1||area.scrollHeight-area.clientHeight-area.scrollTop>3)return;
-  S.memoryReading.endReached=true;
-  $("mb").disabled=false;
-  save();
 }
 function markMemorySeen(id){
   if(!S.memSeen.includes(id))S.memSeen.push(id);
@@ -7739,63 +7719,36 @@ function markMemorySeen(id){
 }
 function showMemoryReading(id,phase){
   var memory=memByAff(id);if(!memoryUnlocked(memory))return false;
-  if(phase==="body"&&memoryStageAvailable(id)){
+  finishMemoryReveal();hideSqOpts();sqReply=null;
+  if(phase!=="notice"){
+    // Legacy scroll views did not store a paragraph index.
     S.memoryReading={id,phase:"play",index:0};
     paintMemoryStage();
     return true;
   }
-  finishMemoryReveal();hideSqOpts();sqReply=null;
-  var existing=S.memoryReading?.id===id?S.memoryReading:null;
-  S.memoryReading={
-    id:id,phase:phase,
-    requiresEnd:existing?.requiresEnd??phase==="notice",
-    endReached:!!existing?.endReached
-  };
-  var notice=phase==="notice",title=notice?"浮現一段塵封的回憶":memory[1];
-  $("mt").textContent=title;$("mp").textContent=notice?"":memBody(memory);
+  S.memoryReading={id,phase:"notice"};
+  const mask=$("mask"),title="浮現一段塵封的回憶";
+  $("mt").textContent=title;
   paintMaskChrome(title);
-  var mask=$("mask");
   mask.dataset.memoryId=String(id);
-  mask.classList.toggle("memory-notice",notice);
-  const offerStage=notice&&memoryStageAvailable(id);
-  mask.classList.toggle("memory-play-offer",offerStage);
-  $("memoryPlay").hidden=!offerStage;
-  $("mb").textContent=offerStage?"跳過":"繼續";
-  if(notice){
-    $("mp").innerHTML='<span class="memoryPhoto" aria-hidden="true"><span class="memoryPhotoBack">'+homeUiIcon("memory")+
-      '</span><span class="memoryPhotoFace"></span></span>';
-    $("memoryEventTitle").hidden=false;$("memoryEventTitle").textContent=memory[1];
-    $("mask").setAttribute("aria-describedby","memoryEventTitle");
-  }
-  else markMemorySeen(id);
-  mask.classList.add("on");$("modalReading").scrollTop=0;
-  syncSceneAudio();
-  if(!notice){
-    revealMemoryText();
-    $("modalReading").tabIndex=0;
-    $("mb").disabled=memoryWaitingForEnd();
-    checkMemoryReadingEnd();
-  }
-  paintMemoryNotice();syncSleepLock();save();
-  $(offerStage?"memoryPlay":memoryWaitingForEnd()?"modalReading":"mb").focus({preventScroll:true});
+  $("mb").textContent="打開";
+  $("mp").innerHTML='<span class="memoryPhoto" aria-hidden="true"><span class="memoryPhotoBack">'+homeUiIcon("memory")+
+    '</span><span class="memoryPhotoFace"></span></span>';
+  $("memoryEventTitle").hidden=false;$("memoryEventTitle").textContent=memory[1];
+  mask.setAttribute("aria-describedby","memoryEventTitle");
+  mask.classList.add("memory-notice","on");$("modalReading").scrollTop=0;
+  syncSceneAudio();paintMemoryNotice();syncSleepLock();save();
+  $("mb").focus({preventScroll:true});
   return true;
 }
 function openMemoryBody(){
-  var reading=S.memoryReading;if(!reading||reading.phase!=="notice"||mbLock)return;
-  const willPlay=memoryStageAvailable(reading.id);
-  reading.phase=willPlay?"play":"body";
-  if(willPlay)reading.index=0;
+  const reading=S.memoryReading;
+  if(reading?.phase!=="notice"||mbLock)return;
+  reading.phase="play";reading.index=0;
   save();mbLock=1;
   function reveal(){
-    memoryGateTimer=0;
-    if(!S.memoryReading||S.memoryReading.id!==reading.id){mbLock=0;return;}
-    if(willPlay){
-      mbLock=0;
-      paintMemoryStage();
-      return;
-    }
-    showMemoryReading(reading.id,"body");$("mask").classList.add("memory-arrived");
-    memoryGateTimer=setTimeout(function(){memoryGateTimer=0;mbLock=0;},40);
+    mbLock=0;
+    if(S.memoryReading===reading)paintMemoryStage();
   }
   playGameAudio("memory",{duck:true,fallback:"paper"});
   if(prefersReducedMotion())reveal();
@@ -7807,16 +7760,13 @@ function openMemoryBody(){
 }
 function resumeMemoryReading(){
   var reading=S.memoryReading;if(!reading)return false;
-  const playing=memoryStageAvailable(reading.id)&&reading.phase==="play";
+  const playing=reading.phase==="play";
   if(!memByAff(reading.id)||(!playing&&!["notice","body"].includes(reading.phase))){S.memoryReading=null;return false;}
   mq=mq.filter(function(entry){return entry.memoryId!==reading.id});
   if(playing){paintMemoryStage();return true;}
   return showMemoryReading(reading.id,reading.phase);
 }
-const MEMORY_STAGE_ID=65;
-function memoryStageAvailable(id){
-  return id===MEMORY_STAGE_ID;
-}
+$("memoryStageFlower").innerHTML=homeUiIcon("memory");
 function memoryStageTurns(memory){
   const childhood=memory[2].split("\n\n").map(line=>{
     const marker=line.indexOf("：");
@@ -7838,8 +7788,9 @@ function paintMemoryStage(){
   text.scrollTop=0;
   typeDialogue(text,turn.text);
   if(!dialog.open){
-    $("mask").classList.remove("on","memory-play-offer");
-    $("memoryPlay").hidden=true;
+    $("mask").classList.remove("on","memory-notice","memory-opening","memory-window");
+    $("mask").removeAttribute("aria-busy");
+    $("mask").setAttribute("aria-describedby","mp");
     $("gameUI").classList.remove("memory-framing");
     dialog.showModal();
     $("memoryStageNext").focus({preventScroll:true});
@@ -7874,9 +7825,9 @@ function advanceMemoryStage(){
 }
 function finishMemoryStage(){
   const reading=S.memoryReading;
-  if(!memoryStageAvailable(reading?.id))return;
+  if(reading?.phase!=="play"||!$("memoryStage").open)return;
+  if(reading.id===95)S.finalMemoryConfirmed=true;
   markMemorySeen(reading.id);
-  reading.phase="play";
   closeMemoryStage();
   dismissMaskNow();
 }
@@ -7890,14 +7841,6 @@ $("memoryStageNext").addEventListener("keydown",event=>{
 });
 $("memoryStageSkip").addEventListener("click",skipMemoryStage);
 $("memoryStage").addEventListener("cancel",event=>{event.preventDefault();skipMemoryStage()});
-$("memoryPlay").addEventListener("click",openMemoryBody);
-function confirmFinalMemoryFromContinue(ev){
-  if(S&&S.memoryReading&&S.memoryReading.phase==="notice")return;
-  if(!S||S.finalMemoryConfirmed||!$("mask").classList.contains("on")||!$("mask").classList.contains("memory-window"))return;
-  if(!ev||(ev.currentTarget!==$("mb")&&!(ev.target&&$("mb").contains(ev.target))))return;
-  var memory=memByAff(95);if(!memory||$("memoryEventTitle").textContent!==memory[1])return;
-  S.finalMemoryConfirmed=true;
-}
 function afterAffTier(prev){if(tier()>(prev|0))flashAffTierFx();checkMemories();queueCohabUnlock()}
 var OUTING_M=4;var UNCLE_STEP_M=3;/* 遇見強叔 +4；步驟5–11 再 +3；第6天強制 0；步驟1–4 無額外 */
 function appearMAmt(){var d=S.day|0;if(d<6||d===6)return 0;return typeof OUTING_M==="number"?OUTING_M:4}
@@ -8984,10 +8927,7 @@ function resumeRoomPresentation(){
 }
 function dismissMask(ev){
   if(uiTransit.name==="memory-enter"||uiTransit.name==="memory-exit")return;
-  if(S.memoryReading?.phase==="body"&&S.memoryReading.requiresEnd){
-    if(!ev||(ev.currentTarget!==$("mb")&&!(ev.target&&$("mb").contains(ev.target))))return;
-    if(memoryWaitingForEnd())return;
-  }
+  if(S.memoryReading?.phase==="play")return;
   var memory=$("mask").classList.contains("on")&&$("mask").classList.contains("memory-window")&&!$("mask").classList.contains("memory-notice");
   if(memory&&!mbLock&&!prefersReducedMotion()){
     if(ev){ev.preventDefault();ev.stopPropagation()}
@@ -9296,7 +9236,7 @@ function isSecretCopy(tt){tt=String(tt||"");return /強叔|大叔|夜景|晚點�
 function isSecretSq(qi){var q=SQ[qi];if(!q)return false;if((q[3]|0)>0||!!q[4])return true;return isSecretCopy(q[1])}
 function isMoodChromeTitle(tt){tt=String(tt||"");if(/^🌙\s*當晚/.test(tt)||tt.indexOf("🚪 她出門了")===0)return false;if(moodPeekOn)return true;return /起疑|仔細觀察|發訊息|打電話|翻找|尻槍|去廁所|沒說出口|沒有說的|心聲|空白|已讀|輸入中|來電|震動|貼圖|定位|背景聲|靜音|收回|窺|痕跡|強叔|大叔|夜景|晚點回家|更懂我|一個人住|⏳|🔍|💔/.test(tt)||/^⏳|^🔍|^💔/.test(tt)}
 function isObsMaskTitle(tt){tt=String(tt||"");return /^🔍/.test(tt)||/起疑/.test(tt)}
-function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;$("memoryPlay").hidden=true;mask.classList.remove("memory-play-offer");$("mb").textContent="繼續";$("mb").disabled=false;$("modalReading").removeAttribute("tabindex");mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.removeAttribute("aria-busy");delete mask.dataset.memoryId;mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));$("gameUI").classList.toggle("memory-framing",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
+function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;$("mb").textContent="繼續";$("mb").disabled=false;$("modalReading").removeAttribute("tabindex");mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.removeAttribute("aria-busy");delete mask.dataset.memoryId;mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));$("gameUI").classList.toggle("memory-framing",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
 /* 起疑: older dark square window (mood-chrome), never thin strip / never light paper box */
 mask.classList.toggle("obs-dark",!!obs);mask.classList.toggle("mood-chrome",!returned&&(obs||(!soft&&isMoodChromeTitle(tt))));mask.classList.toggle("mem-soft",!obs&&!!soft);mask.classList.remove("obs-strip");
 var face=mask.querySelector(".face");if(face)face.style.display="";
@@ -9534,13 +9474,12 @@ if(m.memoryId!=null){ensureMemoryState();if(!showMemoryReading(m.memoryId,S.memS
 finishMemoryReveal();hideSqOpts();sqReply=null;$("mt").textContent=m[0];$("mp").textContent=m[1];paintMaskChrome(m[0]);var reading=$("mask").querySelector(".modalReading");if(reading)reading.scrollTop=0;$("mask").classList.add("on");revealMemoryText();syncSleepLock();syncSceneAudio()}
 function dismissMaskNow(ev){if(automaticReviewOpen())return;if(ev){try{ev.preventDefault();ev.stopPropagation()}catch(e){}}if(mbLock||(returnWindowOpen()&&returnReading&&returnReading.switching))return;if(S.nstory.active&&(!S.nstory.active.view||(ev&&ev.currentTarget!==$("mb"))))return;if(S.memoryReading?.phase==="notice"){
   const buttonPressed=ev&&(ev.currentTarget===$("mb")||$("mb").contains(ev.target));
-  if(memoryStageAvailable(S.memoryReading.id)){
-    if(buttonPressed){playUiCue("uiCancel");finishMemoryStage()}
-  }else if(!ev||buttonPressed)openMemoryBody();
+  if(buttonPressed)openMemoryBody();
   return;
 }
+if($("memoryStage").open)return;
 var memoryClosed=!!S.memoryReading;
-confirmFinalMemoryFromContinue(ev);if(memoryClosed){S.memoryReading=null;save();}
+if(memoryClosed){S.memoryReading=null;save();}
 if($("gameUI").classList.contains("memory-framing")){
   $("gameUI").classList.remove("memory-framing");syncSceneAudio();
 }
@@ -10483,7 +10422,7 @@ else if(tab=="mem"){
   ensureMemoryState();h='<p class="memoryIntro">隨著跟小紅的相處愈多，塵封的回憶逐漸浮現</p>';
   MEMORIES.forEach(function(m,k){
     if(!memoryUnlocked(m))return;
-    const label=memoryStageAvailable(m[0])?"播放":S.memSeen.includes(m[0])?"重看":"閱讀";
+    const label="播放";
     h+='<div class="row"><span class="i">'+homeUiIcon("memory")+'</span><div class="m"><b>'+m[1]+'</b></div><button type="button" class="btn" onclick="replayMem('+k+')">'+label+'</button></div>';
   });
 }
@@ -11206,7 +11145,7 @@ $("chatRoom").querySelector(".chatMark").innerHTML=homeUiIcon("chat");
 function skinUiLabel(el,key){if(!el)return;var raw=el.textContent||"",label=raw.replace(/^[\s\p{Extended_Pictographic}\uFE0F\u200D\u23F3\u23E9]+/u,"");el.dataset.uiLabel=label;el.classList.add("uiIconLabel");el.style.setProperty("--label-icon",'url("data:image/svg+xml,'+encodeURIComponent(homeUiIcon(key).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))+'")')}
 function skinWindowUi(){var title=$("mt"),text=title?title.textContent:"",key=/她出門了/.test(text)?"go":/她回來了/.test(text)?"daily":/^(?:🌙\s*)?當晚$/.test(text)?"sleep":/起疑|觀察/.test(text)?"eye":/發訊息/.test(text)?"msg":/電話/.test(text)?"call":/廁所/.test(text)?"jack":/問/.test(text)?"ask":/回憶/.test(text)?"memory":"daily";skinUiLabel(title,key);skinUiLabel($("thbox")&&$("thbox").querySelector("b"),"thought");skinUiLabel($("outingActLine")&&$("outingActLine").querySelector("b"),"msg");var pane=$("pane");if(pane)pane.querySelectorAll(".row>.i").forEach(function(el){if(el.classList.contains("j-sil-dot"))return;var row=el.closest(".row"),button=row.querySelector("button"),handler=button?(button.getAttribute("onclick")||""):"",match=handler.match(/(?:homeAct|ask|go)\((\d+)\)/),index=match?Number(match[1]):-1;var item=tab==="home"?HOME_ACTS[index]:tab==="go"?PLACES[index]:null,gateLocked=!!item&&(S.aff|0)<(item[3]|0);var key=tab==="home"&&index>=0?(HOME_ACTS[index]&&HOME_ACTS[index][0]||"home"):tab==="ask"&&index>=0?(["hobby","bond","encounter","regret","future","uncle"][index]||"ask"):(tab==="go"?(gateLocked?"lock":"go"):(row.classList.contains("lock")?"lock":({story:"daily",mem:"memory"}[tab]||"daily")));var disabled=!button||button.disabled,state=disabled?"locked":"ready";if(disabled&&((S&&S.endingDone)||(S&&S.taken)))state="unavailable";else if(tab==="home"&&S.homeActToday&&!gateLocked)state="used";else if(tab==="go"&&S.outToday&&!S.trip&&!gateLocked)state="used";else if(tab==="ask"&&!disabled&&S.qa.indexOf(index)>=0)state="revisit";row.dataset.actionState=state;var info=row.querySelector(".m");if(info)info.dataset.actionHint=({locked:"尚未解鎖",used:"今日已完成",revisit:"可再次提問",unavailable:"目前無法使用",ready:tab==="ask"?"可提問":tab==="home"?"可互動":"可開啟"}[state]);if(el.dataset.uiIcon===key)return;el.dataset.uiIcon=key;el.setAttribute("aria-hidden","true");el.innerHTML=homeUiIcon(key)})}
 
-function updateReadingHint(){checkMemoryReadingEnd();var area=returnWindowOpen()?$("mp"):$("modalReading"),hint=$("readingHint");if(!area||!hint)return;hint.classList.toggle("is-visible",area.scrollHeight>area.clientHeight+3&&area.scrollTop+area.clientHeight<area.scrollHeight-3)}
+function updateReadingHint(){var area=returnWindowOpen()?$("mp"):$("modalReading"),hint=$("readingHint");if(!area||!hint)return;hint.classList.toggle("is-visible",area.scrollHeight>area.clientHeight+3&&area.scrollTop+area.clientHeight<area.scrollHeight-3)}
 new ResizeObserver(function(entries){$("gameUI").style.setProperty("--room-dock-height",entries[0].target.getBoundingClientRect().height+"px")}).observe(document.querySelector(".dock.tabs"));
 var readingArea=$("modalReading");readingArea.addEventListener("scroll",updateReadingHint,{passive:true});new ResizeObserver(updateReadingHint).observe(readingArea);new MutationObserver(function(){requestAnimationFrame(updateReadingHint)}).observe(readingArea,{childList:true,subtree:true,characterData:true});new MutationObserver(function(){readingArea.scrollTop=0;requestAnimationFrame(updateReadingHint)}).observe($("mp"),{childList:true,subtree:true,characterData:true});window.addEventListener("resize",updateReadingHint);
 

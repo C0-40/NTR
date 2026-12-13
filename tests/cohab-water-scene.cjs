@@ -32,7 +32,7 @@ assert(await p.evaluate(()=>S.aff===5&&!S.cohabOffer&&S.homeActReaction==='care'
 await p.evaluate(()=>continueReactionReading());
 assert(await p.evaluate(()=>S.memoryReading?.id===20&&S.memoryReading.phase==='notice'&&!S.cohabOffer));
 await p.locator('#mb').click();await p.clock.runFor(300);
-await p.locator('#mb').click();await p.clock.runFor(350);
+await p.locator('#memoryStageSkip').click();await p.clock.runFor(350);
 assert.equal(await p.locator('#cohabOfferTitle').innerText(),'倒水');
 await p.reload();
 assert(await p.evaluate(()=>S.aff===5&&S.cohabOffer===30&&!S.cohabScene));

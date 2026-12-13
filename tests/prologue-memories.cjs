@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const reachMemoryEnd = require('./reach-memory-end.cjs');
+
 
 const root = path.resolve(__dirname, '..');
 const script = fs.readFileSync(path.join(root, 'docs/game-script.md'), 'utf8');
@@ -86,43 +86,33 @@ const server = http.createServer((request, response) => {
     for (let index = 0; index < ids.length; index++) {
       const [title, childhood, reflection] = prose[index];
       assert.equal(await page.locator('#memoryEventTitle').textContent(), title);
-      if (ids[index] === 65) {
-        assert.equal(await page.locator('#mb').textContent(), '跳過');
-        assert(await page.locator('#memoryPlay').isVisible());
-        await page.locator('#mb').click();
-        await page.clock.runFor(60);
-        assert(await page.locator('#memoryStage').isHidden());
-        assert(await page.evaluate(() => S.memSeen.includes(65) && !S.memPending.includes(65)));
-        continue;
-      }
+      assert.equal(await page.locator('#mb').textContent(), '打開');
+      assert.equal(await page.locator('#mask .tl button:visible').count(), 1);
       await page.locator('#mb').click();
       await page.clock.runFor(60);
-      assert.equal(await page.locator('#mp').textContent(), childhood + '\n\n' + reflection);
-      assert.deepEqual(await page.locator('.memory-reflection').allTextContents(), reflection.split('\n\n'));
-      assert(await page.locator('#mb').isDisabled());
-      await page.locator('#mask').dispatchEvent('click');
-      assert.equal(await page.evaluate(() => S.memoryReading?.id), ids[index]);
-      if (index === 0) {
-        await page.reload();
-        assert(await page.locator('#mb').isDisabled());
-      }
-      await reachMemoryEnd(page);
-      assert(await page.locator('#mb').isEnabled());
+      assert(await page.locator('#memoryStage').isVisible());
+      assert.equal(await page.locator('#memoryStageTitle').textContent(), title);
+      assert.equal(await page.locator('#memoryStageFlower .memoryDaisy ellipse').count(), 12);
+      const turns = await page.evaluate(id => memoryStageTurns(memByAff(id)), ids[index]);
+      assert.equal(turns.map(t => t.reflection || !t.speaker ? t.text : t.speaker+'：'+t.text).join('\n\n'), childhood+'\n\n'+reflection);
       if (index === 5) {
+        await page.evaluate(() => {
+          const last = memoryStageTurns(memByAff(95)).length - 1;
+          for (let i=0;i<last;i++) advanceMemoryStage();
+        });
         await page.reload();
-        assert(await page.locator('#mb').isEnabled());
+        assert.equal(await page.locator('#memoryNextLabel').textContent(), '繼續');
         assert(await page.evaluate(() => !S.finalMemoryConfirmed && !S.seen.includes(100)));
-      }
-      await page.locator('#mb').click();
+        await page.locator('#memoryStageNext').tap();
+      } else await page.locator('#memoryStageSkip').tap();
       await page.clock.runFor(330);
     }
     assert(await page.evaluate(() => S.finalMemoryConfirmed && S.seen.includes(100) && S.cohabOffer === 100));
     await page.locator('#cohabOfferSkip').click();
     await page.clock.runFor(330);
     await page.evaluate(() => replayMem(0));
-    assert(await page.locator('#mb').isEnabled());
-    assert.equal(await page.locator('#mp').textContent(), prose[0].slice(1).join('\n\n'));
-    await page.locator('#mb').click();
+    assert.equal(await page.locator('#memoryStageTitle').textContent(), prose[0][0]);
+    await page.locator('#memoryStageSkip').tap();
     assert(await page.evaluate(() => S.finalMemoryConfirmed && S.memSeen.length === 6 && S.aff === 100));
     await page.clock.runFor(60);
     const beforeReplay = await page.evaluate(() => [S.day, S.aff, S.memSeen.slice(), S.finalMemoryConfirmed]);

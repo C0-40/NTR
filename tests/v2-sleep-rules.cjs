@@ -44,9 +44,8 @@ async function sleep(p){
   await p.evaluate(()=>continueReactionReading());
   if(await p.evaluate(()=>S.memoryReading?.phase==='notice')){
    await p.locator('#mb').click();await p.clock.runFor(300);
-   if(await p.evaluate(()=>S.memoryReading?.phase==='body')){
-    await require('./reach-memory-end.cjs')(p);
-    await p.locator('#mb').click();await p.clock.runFor(350);
+   if(await p.evaluate(()=>S.memoryReading?.phase==='play')){
+    await p.locator('#memoryStageSkip').click();await p.clock.runFor(350);
    }
   }
  }
@@ -70,8 +69,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   if(s.summary)await p.evaluate(()=>continueDaySummary());
   else if(s.review)await p.evaluate(()=>{finishAutomaticReviewReveal();continueAutomaticReview()});
   else if(await p.evaluate(()=>S.memoryReading)){
-   await require('./reach-memory-end.cjs')(p);
-   await p.locator('#mb').click();
+   await p.locator('#memoryStage[open] #memoryStageSkip, #mask.on #mb').click();
   }
   else if(s.mask&&!s.options)await p.evaluate(()=>{
    busy=mbLock=0;

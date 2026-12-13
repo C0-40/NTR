@@ -27,7 +27,7 @@ const server=http.createServer((request,response)=>{
         Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDailyBase();render();
       },{aff,unread,hair});
     }
-    async function advance(){await require('./reach-memory-end.cjs')(page);await page.locator('#mb').click();await page.clock.runFor(300);}
+    async function advance(){await page.locator('#memoryStage[open] #memoryStageSkip, #mask.on #mb').click();await page.clock.runFor(300);}
     await fixture();
     assert.equal(await page.locator('#mt').innerText(),'浮現一段塵封的回憶');
     assert(await page.locator('#mask.memory-notice.on').isVisible());
@@ -45,7 +45,7 @@ const server=http.createServer((request,response)=>{
     assert(await page.locator('#mask.memory-notice.on').isVisible());
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.locator('#mb').click();
-    assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&!S.memSeen.includes(20)));
+    assert(await page.evaluate(()=>S.memoryReading.phase==='play'&&!S.memSeen.includes(20)));
     assert(await page.locator('#mask.memory-opening').count());
     assert.equal(await page.locator('.memoryPhoto').evaluate(photo=>getComputedStyle(photo).animationName),'memoryPhotoFlip');
     assert.equal(await page.locator('#mask').getAttribute('aria-busy'),'true');
@@ -53,12 +53,12 @@ const server=http.createServer((request,response)=>{
     assert(await page.locator('#mask.memory-opening').count());
     assert.equal(await page.locator('#mp').textContent(),'');
     await page.clock.runFor(420);
-    assert.equal(await page.locator('#mp').textContent(),await page.evaluate(()=>memBody(memByAff(20))));
+    assert.equal(await page.locator('#memoryStageTitle').textContent(),await page.evaluate(()=>memByAff(20)[1]));
     assert.equal(await page.locator('#mask').getAttribute('aria-describedby'),'mp');
     assert(await page.evaluate(()=>S.memSeen.filter(id=>id===20).length===1));
     assert.equal(await page.locator('#mask.memory-notice').count(),0);
     await page.reload();
-    assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&S.memSeen.filter(id=>id===20).length===1));
+    assert(await page.evaluate(()=>S.memoryReading.phase==='play'&&S.memSeen.filter(id=>id===20).length===1));
     await advance();assert.equal(await page.locator('#mask.on').count(),0);
     await page.reload();assert.equal(await page.locator('#mask.on').count(),0);
     await fixture();
@@ -66,18 +66,18 @@ const server=http.createServer((request,response)=>{
     await page.clock.runFor(250);
     assert(await page.locator('#mask.memory-opening').count());
     await page.reload();
-    assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&S.memSeen.filter(id=>id===20).length===1));
+    assert(await page.evaluate(()=>S.memoryReading.phase==='play'&&S.memSeen.filter(id=>id===20).length===1));
     assert.equal(await page.locator('#mask.memory-opening').count(),0);
-    assert.equal(await page.locator('#mp').textContent(),await page.evaluate(()=>memBody(memByAff(20))));
+    assert.equal(await page.locator('#memoryStageTitle').textContent(),await page.evaluate(()=>memByAff(20)[1]));
     await advance();
-    console.log('PASS notice hides original body, explicit Continue, reload during flip resumes body once');
+    console.log('PASS notice hides original body, explicit open, reload during flip resumes body once');
     await page.emulateMedia({reducedMotion:'reduce'});
     await fixture(100,[95],true);
     assert(await page.evaluate(()=>S.memoryReading.phase==='notice'&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
-    await page.evaluate(()=>confirmFinalMemoryFromContinue());
+    await page.locator("#mask").dispatchEvent("click");
     assert(await page.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));
     await advance();
-    assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
+    assert(await page.evaluate(()=>S.memoryReading.phase==='play'&&!S.finalMemoryConfirmed&&!S.seen.includes(100)));
     await advance();
     assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabOffer===100));
     await page.locator('#cohabOfferSkip').click();
@@ -86,10 +86,8 @@ const server=http.createServer((request,response)=>{
     await page.evaluate(()=>{S.homeActCounts={hair:1};S.cohabToday=true;save()});
     await page.locator('#mb').click();
     await page.clock.runFor(660);
-    assert(await page.evaluate(()=>S.memoryReading.phase==='body'&&!S.finalMemoryConfirmed));
-    await require('./reach-memory-end.cjs')(page);
-    await page.locator('#mb').click();
-    assert.equal(await page.evaluate(()=>uiTransit.name),'memory-exit');
+    assert(await page.evaluate(()=>S.memoryReading.phase==='play'&&!S.finalMemoryConfirmed));
+    await page.locator('#memoryStageSkip').click();
     await page.clock.runFor(290);
     assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.cohabOffer===100&&
       $('cohabOffer').open&&!S.cohabScene&&S.seen.filter(id=>id===100).length===1));
@@ -97,11 +95,11 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>S.cohabOffer===100&&S.seen.filter(id=>id===100).length===1));
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.locator('#cohabOfferSkip').click();
-    console.log('PASS final memory must be confirmed in the body, then the photo closes into the hair offer, which survives reload');
+    console.log('PASS skipping final memory confirms and opens the hair offer, which survives reload');
     await fixture(50,[20,35,50]);
     for(const id of [20,35,50]){
       assert(await page.evaluate(id=>S.memoryReading.id===id&&S.memoryReading.phase==='notice',id));
-      await advance();assert.equal(await page.locator('#mp').textContent(),await page.evaluate(id=>memBody(memByAff(id)),id));
+      await advance();assert.equal(await page.locator('#memoryStageTitle').textContent(),await page.evaluate(id=>memByAff(id)[1],id));
       await advance();
     }
     assert.equal(await page.locator('#mask.on').count(),0);
@@ -109,7 +107,7 @@ const server=http.createServer((request,response)=>{
     console.log('PASS multiple unlocks maintain order and each notice/body occurs once');
     await fixture(20,[]);await page.evaluate(()=>replayMem(0));
     assert.equal(await page.locator('#mask.memory-notice').count(),0);
-    assert.equal(await page.locator('#mp').textContent(),await page.evaluate(()=>memBody(memByAff(20))));
+    assert.equal(await page.locator('#memoryStageTitle').textContent(),await page.evaluate(()=>memByAff(20)[1]));
     await advance();assert.equal(await page.locator('#mask.on').count(),0);
     console.log('PASS replay opens original body directly and closes once');
     for(const [width,height] of [[320,568],[390,844],[844,390]]){

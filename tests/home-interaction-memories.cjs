@@ -76,7 +76,7 @@ const server=http.createServer((request,response)=>{
       assert(await page.evaluate(()=>!S.homeQte&&!homeDirectionQte.run));
       assert(await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true,cancelable:true}))));
     }
-    async function advanceMemory(){await require('./reach-memory-end.cjs')(page);await page.locator('#mb').click();await page.clock.runFor(350);}
+    async function advanceMemory(){await page.locator('#memoryStage[open] #memoryStageSkip, #mask.on #mb').click();await page.clock.runFor(350);}
     async function completeReaction(){await page.locator('#dlg').click();await page.clock.runFor(300);}
     async function snapshot(id){
       return page.evaluate(id=>[S.aff,S.dsec,S.homeActCounts[id]||0,S.homeActToday],id);
@@ -124,33 +124,18 @@ const server=http.createServer((request,response)=>{
       await completeReaction();
       assert(await page.evaluate(memory=>S.memoryReading?.id===memory&&S.memoryReading.phase==='notice',memory));
       if(index===0)await page.reload();
-      const stage = memory === 65;
-      if(stage){
-        await page.locator('#memoryPlay').click();
-        await page.locator('#memoryStageNext').click();
-        await page.reload();
-        assert(await page.locator('#memoryStage').isVisible());
-        assert(await page.evaluate(()=>S.memoryReading.phase==='play'&&S.memoryReading.index===1));
-        await page.locator('#memoryStageSkip').click();
-        await page.clock.runFor(60);
-      }else{
-        await advanceMemory();
-        assert.equal(await page.locator('#mp').textContent(),await page.evaluate(memory=>memBody(memByAff(memory)),memory));
-        if(index===0)await page.reload();
-        await advanceMemory();
-      }
+      await advanceMemory();
+      await page.locator('#memoryStageNext').click();
+      await page.reload();
+      assert(await page.locator('#memoryStage').isVisible());
+      assert(await page.evaluate(()=>S.memoryReading.phase==='play'&&S.memoryReading.index===1));
+      await advanceMemory();
       assert(await page.evaluate(memory=>S.memSeen.length===1&&S.memSeen[0]===memory&&!S.memoryReading,memory));
       await page.locator('#navMem').click();
       assert.equal(await page.locator('#pane .row').count(),1);
-      await page.getByRole('button',{name:stage?'播放':'重看',exact:true}).click();
-      if(stage){
-        assert(await page.locator('#memoryStage').isVisible());
-        await page.locator('#memoryStageSkip').click();
-        await page.clock.runFor(60);
-      }else{
-        assert.equal(await page.locator('#mp').textContent(),await page.evaluate(memory=>memBody(memByAff(memory)),memory));
-        await advanceMemory();
-      }
+      await page.getByRole('button',{name:'播放',exact:true}).click();
+      assert(await page.locator('#memoryStage').isVisible());
+      await advanceMemory();
       const [aff,time,count,today]=await snapshot(key);
       assert.deepEqual([aff,count,today],[Math.min(100,threshold+5),1,true]);
       assert(time>=12&&time<24,'Rereading does not charge another interaction');
@@ -260,10 +245,10 @@ const server=http.createServer((request,response)=>{
     await page.locator('#mask').dispatchEvent('click');
     await page.clock.runFor(350);
     assert(await page.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)&&!canAdvanceUncle()));
-    assert(await page.locator('#mb').isDisabled());
+    assert(await page.locator('#memoryStage').isVisible());
     await page.reload();
     assert(await page.evaluate(()=>S.memoryReading?.id===95&&!S.finalMemoryConfirmed));
-    assert(await page.locator('#mb').isDisabled());
+    assert(await page.locator('#memoryStage').isVisible());
     await advanceMemory();
     assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.cohabToday&&S.cohabOffer===100&&storyComplete()&&canAdvanceUncle()));
     assert.equal(await page.locator('#cohabOfferTitle').innerText(),'替她整理頭髮');
@@ -277,7 +262,7 @@ const server=http.createServer((request,response)=>{
     await advanceMemory();
     await page.reload();
     assert(await page.evaluate(()=>!S.cohabScene&&S.day===24&&S.seen.filter(id=>id===100).length===1&&S.homeActCounts.hair===1&&S.desire.value===10));
-    console.log('PASS hair bypasses the same-day cohab slot only after Continue, counts toward stage 10 and grants desire exactly once');
+    console.log('PASS hair bypasses the same-day cohab slot after explicit skip, counts toward stage 10 and grants desire exactly once');
 
     await fixture({aff:100,memSeen:[20],memPending:[50],homeActToday:true});
     await page.evaluate(()=>{delete S.homeActCounts;delete S.homeQteCounts;delete S.homeQte;delete S.homeActReaction;S.memVersion=2;save()});
