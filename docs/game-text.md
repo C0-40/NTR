@@ -1174,7 +1174,7 @@ CHAT-T1-P1-BODY | 一想到未來我有機會變成這樣的可憐人，就立�
 CHAT-T1-P2-WHO | 龜頭孛力丸 | CHAT_THREADS[1].posts[2].who
 CHAT-T1-P2-META | 回覆 | CHAT_THREADS[1].posts[2].meta
 CHAT-T1-P2-BODY | 滾！你媽生下你才可憐 | CHAT_THREADS[1].posts[2].body
-CHAT-T1-P3-WHO | Cyberpunk2067 | CHAT_THREADS[1].posts[3].who
+CHAT-T1-P3-WHO | Cyclebike2067 | CHAT_THREADS[1].posts[3].who
 CHAT-T1-P3-META | 回覆 | CHAT_THREADS[1].posts[3].meta
 CHAT-T1-P3-BODY | 不要太過悲觀，現在人生開始努力也不遲 | CHAT_THREADS[1].posts[3].body
 CHAT-T1-P4-WHO | 龜頭孛力丸 | CHAT_THREADS[1].posts[4].who

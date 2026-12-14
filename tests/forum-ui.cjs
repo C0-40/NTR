@@ -65,6 +65,11 @@ async function fixture(page, options = {}) {
   await page.clock.install({ time: new Date('2026-11-19T12:00:00Z') });
   await require('./open-game.cjs')(page, 'http://127.0.0.1:' + server.address().port + '/');
   await fixture(page);
+  check('Each named forum author uses a distinct geometric avatar',await page.evaluate(()=>{
+    const authors=[...new Set(CHAT_THREADS.flatMap(thread=>thread.posts.map(post=>post.who)))];
+    return authors.includes('Cyclebike2067')&&!authors.includes('Cyberpunk2067')&&
+      new Set(authors.map(forumAvatar)).size===authors.length;
+  }));
   check('Dark masthead and larger reading window apply', await page.evaluate(() => getComputedStyle(document.querySelector('.chatHead')).backgroundColor === 'rgb(75, 41, 47)' && document.querySelector('.chatPanel').getBoundingClientRect().height > innerHeight * .89));
   check('Every list row contains author, views, reply count and unread badge', await page.locator('.cThread').evaluateAll(rows => rows.every(row => row.querySelector('.threadAuthor').textContent.trim() && row.querySelectorAll('.forumMetric').length === 2 && row.querySelector('.forumNew'))));
   const listIds = () => page.locator('.cThread').evaluateAll(rows => rows.map(row=>Number(row.dataset.threadIndex)));

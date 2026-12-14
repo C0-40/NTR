@@ -47,11 +47,11 @@ for(const [stage,expected,ms] of [[3,'early',1000],[4,'middle',1950],[9,'middle'
  assert.equal(await cue(),undefined);
  assert.deepEqual(await palette(),before);
  assert.equal(await mood(),stage===10?'late':expected);
- assert.equal(await p.locator('#roomTripClock').textContent(),'19:25');
- assert(await p.evaluate(()=>!presentationHeld()&&S.unease===21&&S.trip.clock.now===1165));
+ assert.equal(await p.locator('#roomTripClock').textContent(),'18:00');
+ assert(await p.evaluate(()=>!presentationHeld()&&S.unease===15&&S.trip.clock.now===1080));
 }
 await p.reload();
-assert(await p.evaluate(()=>S.firstLateOverdueSeen&&S.trip.clock.now===1165&&S.unease===21));
+assert(await p.evaluate(()=>S.firstLateOverdueSeen&&S.trip.clock.now===1080&&S.unease===15));
 assert.equal(await mood(),'late');
 await p.evaluate(()=>{S.trip=null;S.outToday=false;goNow(0);S.trip.clock={now:1075,arrival:1140};blankAct('jack')});
 assert.equal(await cue(),undefined);
@@ -61,7 +61,7 @@ await p.evaluate(()=>{closeRoomActionDialogue();maybeReturnHome()});
 assert.equal(await cue(),'late');
 await p.reload();
 assert.equal(await cue(),undefined);
-assert(await p.evaluate(()=>!presentationHeld()&&S.trip.clock.now===1090&&!S.trip.overduePending));
+assert(await p.evaluate(()=>!presentationHeld()&&S.trip.clock.now===1080&&!S.trip.overduePending));
 await outing(10,1080);
 await p.evaluate(()=>{advanceOuting(S.trip,60);paintRoomTrip()});
 assert.equal(await mood(),undefined);
@@ -69,6 +69,9 @@ assert(await p.evaluate(()=>!S.firstLateOverdueSeen&&!S.trip.overduePending&&tri
 await outing(11,1110);
 await p.evaluate(()=>{openOutingNap();resolveOutingNap(S.trip,'great',OUTING_NAP.results.great)});
 await p.clock.runFor(800);assert.equal(await cue(),'first');
+await p.clock.runFor(6200);
+assert(await p.evaluate(()=>S.trip.clock.now===1080&&isInquiryTime(S.trip)&&!tripDue()&&!document.getElementById('roomContact').disabled));
+await p.evaluate(()=>{openOutingNap();resolveOutingNap(S.trip,'great',OUTING_NAP.results.great)});
 await p.clock.runFor(6200);
 assert(await p.evaluate(()=>S.trips===1&&S.trip===null&&!$('gameUI').dataset.overdue));
 await outing(10);

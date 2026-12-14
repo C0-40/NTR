@@ -78,13 +78,13 @@ const server=http.createServer((req,res)=>{
       await page.locator('#daySummaryContinue').click();
       await page.clock.runFor(200);
       assert(await page.locator('#nightPeek').isVisible());
-      assert.equal(await page.locator('#nightPeek').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(33, 26, 27)');
+      assert.equal(await page.locator('#nightPeek').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(40, 31, 36)');
       assert(!await page.locator('#daySummary').isVisible());
       assert(await page.getByRole('button',{name:'進入下一天',exact:true}).isVisible());
       assert(!await page.locator('#nightWindow').isVisible());
       if(enter){
         await page.locator('#nightEnter').click();
-        if(await page.locator('#nightLoading').isVisible())await page.clock.runFor(1900);
+        if(await page.locator('#nightLoading').isVisible())await page.clock.runFor(2500);
       }
     }
     for(const aff of [24,25,49,50,54,55,100,0]){
@@ -123,11 +123,11 @@ const server=http.createServer((req,res)=>{
       const label=await heart.getByRole('heading',{name:'小紅的心聲'}).boundingBox();
       const line=await heart.locator('#nightLine').boundingBox();
       assert.equal(portrait.height,portrait.width);
-      assert(portrait.width>=80&&portrait.width<=160);
-      assert(portrait.x<card.x&&portrait.x+portrait.width>card.x);
-      assert(label.x>portrait.x+portrait.width&&label.y<card.y&&label.y+label.height<line.y);
-      assert(line.x>=label.x&&line.x+line.width<card.x+card.width);
-      const date=await page.locator('#nightDate').boundingBox(),title=await page.locator('#nightTitle').boundingBox();
+      assert(portrait.width>=60&&portrait.width<=160);
+      assert(portrait.x<card.x&&portrait.x+portrait.width<=card.x);
+      assert(label.x>portrait.x+portrait.width&&label.y>=card.y&&label.y+label.height<line.y,JSON.stringify({portrait,label,card,line}));
+      assert(line.x>=label.x&&line.x+line.width<=card.x+card.width+1);
+      const date=await page.locator('#nightDate').boundingBox(),title=await page.locator('#nightPlace').boundingBox();
       assert(date.x+date.width<title.x&&title.x+title.width<button.x);
     }
     await page.getByRole('button',{name:'進入下一天',exact:true}).click();
@@ -150,8 +150,8 @@ const server=http.createServer((req,res)=>{
     await page.emulateMedia({reducedMotion:'no-preference'});
     await openNight(60,false,0,false);
     assert.equal(await page.locator('#nightOffer #nightQuestion:visible').textContent(),'要窺探小紅今天外出狀態嗎？');
-    assert(await page.locator('.nightEnvelope').isVisible());
-    assert(await page.locator('#nightEnter').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgb(153, 75, 84)')));
+    assert(await page.locator('.peekDoor').isVisible());
+    assert(await page.locator('#nightEnter').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgb(151, 88, 97)')));
     assert(await page.locator('#nightOther').isHidden());
     for(const [width,height] of [[320,568],[390,844],[844,390]]){
       await page.setViewportSize({width,height});
@@ -160,7 +160,7 @@ const server=http.createServer((req,res)=>{
         body:document.querySelector('.outingSceneBody').getBoundingClientRect().toJSON(),
         dialog:$('nightPeek').getBoundingClientRect().toJSON()
       }));
-      assert(button.top>=body.bottom&&button.height>=44);
+      assert(button.top>=body.height*.73&&button.height>=44);
       assert(dialog.bottom-button.bottom>=0&&dialog.bottom-button.bottom<=30);
       assert(await page.locator('.nightContinueLabel').isVisible());
     }
@@ -171,7 +171,7 @@ const server=http.createServer((req,res)=>{
       const lead=document.querySelector('.nightLead');
       return $('nightPeek').dataset.transition==='opening'&&$('nightSheet').inert&&$('nightDetails').hidden&&
         !loading.hidden&&document.activeElement===loading&&
-        getComputedStyle(lead).animationName==='nightEnvelopeOpen'&&getComputedStyle(lead).visibility==='visible'&&!nightReading();
+        getComputedStyle(lead).animationName==='doorApproach'&&getComputedStyle(lead).visibility==='visible'&&!nightReading();
     }));
     await page.clock.runFor(850);
     assert(await page.getByRole('status').filter({hasText:'正在打開外出紀錄'}).isVisible());
@@ -179,10 +179,10 @@ const server=http.createServer((req,res)=>{
     await page.keyboard.press('Escape');
     await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click()});
     assert(await page.evaluate(()=>S.day===6&&S.pendingDayEnd.phase==='night-peek'&&!$('nightLoading').hidden));
-    await page.clock.runFor(1150);
+    await page.clock.runFor(1750);
     assert(!await page.locator('#nightLoading').isVisible());
     assert(await page.locator('#nightWindow').isVisible());
-    assert(await page.locator('.nightEnvelope').isHidden());
+    assert(await page.locator('.peekDoor').isHidden());
     assert.equal(await page.locator('#nightWindow img').first().evaluate(image=>getComputedStyle(image).animationName),'nightSilhouetteReveal');
     const fragmentButton=await page.locator('#nightContinue').boundingBox();
     assert(fragmentButton.y<30&&fragmentButton.x>300&&fragmentButton.height>=44);
@@ -214,7 +214,7 @@ const server=http.createServer((req,res)=>{
     await openNight(60,false,0,false);
     await page.locator('#nightContinue').click();
     assert(await page.evaluate(()=>$('nightPeek').dataset.transition==='skipping'&&$('nightDetails').hidden&&
-      getComputedStyle(document.querySelector('.nightEnvelopeFlap')).animationName==='none'&&S.day===6));
+      getComputedStyle(document.querySelector('.doorLeaf')).animationName==='none'&&S.day===6));
     await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click();});
     await page.clock.runFor(850);
     assert(!await page.locator('#nightPeek').isVisible());

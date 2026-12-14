@@ -27,6 +27,7 @@ for(const name of ['STORY','NSTORY','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','
 }
 const oldThreads=arrayData(previous,'CHAT_THREADS'),threads=arrayData(source,'CHAT_THREADS');
 oldThreads[0].publishDay=1;
+oldThreads[1].posts[3].who="Cyclebike2067";
 oldThreads[0].posts[0].meta='第1天・發佈';
 assert.deepEqual(threads.slice(0,12),oldThreads.slice(0,12),'Earlier approved posts');
 for(const i of [13,14])assert.deepEqual(threads[i],{...oldThreads[i],retired:true});

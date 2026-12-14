@@ -19,6 +19,7 @@ for(const name of ['STORY','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','PLACE_T
  if(name==='PLACES')for(const id of [3,4])previousData[id][3]=0;
  if(name==='CHAT_THREADS'){
   previousData[0].publishDay=1;
+  previousData[1].posts[3].who="Cyclebike2067";
   previousData[0].posts[0].meta='第1天・發佈';
  }
  assert.deepEqual(data(source),previousData,name);

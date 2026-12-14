@@ -20,6 +20,7 @@ for(const name of ['STORY','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','PLACE_T
  if(name==='PLACES')for(const id of [3,4])previousData[id][3]=0;
  if(name==='CHAT_THREADS'){
   previousData[0].publishDay=1;
+  previousData[1].posts[3].who="Cyclebike2067";
   previousData[0].posts[0].meta='第1天・發佈';
  }
  assert.deepEqual(data(source),previousData,name);
@@ -109,6 +110,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await page.evaluate(()=>{goNow(0);back();render(false)});
  await settle();
  const originalNarrative=await page.locator('.returnNarrative').textContent();
+ assert.equal(await page.locator('#obsBtn svg').evaluate(el=>getComputedStyle(el).stroke),'rgb(129, 62, 73)');
  await page.locator('#obsBtn').click();
  assert(await page.locator('#mask.return-window.return-fading').isVisible());
  assert.equal(await page.locator('.returnNarrative').textContent(),originalNarrative);
