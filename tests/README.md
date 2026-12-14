@@ -132,3 +132,7 @@ node tests/forum-ui.cjs
 `node tests/room-actions-feedback.cjs` 驗證整框輕觸與鍵盤閱讀、定稿分段、輪替及同趟重看、實際不安度加值、讀檔接續與到達返家時刻後只返家一次。
 
 出門前隱藏對話框與同居1.5秒退場另由 `five-transitions.cjs` 驗證：待離場讀檔仍隱藏、700毫秒仍在暗場前段、遮幕下切回客廳、約1.5秒完成，且日期／數值保持一致。
+
+### 早晚對白與惡夢
+
+`node tests/daily-lines.cjs` 直接測試輕觸、逐字播放、途中重載、日結、雨夜、窺探條件及 40 則台詞輪替。其他需跨日的既有測試透過 `open-with-greetings.cjs` 自動點擊早晚及惡夢對白，保留原本的流程斷言。

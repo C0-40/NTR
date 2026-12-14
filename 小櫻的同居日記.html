@@ -4213,6 +4213,16 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 
 
 #gameUI.return-reading #dlg,#gameUI.departure-reading #dlg{visibility:hidden!important;pointer-events:none!important}
+#gameUI.waking-up :is(.topHud,.dock,.dialogueTools,.contextActions,.sideNav,#av,#dlg),
+#gameUI[data-daily-line="dream"] :is(#av,#dlgAv),
+#gameUI[data-daily-line] #dlg:has(.is-typing) #dlgNext{visibility:hidden!important}
+#gameUI[data-daily-line="dream"] .scene{box-shadow:inset 0 0 110px 42px #2c152699}
+@media(prefers-reduced-motion:no-preference){
+ #gameUI[data-daily-line] #dlg{animation:dailyLineIn .35s ease-out}
+ #gameUI[data-daily-line="dream"] #dlg{animation-duration:.65s}
+ #gameUI[data-daily-line="morning"] #av{animation:dailyLineIn .5s ease-out}
+}
+@keyframes dailyLineIn{from{opacity:0}to{opacity:1}}
 #gameUI.departure-scene :is(.topHud,.dock,.dialogueTools,.contextActions,.sideNav){visibility:hidden!important;pointer-events:none!important}
 #cohabSceneCurtain{display:none;position:absolute;inset:0;z-index:80;pointer-events:none;border-radius:inherit;background:#3c2a24}
 #gameUI[data-transition='cohab-exit'] #cohabSceneCurtain{display:block;animation:cohabTimeCut .45s ease-in both}
@@ -7119,16 +7129,16 @@ function homePageFlip(){
 }
 function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hint=$("presentationHint"),phase=scenePresentation.phase;if(!root)return;
 root.classList.toggle("diary-scene",!!S?.cohabScene||phase==="cohab-exiting");
-root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting"||phase==="nstory-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase||!!(roomActionReading?.active&&$("roomActionDialogue").classList.contains("is-phone-call"))});
+root.classList.toggle("departure-scene",phase==="daily-line"||phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting"||phase==="nstory-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="daily-line"||phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase||!!(roomActionReading?.active&&$("roomActionDialogue").classList.contains("is-phone-call"))});
 syncHomeTheme();
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?(isStormNight()?"暴風雨之夜…":"小紅回來了…"):phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
   syncSceneAudio();
 }
-function cancelScenePresentation(){clearOverdueCue();stopGameAudio();if($("cohabOffer").open)$("cohabOffer").close();closeOutingCleaningWindow();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelMemoryTransition();cancelUiTransition();clearNstoryStage();cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending","fx-leave","fx-return","fx-sleep");clearTimeout(runSceneFx._t);resetReturnReading();clearRoomUneaseGain();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){$("gameUI").classList.remove("waking-up");clearDailyLine();clearOverdueCue();stopGameAudio();if($("cohabOffer").open)$("cohabOffer").close();closeOutingCleaningWindow();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelMemoryTransition();cancelUiTransition();clearNstoryStage();cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending","fx-leave","fx-return","fx-sleep");clearTimeout(runSceneFx._t);resetReturnReading();clearRoomUneaseGain();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiCue("uiClick");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
-function guardPresentationInput(e){if(!presentationHeld())return;if(openingActive()&&e.type==="keydown"&&e.key==="Tab"){trapOpeningFocus(e);return;}if(openingActive()&&e.target.closest&&e.target.closest("#prologueContinue,#momPhone,#openingSkip,#openingChapter,#dlg,#av"))return;var target=e.target,reading=scenePresentation.phase==="reaction-reading"||scenePresentation.phase==="departure-dialogue",allowed=reading&&target&&target.closest&&target.closest("#dlg,#av");if(allowed||(scenePresentation.phase==="cohab-reading"&&target.closest&&target.closest("#cohabPlay,#cohabDialogue,#endingPhone")))return;if(e.type==="keydown"&&["Tab","Enter"," "].indexOf(e.key)<0)return;e.preventDefault();e.stopImmediatePropagation()}
+function guardPresentationInput(e){if(!presentationHeld())return;if(openingActive()&&e.type==="keydown"&&e.key==="Tab"){trapOpeningFocus(e);return;}if(openingActive()&&e.target.closest&&e.target.closest("#prologueContinue,#momPhone,#openingSkip,#openingChapter,#dlg,#av"))return;var target=e.target,reading=scenePresentation.phase==="daily-line"||scenePresentation.phase==="reaction-reading"||scenePresentation.phase==="departure-dialogue",allowed=reading&&target&&target.closest&&target.closest("#dlg,#av");if(allowed||(scenePresentation.phase==="cohab-reading"&&target.closest&&target.closest("#cohabPlay,#cohabDialogue,#endingPhone")))return;if(e.type==="keydown"&&["Tab","Enter"," "].indexOf(e.key)<0)return;e.preventDefault();e.stopImmediatePropagation()}
 document.addEventListener("click",guardPresentationInput,true);document.addEventListener("keydown",guardPresentationInput,true);
 var navigationFeedback={};function refreshPresentationFeedback(){var unlocked=false;["navAsk","navStory","navMem","navChat"].forEach(function(id){var el=$(id);if(!el)return;var next=!el.disabled;if(navigationFeedback[id]===false&&next){pulsePresentation(el,"nav-unlock",700);unlocked=true}navigationFeedback[id]=next});if(unlocked)playUiSound("unlock");syncSceneAudio()}
 
@@ -8236,7 +8246,7 @@ function restoreSleepQueue(){
   mq=(run.active?[run.active]:[]).concat(run.queued||[]).map(decodeSleepEntry);
 }
 function sleepFlowHeld(){return !!(S&&S.sleepRun&&S.sleepRun.day===(S.day|0))}
-function syncSleepLock(){if(sleepFlowHeld())$("gameUI").inert=scenePresentation.phase!=="cohab-reading"}
+function syncSleepLock(){if(sleepFlowHeld())$("gameUI").inert=scenePresentation.phase!=="cohab-reading"&&scenePresentation.phase!=="daily-line"}
 function todaysOutingNotes(){
   var previous=S.outingNotes;
   var places=ACTIVE_OUTING_PLACES;
@@ -8572,6 +8582,7 @@ function showNightPeek(){
   if(!el.open)el.showModal();
   syncSceneAudio();
   if(reading){
+    if(!$("nightOther").hidden&&!run.sawUncle){run.sawUncle=true;save()}
     resolveNightBeliefs(fragment);
     el.querySelector(".outingSceneBody").scrollTop=0;
     thT=Date.now();
@@ -8677,9 +8688,117 @@ $("nightPeek").addEventListener("close",function(){
   stopTyping($("nightLine"),false);clearNightTransition();syncSceneAudio();
 });
 $("nightPeek").addEventListener("cancel",function(event){event.preventDefault();finishNightPeek()});
+const DAILY_LINES={
+  "morning-early": [
+    "喂，笨蛋！太陽都曬到屁股了，還不起床？",
+    "早安……甚麼呀？我就不可以跟你說早安嗎？",
+    "你的腿今天還痛嗎？……只是隨口問問而已。",
+    "阿祿，起床啦！再不起來，早餐就要被我吃光了喔。",
+    "你這個人怎麼還是跟小時候一樣，睡相這麼難看……",
+    "早呀，今天有甚麼想吃的嗎？反正我也要煮自己的那份。"
+  ],
+  "morning-middle": [
+    "早安，阿祿！昨晚睡得好嗎？",
+    "喂……阿祿……再不起床的話，我就要掀你的被子了喔？",
+    "不知不覺間，每天叫你起床也成了我的習慣呢。",
+    "早安！今天就讓你選早餐吧……只限我會煮的東西喔。",
+    "你醒了呀？……才沒有偷看你的睡臉！只是剛巧經過而已！",
+    "你的腿好像恢復得不錯呢……看來我也不是完全派不上用場嘛。"
+  ],
+  "morning-late": [
+    "……啊，早安，阿祿。抱歉，剛才在想些事情。",
+    "早安……哈啊……甚麼呀，偶爾睡不夠也很正常吧？",
+    "阿祿，今天有甚麼想吃的嗎？難得我有空，甚麼都可以喔。",
+    "早安！……怎麼一直看著我？我臉上有甚麼東西嗎？",
+    "今天感覺怎麼樣？要是有甚麼需要我幫忙，記得跟我說呀。",
+    "阿祿……嗯，沒甚麼。只是想跟你說聲早安而已。"
+  ],
+  "night-early": [
+    "早點睡吧，傷患就應該好好休息！",
+    "喂，說好了要睡覺，就不要躲在被窩裡玩手機呀！",
+    "晚安……還有，晚上要是腿痛得厲害，就叫醒我吧。",
+    "今天也總算結束了……照顧你這個笨蛋還真累呢。",
+    "甚麼？還要我哄你睡覺嗎？你今年幾歲了呀！",
+    "晚安，明天早上我會叫你起床的……大概吧。"
+  ],
+  "night-middle": [
+    "晚安，阿祿。明天見……嘻嘻，明明就住在一起呢。",
+    "被子蓋好了嗎？……真是的，怎麼感覺我越來越像你媽媽了。",
+    "今天過得挺開心的……嗯，晚安啦！",
+    "阿祿，你說……每天都像現在這樣，好像也挺不錯的吧？",
+    "晚安！明天也要乖乖聽我的話喔，傷患先生。",
+    "做個好夢吧……要是夢見我的話，明天記得告訴我喔。"
+  ],
+  "night-late": [
+    "……嗯，晚安。你先睡吧，我還有點事情要做。",
+    "今天也辛苦你了……好好休息吧，阿祿。",
+    "晚安……要是明天早上我不在的話，早餐記得自己吃呀。",
+    "怎麼了？……我會睡的啦，回完訊息就睡了。",
+    "阿祿……最近好像沒怎麼陪你呢……對不起。",
+    "晚安，阿祿……希望你今晚能做個好夢。"
+  ],
+  "dream": [
+    "……感覺做了個惡夢。",
+    "……又做了那個奇怪的夢。",
+    "……明明只是個夢，為甚麼這麼在意……",
+    "……昨晚又沒睡好……"
+  ]
+};
+// The active line belongs to the sleep/arrival transaction, including across reloads.
+function showDailyLine(run,kind){
+  const key=kind==="dream"?kind:kind+"-"+outingPeriod();
+  const counts=S.dailyLineCounts??={},lines=DAILY_LINES[key];
+  if(!run.line){
+    const n=counts[key]||0;
+    run.line={kind,text:lines[kind==="dream"?Math.min(n,lines.length-1):n%lines.length]};
+    counts[key]=n+1;
+    save();
+  }
+  const line=run.line,root=$("gameUI");
+  scenePresentation.phase="daily-line";
+  root.inert=false;
+  root.dataset.dailyLine=kind;
+  $("nm").textContent=kind==="dream"?"阿祿":"小紅";
+  if(kind==="dream"&&!line.ready)quietHeart();
+  $("say").scrollTop=0;
+  if(line.ready){
+    stopTyping($("say"),false);
+    $("say").textContent=line.text;
+  }else say(line.text,kind==="dream"?"sad":"calm",()=>{
+    if(run.line===line){line.ready=true;save()}
+  });
+  updatePresentationState();
+  $("dlg").focus({preventScroll:true});
+}
+function clearDailyLine(){
+  delete $("gameUI").dataset.dailyLine;
+  $("nm").textContent="小紅";
+}
+function continueDailyLine(){
+  const run=S.sleepRun||S.pendingDayEnd;
+  if(!run?.line?.ready)return;
+  const kind=run.line.kind;
+  delete run.line;
+  clearDailyLine();
+  scenePresentation.phase="";
+  updatePresentationState();
+  playUiCue("uiClick");
+  if(kind==="night"){
+    run.goodnightDone=true;
+    syncSleepLock();save();
+    finishSleepPreparation();
+  }else{
+    run[kind]=false;
+    save();finishDayArrival();
+  }
+}
 function finishSleepPreparation(){
   var run=S&&S.sleepRun;if(!run||S.endingDone||maskOpen()||presentationHeld()||mq.length)return;
   if(run.autoTrip&&!run.outingReviewSeen){run.phase="outing-review";mq.unshift({automaticOutingReview:true});rememberSleepQueue(null);nextPop();return}
+  if(!run.goodnightDone&&!isStormNight()&&!endingMode()){
+    run.phase="bonus-events";
+    showDailyLine(run,"night");return;
+  }
   if((S.day|0)===20&&S.day20Check==null){S.day20Check=S.aff>=100?"passed":"failed";save()}
   run.phase=S.day20Check==="failed"&&(S.day|0)===20?"ending-four":"ready";rememberSleepQueue(null);
   dayLock=0;endDay(run.force);syncSleepLock();
@@ -8811,6 +8930,12 @@ function playDayAdvance(newDay,onDark,done){
  playDayAdvance._t1=setTimeout(function(){applyOnce();ov.classList.add("hold");playDayAdvance._t2=setTimeout(function(){ov.classList.add("out");playDayAdvance._t3=setTimeout(finish,420)},600)},300);
 }
 function finishDayArrival(){
+  const arrival=S.pendingDayEnd;
+  $("gameUI").classList.remove("waking-up");
+  if(arrival?.dream)return showDailyLine(arrival,"dream");
+  if(arrival?.morning)return showDailyLine(arrival,"morning");
+  const trip=arrival?.plannedTrip;
+  if(trip)beginEarlyOuting(trip);
   dayLock=0;S._dayAdvancing=false;S.pendingDayEnd=null;$("gameUI").inert=false;save();
   if(resumeStormStay()||resumeMorningOuting())return;
   try{render()}catch(e){}
@@ -8822,10 +8947,13 @@ var newDay=(S.day|0)+1;
 function applyDay(){
   var hadOuting=!!(S.dEv&&S.dEv.length);
   if(!S.lateOutingCompleted&&hasCompletedLateOuting())S.lateOutingCompleted=true;
+  S.pendingDayEnd.dream=!!S.sleepRun?.sawUncle;
+  S.pendingDayEnd.morning=!stormReturn&&!endingMode();
   S.day=newDay;S.sleepRun=null;enqueueMorningCohab();S.dsec=force?0:Math.max(0,(S.dsec|0)-DL);S.homeActToday=false;S.cohabToday=false;S.dEv=[];S.sqToday=[];S.sqDone=false;S.pendingSq=null;S.outToday=false;S.pendingObs=null;S.motif=null;S.journalGlow=0;S.pendingChat=null;setObsBtn(false);
   if(S.pendingDayEnd){S.pendingDayEnd.phase="arrived";S.pendingDayEnd.newDay=S.day|0}S.dailyBase={day:S.day|0,aff:+S.aff||0,m:S.m|0};publishDueForumThreads();if(canOfferFinalEnding()&&!S.castOff)queueCastOff();
   if(stormReturn){stormReturn.phase="return";S.stormStay=stormReturn;S.pendingObs=stormReturn.observation;if(S.pendingObs)S.pendingObs.stormReturn=true;setObsBtn(true)}
-  else prepareMorningOuting();
+  else prepareMorningOuting(S.pendingDayEnd);
+  if(S.pendingDayEnd.dream||S.pendingDayEnd.morning||S.pendingDayEnd.plannedTrip)$("gameUI").classList.add("waking-up");
   /* 前一日有外出：進新天後才掛 ❓ 問題（一天一題；未答則再睡時清掉） */
   if(hadOuting)queueSqAsk();
   try{save()}catch(e){}try{render()}catch(e){}
@@ -9581,7 +9709,7 @@ var lines=sqLines(o).slice();sqReply={i:0,lines:lines};
 hideSqOpts();var mask=$("mask");if(mask)mask.classList.remove("on","obs-dark");clearMoodPeek();closePane();beginReactionReading(lines[0]);
 try{save()}catch(e){}}
 function ansNow(qi,oi){startSqReplies(qi,oi)}
-function talk(){if(openingActive()){continueOpening();return;}if(continueDepartureDialogue())return;if(endingMode()){if(endingSceneActive()||presentationHeld())return;if(endingDays()||(S.endingDone&&S.ending===1))endingHomeLine();else if(S.endingDone)openEndingReview();return;}if(isEndingFour()){openEndingFour();return}if(isStormNight())return;if(continueReactionReading())return;if(presentationHeld())return;if(stopTyping($("say"),true))return;if(busy)return;if(S.endingDone||S.taken){openEndingReview();return}if(S.trip){say("（她還在外面。等她回來再聊吧。）","pout");return}if(maskOpen()||dayLock)return;
+function talk(){if(scenePresentation.phase==="daily-line"){continueDailyLine();return;}if(openingActive()){continueOpening();return;}if(continueDepartureDialogue())return;if(endingMode()){if(endingSceneActive()||presentationHeld())return;if(endingDays()||(S.endingDone&&S.ending===1))endingHomeLine();else if(S.endingDone)openEndingReview();return;}if(isEndingFour()){openEndingFour();return}if(isStormNight())return;if(continueReactionReading())return;if(presentationHeld())return;if(stopTyping($("say"),true))return;if(busy)return;if(S.endingDone||S.taken){openEndingReview();return}if(S.trip){say("（她還在外面。等她回來再聊吧。）","pout");return}if(maskOpen()||dayLock)return;
 playUiCue("uiClick");showLivingRoomLine(false);}
 function showLivingRoomLine(automatic){
 var step=livingRoomNTStep();
@@ -10340,12 +10468,20 @@ function makeOutingTrip(i,auto){
   if(!auto&&!endingMode())trip.cleaningContext=captureOutingCleaningContext();
   return trip;
 }
-function prepareMorningOuting(){
+function prepareMorningOuting(arrival){
   if(S.trip||S.outToday||S.taken||S.endingDone||!canArrangeOwnOuting()||
     S.nstory.returnPending||S.nstory.active||canOfferFinalEnding())return;
   var notes=todaysOutingNotes();
   notes.chosen=outingSlotForHer(notes);
   var trip=makeOutingTrip(notes.slots[notes.chosen],false);
+  if(arrival){
+    arrival.plannedTrip=trip;
+    arrival.morning=false;
+    return;
+  }
+  beginEarlyOuting(trip);
+}
+function beginEarlyOuting(trip){
   trip.leftEarly=true;trip.departureRead=true;trip.morningIntro="empty";
   S.trip=trip;S.outToday=true;
   addOutingUnease(trip,"outing");addOutingUnease(trip,"leftEarly");
@@ -12264,6 +12400,9 @@ function validSaveState(state){
     if(Array.isArray(initial)&&!Array.isArray(state[key]))return false;
     if(saveRecordObject(initial)&&!saveRecordObject(state[key]))return false;
   }
+  if(state.dailyLineCounts!=null&&(!saveRecordObject(state.dailyLineCounts)||
+    !Object.entries(state.dailyLineCounts).every(([key,n])=>Object.hasOwn(DAILY_LINES,key)&&Number.isSafeInteger(n)&&n>=0)))return false;
+  if(state.pendingDayEnd?.plannedTrip&&!validSaveTrip(state.pendingDayEnd.plannedTrip))return false;
   if(state.cleaningFound!==undefined&&
     (new Set(state.cleaningFound).size!==state.cleaningFound.length||
       !state.cleaningFound.every(id=>OUTING_CLEANING_ITEMS.some(item=>item.id===id))))return false;

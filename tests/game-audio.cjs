@@ -28,7 +28,7 @@ const server = http.createServer((request, response) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true });
     const errors = [];
     page.on('pageerror', error => errors.push(error.stack));
-    await require('./open-game.cjs')(page, 'http://127.0.0.1:' + server.address().port + '/');
+    await require('./open-with-greetings.cjs')(page, 'http://127.0.0.1:' + server.address().port + '/');
     await page.evaluate(() => {
       window.startedCues = [];
       window.untrackedLoops = 0;

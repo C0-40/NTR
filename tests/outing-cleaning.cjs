@@ -116,7 +116,7 @@ async function select(page, location, expected) {
     page.on('pageerror',error=>errors.push(error.message));
     await page.clock.install();
     await page.clock.pauseAt(new Date(Date.now()+1000));
-    await require('./open-game.cjs')(page, 'http://127.0.0.1:'+server.address().port+'/');
+    await require('./open-with-greetings.cjs')(page, 'http://127.0.0.1:'+server.address().port+'/');
     assert.deepEqual(await page.evaluate(()=>OUTING_CLEANING_ITEMS.map(item=>
       [item.name,OUTING_CLEANING_LOCATIONS[item.location],item.description,item.reaction])),expectedCopy);
     assert.equal(await page.locator('#roomClean').count(),0);
