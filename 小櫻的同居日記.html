@@ -6168,6 +6168,59 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
  #outingCleaning:not([data-phase="pick"]){padding:10px;gap:6px}
  #outingCleaning #cleaningArt:not([hidden]){width:18dvh}
 }
+/* The picker occupies the gap between the clock and the controls. */
+#outingCleaning[data-phase=pick]{inset:var(--pick-top,50%) 0 auto;margin:0 auto;max-height:none}
+#outingCleaning[data-phase=pick]::backdrop{background:linear-gradient(#21101712,#24171b08 52%,#25171e6b)}
+body:has(#outingCleaning[open][data-phase=pick]) #gameUI.room-trip #tripInspect{
+ top:clamp(168px,37dvh,360px);margin-top:var(--pick-shift,0px)
+}
+body:has(#outingCleaning[open][data-phase=pick]) #gameUI .dock{opacity:.54}
+@media(max-height:720px){
+ #outingCleaning[data-phase=pick]{gap:4px;padding:5px 10px 8px}
+ #outingCleaning[data-phase=pick] #cleaningHint{display:none}
+ #outingCleaning[data-phase=pick] #cleaningChoices button{min-height:50px;display:flex;align-items:center;justify-content:center}
+ #outingCleaning[data-phase=pick] .cleaning-panel__icon{width:18px;height:18px}
+}
+@media(max-height:540px){
+ #outingCleaning[open][data-phase=pick]{display:grid;grid-template-columns:1fr 44px;gap:4px;padding:5px;width:min(96vw,460px)}
+ #outingCleaning[data-phase=pick] .cleaning-panel__heading{display:contents}
+ #outingCleaning[data-phase=pick] #cleaningTitle{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #outingCleaning[data-phase=pick] #cleaningBack{grid-area:1/2}
+ #outingCleaning[data-phase=pick] #cleaningChoices{grid-area:1/1;gap:4px}
+ #outingCleaning[data-phase=pick] #cleaningChoices button{min-height:44px;font-size:12px}
+ body:has(#outingCleaning[open][data-phase=pick]) #gameUI.room-trip .topHud{visibility:hidden}
+ body:has(#outingCleaning[open][data-phase=pick]) #gameUI.room-trip #tripInspect{top:26dvh;padding:6px 14px;gap:3px;min-height:0}
+ body:has(#outingCleaning[open][data-phase=pick]) #gameUI.room-trip #tripInspect :is(.roomTripFlower,#roomTripLabel,#timeScale,.clockMedallion){display:none}
+}
+@media(max-height:540px) and (max-width:599px){
+ body:has(#outingCleaning[open][data-phase=pick]) #gameUI.homeui.room-trip:not(.outing-shell) .dock.tabs:has(#roomClean){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:5px!important;margin-top:-118px!important}
+ body:has(#outingCleaning[open][data-phase=pick]) #gameUI.homeui.room-trip .dock.tabs button.roomDockAction{height:48px!important;grid-template-columns:1fr!important;grid-template-rows:auto auto!important}
+ body:has(#outingCleaning[open][data-phase=pick]) #gameUI .roomDockAction>.uiIcon{display:none}
+}
+/* Keep the thread heading outside the scrolling posts. */
+#chatRoom .forumTitle{flex:none;margin:0;padding:10px 16px;font-size:clamp(15px,4.4vw,18px);line-height:1.4;
+ background:linear-gradient(105deg,#e8d5d0,#f3e7df);border-bottom:1px solid #caafa5;box-shadow:0 2px 6px #48211a12;z-index:1}
+#chatRoom .forumNew{font:700 10px/1.6 system-ui;letter-spacing:.08em;border-radius:5px;padding:0 6px}
+#chatRoom .forumAvatar{background:var(--avatar-paper);color:var(--author-ink)}
+#chatRoom :is(.forumByline .who,.threadAuthor){color:var(--author-ink)!important}
+#chatRoom .forumLike{position:relative;overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+ #outingCleaning[open][data-phase=pick]{animation:offerCleaning .26s ease-out both}
+ @keyframes offerCleaning{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+ #chatRoom .forumLike.is-liked.is-pulsing:after{
+   content:"";position:absolute;pointer-events:none;top:50%;left:27%;border-radius:50%;width:4px;height:4px;
+   box-shadow:0 -24px #b24060,18px -17px #d88e68,23px 6px #b24060,9px 21px #c98178,-14px 21px #a6425a,-23px -4px #d88e68,-14px -20px #ac4259;
+   animation:likeSparks .42s ease-out both
+ }
+ @keyframes likeSparks{0%{scale:.3;opacity:0}35%{opacity:1}100%{scale:1.2;opacity:0}}
+ #mask.mask.return-window #obsBtn:not([hidden]) .uiIcon{animation:observeBreath 2.8s ease-in-out infinite}
+ @keyframes observeBreath{50%{opacity:.74;scale:1.1}}
+ #mask.mask.return-window.return-fading #mp{transition:opacity .3s ease}
+ #mask.mask.return-window::before{transition:opacity .4s ease,backdrop-filter .4s ease}
+}
+#mask.mask.return-window #obsBtn:not([hidden]){border:1.5px solid #8a3949!important;background:#fff6f180!important;color:#7b283b!important;box-shadow:0 2px 0 #8a394922!important;border-radius:20px!important}
+#mask.mask.return-window.return-dim::before{opacity:1;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#mask.mask.return-window .returnObservationText.is-typing{cursor:pointer}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -6659,6 +6712,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button type="button" class="pane-x" id="chatClose" onclick="closeChatRoom()" aria-label="關閉討論區">×</button>
       <small id="forumPauseHint" hidden>再次閱讀不消耗時間</small>
     </div>
+    <h3 class="forumTitle" id="forumTitle" tabindex="-1" hidden></h3>
     <div class="chatFeed" id="chatFeed" tabindex="-1"></div>
   </div>
 </div>
@@ -10376,9 +10430,9 @@ function mergeQueuedEvening(){
 }
 var returnReading=null;
 function resetReturnReading(){
-  if(returnReading){clearTimeout(returnReading.timer);clearMoodPeek();$("mp").removeAttribute("tabindex")}
+  if(returnReading){stopTyping(returnReading.trace,false);clearTimeout(returnReading.timer);clearMoodPeek();$("mp").removeAttribute("tabindex")}
   returnReading=null;
-  var mask=$("mask");if(mask)mask.classList.remove("return-fading","return-observing");
+  var mask=$("mask");if(mask)mask.classList.remove("return-fading","return-dim","return-observing");
   $("mp").removeAttribute("aria-busy");$("mb").disabled=false;
 }
 function renderReturnContent(){
@@ -10398,20 +10452,40 @@ function renderReturnContent(){
   requestAnimationFrame(updateReadingHint);
 }
 function revealReturnTrace(){
-  var run=returnReading;if(!run||run.switching||!returnWindowOpen())return;
-  run.switching=true;$("mb").disabled=true;$("mp").setAttribute("aria-busy","true");
-  function finish(){
-    if(returnReading!==run||!returnWindowOpen())return;
-    run.switching=false;run.timer=0;$("mp").removeAttribute("aria-busy");$("mb").disabled=false;
+  const run=returnReading,mask=$("mask");
+  if(!run||run.switching||!returnWindowOpen())return;
+  run.switching=true;
+  $("mb").disabled=true;
+  $("mp").setAttribute("aria-busy","true");
+  function after(ms,step){
+    run.timer=setTimeout(()=>{
+      if(returnReading===run&&returnWindowOpen())step();
+    },ms);
+  }
+  function reveal(){
+    run.view="trace";
+    renderReturnContent();
+    mask.classList.remove("return-fading");
+    run.trace=$("mp").querySelector(".returnObservationText");
+    run.switching=false;
+    run.timer=0;
+    $("mb").disabled=false;
     $("mb").focus({preventScroll:true});
+    typeDialogue(run.trace,run.trTxt,()=>{
+      $("mp").removeAttribute("aria-busy");
+      updateReadingHint();
+    });
   }
-  function replace(){
-    if(returnReading!==run||!returnWindowOpen())return;
-    run.view="trace";renderReturnContent();$("mask").classList.remove("return-fading");
-    if(prefersReducedMotion())finish();else run.timer=setTimeout(finish,140);
-  }
-  $("mask").classList.add("return-observing");
-  if(prefersReducedMotion())replace();else{$("mask").classList.add("return-fading");run.timer=setTimeout(replace,200)}
+  if(prefersReducedMotion()){reveal();return}
+  mask.classList.add("return-fading");
+  after(300,()=>{
+    mask.classList.add("return-dim");
+    after(400,()=>{
+      quietHeart();
+      mask.classList.add("return-observing");
+      after(400,reveal);
+    });
+  });
 }
 function showReturnWindow(nightTxt){
   mergeQueuedEvening();
@@ -10608,7 +10682,7 @@ function revealMemoryText(){
   },{root:area,threshold:.05});
   Array.from(el.children).forEach(line=>run.observer.observe(line));
 }
-$("mp").addEventListener("click",function(){finishMemoryReveal()});
+$("mp").addEventListener("click",function(){if(!stopTyping(returnReading?.trace,true))finishMemoryReveal()});
 $("mp").addEventListener("keydown",function(e){if(memoryReveal&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();finishMemoryReveal()}});
 var memoryMotionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");if(memoryMotionQuery.addEventListener)memoryMotionQuery.addEventListener("change",function(e){if(e.matches){finishMemoryReveal();finishAutomaticReviewReveal()}});
 function startCohabEvent(id){
@@ -10827,7 +10901,7 @@ if(m.sq!=null){finishMemoryReveal();showSqMask(m.sq);return}
 if(m.endingPrep){showEndingPrep();if(!endingMode())nextPop();return}
 if(m.memoryId!=null){ensureMemoryState();if(!showMemoryReading(m.memoryId,S.memSeen.indexOf(m.memoryId)>=0?"body":"notice"))nextPop();return;}
 finishMemoryReveal();hideSqOpts();sqReply=null;$("mt").textContent=m[0];$("mp").textContent=m[1];paintMaskChrome(m[0]);var reading=$("mask").querySelector(".modalReading");if(reading)reading.scrollTop=0;$("mask").classList.add("on");revealMemoryText();syncSleepLock();syncSceneAudio()}
-function dismissMaskNow(ev){if(automaticReviewOpen())return;if(ev){try{ev.preventDefault();ev.stopPropagation()}catch(e){}}if(mbLock||(returnWindowOpen()&&returnReading&&returnReading.switching))return;if(S.nstory.active&&(!S.nstory.active.view||(ev&&ev.currentTarget!==$("mb"))))return;if(S.memoryReading?.phase==="notice"){
+function dismissMaskNow(ev){if(automaticReviewOpen()||stopTyping(returnReading?.trace,true))return;if(ev){try{ev.preventDefault();ev.stopPropagation()}catch(e){}}if(mbLock||(returnWindowOpen()&&returnReading&&returnReading.switching))return;if(S.nstory.active&&(!S.nstory.active.view||(ev&&ev.currentTarget!==$("mb"))))return;if(S.memoryReading?.phase==="notice"){
   const buttonPressed=ev&&(ev.currentTarget===$("mb")||$("mb").contains(ev.target));
   if(buttonPressed)openMemoryBody();
   return;
@@ -10851,7 +10925,7 @@ if(returnWindowOpen()){
 if(S.activeMorningCohab!=null){
 S.morningCohab=(S.morningCohab||[]).filter(function(item){return item.id!==S.activeMorningCohab});S.activeMorningCohab=null;save();
 }if(isEndingFour()&&$("mask").classList.contains("ending-four-window")){S.ending4Read=true;$("mask").classList.remove("ending-four-window");save()}if(isStormNight()&&$("mask").classList.contains("storm-window")){S.stormStay.nightShown=true;save()}if(returnWindowOpen()){S.pendingObs=null;setObsBtn(false);save();resetReturnReading();$("gameUI").inert=false;$("mask").classList.remove("return-window");clearMoodPeek();if(endingDays("confess"))endingHomeLine()}if(scenePresentation.departurePending&&$("mask").classList.contains("departure-window")){scenePresentation.departurePending=false;if(S.trip){S.trip.departureRead=true;save()}updatePresentationState()}finishMemoryReveal();mbLock=1;var mask=$("mask"),heroArrival=!!(mask&&mask.classList.contains("intro-arrival"));if(mask){mask.classList.remove("on");mask.classList.remove("obs-dark");var _box=mask.querySelector(".box");if(_box)_box.classList.remove("obs-win-appear");if(!mq.length&&!moodPeekOn)mask.classList.remove("mood-chrome")}paintReturnDialogue();syncSceneAudio();if(heroArrival)beginHeroArrival();if(memoryClosed&&homeHairFollowupReady()){mbLock=0;playHomeHairFollowup();paintStats();return}setTimeout(function(){if(acknowledgeSleepEntry()){mbLock=0;paintStats();return}try{if(memoryClosed)queueCohabUnlock();nextPop()}catch(e){}if(S&&S.sleepAwaitClose&&!maskOpen()&&!(mq&&mq.length)){advanceAfterSleep(!!S.sleepForce)}else{releaseDayLock()}mbLock=0;paintStats()},30)}
-(function(){var mb=$("mb");if(!mb)return;mb.onpointerup=null;mb.onclick=null;mb.addEventListener("click",dismissMask,false);mb.addEventListener("pointerup",function(e){if(e.pointerType==="mouse"&&e.button!==0)return;dismissMask(e)},false);
+(function(){var mb=$("mb");if(!mb)return;mb.onpointerup=null;mb.onclick=null;mb.addEventListener("click",dismissMask,false);mb.addEventListener("pointerup",function(e){if(returnReading?.view==="trace")return;if(e.pointerType==="mouse"&&e.button!==0)return;dismissMask(e)},false);
 var mask=$("mask");if(mask&&!mask._outsideBound){mask._outsideBound=1;mask.addEventListener("click",function(e){if(e.target===mask)dismissMask(e)},false);var box=mask.querySelector(".box");if(box&&!mask._boxStop){mask._boxStop=1;box.addEventListener("click",function(e){e.stopPropagation()},false)}}})();
 function replay(k){if(maskOpen()||presentationHeld()||mbLock||dayLock)return;var s=STORY[k];if(!s)return;mq.push(["📌 同居事件："+s[1],s[2]]);nextPop()}
 function replayN(k){var s=NSTORY[k];mq.push(["💔 "+s[1],s[2]]);nextPop()}
@@ -10868,6 +10942,16 @@ var chatReadingPositions={},chatRenderedKey=null;
 function rememberChatReading(){
   var feed=$("chatFeed");
   if(feed&&chatRenderedKey!=null)chatReadingPositions[chatRenderedKey]=feed.scrollTop;
+}
+const FORUM_COLORS=new Map([
+  ["龜頭孛力丸",["#873447","#f3d9da"]],["樹下的孤太狼",["#436047","#dbe8db"]],
+  ["外揉內肛",["#60477c","#e9dff3"]],["人被幹就會爽",["#87451e","#f6e0c9"]],
+  ["Cyclebike2067",["#315b78","#d9e8f0"]],["Cyberpunk2067",["#24615e","#d3e9e4"]],
+  ["路人D",["#795e1f","#f1e6c7"]]
+]);
+function forumColors(who){
+  const [ink,paper]=FORUM_COLORS.get(who)||["#665350","#eee0d8"];
+  return ' style="--author-ink:'+ink+';--avatar-paper:'+paper+'"';
 }
 function forumAvatar(who){var hash=0;Array.from(String(who)).forEach(function(c){hash=(hash*31+c.codePointAt(0))>>>0});var shapes=['<circle cx="12" cy="12" r="5"/>','<path d="m12 5 7 7-7 7-7-7Z"/>','<path d="m12 5 7 13H5Z"/>','<rect x="6" y="6" width="12" height="12" rx="3"/>'];return '<span class="forumAvatar tone-'+hash%4+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+shapes[hash%4]+'</svg></span>'}
 function forumText(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -10893,9 +10977,9 @@ function forumThreadRow(thread,index){
   var unread=!S.forumRead?.['CHAT-T'+index];
   return '<button type="button" class="cThread" data-thread-index="'+index+'" onclick="chatOpenThread('+index+')">'+
     '<span class="threadCopy"><span class="threadTitle"><b>'+forumText(thread.title)+'</b>'+
-    (unread?'<span class="forumNew">未讀</span>':'')+'</span>'+
+    (unread?'<span class="forumNew" aria-label="未讀">NEW</span>':'')+'</span>'+
     (thread.sub?'<span class="sm">'+forumText(thread.sub)+'</span>':'')+
-    '<span class="threadStats"><span class="threadAuthor">'+forumAvatar(author)+'<span>'+forumText(author)+'</span></span>'+
+    '<span class="threadStats"><span class="threadAuthor"'+forumColors(author)+'>'+forumAvatar(author)+'<span>'+forumText(author)+'</span></span>'+
     forumMetrics(thread,index)+'</span></span></button>';
 }
 function forumPost(post,floor,threadIndex){
@@ -10903,8 +10987,8 @@ function forumPost(post,floor,threadIndex){
   var author=main||post.who===thread.posts[0].who;
   var liked=!!(S.forumLiked&&S.forumLiked['CHAT-T'+threadIndex]);
   var html='<article class="cPost'+(main?' is-main':'')+'">';
-  if(main)html+='<h3 class="forumTitle" tabindex="-1">'+forumText(thread.title)+'</h3>';
-  html+='<div class="forumByline">'+forumAvatar(post.who)+'<span class="who is-anon">'+forumText(post.who)+'</span>'+
+
+  html+='<div class="forumByline"'+forumColors(post.who)+'>'+forumAvatar(post.who)+'<span class="who is-anon">'+forumText(post.who)+'</span>'+
     (author?'<span class="forumAuthor">樓主</span>':'')+
     '<span class="forumFloor">'+(main?'主帖':'B'+floor)+'</span></div>';
   if(main)html+='<div class="forumMetrics">'+forumMetrics(thread,threadIndex,true)+'</div>';
@@ -10924,6 +11008,8 @@ function paintChatFeed(returnTo){
   chatRenderedKey=key;
   $("forumIdentity").hidden=!isList;
   $("forumBack").hidden=isList;
+  $("forumTitle").hidden=isList;
+  $("forumTitle").textContent=isList?"":thread.title;
   feed.classList.toggle('is-list',isList);
   feed.classList.remove('forum-enter');
   if(isList){
@@ -10956,7 +11042,7 @@ function chatOpenThread(index){
   S.forumRead['CHAT-T'+index]=true;
   paintChatFeed();
   save();
-  $("chatFeed").querySelector('.forumTitle')?.focus({preventScroll:true});
+  $("forumTitle").focus({preventScroll:true});
 }
 function chatBackToList(){
   var previous=S.chatOpenStep;
@@ -10974,7 +11060,7 @@ function toggleForumLike(index,button){
   button.setAttribute('aria-pressed',String(liked));
   button.setAttribute('aria-label',liked?'取消喜歡此帖文':'喜歡此帖文');
   button.innerHTML=forumLikeContents(liked);
-  pulsePresentation(button,"is-pulsing",240);
+  pulsePresentation(button,"is-pulsing",liked?440:240);
 }
 function paintChatNotice(){var b=$("navChat");if(!b)return;var on=!!(S&&S.chatNotice);b.innerHTML=forumDockContents();b.classList.toggle("chat-notice",on)}
 function markChatThreadsNotice(){if(!S||typeof chatThreadList!=="function")return;var n=chatThreadList().length;if(S._chatThreadCount==null){S._chatThreadCount=n;return}if(n>(S._chatThreadCount|0))S.chatNotice=true;S._chatThreadCount=n}
@@ -11487,6 +11573,27 @@ let cleaningRevealTimer=0;
 function cleaningLocationIcon(location){
   return '<svg class="cleaning-panel__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+CLEANING_LOCATION_ICONS[location]+'</svg>';
 }
+function placeCleaningChoices(){
+  const dialog=$("outingCleaning");
+  if(!dialog.open||dialog.dataset.phase!=="pick")return;
+  const card=$("tripInspect"),dock=$("roomContact");
+  if(!dock)return;
+  card.style.removeProperty("--pick-shift");
+  const clock=card.getBoundingClientRect(),bottom=dock.getBoundingClientRect().top;
+  const space=bottom-clock.bottom-dialog.offsetHeight;
+  const shift=Math.min(0,space-18);
+  card.style.setProperty("--pick-shift",shift+"px");
+  dialog.style.setProperty("--pick-top",Math.round((bottom+clock.bottom+shift-dialog.offsetHeight)/2)+"px");
+}
+window.addEventListener("resize",placeCleaningChoices);
+const cleaningResize=new ResizeObserver(placeCleaningChoices);
+cleaningResize.observe($("outingCleaning"));
+$("outingCleaning").addEventListener("click",event=>{
+  const panel=event.currentTarget;
+  if(panel.dataset.phase!=="pick"||event.target!==panel)return;
+  const b=panel.getBoundingClientRect();
+  if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)finishOutingCleaning();
+});
 function closeOutingCleaningWindow(){
   clearTimeout(cleaningRevealTimer);
   stopGameAudio("cleaningRummage");
@@ -11580,6 +11687,7 @@ function paintOutingCleaning(reading,phase=reading?"reading":"pick",fresh=false)
   if(picking)dialog.setAttribute("aria-describedby","cleaningHint");
   else dialog.removeAttribute("aria-describedby");
   if(!dialog.open)dialog.showModal();
+  if(picking)placeCleaningChoices();
   (picking?choices.querySelector("button"):$("cleaningTitle")).focus({preventScroll:true});
 }
 function finishOutingCleaning(){

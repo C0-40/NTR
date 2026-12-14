@@ -110,13 +110,20 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await settle();
  const originalNarrative=await page.locator('.returnNarrative').textContent();
  await page.locator('#obsBtn').click();
- assert(await page.locator('#mask.return-window.return-observing.return-fading').isVisible());
+ assert(await page.locator('#mask.return-window.return-fading').isVisible());
  assert.equal(await page.locator('.returnNarrative').textContent(),originalNarrative);
- await page.clock.runFor(210);
+ await page.clock.runFor(310);
+ assert(await page.locator('#mask.return-dim:not(.return-observing)').isVisible());
+ assert(await page.locator('#mb').isDisabled());
+ await page.clock.runFor(400);
+ assert(await page.locator('#mask.return-observing.return-fading').isVisible());
+ await page.clock.runFor(400);
  assert(await page.locator('.returnObservationText').isVisible());
  assert(await page.locator('#obsBtn').isHidden());
- await page.clock.runFor(160);
  assert(await page.locator('#mb').isEnabled());
+ assert(await page.evaluate(()=>isTyping(returnReading.trace)));
+ await page.locator('#mb').click();
+ assert(await page.evaluate(()=>returnWindowOpen()&&!isTyping(returnReading.trace)&&returnReading.trace.textContent===returnReading.trTxt));
  await close();
  console.log('PASS return reload resumes presentation only, original home text, one settlement and no return reopen');
  for(const [uncleStep,now,mood,ms] of [[3,1110,'early',1150],[4,1200,'middle',1650],[10,1290,'late',2500]]){

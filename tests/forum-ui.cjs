@@ -73,7 +73,7 @@ async function fixture(page, options = {}) {
   const newestFirst = chronological.slice().reverse();
   check('Newest published posts appear first, with ordinary unread badges',
     JSON.stringify(await listIds())===JSON.stringify(newestFirst) &&
-    await page.locator('.cThread .forumNew').first().textContent()==='未讀');
+    await page.locator('.cThread .forumNew').first().textContent()==='NEW');
   const viewsById = () => page.locator('.cThread').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[
     row.dataset.threadIndex,row.querySelector('.forumMetric').textContent
   ])));
@@ -99,6 +99,7 @@ async function fixture(page, options = {}) {
   check('Repeated authors retain the owner label and stable avatar', await page.evaluate(() => [...document.querySelectorAll('.cPost')].every((post, index) => !!post.querySelector('.forumAuthor') === (CHAT_THREADS[3].posts[index].who === CHAT_THREADS[3].posts[0].who))));
   check('Thread omits dates and exposes views', await page.evaluate(() => !document.querySelector('.cPost .meta') && document.querySelector('.forumMetrics').textContent.includes('2,840 次瀏覽')));
   await page.locator('.forumRepliesLink').click();
+  check('Title stays above the scrollable reply list',await page.evaluate(()=>$('forumTitle').getBoundingClientRect().bottom<=$('chatFeed').getBoundingClientRect().top+1));
   check('Reply count jumps to the reply heading and focuses it', await page.evaluate(()=>{
     const heading=$('forumReplies'),feed=$('chatFeed');
     return document.activeElement===heading && Math.abs(heading.getBoundingClientRect().top-feed.getBoundingClientRect().top)<2;
@@ -195,7 +196,7 @@ async function fixture(page, options = {}) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.locator('.forumLike').click();
   check('Heart animates only on an explicit toggle', await page.locator('.forumLike svg').evaluate(icon=>getComputedStyle(icon).animationName)==='forumHeart');
-  await page.clock.runFor(300);
+  await page.clock.runFor(480);
   check('Heart animation settles', await page.locator('.forumLike svg').evaluate(icon=>getComputedStyle(icon).animationName)==='none');
   await page.evaluate(() => chatBackToList());
   check('Normal-motion page transition is brief', await page.locator('#chatFeed').evaluate(element => getComputedStyle(element).animationDuration === '0.15s'));

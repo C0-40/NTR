@@ -62,6 +62,11 @@ const status = page => page.evaluate(() => ({
 }));
 
 async function checkCleaningLayout(page) {
+  await page.clock.runFor(80);
+  await page.waitForFunction(()=>{
+    const panel=$('outingCleaning').getBoundingClientRect();
+    return panel.top>$('tripInspect').getBoundingClientRect().bottom&&panel.bottom<$('roomContact').getBoundingClientRect().top;
+  },null,{timeout:3000});
   const layout = await page.evaluate(()=>{
     const panel=$('outingCleaning').getBoundingClientRect(),meter=$('roomTripProgress').getBoundingClientRect();
     const clock=$('roomTripClock').getBoundingClientRect();
@@ -69,7 +74,7 @@ async function checkCleaningLayout(page) {
       clockHeight:clock.height,height:innerHeight};
   });
   assert(layout.clockHeight>0&&layout.meterBottom<layout.panelTop,JSON.stringify(layout));
-  assert(layout.panelBottom<=layout.height&&layout.panelBottom>=layout.height-26);
+  assert(layout.panelBottom<=layout.height);
 }
 
 async function select(page, location, expected) {
@@ -127,7 +132,11 @@ async function select(page, location, expected) {
       return box.x>=0&&box.right<=innerWidth&&box.bottom<=innerHeight&&box.width>=44&&box.height>=44;
     }));
     await button.tap();
-    for(const [width,height] of [[320,568],[390,844],[844,390]]){
+    await page.touchscreen.tap(8,18);
+    assert(await page.locator('#outingCleaning').isHidden());
+    assert(await page.evaluate(()=>!S.trip.cleaning));
+    await button.tap();
+    for(const [width,height] of [[320,568],[390,844],[568,320],[844,390]]){
       await page.setViewportSize({width,height});
       await checkCleaningLayout(page);
       assert(await page.locator('#cleaningChoices').evaluate(choices=>{
@@ -293,7 +302,7 @@ async function select(page, location, expected) {
     assert.notEqual(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
     assert(await page.locator('#cleaningMotion').isHidden());
     assert.deepEqual(errors,[]);
-    console.log('PASS bottom panel and visible clock, three one-tap motions, instant reread, mobile, exact copy, unlock order, saved results, reading after expiry and one return');
+    console.log('PASS centered picker and visible clock, three one-tap motions, instant reread, mobile, exact copy, unlock order, saved results, reading after expiry and one return');
   } finally {
     await browser.close();
     server.close();
