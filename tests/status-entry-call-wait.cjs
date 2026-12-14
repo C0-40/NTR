@@ -176,6 +176,16 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await page.clock.runFor(900);await page.evaluate(()=>closeRoomActionDialogue());await page.clock.runFor(1400);assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>S.uncleStep),5);
  console.log('PASS phone opens at affinity 25, old message saves can call, original confession phone body retained, expiring outing still advances uncle story once after feedback');
  await page.emulateMedia({reducedMotion:'reduce'});await fixture(60);await page.locator('#roomContact').click();await page.clock.runFor(1000);assert.equal(await page.locator('#roomActionText').textContent(),'撥號中…');await page.clock.runFor(550);assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);
- for(const [width,h] of [[320,568],[390,844]]){await page.setViewportSize({width,height:h});await fixture(60);await page.locator('#roomContact').click();assert(await page.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('.dock').getBoundingClientRect().top));await page.clock.runFor(1550);assert.equal(await page.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().height),138);}
+ for(const [width,height,expectedHeight] of [[320,568,112],[390,844,138]]){
+  await page.setViewportSize({width,height});await fixture(60);await page.locator('#roomContact').click();
+  const panel=page.locator('#roomActionDialogue');
+  for(const elapsed of [0,1550]){
+   if(elapsed)await page.clock.runFor(elapsed);
+   const bounds=await panel.boundingBox();
+   assert.equal(bounds.height,expectedHeight);
+   assert(bounds.y+bounds.height<=(await page.locator('.dock').boundingBox()).y);
+   assert(bounds.y>=(await page.locator('#roomTripRail').boundingBox()).y+10);
+  }
+ }
  assert.deepEqual(errors,[]);console.log('PASS reduced motion, fixed phone layout on mobile, matching HTML, approved prose and no browser errors');
 }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);process.exit(1)});

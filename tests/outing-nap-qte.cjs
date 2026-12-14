@@ -149,7 +149,9 @@ async function measureRail(page){
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(GAME_PROGRESS_KEY)).trip.clock.now),now+minutes);
     }
     assert.deepEqual(await route(),before);
-    assert.equal(await page.locator('#roomReturnHint').textContent(),'已到預計返家時間');
+    assert.equal(await page.locator('#roomTripLabel').textContent(),'已超過預計返家時間');
+    await page.clock.runFor(1000);
+    assert.equal(await page.locator('#roomReturnHint').textContent(),'已超過預計返家時間');
     await page.reload();
     assert.deepEqual(await page.evaluate(()=>S.trip.clock),{now:1080,arrival:1320});
     await page.evaluate(()=>{S.trip.clock={now:990,arrival:1020};paintRoomTrip()});

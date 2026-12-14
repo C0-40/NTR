@@ -3327,7 +3327,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 
 
 /* E2 · 深可可與酒紅 */
-#nightPeek,#gameUI.nstory-playing,#mask.return-observing,#outingCleaning[data-found],#chatRoom,#daySummary,#gameUI[data-finale]{
+#nightPeek,#gameUI.nstory-playing,#mask.return-observing,#outingCleaning[data-found],#chatRoom,#daySummary,#gameUI[data-finale],#gameUI[data-overdue="late"]{
   --e2-base:#211a1b;--e2-tint:#503937;--e2-paper:#372929;--e2-line:#966d66;
   --e2-ink:#fff6ef;--e2-accent:#e88d94;--e2-foil:#e2c2ac;
   --e2-stamp:linear-gradient(125deg,#994b54,#77323e);
@@ -5885,9 +5885,9 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 #roomTripClockWrap{position:relative}
 #gameUI:is(.hanging-plaque,[data-morning-outing]) #timeScale{visibility:hidden}
 #delayLine{position:absolute;bottom:calc(100% + 33px);left:50%;translate:-50% 0;text-align:center;font-size:14px;line-height:1.5;padding:7px 11px;width:max-content;max-width:100%;color:#fff4ed;background:#35222bee;border-radius:9px;box-shadow:0 4px 11px #30152535}
-#gameUI[data-delay="2"] .roomTripFlower{filter:saturate(.65) brightness(.92)}
-#gameUI[data-delay="3"] .roomTripFlower{filter:grayscale(.75) brightness(.77);translate:0 6px}
-#gameUI[data-delay="4"] .roomTripFlower{filter:grayscale(1) brightness(.62);translate:0 10px;opacity:.82}
+#gameUI[data-overdue="late"][data-delay="2"] .roomTripFlower{filter:saturate(.65) brightness(.92)}
+#gameUI[data-overdue="late"][data-delay="3"] .roomTripFlower{filter:grayscale(.75) brightness(.77);translate:0 6px}
+#gameUI[data-overdue="late"][data-delay="4"] .roomTripFlower{filter:grayscale(1) brightness(.62);translate:0 10px;opacity:.82}
 #gameUI #roomUnease .heartPulse{width:30px;height:13px;color:var(--pulse)}
 #roomUnease{--pulse:#baa49b;--beat:0s}
 #roomUnease[data-band="1"]{--pulse:#c88f99;--beat:3s}
@@ -6003,6 +6003,73 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
  #gameUI .roomDockAction:active#roomClean .uiIcon{rotate:16deg}
  #gameUI .roomDockAction:active#roomBathroom .uiIcon{scale:1.3;rotate:0deg}
 }
+/* Only post-rain outings exchange the daytime stationery for E2. */
+@layer afternoon {
+ #gameUI[data-overdue="late"] #tripInspect{
+   background:radial-gradient(ellipse at top,#77474a55,transparent 70%),var(--e2-leather)!important;
+   border-color:var(--e2-line)!important;
+   box-shadow:inset 0 0 0 3px #211719,0 3px #28171c,0 12px 30px #1c0e18a8!important
+ }
+ #gameUI[data-overdue="late"] #roomTripLabel,
+ #gameUI[data-overdue="late"] #roomReturnHint,
+ #gameUI[data-overdue="late"] #timeScale{color:var(--e2-foil)!important}
+ #gameUI[data-overdue="late"] #roomTripClock,
+ #gameUI[data-overdue="late"] #timeScale span:first-child{color:#ffb3b2!important;text-shadow:0 0 14px #ee596862}
+ #gameUI[data-overdue="late"] #delayLine{color:var(--e2-ink);background:#492e32}
+ #gameUI[data-overdue="late"] .dock.tabs button.roomDockAction{
+   background:var(--e2-leather)!important;color:var(--e2-ink)!important;border-color:var(--e2-line)!important;
+   box-shadow:inset 0 1px #efd0b726,0 2px 0 #120f13!important
+ }
+ #gameUI[data-overdue="late"] .dock.tabs #navChat{background:var(--e2-stamp)!important}
+ #gameUI[data-overdue="late"] .dock.tabs .roomDockAction:disabled{background:#2e2628!important;color:#b2a09a!important}
+ #gameUI[data-overdue="late"] .dock.tabs .roomDockAction :is(.roomDockState,.uiIcon){color:var(--e2-foil)!important}
+ #gameUI[data-overdue="late"] .dock.tabs #roomNap{background:linear-gradient(100deg,#261d21,#432932,#261d21)!important}
+ #gameUI[data-overdue="early"] #roomTripClock{color:var(--plum)!important}
+ #gameUI[data-overdue="middle"] #roomTripClock{color:#8b2f3c!important}
+}
+#gameUI[data-overdue="early"]{--shadow:#623f386b;--wash:#dd865534}
+#gameUI[data-overdue="middle"] .roomTripFlower{filter:saturate(.52) brightness(.96)}
+#gameUI[data-overdue="late"] .roomTripFlower{filter:grayscale(.38) brightness(.93)}
+#gameUI[data-overdue="late"][data-delay="4"] .roomTripFlower{filter:grayscale(1) brightness(.68)}
+#gameUI[data-overdue="late"] #roomOutingLight{background-color:#160f1f99!important}
+#gameUI[data-overdue="late"] .roomTripFlower ellipse:nth-child(6),
+#gameUI[data-overdue="late"]:is([data-delay="3"],[data-delay="4"]) .roomTripFlower ellipse:nth-child(5),
+#gameUI[data-overdue="late"][data-delay="4"] .roomTripFlower ellipse:nth-child(4){opacity:0}
+.fallingPetals{position:absolute;left:8px;top:31px;z-index:2}
+.fallingPetals i{position:absolute;display:block;width:9px;height:16px;border-radius:80% 30% 75% 40%;background:linear-gradient(130deg,#fff8e5,#ceada0);opacity:0}
+#gameUI[data-overdue-cue] #roomTripLabel{font-size:clamp(15px,4.6vw,19px)}
+#gameUI[data-overdue-cue] #tripInspect{z-index:8}
+#gameUI[data-overdue-cue] #roomTripTimeCut{display:none}
+#gameUI[data-overdue-cue]:is([data-overdue="middle"],[data-overdue="late"]) :is(.topHud,.dock){opacity:0}
+#gameUI[data-overdue-cue][data-overdue="late"] #roomOutingLight{backdrop-filter:blur(3px);background-color:#160e19cf!important}
+@media(prefers-reduced-motion:no-preference){
+ #gameUI[data-overdue-cue] #tripInspect{animation:lateBell var(--cue-duration) ease both}
+ #gameUI[data-overdue-cue="early"]{--zoom:1.025;--sway:.4deg}
+ #gameUI[data-overdue-cue="middle"]{--zoom:1.07;--sway:1deg}
+ #gameUI[data-overdue-cue][data-overdue="late"]{--zoom:1.16;--sway:1.55deg}
+ #gameUI[data-overdue-cue] #roomReturnHint{animation:lateInk var(--cue-duration) ease both}
+ #gameUI[data-overdue-cue="first"] #roomOutingLight{animation:rainRecall var(--cue-duration) ease both}
+ #gameUI[data-overdue-cue][data-overdue="late"] .fallingPetals i:first-child{animation:shedPetal 1.85s .55s ease-in both}
+ #gameUI[data-overdue="late"].shed-second .fallingPetals i:nth-child(2),
+ #gameUI[data-overdue="late"].shed-third .fallingPetals i:nth-child(3){animation:shedPetal 1.6s ease-in both}
+ #gameUI[data-overdue="late"].shed-third #tripInspect{animation:lateBell 1.3s ease;--zoom:1.08;--sway:.6deg}
+ #gameUI.room-trip :is(.topHud,.dock){transition:opacity .32s ease}
+ @keyframes lateBell{
+   0%,100%{transform:translate(-50%,-50%)}
+   22%{transform:translate(-50%,-50%) scale(var(--zoom)) rotate(var(--sway))}
+   38%{transform:translate(-50%,-50%) scale(var(--zoom)) rotate(calc(-1 * var(--sway)))}
+   57%,78%{transform:translate(-50%,-50%) scale(var(--zoom))}
+ }
+ @keyframes lateInk{0%,23%{opacity:0;translate:0 4px}48%,100%{opacity:1;translate:none}}
+ @keyframes rainRecall{0%,100%{filter:none}15%,28%{filter:brightness(.05);box-shadow:inset 0 0 1px 100vmax #100c14}}
+ @keyframes shedPetal{
+   0%{opacity:0;transform:rotate(15deg)}
+   12%{opacity:1}
+   55%{opacity:.92;transform:translate(-20px,56px) rotate(143deg)}
+   100%{opacity:0;transform:translate(12px,128px) rotate(320deg)}
+ }
+}
+
 #chatRoom #forumPauseHint::before{display:none}
 @media(max-height:640px){
  #gameUI.room-trip .roomTripFace{gap:2px}
@@ -6319,6 +6386,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="morningCue" role="status"><b>阿祿</b><span></span></div>
     <div id="tripInspect" class="roomTripCard" role="group" aria-labelledby="roomTripLabel">
       <svg class="roomTripFlower" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff5df"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg>
+      <span class="fallingPetals" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="clockMedallion" aria-hidden="true"><i></i></span>
       <span class="roomTripFace"><strong id="roomTripLabel"></strong><span id="roomTripClockWrap"><time id="roomTripClock"></time><span id="roomTripTimeCut" role="status" hidden></span></span><small id="roomReturnHint"></small></span>
       <div id="roomTripRail"><progress id="roomTripProgress" aria-label="外出時間進度"></progress></div>
@@ -6663,7 +6731,8 @@ function syncOutingAudio(trip,storm){
   const bigClock="unannounced_outing_discovered";
   const cue=samples.get(bigClock);
   if(cue&&cue.ambient!==!!late)stopGameAudio(bigClock);
-  const tick=trip?.clock?.now>=1260 ? .34 : trip?.clock?.now>=1170 ? .27 : .17;
+  const mood=overdueMood(trip);
+  const tick=mood==="late"?(trip.clock.now>=1260?.36:.29):mood==="middle"?(trip.clock.now>=1170?.27:.21):.17;
   var levels={
     clock:running&&!late?tick:0,
     ...(late?{[bigClock]:tick}:{}),
@@ -6754,8 +6823,9 @@ function syncStoryMusic(scene,target){
 function syncMusic(trip,intro,duck){
   var scene=chooseMusicScene(trip),ctx=soundRuntime.context;
   var level=scene==="outing"?.62:scene?1:0;
-  if(scene==="outing"&&trip?.clock?.now>=1080){
-    level=trip.clock.now>=1260 ? 0 : trip.clock.now>=1170 ? .28 : .45;
+  const mood=overdueMood(trip);
+  if(scene==="outing"&&mood){
+    level=mood==="early"?.52:trip.clock.now>=1260?0:mood==="late"?.18:trip.clock.now>=1170?.28:.45;
   }
   const stage=$("memoryStage");
   const memory=scene==="memoryMusic";
@@ -6911,7 +6981,7 @@ syncHomeTheme();
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?(isStormNight()?"暴風雨之夜…":"小紅回來了…"):phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
   syncSceneAudio();
 }
-function cancelScenePresentation(){stopGameAudio();if($("cohabOffer").open)$("cohabOffer").close();closeOutingCleaningWindow();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelMemoryTransition();cancelUiTransition();clearNstoryStage();cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending","fx-leave","fx-return","fx-sleep");clearTimeout(runSceneFx._t);resetReturnReading();clearRoomUneaseGain();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){clearOverdueCue();stopGameAudio();if($("cohabOffer").open)$("cohabOffer").close();closeOutingCleaningWindow();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelMemoryTransition();cancelUiTransition();clearNstoryStage();cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending","fx-leave","fx-return","fx-sleep");clearTimeout(runSceneFx._t);resetReturnReading();clearRoomUneaseGain();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiCue("uiClick");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
@@ -9132,6 +9202,7 @@ function continueRoomAction(){
   reading.timer=setTimeout(function(){
     var opener=reading.id==="call"?"roomContact":"roomBathroom";
     closeRoomActionDialogue();
+    if(beginOverdueCue())return;
     if(tripDue())maybeReturnHome();
     else $(opener)?.focus({preventScroll:true});
   },prefersReducedMotion()?0:180);
@@ -9149,7 +9220,10 @@ function continueRoomAction(){
   function dismissForAction(event){
     if(callWaitActive()||busy||!roomActionReading.active||!event.target.closest||
       event.target.closest("#roomActionDialogue")||!event.target.closest("button,[data-t]"))return;
-    if(tripDue()){
+    if(S.trip?.overduePending){
+      event.preventDefault();event.stopImmediatePropagation();
+      closeRoomActionDialogue();beginOverdueCue();
+    }else if(tripDue()){
       event.preventDefault();event.stopImmediatePropagation();
     }else closeRoomActionDialogue();
   }
@@ -10018,7 +10092,7 @@ function go(i,button){if(!outingsOpen()||sleepFlowHeld()||presentationHeld()||bu
 function makeOutingTrip(i,auto){
   var notes=S.outingNotes,plan=notes&&notes.day===S.day&&notes.ownPlan;
   var trip={uid:"day-"+(S.day|0)+"-outing",day:S.day|0,departureRead:!!auto,id:i,place:PLACES[i][1],
-    end:0,period:outingPeriod(),routeTextVersion:UNCLE_ROUTE_TEXT_VERSION,acts:[],auto:!!auto,skipped:!!auto,
+    end:0,departureStage:S.uncleStep|0,period:outingPeriod(),routeTextVersion:UNCLE_ROUTE_TEXT_VERSION,acts:[],auto:!!auto,skipped:!!auto,
     metUncle:plan&&notes.slots[plan.slot]===i?plan.metUncle:uncleAppearRoll(i)};
   assignOutingText(trip);
   startTripClock(trip);
@@ -10743,8 +10817,9 @@ function closeChatRoom(){
   el.classList.remove("on");
   el.setAttribute("aria-hidden","true");
   S.chatOpenStep=null;
-  if(forumMinutes&&S.trip){showElapsed(forumMinutes);showDelayLine(S.trip);save()}
+  if(forumMinutes&&S.trip){showElapsed(forumMinutes);if(!S.trip.overduePending)showDelayLine(S.trip);save()}
   forumMinutes=0;
+  if(beginOverdueCue()){showRoomUneaseGain(forumUneaseGain);forumUneaseGain=0;return}
   if(tripDue()){forumUneaseGain=0;maybeReturnHome();return}
   if(S.trip){paintRoomTrip();showRoomUneaseGain(forumUneaseGain);}
   forumUneaseGain=0;
@@ -11289,7 +11364,7 @@ function finishOutingCleaning(){
     save();
   }
   closeOutingCleaningWindow();
-  maybeReturnHome();
+  if(!beginOverdueCue())maybeReturnHome();
 }
 function resumeOutingCleaning(){
   if(S.trip?.cleaning?.phase!=="reading"||S.trip.auto||endingMode())return false;
@@ -11316,12 +11391,12 @@ $("outingCleaning").addEventListener("cancel",event=>{
 });
 function resumeOutingPresentation(){
   if(openingActive()||!S.trip)return false;
-  if(S.trip.delayLine){showDelayLine(S.trip);save()}
+  if(!S.trip.overduePending&&S.trip.delayLine){showDelayLine(S.trip);save()}
   if(S.trip.viewTransit||S.trip.showDetails){
     if(S.trip.viewTransit){S.trip.end=Date.now()+Math.max(0,Number(S.trip.viewTransit.remaining)||0);delete S.trip.viewTransit}
     S.trip.showDetails=false;save();render(false);
   }
-  return resumeCallWait()||resumeRoomActionReader()||resumeOutingCleaning();
+  return resumeCallWait()||resumeRoomActionReader()||resumeOutingCleaning()||beginOverdueCue();
 }
 
 // All outing times are minutes since midnight. Only the prediction is public.
@@ -11345,6 +11420,69 @@ function drawReturnTime(period,met,random=Math.random){
   let roll=random()*100;
   const [first,last]=OUTING_TIME.ranges[weights.findIndex(weight=>(roll-=weight)<0)];
   return first+30*Math.floor(random()*((last-first)/30+1));
+}
+// Presentation follows the stage at departure, independently of the text/odds period.
+function outingMood(trip){
+  const step=trip.departureStage??trip.cleaningContext?.step??S.uncleStep;
+  return step>=10?"late":step>=4?"middle":"early";
+}
+function overdueMood(trip){
+  return trip?.clock?.now>=OUTING_TIME.expected&&trip.clock.arrival>OUTING_TIME.expected?outingMood(trip):"";
+}
+var overdueTrip=null,overdueSounds=[];
+function quietHeart(){
+  const ctx=soundRuntime.context;
+  if(!ctx||ctx.state!=="running"||document.hidden||!presentationPrefs.sfx)return;
+  for(const offset of [0,.155]){
+    const beat=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+offset;
+    beat.frequency.setValueAtTime(offset?128:145,at);
+    beat.frequency.exponentialRampToValueAtTime(54,at+.14);
+    gain.gain.setValueAtTime(0,at);
+    gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*(offset?.13:.21),at+.016);
+    gain.gain.exponentialRampToValueAtTime(.0001,at+.26);
+    beat.connect(gain);gain.connect(ctx.destination);
+    beat.start(at);beat.stop(at+.27);
+  }
+}
+function clearOverdueCue(){
+  for(const timer of overdueSounds)clearTimeout(timer);
+  overdueSounds=[];
+  overdueTrip=null;
+  delete $("gameUI").dataset.overdueCue;
+  if(scenePresentation.phase==="overdue")scenePresentation.phase="";
+}
+function beginOverdueCue(){
+  const trip=S?.trip;
+  if(!trip?.overduePending||presentationHeld()||roomActionReading.active||outingNapQte.run||
+     $("outingCleaning").open||$("chatRoom").classList.contains("on")||maskOpen())return false;
+  const mood=outingMood(trip),first=mood==="late"&&!S.firstLateOverdueSeen;
+  const reduced=prefersReducedMotion();
+  const duration=reduced?650:first?3950:mood==="late"?3200:mood==="middle"?1950:1000;
+  // Consume only after any reader closes. Reloading the cue must not spend another action.
+  delete trip.overduePending;
+  if(first)S.firstLateOverdueSeen=true;
+  save();
+  overdueTrip=trip;
+  scenePresentation.phase="overdue";
+  const root=$("gameUI");
+  root.dataset.overdueCue=first?"first":mood;
+  root.style.setProperty("--cue-duration",duration+"ms");
+  clearRoomNapTimeCut();
+  updatePresentationState();
+  paintRoomTrip();
+  playUiSound("letter",1.4);
+  if(!reduced&&mood==="late"){
+    for(const fraction of [.42,.69])overdueSounds.push(setTimeout(quietHeart,duration*fraction));
+  }
+  overdueSounds.push(setTimeout(()=>{
+    clearOverdueCue();
+    if(S.trip!==trip)return;
+    updatePresentationState();
+    paintRoomTrip();
+    if(trip.delayLine){showDelayLine(trip);save()}
+    maybeReturnHome();
+  },duration));
+  return true;
 }
 function startTripClock(trip){
   if(trip.auto||trip.clock)return;
@@ -11377,6 +11515,9 @@ function advanceOuting(trip,minutes,extraGain=0,defer=false){
   if(!trip||trip!==S.trip||trip.auto||trip.morningIntro||tripDue()||!(minutes>0))return 0;
   const clock=tripClock(trip),before=clock.now;
   clock.now=Math.min(clock.arrival,before+minutes);
+  // Test skip and automatic sleep settlement do not play the interactive cue.
+  if(Number.isFinite(minutes)&&before<OUTING_TIME.expected&&clock.now>=OUTING_TIME.expected&&clock.arrival>OUTING_TIME.expected)
+    trip.overduePending=true;
   const elapsed=clock.now-before,initial=uneaseValue(S.unease);
   let gain=0,line="";
   // The saved clock is monotonic. Arrival itself never earns a delay bonus.
@@ -11392,7 +11533,13 @@ function advanceOuting(trip,minutes,extraGain=0,defer=false){
     if(Number.isFinite(minutes))showElapsed(elapsed);
   }
   if(line)trip.delayLine=line;
-  if(!defer)showDelayLine(trip);
+  if(!defer&&!trip.overduePending)showDelayLine(trip);
+  if(!trip.overduePending&&Number.isFinite(minutes)&&clock.now<clock.arrival){
+    const mood=outingMood(trip);
+    const second=before<1170&&clock.now>=1170,third=before<1260&&clock.now>=1260;
+    if(mood==="late"&&(second||third))pulsePresentation($("gameUI"),third?"shed-third":"shed-second",1700);
+    if((mood!=="early"&&second)||(mood==="late"&&third))quietHeart();
+  }
   syncSceneAudio();
   return elapsed;
 }
@@ -11430,6 +11577,7 @@ function outingCostText(trip,action){
   return used?"不耗時":OUTING_TIME.costs[action]+" 分鐘";
 }
 function maybeReturnHome(){
+  if(overdueTrip||beginOverdueCue())return;
   if(tripDue()&&$("outingCleaning").open&&$("outingCleaning").dataset.phase==="pick")closeOutingCleaningWindow();
   if(tripDue()&&outingNapQte.run?.timer)return;
   if(tripDue()&&outingNapQte.run)outingNapQte.close();
@@ -11463,6 +11611,7 @@ function paintRoomTrip(){
   if(!room){
     delete root.dataset.outingLight;
     delete root.dataset.delay;
+    delete root.dataset.overdue;
     $("delayLine").hidden=true;
     roomPeekCueTrip=null;
     clearRoomPeekCue();
@@ -11470,11 +11619,15 @@ function paintRoomTrip(){
     return;
   }
   if(S.trip.auto)return;
-  const trip=S.trip,now=tripClock(trip).now,due=tripDue(),late=now-OUTING_TIME.expected;
+  const trip=S.trip,actual=tripClock(trip).now,playing=overdueTrip===trip;
+  const now=playing||trip.overduePending?OUTING_TIME.expected:actual,due=tripDue(),late=now-OUTING_TIME.expected;
+  const mood=overdueMood(trip);
+  if(mood)root.dataset.overdue=mood;
+  else delete root.dataset.overdue;
   const card=$("tripInspect"),meter=$("roomTripProgress");
-  paintRoomTripLabel(due&&stormDue()?"暴風雨之夜":early?"小紅已經出門了":"小紅外出中",!due&&!early);
+  paintRoomTripLabel(playing?"已超過預計返家時間":due&&stormDue()?"暴風雨之夜":early?"小紅已經出門了":"小紅外出中",!due&&!early);
   paintRoomTripClock(now);
-  const hint=late>0?"已遲到 "+late+" 分鐘":late===0?"已到預計返家時間":"預計返家 "+outingTimeLabel(OUTING_TIME.expected);
+  const hint=playing?(mood==="early"?"預計返家 18:00":"小紅還沒有回來……"):late>0?"已遲到 "+late+" 分鐘":late===0&&mood?"已超過預計返家時間":"預計返家 "+outingTimeLabel(OUTING_TIME.expected);
   if($("roomReturnHint").textContent!==hint)$("roomReturnHint").textContent=hint;
   const near=late>=-30;
   if(near&&!card.classList.contains("return-soon"))pulsePresentation(card,"return-cue",560);
@@ -11711,6 +11864,8 @@ function validSaveTree(value,depth=0){
 }
 function validSaveTrip(trip){
   return saveRecordObject(trip)&&validSavePlace(trip.id)&&validSaveTime(trip.end)&&
+    (trip.departureStage==null||Number.isInteger(trip.departureStage)&&trip.departureStage>=0&&trip.departureStage<=11)&&
+    (trip.overduePending==null||trip.overduePending===true&&trip.clock?.now>=OUTING_TIME.expected&&trip.clock.arrival>OUTING_TIME.expected)&&
     (trip.delayLine==null||OUTING_TIME.delays.some(([,,line])=>line===trip.delayLine))&&
     (trip.clock==null||saveRecordObject(trip.clock)&&Number.isInteger(trip.clock.now)&&Number.isInteger(trip.clock.arrival)&&
       trip.clock.now>=OUTING_TIME.start&&trip.clock.now<=trip.clock.arrival&&trip.clock.arrival>=960&&trip.clock.arrival<=OUTING_TIME.storm)&&
@@ -11737,6 +11892,7 @@ function validSaveState(state){
     !Number.isFinite(state.aff)||state.aff<0||state.aff>100||
     !Number.isFinite(state.m)||state.m<0||state.m>100||
     !Number.isFinite(state.dsec)||state.dsec<0||!validSaveTree(state))return false;
+  if(state.firstLateOverdueSeen!=null&&typeof state.firstLateOverdueSeen!=="boolean")return false;
   if(state.delayVisits!=null&&(!saveRecordObject(state.delayVisits)||
     !Object.entries(state.delayVisits).every(([key,n])=>Number.isSafeInteger(n)&&n>=0&&
       OUTING_TIME.delays.some(([at,,line])=>line&&String(at)===key))))return false;
@@ -12035,7 +12191,7 @@ function showElapsed(minutes){
 }
 function settleOutingNap(trip){
   outingNapQte.close();
-  if(S.trip!==trip)return;
+  if(S.trip!==trip||beginOverdueCue())return;
   if(tripDue())maybeReturnHome();
   else{paintRoomTrip();$("roomNap")?.focus({preventScroll:true})}
 }
