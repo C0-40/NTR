@@ -119,6 +119,29 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  assert(await page.locator('#mb').isEnabled());
  await close();
  console.log('PASS return reload resumes presentation only, original home text, one settlement and no return reopen');
+ for(const [uncleStep,now,mood,ms] of [[3,1110,'early',1150],[4,1200,'middle',1650],[10,1290,'late',2500]]){
+  await fixture({uncleStep});
+  await page.evaluate(now=>{goNow(0);S.trip.clock={now,arrival:now};back();render(false)},now);
+  if(mood==='late')await page.reload();
+  assert.deepEqual(await page.evaluate(()=>[S.roomTransit.returnMood,$('gameUI').dataset.lateReturn,$('gameUI').dataset.overdue,$('roomReturnHint').textContent]),[mood,mood,mood,'已遲到 '+(now-1080)+' 分鐘']);
+  assert.equal(await page.locator('#roomTripClock').textContent(),Math.floor(now/60)+':'+String(now%60).padStart(2,'0'));
+  assert(await page.locator('#av').evaluate(el=>el.getAnimations().some(a=>a.animationName==='lateEntrance')));
+  assert.equal(await page.locator('#roomEntryLight').evaluate(el=>getComputedStyle(el).animationName),'doorLight');
+  await page.evaluate(()=>{window.cues=[];if(window.cuesHooked)return;window.cuesHooked=true;const old=playGameAudio;playGameAudio=(k,...args)=>{if(['door','footsteps'].includes(k))cues.push(k);return old(k,...args)}});
+  await page.clock.runFor(ms*.2);
+  assert.deepEqual(await page.evaluate(()=>cues),[]);
+  await page.clock.runFor(ms*.2);
+  assert.deepEqual(await page.evaluate(()=>cues),['door']);
+  await page.clock.runFor(ms*.2);
+  assert.deepEqual(await page.evaluate(()=>cues),['door','footsteps']);
+  assert(await page.locator('#mask.return-window.on').isHidden());
+  assert(await page.locator('#dlg').isHidden());
+  await page.clock.runFor(ms*.4+50);
+  assert.deepEqual(await page.evaluate(()=>[S.trips,S.dEv.length,!!S.roomTransit,$('gameUI').hasAttribute('data-overdue')]),[1,1,false,false]);
+  assert(await page.locator('#mask.return-window.on').isVisible());
+  await close();
+ }
+ console.log('PASS three late return timings, entry animation, clock, door before footsteps, reload and one settlement');
  await fixture();
  const oldTrip=await page.evaluate(()=>{goNow(0);S.trip.departureRead=false;save();return S.trip});
  await page.reload();

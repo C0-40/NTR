@@ -63,7 +63,7 @@ assert(await p.evaluate(()=>!S.firstLateOverdueSeen&&!S.trip.overduePending&&tri
 await outing(11,1110);
 await p.evaluate(()=>{openOutingNap();resolveOutingNap(S.trip,'great',OUTING_NAP.results.great)});
 await p.clock.runFor(800);assert.equal(await cue(),'first');
-await p.clock.runFor(5300);
+await p.clock.runFor(6200);
 assert(await p.evaluate(()=>S.trips===1&&S.trip===null&&!$('gameUI').dataset.overdue));
 await outing(10);
 await p.emulateMedia({reducedMotion:'reduce'});

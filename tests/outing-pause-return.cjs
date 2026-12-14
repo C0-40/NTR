@@ -144,7 +144,7 @@ assert.equal(await p.locator('#tripInspect.return-cue').count(),0);
 await p.locator('#navChat').click();await p.locator('#chatClose').click();
 assert.equal(await p.locator('#tripInspect.return-cue').count(),0);
 await p.evaluate(()=>{advanceOuting(S.trip,Infinity);paintRoomTrip();});
-await p.clock.runFor(1300);
+await p.clock.runFor(2900);
 assert(await p.locator('#mask.on.return-window').isVisible());
 await p.emulateMedia({reducedMotion:'reduce'});
 await fixture();

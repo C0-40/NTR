@@ -4160,6 +4160,43 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
   to{opacity:1;translate:0 0;rotate:0deg}
 }
 @keyframes roomCordSwing{from{rotate:-8deg}65%{rotate:4deg}to{rotate:0deg}}
+/* Hold the last outing light until the door opens. */
+#gameUI[data-late-return] #tripInspect{animation:latePlaque var(--arrival-ms) ease-in both}
+#gameUI[data-late-return] #roomOutingLight{animation:lateRoom var(--arrival-ms) linear both}
+#gameUI[data-late-return] #roomEntryLight{
+ background:linear-gradient(104deg,transparent 15%,#f2c2964d 56%,#ffebc99c 88%,#fff4da);
+ animation:doorLight var(--arrival-ms) ease-in-out both
+}
+#gameUI[data-late-return] #roomEntryLight::before{
+ content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 80%,#fff4cbcc 96%);
+ animation:doorSeam var(--arrival-ms) ease-out both
+}
+#gameUI.homeui.return-home-arrival[data-late-return] #av:not(.away){
+ animation:lateEntrance var(--arrival-ms) ease-out both!important
+}
+#gameUI[data-late-return] .topHud{animation:arrivalHud var(--arrival-ms) ease both}
+#gameUI[data-late-return="early"]{--entry-shade:.93;--entry-step:8px}
+#gameUI[data-late-return="middle"]{--entry-shade:.8;--entry-step:15px}
+#gameUI[data-late-return="late"]{--entry-shade:.66;--entry-step:20px}
+#gameUI[data-late-return] #roomTripLabel{font-size:clamp(15px,4.6vw,19px)}
+@keyframes latePlaque{
+ 0%,30%{opacity:1;filter:brightness(1)}
+ 50%,100%{opacity:0;filter:brightness(.68);translate:0 -5px}
+}
+@keyframes lateRoom{0%,42%{opacity:1}85%,100%{opacity:0}}
+@keyframes doorLight{
+ 0%,30%{opacity:0;clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}
+ 38%{opacity:.94;clip-path:polygon(96% 0,100% 0,100% 100%,92% 100%)}
+ 63%{opacity:.87;clip-path:polygon(24% 0,100% 0,100% 100%,0 100%)}
+ 100%{opacity:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+}
+@keyframes doorSeam{0%,30%,67%,100%{opacity:0}40%{opacity:.9}}
+@keyframes lateEntrance{
+ 0%,48%{opacity:0;translate:var(--entry-step) 0;filter:brightness(var(--entry-shade))}
+ 76%{opacity:1}
+ 94%,100%{opacity:1;translate:0 0;filter:brightness(1)}
+}
+@keyframes arrivalHud{0%,52%{opacity:.12}100%{opacity:1}}
 @keyframes roomPlaqueAway{from{opacity:1;filter:brightness(1)}to{opacity:0;filter:brightness(.73)}}
 @keyframes roomCoolLightAway{0%,15%{opacity:1}to{opacity:0}}
 @keyframes roomWarmLight{
@@ -6784,6 +6821,7 @@ function nightPeekAudioStageOpen(){
   return dialog.open&&!dialog.classList.contains("sealed-unavailable");
 }
 function chooseMusicScene(trip){
+  if(S.roomTransit?.returnMood&&scenePresentation.phase==="returning")return null;
   if($("memoryStage").open)return "memoryMusic";
   if(nightPeekAudioStageOpen())return null;
   var reading=$("mask").classList.contains("on")?$("mt").textContent:"";
@@ -9923,7 +9961,7 @@ function closeJournal(){S.journalOpen=null;render();syncMoodDim()}
 var uiTransit={name:"",done:null,timer:0,midTimer:0,phase:"",ghostAnimation:null};
 function cancelUiTransition(){
   if(uiTransit.name==="day-advance"){clearTimeout(playDayAdvance._t1);clearTimeout(playDayAdvance._t2);clearTimeout(playDayAdvance._t3);var fade=$("dayFade");if(fade){fade.classList.remove("on","hold","out","reduced");fade.setAttribute("aria-hidden","true")}}
-  clearTimeout(uiTransit.timer);clearTimeout(uiTransit.midTimer);if(uiTransit.ghostAnimation)uiTransit.ghostAnimation.forEach(function(animation){animation.cancel()});
+  clearTimeout(uiTransit.timer);clearTimeout(uiTransit.midTimer);clearTimeout(uiTransit.stepTimer);if(uiTransit.ghostAnimation)uiTransit.ghostAnimation.forEach(function(animation){animation.cancel()});
   uiTransit.name="";uiTransit.done=null;uiTransit.phase="";
   var root=$("gameUI");
   if(root){
@@ -9931,6 +9969,11 @@ function cancelUiTransition(){
     delete root.dataset.diarySkip;
     delete root.dataset.transition;
     root.classList.remove("hanging-plaque","return-home-arrival");
+    if(root.dataset.lateReturn){
+      delete root.dataset.lateReturn;
+      root.style.removeProperty("--arrival-ms");
+      clearOutingLight(root);
+    }
   }
 }
 function finishUiTransition(){
@@ -10007,28 +10050,43 @@ function playReturnAudio(){
   playGameAudio("door",{fallback:"door-latch"});
   playGameAudio("footsteps");
 }
+// A late arrival inherits the departure mood, even if settlement just advanced the story.
+const HOME_ENTRY_MS={early:1150,middle:1650,late:2200};
 function startReturnPresentation(){
   var root=$("gameUI"),observation=S.pendingObs;
   var regularArrival=!isStormNight()&&hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&
     !(observation.nstoryId&&nstoryCanPlay(observation.nstoryId));
-  startUiTransition("returning",regularArrival?900:760,function(){
+  const transit=S.roomTransit,arrival=transit?.arrival;
+  const mood=transit?.returnMood;
+  const late=!!(mood&&arrival>OUTING_TIME.expected&&!isStormNight()&&!S.sleepRun?.autoTrip&&!prefersReducedMotion());
+  const duration=late?HOME_ENTRY_MS[mood]+(arrival>=1260?300:0):regularArrival?900:760;
+  startUiTransition("returning",duration,function(){
     if(S.roomTransit&&S.roomTransit.kind==="return"){S.roomTransit=null;save()}
     clearTimeout(runSceneFx._t);root.classList.remove("fx-return");finishReturnPresentation();
   },"returning");
   var audibleArrival=!isStormNight()&&!S.sleepRun?.autoTrip;
   if(audibleArrival){
-    if(prefersReducedMotion())playReturnAudio();
+    if(late){
+      root.dataset.lateReturn=mood;
+      root.style.setProperty("--arrival-ms",duration+"ms");
+      paintOutingLight(root,arrival,mood);
+      uiTransit.midTimer=setTimeout(()=>{
+        $("roomReturnHint").textContent="小紅回來了";
+        playGameAudio("door",{fallback:"door-latch"});
+      },duration*.30);
+      uiTransit.stepTimer=setTimeout(()=>playGameAudio("footsteps"),duration*.48);
+    }else if(prefersReducedMotion())playReturnAudio();
     else uiTransit.midTimer=setTimeout(playReturnAudio,115);
   }
-  if(regularArrival){
+  if(regularArrival||late){
     if(!prefersReducedMotion()){
       paintRoomTripLabel(S.roomTransit?.leftEarly?"小紅已經出門了":"小紅外出中",false);
-      const arrival=S.roomTransit?.arrival;
+      const hint=late?"已遲到 "+(arrival-OUTING_TIME.expected)+" 分鐘":"小紅回來了";
       if(Number.isInteger(arrival)){
         paintRoomTripClock(arrival);
-        paintTimeline(arrival,"小紅回來了");
+        paintTimeline(arrival,hint);
       }
-      $("roomReturnHint").textContent="小紅回來了";
+      $("roomReturnHint").textContent=hint;
       root.classList.add("return-home-arrival");
     }
   }else if(!S.sleepRun?.autoTrip)runSceneFx("fx-return",760);
@@ -10338,7 +10396,12 @@ afterAffTier(b);/* no rank popup */
 /* full bar does not force early move-out */
 if(freshHomeArc&&freshHomeArc.storm){S.stormStay={phase:"night",day:S.day|0,nightShown:false,observation:S.pendingObs};S.pendingObs=null;setObsBtn(false);playGameAudio("rain_thunder",{ambient:true});syncSceneAudio()}
 if(freshHomeArc)save();
-if(!trip.auto){S.roomTransit={kind:"return",leftEarly:!!trip.leftEarly,arrival:trip.clock?.now};save()}startReturnPresentation()}finally{backLock=0}}
+if(!trip.auto){
+  S.roomTransit={kind:"return",leftEarly:!!trip.leftEarly,arrival:trip.clock?.now};
+  if(!isStormNight()&&trip.clock?.now>OUTING_TIME.expected)S.roomTransit.returnMood=outingMood(trip);
+  save();
+}
+startReturnPresentation()}finally{backLock=0}}
 function queueSqAsk(){if(endingMode())return;/* 進新天後呼叫：掛 ❓；一天一題。未達門檻的題不上 */migrateSq();if(S.sqDone||S.taken||S.pendingSq!=null)return;var a=sqAvail();if(!a.length)return;S.pendingSq=a[Math.floor(Math.random()*a.length)];try{save()}catch(e){}paintQBtn()}
 function askNavUnlocked(){return !!S&&(S.aff|0)>=15&&!S.endingDone}
 function cohabRequiredAff(event){return event[0]===30?1:event[0]}
@@ -11599,6 +11662,18 @@ function paintRoomTripClock(minutes){
   const el=$("roomTripClock"),text=outingTimeLabel(minutes);
   if(el.textContent!==text)el.textContent=text;
 }
+function clearOutingLight(root){
+  delete root.dataset.outingLight;
+  delete root.dataset.delay;
+  delete root.dataset.overdue;
+}
+function paintOutingLight(root,now,mood){
+  const late=now-OUTING_TIME.expected;
+  if(mood)root.dataset.overdue=mood;
+  else delete root.dataset.overdue;
+  root.dataset.outingLight=now>=1260?"night":now>=1200?"dusk":now>=1140?"violet":now>=1080?"red":now>=1050?"sunset":now>=960?"gold":"day";
+  root.dataset.delay=late>=180?"4":late>=90?"3":late>=30?"2":late>=0?"1":"0";
+}
 function paintRoomTrip(){
   var room=!!(S.trip&&!S.taken);
   $("roomUnease").hidden=!room||(!tripMinutesLeft()&&!roomActionReading.active)||!!S.trip.morningIntro;
@@ -11609,9 +11684,7 @@ function paintRoomTrip(){
   if(early&&S.trip.morningIntro)root.dataset.morningOuting=S.trip.morningIntro;
   else delete root.dataset.morningOuting;
   if(!room){
-    delete root.dataset.outingLight;
-    delete root.dataset.delay;
-    delete root.dataset.overdue;
+    if(!root.dataset.lateReturn)clearOutingLight(root);
     $("delayLine").hidden=true;
     roomPeekCueTrip=null;
     clearRoomPeekCue();
@@ -11622,8 +11695,6 @@ function paintRoomTrip(){
   const trip=S.trip,actual=tripClock(trip).now,playing=overdueTrip===trip;
   const now=playing||trip.overduePending?OUTING_TIME.expected:actual,due=tripDue(),late=now-OUTING_TIME.expected;
   const mood=overdueMood(trip);
-  if(mood)root.dataset.overdue=mood;
-  else delete root.dataset.overdue;
   const card=$("tripInspect"),meter=$("roomTripProgress");
   paintRoomTripLabel(playing?"已超過預計返家時間":due&&stormDue()?"暴風雨之夜":early?"小紅已經出門了":"小紅外出中",!due&&!early);
   paintRoomTripClock(now);
@@ -11633,8 +11704,7 @@ function paintRoomTrip(){
   if(near&&!card.classList.contains("return-soon"))pulsePresentation(card,"return-cue",560);
   card.classList.toggle("return-soon",near);
   card.classList.toggle("is-due",due);
-  root.dataset.outingLight=now>=1260?"night":now>=1200?"dusk":now>=1140?"violet":now>=1080?"red":now>=1050?"sunset":now>=960?"gold":"day";
-  root.dataset.delay=late>=180?"4":late>=90?"3":late>=30?"2":late>=0?"1":"0";
+  paintOutingLight(root,now,mood);
   paintTimeline(now,hint);
   if($("roomNap"))$("roomNap").disabled=due;
   for(const [action,id] of Object.entries({call:"roomContact",clean:"roomClean",jack:"roomBathroom",chat:"navChat"})){
@@ -11937,6 +12007,9 @@ function validSaveState(state){
     !["summary","night-peek","advancing","arrived"].includes(state.pendingDayEnd.phase)))return false;
   if(state.roomTransit&&(!saveRecordObject(state.roomTransit)||
     !["departure","return"].includes(state.roomTransit.kind)||
+    state.roomTransit.returnMood!=null&&(state.roomTransit.kind!=="return"||
+      !["early","middle","late"].includes(state.roomTransit.returnMood)||
+      !Number.isInteger(state.roomTransit.arrival)||state.roomTransit.arrival<=OUTING_TIME.expected||state.roomTransit.arrival>OUTING_TIME.storm)||
     state.roomTransit.kind==="return"&&state.roomTransit.leftEarly!=null&&typeof state.roomTransit.leftEarly!=="boolean"||
     state.roomTransit.kind==="departure"&&(!validSavePlace(state.roomTransit.place)||
       state.roomTransit.trip&&(!validSaveTrip(state.roomTransit.trip)||state.roomTransit.trip.id!==state.roomTransit.place))))return false;

@@ -79,6 +79,8 @@ node tests/forum-ui.cjs
 
 ## 逾時演出
 
+`node tests/five-transitions.cjs` 另驗證早、中、後期晚歸時鐘與光影、門鎖及腳步聲次序、入場延時、讀檔與單次結算。
+
 `node tests/overdue-scene.cjs` 檢查出門時階段、準時返家、雨夜後首次與重複逾時、跨時打瞌睡、閱讀與演出讀檔，以及減少動態效果。
 
 ## 外出打瞌睡 QTE
