@@ -28,11 +28,16 @@ async function outing(stage,arrival=1260,now=1075){
   S.uncleStep=stage;goNow(0);S.trip.clock={now,arrival};paintRoomTrip();save();
  },{stage,arrival,now});
 }
+const palette=()=>p.evaluate(()=>['roomOutingLight','tripInspect','roomTripClock','roomContact','roomNap'].map(id=>{
+ const style=getComputedStyle($(id));
+ return [style.backgroundImage,style.backgroundColor,style.color,style.borderColor];
+}));
 const cue=()=>p.evaluate(()=>$('gameUI').dataset.overdueCue);
 const mood=()=>p.evaluate(()=>$('gameUI').dataset.overdue);
 await p.emulateMedia({reducedMotion:'no-preference'});
 for(const [stage,expected,ms] of [[3,'early',1000],[4,'middle',1950],[9,'middle',1950],[10,'first',3950]]){
  await outing(stage);
+ const before=await palette();
  await p.evaluate(()=>{S.trip.metUncle=S.uncleStep===9;S.uncleStep=11;openOutingNap();resolveOutingNap(S.trip,'great',OUTING_NAP.results.great)});
  await p.clock.runFor(700);
  assert.equal(await cue(),expected);
@@ -40,6 +45,7 @@ for(const [stage,expected,ms] of [[3,'early',1000],[4,'middle',1950],[9,'middle'
  assert(await p.evaluate(()=>presentationHeld()&&document.querySelector('.dock').inert));
  await p.clock.runFor(ms);
  assert.equal(await cue(),undefined);
+ assert.deepEqual(await palette(),before);
  assert.equal(await mood(),stage===10?'late':expected);
  assert.equal(await p.locator('#roomTripClock').textContent(),'19:25');
  assert(await p.evaluate(()=>!presentationHeld()&&S.unease===21&&S.trip.clock.now===1165));

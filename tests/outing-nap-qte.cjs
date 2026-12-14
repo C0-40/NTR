@@ -217,7 +217,7 @@ async function measureRail(page){
       save();
       return trace;
     });
-    assert.deepEqual(samples,[[3,'red',true],[6,'violet',true],[10,'violet',true],[15,'dusk',true],[20,'night',true]]);
+    assert.deepEqual(samples,[[3,'day',true],[6,'day',true],[10,'day',true],[15,'day',true],[20,'day',true]]);
     await page.reload();
     assert.deepEqual(await page.evaluate(()=>[S.unease,S.delayVisits,S.trip.clock]),[20,{1110:1,1170:1,1260:1},{now:1260,arrival:1320}]);
     assert.equal(await page.locator('#roomReturnHint').textContent(),'已遲到 180 分鐘');

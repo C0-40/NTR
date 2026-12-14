@@ -5916,15 +5916,13 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 .clockMedallion i{height:5px;width:5px;bottom:calc(50% - 2.5px);background:#ab7651;z-index:2}
 #timeScale{display:flex;justify-content:space-between;color:#654842;font:600 11px/1.15 ui-monospace,monospace}
 #tripInspect[data-rail=day] #timeScale span:last-child,#tripInspect[data-rail=late] #timeScale span:first-child{color:#92374b}
-#gameUI #tripInspect[data-rail=late] #roomTripProgress::-webkit-progress-value{background:linear-gradient(90deg,#a34253,#641d33)!important}
-#gameUI #tripInspect[data-rail=late] #roomTripProgress::-moz-progress-bar{background:#781e39!important}
 #gameUI #roomTripTimeCut{font-size:11px;position:absolute;right:-13px;top:-2px;background:#ffdfaa;color:#6d371b;border-color:#b07c47;box-shadow:0 2px 5px #5c2b2033;padding:4px 6px;border-radius:10px}
 #roomTripClockWrap{position:relative}
 #gameUI:is(.hanging-plaque,[data-morning-outing]) #timeScale{visibility:hidden}
 #delayLine{position:absolute;bottom:calc(100% + 33px);left:50%;translate:-50% 0;text-align:center;font-size:14px;line-height:1.5;padding:7px 11px;width:max-content;max-width:100%;color:#fff4ed;background:#35222bee;border-radius:9px;box-shadow:0 4px 11px #30152535}
-#gameUI[data-overdue="late"][data-delay="2"] .roomTripFlower{filter:saturate(.65) brightness(.92)}
-#gameUI[data-overdue="late"][data-delay="3"] .roomTripFlower{filter:grayscale(.75) brightness(.77);translate:0 6px}
-#gameUI[data-overdue="late"][data-delay="4"] .roomTripFlower{filter:grayscale(1) brightness(.62);translate:0 10px;opacity:.82}
+
+#gameUI[data-overdue="late"][data-delay="3"] .roomTripFlower{translate:0 6px}
+#gameUI[data-overdue="late"][data-delay="4"] .roomTripFlower{translate:0 10px;opacity:.82}
 #gameUI #roomUnease .heartPulse{width:30px;height:13px;color:var(--pulse)}
 #roomUnease{--pulse:#baa49b;--beat:0s}
 #roomUnease[data-band="1"]{--pulse:#c88f99;--beat:3s}
@@ -5934,12 +5932,6 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 #gameUI #roomUnease #roomUneaseFill{background:linear-gradient(90deg,#824658,var(--pulse))!important}
 #gameUI[data-delay="4"] #roomUnease{--beat:1.8s}
 #gameUI[data-outing-light]{--wash:#ffdca50b;--shadow:#6b382226;--sun:.22}
-#gameUI[data-outing-light=gold]{--wash:#ffab4d29;--shadow:#76342250;--sun:.42}
-#gameUI[data-outing-light=sunset]{--wash:#fa743534;--shadow:#74362377;--sun:.53}
-#gameUI[data-outing-light=red]{--wash:#99333449;--shadow:#48182996;--sun:.16}
-#gameUI[data-outing-light=violet]{--wash:#4e375b66;--shadow:#31192aab;--sun:.07}
-#gameUI[data-outing-light=dusk]{--wash:#33274491;--shadow:#21172fbc;--sun:0}
-#gameUI[data-outing-light=night]{--wash:#121730aa;--shadow:#0c0c21e0;--sun:0}
 #gameUI[data-outing-light] #roomOutingLight{background:var(--wash)!important;box-shadow:inset 0 -9vh 23vh 4vh var(--shadow)}
 #gameUI[data-outing-light] #roomOutingLight:before{content:"";position:absolute;inset:0;opacity:var(--sun);background:linear-gradient(124deg,transparent 31%,#ffe0a628 32%,#ffdfa49c 47%,transparent 48%,transparent 50%,#ffe8c377 51%,transparent 65%)}
 #gameUI[data-outing-light] #roomOutingLight:after{content:"";position:absolute;inset:0;opacity:var(--sun);background:radial-gradient(circle at 25% 64%,#fff8d1 1px,transparent 2px) 0 0/79px 121px;mask-image:linear-gradient(124deg,transparent 32%,black 48%,transparent 63%)}
@@ -6040,35 +6032,6 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
  #gameUI .roomDockAction:active#roomClean .uiIcon{rotate:16deg}
  #gameUI .roomDockAction:active#roomBathroom .uiIcon{scale:1.3;rotate:0deg}
 }
-/* Only post-rain outings exchange the daytime stationery for E2. */
-@layer afternoon {
- #gameUI[data-overdue="late"] #tripInspect{
-   background:radial-gradient(ellipse at top,#77474a55,transparent 70%),var(--e2-leather)!important;
-   border-color:var(--e2-line)!important;
-   box-shadow:inset 0 0 0 3px #211719,0 3px #28171c,0 12px 30px #1c0e18a8!important
- }
- #gameUI[data-overdue="late"] #roomTripLabel,
- #gameUI[data-overdue="late"] #roomReturnHint,
- #gameUI[data-overdue="late"] #timeScale{color:var(--e2-foil)!important}
- #gameUI[data-overdue="late"] #roomTripClock,
- #gameUI[data-overdue="late"] #timeScale span:first-child{color:#ffb3b2!important;text-shadow:0 0 14px #ee596862}
- #gameUI[data-overdue="late"] #delayLine{color:var(--e2-ink);background:#492e32}
- #gameUI[data-overdue="late"] .dock.tabs button.roomDockAction{
-   background:var(--e2-leather)!important;color:var(--e2-ink)!important;border-color:var(--e2-line)!important;
-   box-shadow:inset 0 1px #efd0b726,0 2px 0 #120f13!important
- }
- #gameUI[data-overdue="late"] .dock.tabs #navChat{background:var(--e2-stamp)!important}
- #gameUI[data-overdue="late"] .dock.tabs .roomDockAction:disabled{background:#2e2628!important;color:#b2a09a!important}
- #gameUI[data-overdue="late"] .dock.tabs .roomDockAction :is(.roomDockState,.uiIcon){color:var(--e2-foil)!important}
- #gameUI[data-overdue="late"] .dock.tabs #roomNap{background:linear-gradient(100deg,#261d21,#432932,#261d21)!important}
- #gameUI[data-overdue="early"] #roomTripClock{color:var(--plum)!important}
- #gameUI[data-overdue="middle"] #roomTripClock{color:#8b2f3c!important}
-}
-#gameUI[data-overdue="early"]{--shadow:#623f386b;--wash:#dd865534}
-#gameUI[data-overdue="middle"] .roomTripFlower{filter:saturate(.52) brightness(.96)}
-#gameUI[data-overdue="late"] .roomTripFlower{filter:grayscale(.38) brightness(.93)}
-#gameUI[data-overdue="late"][data-delay="4"] .roomTripFlower{filter:grayscale(1) brightness(.68)}
-#gameUI[data-overdue="late"] #roomOutingLight{background-color:#160f1f99!important}
 #gameUI[data-overdue="late"] .roomTripFlower ellipse:nth-child(6),
 #gameUI[data-overdue="late"]:is([data-delay="3"],[data-delay="4"]) .roomTripFlower ellipse:nth-child(5),
 #gameUI[data-overdue="late"][data-delay="4"] .roomTripFlower ellipse:nth-child(4){opacity:0}
@@ -6078,7 +6041,7 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 #gameUI[data-overdue-cue] #tripInspect{z-index:8}
 #gameUI[data-overdue-cue] #roomTripTimeCut{display:none}
 #gameUI[data-overdue-cue]:is([data-overdue="middle"],[data-overdue="late"]) :is(.topHud,.dock){opacity:0}
-#gameUI[data-overdue-cue][data-overdue="late"] #roomOutingLight{backdrop-filter:blur(3px);background-color:#160e19cf!important}
+#gameUI[data-overdue-cue][data-overdue="late"] #roomOutingLight{backdrop-filter:blur(3px)}
 @media(prefers-reduced-motion:no-preference){
  #gameUI[data-overdue-cue] #tripInspect{animation:lateBell var(--cue-duration) ease both}
  #gameUI[data-overdue-cue="early"]{--zoom:1.025;--sway:.4deg}
@@ -6114,6 +6077,65 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
  #roomReturnHint{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){#gameUI[data-outing-light] #roomOutingLight{transition:none}}
+/* A call covers the game frame. The bathroom reader stays in the dialogue zone. */
+.callPortrait{display:none}
+#gameUI.room-trip.reading-room-action .gameFrame>#roomActionDialogue.is-phone-call{
+ position:absolute;inset:0;z-index:500;width:100%;height:100%;border:none;border-radius:0!important;
+ box-shadow:none!important;overflow:hidden;isolation:isolate;touch-action:manipulation;
+ --call-bg:#392923ee;--ring:#ecd3ac;--halo:#e0b99152;
+ background:radial-gradient(ellipse at 50% 32%,var(--halo),transparent 49%),linear-gradient(155deg,var(--call-bg),#211819fb);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ grid-template-rows:1fr auto 44px minmax(0,1.5fr) 24px;justify-items:center;
+ gap:10px;padding:6% 7% max(6%,env(safe-area-inset-bottom));color:#fff4e6;
+}
+#gameUI #roomActionDialogue.is-phone-call.is-inquiry{--call-bg:#311c26f0;--ring:#efafad;--halo:#ac4f6059}
+.is-phone-call .callPortrait{display:grid;align-self:end;place-items:center;position:relative;
+ width:min(38vw,22dvh,170px);aspect-ratio:1;border-radius:50%;border:2px solid var(--ring);
+ background:url("xiaohong-normal.png?v=24106b42") center 4.8% / 248% auto no-repeat,#402b2a;
+ box-shadow:0 0 0 5px #ffefdc15,0 12px 36px #14060980}
+.is-inquiry .callPortrait{box-shadow:inset 0 0 24px #25101bd6,0 0 0 5px #ffefdc15,0 12px 36px #14060980}
+[data-call-state=missed] .callPortrait{filter:grayscale(.68) brightness(.72)}
+#gameUI .is-phone-call .room-action-heading{display:flex;justify-content:center;gap:10px;border:0;padding:12px 0 0}
+#gameUI .is-phone-call .room-action-heading:after{display:none}
+#gameUI .is-phone-call b{font-size:23px;letter-spacing:.12em}
+#gameUI .is-phone-call #roomActionIcon{width:25px;height:25px;border:none;background:none;color:var(--ring)}
+#gameUI .is-phone-call #roomActionText{box-sizing:border-box;width:min(100%,380px);align-self:center;max-height:100%;
+ padding:16px 18px;border:1px solid #f9d5c247;border-radius:20px;background:#190e125e;color:#fff1e7;
+ font-size:clamp(16px,4.6vw,19px);line-height:1.75;touch-action:pan-y}
+#gameUI .is-phone-call.is-dialing #roomActionText{justify-content:center;border:none;background:none;color:var(--ring)}
+#gameUI .is-phone-call #roomActionNext{position:static;justify-self:center;color:var(--ring);font-size:15px}
+.callWave{display:none}
+.is-phone-call .callWave{display:flex;height:38px;gap:5px;align-items:center}
+.callWave i{width:3px;height:3px;border-radius:5px;background:var(--ring)}
+[data-call-state=connected] .callWave i{height:16px}
+[data-call-state=connected] .callWave i:nth-child(even){height:29px;animation-delay:-.31s}
+[data-call-state=connected] .callWave i:nth-child(3n){height:21px;animation-delay:-.16s}
+@media(max-height:490px){
+ #gameUI.room-trip.reading-room-action .gameFrame>#roomActionDialogue.is-phone-call{
+ grid-template-columns:34% minmax(0,1fr);grid-template-rows:1fr auto 1fr;padding:14px 5%;gap:8px}
+ #gameUI .is-phone-call #roomActionText{grid-area:1/2/3/3;padding:12px;line-height:1.42}
+ #gameUI .is-phone-call #roomActionNext{grid-area:3/2;align-self:start}
+ #gameUI .is-phone-call .room-action-heading{gap:4px;flex-wrap:wrap}
+ #gameUI .is-phone-call b{font-size:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .is-dialing .callPortrait:before,.is-dialing .callPortrait:after{content:"";position:absolute;inset:-4px;
+ border-radius:50%;border:1px solid var(--ring);animation:callRing 2s ease-out infinite}
+ .is-inquiry.is-dialing .callPortrait:before{animation-duration:1.65s}
+ .is-dialing .callPortrait:after{animation-delay:-1s}
+ .is-phone-call .callPortrait{transition:filter .35s}
+ [data-call-state=connected] .callWave i{animation:callVoice .55s ease-in-out infinite alternate}
+ .is-dialing .callWave{animation:callBreath 1.25s ease-in-out infinite alternate}
+ #roomContact.inquiry-ready{animation:callReady .64s ease-in-out}
+ #gameUI.room-trip.reading-room-action .is-dialing.is-phone-call{animation:callOpen .3s ease-out}
+ @keyframes callOpen{from{opacity:0}}
+ @keyframes callReady{20%,60%{translate:-2px 0;box-shadow:0 0 16px #fff0cf}40%,80%{translate:2px 0}}
+ @keyframes callRing{from{scale:1;opacity:.8}to{scale:1.45;opacity:0}}
+ @keyframes callVoice{to{scale:1 .2}}
+ @keyframes callBreath{to{opacity:.28}}
+}
+
+#gameUI.homeui.reading-room-action .gameFrame:has(> .is-phone-call){position:relative}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -6466,7 +6488,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
 
     <section id="roomActionDialogue" tabindex="-1" aria-label="行動回覆">
+      <div class="callPortrait" aria-hidden="true"></div>
       <div class="room-action-heading"><span id="roomActionIcon" aria-hidden="true"></span><b></b><span id="roomActionStatus" role="status" hidden></span></div>
+      <div class="callWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <span id="roomActionText" aria-live="polite"></span>
       <span id="roomActionNext" class="dialogueArrow" aria-hidden="true" hidden>▾</span>
     </section>
@@ -6815,7 +6839,7 @@ function playUiTexture(ctx,now,kind){
   source.start(now);
   return true;
 }
-function playUiSound(kind,volumeScale=1){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;if(kind==="paper"||kind==="door-latch")return playUiTexture(ctx,now,kind);var frequencies={click:[620],success:[520,690],"qte-step":[620],"qte-complete":[690,850],unlock:[690,850],question:[560],suspicion:[230],refusal:[340,205],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*NON_MUSIC_GAIN*(kind==="letter"?.012:.05)*volumeScale,start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
+function playUiSound(kind,volumeScale=1){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;if(kind==="paper"||kind==="door-latch")return playUiTexture(ctx,now,kind);var frequencies={hangup:[495,370],click:[620],success:[520,690],"qte-step":[620],"qte-complete":[690,850],unlock:[690,850],question:[560],suspicion:[230],refusal:[340,205],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*NON_MUSIC_GAIN*(kind==="letter"?.012:.05)*volumeScale,start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
 function nightPeekAudioStageOpen(){
   var dialog=$("nightPeek");
   return dialog.open&&!dialog.classList.contains("sealed-unavailable");
@@ -7014,7 +7038,7 @@ function homePageFlip(){
 }
 function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hint=$("presentationHint"),phase=scenePresentation.phase;if(!root)return;
 root.classList.toggle("diary-scene",!!S?.cohabScene||phase==="cohab-exiting");
-root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting"||phase==="nstory-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase});
+root.classList.toggle("departure-scene",phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting"||phase==="nstory-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase||!!(roomActionReading?.active&&$("roomActionDialogue").classList.contains("is-phone-call"))});
 syncHomeTheme();
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?(isStormNight()?"暴風雨之夜…":"小紅回來了…"):phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
   syncSceneAudio();
@@ -8380,7 +8404,7 @@ function paintNightDesire(){
     segment.style.setProperty("--desire-fill",fill+"%");
   });
 }
-var UNEASE={peek:30,thoughts:50,outing:15,leftEarly:10,forum:5,call:10};
+var UNEASE={peek:30,thoughts:50,outing:15,leftEarly:10,forum:5,inquiry:5,call:10};
 function uneaseValue(value){
   return Math.max(0,Math.min(UNEASE.thoughts,Math.trunc(Number(value)||0)));
 }
@@ -9211,7 +9235,8 @@ function closeRoomActionDialogue(forget=true){
   roomActionReading.active=false;roomActionReading.closing=false;
   if(forget&&S?.trip?.roomActionReader){delete S.trip.roomActionReader;save();}
   var panel=$("roomActionDialogue");
-  panel.classList.remove("is-closing","is-dialing","is-phone-call","is-bathroom","is-bathroom-entry");
+  if(panel.classList.contains("is-phone-call"))$("cohabDialogue").before(panel);
+  panel.classList.remove("is-inquiry","is-closing","is-dialing","is-phone-call","is-bathroom","is-bathroom-entry");
   delete panel.dataset.callState;
   panel.removeAttribute("data-advance");
   panel.removeAttribute("role");
@@ -9234,12 +9259,20 @@ function continueRoomAction(){
     paintRoomActionParagraph();
     return;
   }
-  playUiCue("uiCancel");
+  if(reading.id==="call"&&!reading.replay)playUiSound("hangup");
+  else playUiCue("uiCancel");
   reading.closing=true;
   panel.classList.add("is-closing");
   reading.timer=setTimeout(function(){
+    const feedback=S.trip?.roomActionReader?.feedback;
     var opener=reading.id==="call"?"roomContact":"roomBathroom";
     closeRoomActionDialogue();
+    if(feedback){
+      showElapsed(feedback.minutes);
+      showRoomUneaseGain(feedback.gain);
+      if(!S.trip.overduePending&&S.trip.delayLine){showDelayLine(S.trip);save()}
+      paintRoomTrip();
+    }
     if(beginOverdueCue())return;
     if(tripDue())maybeReturnHome();
     else $(opener)?.focus({preventScroll:true});
@@ -9276,17 +9309,20 @@ function roomCallMissed(trip,msg){
 }
 function paintRoomActionHeader(id,callState){
   var panel=$("roomActionDialogue"),phone=id==="call",status=$("roomActionStatus");
+  if(phone)$("gameUI").querySelector(".gameFrame").append(panel);
   panel.classList.toggle("is-phone-call",phone);
+  panel.classList.toggle("is-inquiry",phone&&!!(S.trip.pendingCall?.inquiry||S.trip.roomActionReader?.inquiry));
   panel.classList.toggle("is-bathroom",!phone);
-  panel.querySelector("b").textContent=phone?"致電小紅":"阿祿";
+  panel.querySelector("b").textContent=phone?"小紅":"阿祿";
   $("roomActionIcon").innerHTML=homeUiIcon(phone?(callState==="missed"?"call-missed":"call"):"jack");
   if(phone)panel.dataset.callState=callState;
   status.textContent=callState==="connected"?"已接通":callState==="missed"?"未接聽":"";
   status.hidden=!status.textContent;
 }
-function showOutingActLine(id,msg,replay=false,index=0){
+function showOutingActLine(id,msg,replay=false,index=0,inquiry=false,feedback=null){
   closeRoomActionDialogue(false);
   var panel=$("roomActionDialogue"),paragraphs=outingActionParagraphs(msg);
+  S.trip.roomActionReader={id,index,inquiry,feedback};
   paintRoomActionHeader(id,id==="call"?(roomCallMissed(S.trip,msg)?"missed":"connected"):"");
   panel.classList.toggle("is-bathroom-entry",id==="jack"&&!replay);
   panel.setAttribute("data-advance","");
@@ -9294,7 +9330,7 @@ function showOutingActLine(id,msg,replay=false,index=0){
   panel.setAttribute("aria-describedby","roomActionText");
   panel.tabIndex=0;
   Object.assign(roomActionReading,{id,paragraphs,index,active:true,replay});
-  S.trip.roomActionReader={id,index};
+
   save();
   updatePresentationState();
   paintRoomActionParagraph();
@@ -9320,13 +9356,15 @@ function resumeRoomActionReader(){
   var trip=S.trip,reading=trip?.roomActionReader;
   if(!reading)return false;
   if(!validRoomActionReader(trip)){delete trip.roomActionReader;return false;}
-  showOutingActLine(reading.id,trip.blankOnce[reading.id],true,reading.index);
+  showOutingActLine(reading.id,trip.blankOnce[reading.inquiry?"inquiry":reading.id],true,reading.index,!!reading.inquiry,reading.feedback);
   return true;
 }
 function validRoomActionReader(trip){
   var reading=trip.roomActionReader;
   return saveRecordObject(reading)&&["call","jack"].includes(reading.id)&&
-    Number.isInteger(reading.index)&&reading.index>=0&&reading.index<outingActionParagraphs(trip.blankOnce?.[reading.id]).length;
+    (reading.inquiry==null||typeof reading.inquiry==="boolean"&&(!reading.inquiry||reading.id==="call"))&&
+    (reading.feedback==null||saveRecordObject(reading.feedback)&&Number.isFinite(reading.feedback.minutes)&&Number.isFinite(reading.feedback.gain))&&
+    Number.isInteger(reading.index)&&reading.index>=0&&reading.index<outingActionParagraphs(trip.blankOnce?.[reading.inquiry?"inquiry":reading.id]).length;
 }
 function pickCallText(trip,answered){
   if(endingDays("confess"))return ENDING_SCRIPT.confessCall;
@@ -9337,11 +9375,14 @@ function pickCallText(trip,answered){
     if(!UNCLE_ROUTE_MISSED.includes(step)||!OUTING_CALL_TEXT[trip.id])return pickBlank("call");
     answered=false;
   }
-  var text=OUTING_CALL_TEXT[trip.id];
-  if(answered){
-    var period=trip.outingText?.period||trip.period;
-    return text.answered[Object.hasOwn(text.answered,period)?period:outingPeriod()];
-  }
+  return answered?ordinaryCallReply(trip):nextMissedCall(trip);
+}
+function ordinaryCallReply(trip){
+  const {answered}=OUTING_CALL_TEXT[trip.id],period=trip.outingText?.period||trip.period;
+  return answered[Object.hasOwn(answered,period)?period:outingPeriod()];
+}
+function nextMissedCall(trip){
+  const text=OUTING_CALL_TEXT[trip.id];
   if(!saveRecordObject(S.missedCallCycles))S.missedCallCycles={};
   var index=S.missedCallCycles[trip.id]===1?1:0;
   S.missedCallCycles[trip.id]=1-index;
@@ -9357,18 +9398,38 @@ function pickBathroomText(trip){
   S.bathroomTextCycles[period]=1-index;
   return OUTING_BATHROOM_TEXT[period][index];
 }
+// Fix the time slot when dialing, not when closing the reader.
+function isInquiryTime(trip){
+  return !!trip.clock&&!trip.auto&&!endingMode()&&Object.hasOwn(OUTING_CALL_TEXT,trip.id)&&
+    trip.clock.now>=OUTING_TIME.expected&&!trip.overduePending&&overdueTrip!==trip;
+}
+const INQUIRY_MISS={ordinary:.2,uncle:.4};
+function pickInquiry(trip){
+  const uncle=!!trip.metUncle;
+  if(Math.random()<(uncle?INQUIRY_MISS.uncle:INQUIRY_MISS.ordinary))return nextMissedCall(trip);
+  // Preserve approved replies until dedicated inquiry scripts are provided.
+  const special=hasUncleOutingEvent(trip)&&UNCLE_ROUTE_CALLS[(S.uncleStep|0)+1];
+  return special||ordinaryCallReply(trip);
+}
+
 function blankActNow(id){
   if(!S.trip||S.taken||!blankActUnlocked(id))return;
   var titles={call:"📞 打電話",jack:"💦 去廁所"},title=titles[id]||id;
+  if(S.trip.pendingCall){
+    if(id!=="call")return;
+  }else if(roomActionReading.active&&$("roomActionDialogue").classList.contains("is-phone-call"))return;
   if(!S.trip.blankOnce)S.trip.blankOnce={};
-  if(S.trip.blankOnce[id]){showOutingActLine(id,S.trip.blankOnce[id],true);if(tab==="go")closePane();render(false);return;}
+  const inquiry=id==="call"&&(S.trip.pendingCall?!!S.trip.pendingCall.inquiry:isInquiryTime(S.trip));
+  const slot=inquiry?"inquiry":id;
+  if(S.trip.blankOnce[slot]){showOutingActLine(id,S.trip.blankOnce[slot],true,0,inquiry);if(tab==="go")closePane();render(false);return;}
   var msg,callGain=0;
+  if(inquiry)title="📞 致電詢問";
   if(id==="call"){
     if(!S.trip.pendingCall){
-      // Preserve the current call outcome rules. Only the delivered reply affects unease.
-      msg=pickCallText(S.trip,true);
+      msg=inquiry?pickInquiry(S.trip):pickCallText(S.trip,true);
       if(!msg)return;
-      S.trip.pendingCall={text:msg,until:Date.now()+1500};
+      const wait=endingMode()?1500:inquiry?3000+Math.floor(Math.random()*3000):2000+Math.floor(Math.random()*2000);
+      S.trip.pendingCall={text:msg,inquiry,until:Date.now()+wait};
       playGameAudio("phone_dial");
       save();resumeCallWait();return;
     }
@@ -9378,14 +9439,17 @@ function blankActNow(id){
     var uncleReply=!endingMode()&&hasUncleOutingEvent(S.trip)&&
       (Object.values(UNCLE_ROUTE_CALLS).includes(msg)||BLANK_TXT.call.some(row=>row.some(lines=>lines.includes(msg))));
     var before=uneaseValue(S.unease);
-    if(missed||uncleReply)addOutingUnease(S.trip,"call");
+    if(inquiry){if(missed)addOutingUnease(S.trip,"inquiry")}
+    else if(missed||uncleReply)addOutingUnease(S.trip,"call");
     callGain=uneaseValue(S.unease)-before;
   }else msg=pickBathroomText(S.trip);
-  if(!msg)return;S.trip.blankOnce[id]=msg;
-  if(!S.trip.acts)S.trip.acts=[];if(S.trip.acts.indexOf(id)<0)S.trip.acts.push(id);
-  advanceOuting(S.trip,OUTING_TIME.costs[id],callGain);
+  if(!msg)return;S.trip.blankOnce[slot]=msg;
+  if(!S.trip.acts)S.trip.acts=[];if(S.trip.acts.indexOf(slot)<0)S.trip.acts.push(slot);
+  const beforeGain=S.unease;
+  const minutes=advanceOuting(S.trip,OUTING_TIME.costs[id],callGain,id==="call");
+  const feedback=id==="call"?{minutes,gain:callGain+S.unease-beforeGain}:null;
   markBlankOptSeen(id);var face=id==="jack"?"shy":"sad";setEx(face);faceTf(face);addLog("⏳ "+title+"｜"+msg);
-  showOutingActLine(id,msg);if(id==="call"&&missed)playGameAudio("phone_unavailable");if(tab==="go")closePane();render(false);
+  showOutingActLine(id,msg,false,0,inquiry,feedback);if(id==="call"&&missed)playGameAudio("phone_unavailable");if(tab==="go")closePane();render(false);
 }
 var sqReply=null;
 function migrateSq(){if(!S)return;if(!S.sq)S.sq=[];if(!S.sqAsked)S.sqAsked=S.sq.slice();if(!S.sqToday)S.sqToday=[];S.sqVer=2}
@@ -11306,7 +11370,7 @@ function resumeCallWait(){
   callWaitRuntime.ringTimer=setTimeout(()=>{
     stopGameAudio("phone_dial");
     if(callWaitActive()&&S.trip.pendingCall===pending&&Date.now()<pending.until)playGameAudio("phone_calling");
-  },Math.max(0,pending.until-Date.now()-1150));
+  },Math.min(350,Math.max(0,pending.until-Date.now()-1150)));
   callWaitRuntime.timer=setTimeout(finishCallWait,Math.max(0,pending.until-Date.now()));
   return true;
 }
@@ -11542,6 +11606,10 @@ function beginOverdueCue(){
     if(S.trip!==trip)return;
     updatePresentationState();
     paintRoomTrip();
+    if(isInquiryTime(trip)&&!tripDue()&&blankActUnlocked("call")&&!trip.blankOnce?.inquiry){
+      pulsePresentation($("roomContact"),"inquiry-ready",700);
+      playUiSound("message");
+    }
     if(trip.delayLine){showDelayLine(trip);save()}
     maybeReturnHome();
   },duration));
@@ -11636,7 +11704,7 @@ function paintTimeline(now,hint){
   meter.setAttribute("aria-valuetext",outingTimeLabel(now)+" · "+hint);
 }
 function outingCostText(trip,action){
-  const used=action==="chat"?trip.uneaseSources?.forum:action==="clean"?trip.cleaning:trip.blankOnce?.[action];
+  const used=action==="chat"?trip.uneaseSources?.forum:action==="clean"?trip.cleaning:trip.blankOnce?.[action==="call"&&isInquiryTime(trip)?"inquiry":action];
   return used?"不耗時":OUTING_TIME.costs[action]+" 分鐘";
 }
 function maybeReturnHome(){
@@ -11671,7 +11739,7 @@ function paintOutingLight(root,now,mood){
   const late=now-OUTING_TIME.expected;
   if(mood)root.dataset.overdue=mood;
   else delete root.dataset.overdue;
-  root.dataset.outingLight=now>=1260?"night":now>=1200?"dusk":now>=1140?"violet":now>=1080?"red":now>=1050?"sunset":now>=960?"gold":"day";
+  root.dataset.outingLight="day";
   root.dataset.delay=late>=180?"4":late>=90?"3":late>=30?"2":late>=0?"1":"0";
 }
 function paintRoomTrip(){
@@ -11711,6 +11779,10 @@ function paintRoomTrip(){
     const button=$(id);if(!button)continue;
     const locked=action==="call"&&!blankActUnlocked("call"),dialing=action==="call"&&callWaitActive();
     button.disabled=due||locked||dialing;
+    if(action==="call"){
+      const label=button.querySelector(".roomDockLabel"),name=isInquiryTime(trip)?"致電詢問":"打電話";
+      if(label.textContent!==name)label.textContent=name;
+    }
     const status=button.querySelector(".roomDockState");
     const caption=locked?OUTING_CALL_AFFINITY+" 解鎖":dialing?"撥號中":outingCostText(trip,action);
     button.classList.toggle("used",caption==="不耗時");
@@ -11724,7 +11796,7 @@ function paintRoomTrip(){
     goal.hidden=!canPeek;
     goal.textContent=UNEASE.peek;
     unease.classList.toggle("is-ready",canPeek&&ready);
-    if(canPeek&&ready&&roomPeekCueTrip===S.trip)showRoomPeekCue();
+    if(canPeek&&ready&&roomPeekCueTrip===S.trip&&!$("roomActionDialogue").classList.contains("is-phone-call"))showRoomPeekCue();
     var track=$("roomUneaseTrack"),previous=Number(track.getAttribute("aria-valuenow"));
     if(track.getAttribute("aria-valuenow")!==String(value)){
       if((ready&&previous<UNEASE.peek)||(value>=UNEASE.thoughts&&previous<UNEASE.thoughts))pulsePresentation(unease,"unease-ready",550);
@@ -11945,7 +12017,8 @@ function validSaveTrip(trip){
     (trip.viewTransit==null||saveRecordObject(trip.viewTransit)&&validSaveTime(trip.viewTransit.remaining))&&
     (trip.forumRemaining==null||validSaveTime(trip.forumRemaining))&&
     (trip.uneaseSources==null||saveRecordObject(trip.uneaseSources)&&Object.values(trip.uneaseSources).every(value=>typeof value==="boolean"))&&
-    (!trip.pendingCall||saveRecordObject(trip.pendingCall)&&validSaveTime(trip.pendingCall.until))&&
+    (!trip.pendingCall||saveRecordObject(trip.pendingCall)&&validSaveTime(trip.pendingCall.until)&&
+      typeof trip.pendingCall.text==="string"&&(trip.pendingCall.inquiry==null||typeof trip.pendingCall.inquiry==="boolean"))&&
     (trip.cleaningContext==null||saveRecordObject(trip.cleaningContext)&&Number.isInteger(trip.cleaningContext.step)&&
       trip.cleaningContext.step>=0&&trip.cleaningContext.step<=11&&typeof trip.cleaningContext.stormReturned==="boolean")&&
     (trip.cleaning==null||!trip.auto&&validOutingCleaningRecord(trip.cleaning))&&
