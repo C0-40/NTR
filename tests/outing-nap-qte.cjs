@@ -101,9 +101,9 @@ async function measureRail(page){
       return bins;
     })));
     assert.deepEqual(counts,[
-      [[20,60,20,0,0],[15,55,30,0,0]],
-      [[10,35,35,20,0],[5,30,45,20,0]],
-      [[5,15,30,35,15],[0,10,40,35,15]]
+      [[25,60,13,2,0],[10,45,33,10,2]],
+      [[20,55,20,4,1],[5,20,35,30,10]],
+      [[15,50,25,8,2],[2,3,20,40,35]]
     ]);
     assert(await page.evaluate(()=>[...document.querySelectorAll('.roomDockAction')].every(button=>{
       const children=[...button.children].filter(el=>el.getClientRects().length);
@@ -113,7 +113,7 @@ async function measureRail(page){
     })));
     await page.locator('#roomNap').click();
     assert(await page.locator('#outingNapQte').isVisible());
-    assert.equal(await page.locator('#roomNap small').textContent(),'60～120 分鐘');
+    assert.equal(await page.locator('#roomNap small').textContent(),'30～90 分鐘');
     assert(await page.locator('#outingNapSkip').isVisible());
     assert.equal(await page.locator('#outingNapClock').count(),0);
     await verifyClockAboveNap(page);
@@ -131,7 +131,7 @@ async function measureRail(page){
     const before=await route();
     await page.evaluate(()=>S.trip.clock.arrival=1320);
     for(const [position,kind,minutes,input] of [
-      [.1,'miss',60,'click'],[.4,'good',90,'space'],[.55,'great',120,'click'],[.7,'good',90,'click']
+      [.1,'miss',30,'click'],[.4,'good',60,'space'],[.55,'great',90,'click'],[.7,'good',60,'click']
     ]){
       if(kind!=='miss')await page.locator('#roomNap').click();
       await positionAt(page,position);
@@ -140,7 +140,7 @@ async function measureRail(page){
       else await page.locator('#outingNapConfirm').click();
       assert.equal(await page.locator('#outingNapResult').getAttribute('data-result'),kind);
       assert.equal(await page.locator('#outingNapResult span').textContent(),'＋'+minutes+' 分鐘');
-      assert.equal(await page.locator('#roomTripTimeCut').textContent(),'＋'+minutes+'分');
+      assert.equal(await page.locator('#roomTripTimeCut').textContent(),'＋'+minutes+' 分鐘');
       await page.keyboard.press('Space');
       await page.evaluate(()=>{$('outingNapConfirm').click();outingNapQte.now=()=>performance.now();});
       await page.clock.runFor(800);
@@ -149,9 +149,9 @@ async function measureRail(page){
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(GAME_PROGRESS_KEY)).trip.clock.now),now+minutes);
     }
     assert.deepEqual(await route(),before);
-    assert.equal(await page.locator('#roomReturnHint').textContent(),'已遲 180 分鐘');
+    assert.equal(await page.locator('#roomReturnHint').textContent(),'已到預計返家時間');
     await page.reload();
-    assert.deepEqual(await page.evaluate(()=>S.trip.clock),{now:1200,arrival:1320});
+    assert.deepEqual(await page.evaluate(()=>S.trip.clock),{now:1080,arrival:1320});
     await page.evaluate(()=>{S.trip.clock={now:990,arrival:1020};paintRoomTrip()});
     await page.locator('#roomNap').click();
     await positionAt(page,.55);
@@ -190,7 +190,7 @@ async function measureRail(page){
     assert.equal(await mobile.locator('#outingNapResult').getAttribute('data-result'),'great');
     assert.equal(await mobile.locator('#outingNapResult span').textContent(),'＋15 分鐘');
     assert.equal(await mobile.locator('#roomTripClock').textContent(),'22:00');
-    assert.equal(await mobile.locator('#roomTripTimeCut').textContent(),'＋15分');
+    assert.equal(await mobile.locator('#roomTripTimeCut').textContent(),'＋15 分鐘');
     assert(await mobile.locator('#roomTripTimeCut').isVisible());
     assert(await mobile.locator('#roomTripTimeCut').evaluate(tag=>{
       const timer=$('roomTripClock').getBoundingClientRect(),bounds=tag.getBoundingClientRect();
@@ -201,6 +201,44 @@ async function measureRail(page){
     assert.deepEqual(await mobile.evaluate(()=>[S.day,S.uncleStep,S.stormStay?.phase,S.trips]),[23,10,'night',1]);
     assert(await mobile.locator('#nstorySkip').isVisible());
     assert.equal(await mobile.locator('#cohabTitle').textContent(),'沒有回音的雨夜');
+    await startOuting(page);
+    const samples=await page.evaluate(()=>{
+      const trip=S.trip;
+      trip.leftEarly=true;addOutingUnease(trip,"leftEarly");
+      trip.clock={now:1080,arrival:1320};
+      S.delayVisits={};S.unease=0;
+      const trace=[];
+      for(const step of [30,30,30,30,60]){
+        advanceOuting(trip,step);paintRoomTrip();
+        trace.push([S.unease,$("gameUI").dataset.outingLight,$("delayLine").hidden]);
+      }
+      save();
+      return trace;
+    });
+    assert.deepEqual(samples,[[3,'red',true],[6,'violet',true],[10,'violet',true],[15,'dusk',true],[20,'night',true]]);
+    await page.reload();
+    assert.deepEqual(await page.evaluate(()=>[S.unease,S.delayVisits,S.trip.clock]),[20,{1110:1,1170:1,1260:1},{now:1260,arrival:1320}]);
+    assert.equal(await page.locator('#roomReturnHint').textContent(),'已遲到 180 分鐘');
+    const results=await page.evaluate(()=>{
+      const trip=S.trip;
+      trip.clock={now:1080,arrival:1110};
+      advanceOuting(trip,90);
+      const exact=[trip.clock.now,S.unease,S.delayVisits[1110]];
+      trip.clock={now:1080,arrival:1320};
+      S.delayVisits={1110:2,1170:5,1260:8};S.unease=21;
+      advanceOuting(trip,90);paintRoomTrip();
+      const cross=[S.unease,$("roomUneaseGain").textContent,$("delayLine").textContent];
+      S.unease=48;
+      advanceOuting(trip,90);paintRoomTrip();
+      const last=[S.unease,$("roomUneaseGain").textContent,$("delayLine").textContent];
+      return {exact,cross,last,counts:S.delayVisits};
+    });
+    assert.deepEqual(results,{
+      exact:[1110,20,1],cross:[31,'+10','都這個時間了，她到底去了哪裡……'],
+      last:[50,'+2','……不會是發生甚麼事了吧？'],counts:{1110:3,1170:6,1260:9}
+    });
+    assert.deepEqual(errors,[]);
+    console.log('PASS autonomous delay, no bonus at arrival, aggregated gains, cap, lighting, reload and separate third visits');
     console.log('PASS half rail, centred gold, both green zones, idle clock, single rounds, persisted actions, capped return, tester skip and storm handoff');
   }finally{
     await browser.close();

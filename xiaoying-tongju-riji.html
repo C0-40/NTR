@@ -5862,10 +5862,147 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 #gameUI.room-trip .dock.tabs .roomDockAction{gap:1px!important}
 .roomDockState{font-size:11px;line-height:1.1;color:#754743}
 #gameUI .roomDockAction:disabled .roomDockState{color:inherit}
-#gameUI[data-outing-light] #roomOutingLight{transition:opacity .45s,filter .5s,box-shadow .6s}
-#gameUI[data-outing-light=sunset] #roomOutingLight{box-shadow:inset 0 0 110px 30px #b752224d}
-#gameUI[data-outing-light=evening] #roomOutingLight{box-shadow:inset 0 0 180px 92px #3218258a}
-#gameUI[data-outing-light=night] #roomOutingLight{box-shadow:inset 0 0 210px 125px #1c1727c2}
+/* The outing clock is part of the same paper plaque during departure and return. */
+#gameUI:is(.room-trip,.hanging-plaque,.return-home-arrival) #tripInspect{
+ width:min(80%,300px);border-radius:36px 36px 18px 18px!important;
+ grid-template-rows:auto 10px auto;gap:9px;min-height:0;padding:25px 21px 13px;
+ background:linear-gradient(105deg,#ffffff38,transparent 48%,#9148310c),var(--room-plaque-paper)!important;
+}
+#gameUI #tripInspect::before{border-radius:31px 31px 14px 14px!important}
+#gameUI #tripInspect::after{top:-25px;width:33px;height:33px;z-index:-1}
+#tripInspect .roomTripFlower{top:0;left:-9px;transition:filter 1s,translate 1s,opacity 1s}
+.clockMedallion{position:absolute;top:-26px;left:50%;translate:-50% 0;width:44px;height:44px;box-sizing:border-box;
+ background:radial-gradient(circle,#fff3e5 0 50%,transparent 52%),repeating-conic-gradient(#755144 0deg 3deg,#f2ddca 3deg 30deg);
+ border:4px ridge #cea585;border-radius:50%;box-shadow:0 2px 4px #39231566;z-index:2}
+.clockMedallion i,.clockMedallion:before,.clockMedallion:after{content:"";position:absolute;left:50%;bottom:50%;translate:-50% 0;width:2px;height:36%;background:#8f393a;transform-origin:50% 100%;rotate:var(--minute-hand);border-radius:2px}
+.clockMedallion:after{rotate:var(--hour-hand);background:#513738;height:26%;width:3px}
+.clockMedallion i{height:5px;width:5px;bottom:calc(50% - 2.5px);background:#ab7651;z-index:2}
+#timeScale{display:flex;justify-content:space-between;color:#654842;font:600 11px/1.15 ui-monospace,monospace}
+#tripInspect[data-rail=day] #timeScale span:last-child,#tripInspect[data-rail=late] #timeScale span:first-child{color:#92374b}
+#gameUI #tripInspect[data-rail=late] #roomTripProgress::-webkit-progress-value{background:linear-gradient(90deg,#a34253,#641d33)!important}
+#gameUI #tripInspect[data-rail=late] #roomTripProgress::-moz-progress-bar{background:#781e39!important}
+#gameUI #roomTripTimeCut{font-size:11px;position:absolute;right:-13px;top:-2px;background:#ffdfaa;color:#6d371b;border-color:#b07c47;box-shadow:0 2px 5px #5c2b2033;padding:4px 6px;border-radius:10px}
+#roomTripClockWrap{position:relative}
+#gameUI:is(.hanging-plaque,[data-morning-outing]) #timeScale{visibility:hidden}
+#delayLine{position:absolute;bottom:calc(100% + 33px);left:50%;translate:-50% 0;text-align:center;font-size:14px;line-height:1.5;padding:7px 11px;width:max-content;max-width:100%;color:#fff4ed;background:#35222bee;border-radius:9px;box-shadow:0 4px 11px #30152535}
+#gameUI[data-delay="2"] .roomTripFlower{filter:saturate(.65) brightness(.92)}
+#gameUI[data-delay="3"] .roomTripFlower{filter:grayscale(.75) brightness(.77);translate:0 6px}
+#gameUI[data-delay="4"] .roomTripFlower{filter:grayscale(1) brightness(.62);translate:0 10px;opacity:.82}
+#gameUI #roomUnease .heartPulse{width:30px;height:13px;color:var(--pulse)}
+#roomUnease{--pulse:#baa49b;--beat:0s}
+#roomUnease[data-band="1"]{--pulse:#c88f99;--beat:3s}
+#roomUnease[data-band="2"]{--pulse:#e77879;--beat:2.2s}
+#roomUnease[data-band="3"]{--pulse:#fc6373;--beat:1.5s}
+#roomUnease[data-band="4"]{--pulse:#ff475d;--beat:1s}
+#gameUI #roomUnease #roomUneaseFill{background:linear-gradient(90deg,#824658,var(--pulse))!important}
+#gameUI[data-delay="4"] #roomUnease{--beat:1.8s}
+#gameUI[data-outing-light]{--wash:#ffdca50b;--shadow:#6b382226;--sun:.22}
+#gameUI[data-outing-light=gold]{--wash:#ffab4d29;--shadow:#76342250;--sun:.42}
+#gameUI[data-outing-light=sunset]{--wash:#fa743534;--shadow:#74362377;--sun:.53}
+#gameUI[data-outing-light=red]{--wash:#99333449;--shadow:#48182996;--sun:.16}
+#gameUI[data-outing-light=violet]{--wash:#4e375b66;--shadow:#31192aab;--sun:.07}
+#gameUI[data-outing-light=dusk]{--wash:#33274491;--shadow:#21172fbc;--sun:0}
+#gameUI[data-outing-light=night]{--wash:#121730aa;--shadow:#0c0c21e0;--sun:0}
+#gameUI[data-outing-light] #roomOutingLight{background:var(--wash)!important;box-shadow:inset 0 -9vh 23vh 4vh var(--shadow)}
+#gameUI[data-outing-light] #roomOutingLight:before{content:"";position:absolute;inset:0;opacity:var(--sun);background:linear-gradient(124deg,transparent 31%,#ffe0a628 32%,#ffdfa49c 47%,transparent 48%,transparent 50%,#ffe8c377 51%,transparent 65%)}
+#gameUI[data-outing-light] #roomOutingLight:after{content:"";position:absolute;inset:0;opacity:var(--sun);background:radial-gradient(circle at 25% 64%,#fff8d1 1px,transparent 2px) 0 0/79px 121px;mask-image:linear-gradient(124deg,transparent 32%,black 48%,transparent 63%)}
+#gameUI.homeui.room-trip:not(.outing-shell) .dock.tabs:has(#roomClean){
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px 9px!important;padding:12px 12px 10px!important;margin-top:-192px!important
+}
+#gameUI.homeui.room-trip:not(.outing-shell) .dock.tabs:has(#roomClean) button.roomDockAction:is(#roomContact,#roomBathroom,#roomClean,#navChat){
+ min-height:54px!important;height:54px!important;grid-template-columns:auto auto;grid-template-rows:auto auto;justify-content:center;column-gap:12px!important;row-gap:2px!important;justify-items:start
+}
+#gameUI .dock.tabs:has(#roomClean) .roomDockAction>.uiIcon{grid-row:1/3;width:25px;height:25px}
+#gameUI .dock.tabs:has(#roomClean) .roomDockLabel{font-size:15px}
+#gameUI .dock.tabs:has(#roomClean) .roomDockState{font-size:11px;display:flex;align-items:center;gap:4px}
+#gameUI .roomDockState:before{content:"";width:8px;height:8px;border:1px solid;border-radius:50%;background:linear-gradient(currentColor,currentColor) 50% 2px/1px 3px no-repeat,linear-gradient(currentColor,currentColor) 5px 4px/2px 1px no-repeat}
+#gameUI .roomDockAction.used{filter:saturate(.48)}
+#gameUI.room-trip.reading-room-action #tripInspect{top:calc(50% - 88px)}
+@media(max-height:700px){
+ #gameUI.room-trip.reading-room-action #tripInspect,body:has(:is(#outingNapQte,#outingCleaning)[open]) #gameUI.room-trip #tripInspect{padding:9px 16px;gap:5px;top:32%}
+ #gameUI.room-trip.reading-room-action :is(.clockMedallion,#timeScale),body:has(:is(#outingNapQte,#outingCleaning)[open]) #gameUI #tripInspect .clockMedallion{display:none}
+ #gameUI.room-trip.reading-room-action #roomActionDialogue{height:112px}
+ #gameUI.room-trip.reading-room-action #tripInspect{top:calc(50% - 103px)}
+ #gameUI #delayLine{bottom:auto;top:calc(100% + 3px);z-index:5;font-size:12px}
+}
+@media(max-height:560px){
+ #gameUI.room-trip #tripInspect{top:39%;padding:10px 16px;gap:4px}
+ #gameUI.room-trip .clockMedallion{display:none}
+ #gameUI.room-trip.reading-room-action #tripInspect{top:calc(50% - 103px)}
+ #gameUI.room-trip.reading-room-action #roomTripLabel{display:none}
+ #gameUI.homeui.room-trip:not(.outing-shell) .dock.tabs:has(#roomClean) button.roomDockAction:is(#roomContact,#roomBathroom,#roomClean,#navChat){height:44px!important;min-height:44px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ #gameUI[data-outing-light] #roomOutingLight{transition:opacity .45s,background-color 1.2s,box-shadow 1.2s}
+ #roomOutingLight:before,#roomOutingLight:after{transition:opacity 1.2s}
+ #roomOutingLight:after{animation:motes 18s linear infinite}
+ @keyframes motes{to{background-position:79px -121px}}
+ .clockMedallion:after,.clockMedallion:before{transition:rotate .56s ease-out}
+ #roomTripProgress::-webkit-progress-value{transition:width .58s ease}
+ #roomTripProgress::-moz-progress-bar{transition:width .58s ease}
+ .turn-evening #timeScale,#delayLine:not([hidden]){animation:scaleEnter .55s ease both}
+ @keyframes scaleEnter{from{opacity:0;translate:0 7px}}
+ #gameUI #tripInspect.turn-evening{animation:eveningBell .6s ease}
+ @keyframes eveningBell{25%{rotate:-1.3deg;filter:brightness(1.2)}60%{rotate:.9deg}}
+ #roomUnease:not([data-band="0"]) .heartPulse{animation:heartLight var(--beat) ease-in-out infinite}
+ @keyframes heartLight{50%{opacity:.45;scale:.93}}
+ #gameUI .roomDockAction:active .uiIcon{scale:1.14;rotate:-8deg}
+ #gameUI .roomDockAction .uiIcon{transition:scale .16s,rotate .16s}
+ #gameUI #roomTripTimeCut:not([hidden]){animation:amberRise .85s ease both}
+ @keyframes amberRise{0%{opacity:0;translate:0 6px}24%,77%{opacity:1}100%{opacity:0;translate:0 -8px}}
+}
+#gameUI #roomTripTimeCut{right:-9px;left:auto;margin:0;font-size:10px;padding-inline:4px}
+#gameUI.room-trip #tripInspect:has(#delayLine:not([hidden])) #roomTripLabel{visibility:hidden}
+#gameUI #tripInspect #delayLine{top:16px;bottom:auto;left:0;right:0;width:100%;box-sizing:border-box;translate:none;padding:4px 6px;line-height:1.35;color:#643141;background:var(--paper,#eee1db);box-shadow:none;font-size:13px}
+#gameUI.room-trip.reading-room-action #roomActionDialogue{grid-template-rows:auto minmax(0,1fr) 14px;gap:3px}
+#gameUI #roomActionText{line-height:1.42}
+@media(max-height:700px){
+ #gameUI #tripInspect #delayLine{top:5px}
+ #gameUI.room-trip.reading-room-action #roomTripTimeCut{right:-6px}
+}
+@media(max-height:560px){
+ #gameUI.room-trip.reading-room-action #tripInspect{padding:6px 16px;top:calc(50% - 93px)}
+ #gameUI.room-trip.reading-room-action #roomActionDialogue{height:94px;padding:5px 9px 4px;gap:1px}
+ #gameUI.room-trip.reading-room-action #roomActionIcon{height:20px;width:20px}
+ #gameUI.room-trip #tripInspect:after{display:none}
+ #gameUI.room-trip.reading-room-action #tripInspect #delayLine{top:auto;bottom:100%;font-size:12px}
+}
+@media(min-width:600px) and (max-height:520px){
+ #gameUI.homeui.room-trip:not(.outing-shell) .scene{height:calc(100dvh - 30px)!important;min-height:0!important}
+ #gameUI.room-trip .topHud{scale:.75;transform-origin:top center}
+ #gameUI.homeui.room-trip:not(.outing-shell) .dock.tabs:has(#roomClean){margin-top:-125px!important;gap:6px!important;padding:6px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #gameUI.homeui.room-trip:not(.outing-shell) .dock.tabs:has(#roomClean) button.roomDockAction:is(#roomContact,#roomBathroom,#roomClean,#navChat){height:52px!important;grid-template-columns:auto;grid-template-rows:auto auto;justify-items:center}
+ #gameUI .dock.tabs:has(#roomClean) .roomDockAction>.uiIcon{display:none}
+ #gameUI.room-trip #tripInspect,body:has(:is(#outingNapQte,#outingCleaning)[open]) #gameUI.room-trip #tripInspect{top:43%;padding:7px 16px;gap:4px}
+ #gameUI.room-trip #tripInspect :is(#roomTripLabel,#timeScale){display:none}
+ #gameUI.room-trip.reading-room-action #tripInspect{top:29%}
+ #gameUI.room-trip.reading-room-action #roomReturnHint{display:none}
+ #gameUI.room-trip.reading-room-action #roomTripClock{font-size:24px}
+ #gameUI.homeui.room-trip:not(.outing-shell) .dialogueZone{bottom:126px!important}
+ body:has(:is(#outingNapQte,#outingCleaning)[open]) #gameUI.room-trip #tripInspect{top:min(42%,36dvh)}
+ #gameUI.room-trip #tripInspect #delayLine{top:auto;bottom:100%}
+}
+@media(max-height:520px){
+ #gameUI.room-trip.reading-room-action.homeui .topHud,
+ body:has(:is(#outingNapQte,#outingCleaning)[open]) #gameUI.room-trip .topHud{translate:0 -55px}
+ #gameUI.room-trip.reading-room-action .topHud>:not(#roomUnease),
+ body:has(:is(#outingNapQte,#outingCleaning)[open]) #gameUI.room-trip .topHud>:not(#roomUnease){visibility:hidden}
+ #gameUI.room-trip.reading-room-action .room-action-heading{padding:0}
+ #gameUI.room-trip.reading-room-action #roomActionText{line-height:1.32}
+}
+@media(min-width:600px) and (max-height:520px){
+ #gameUI.room-trip:not(.reading-room-action) #tripInspect{top:46%;grid-template-rows:auto 10px}
+ #gameUI.room-trip .topHud{translate:0 -14px}
+ #gameUI.room-trip #tripInspect .roomTripFlower{width:30px;height:30px}
+ body:has(:is(#outingNapQte,#outingCleaning)[open]) #gameUI.room-trip:not(.reading-room-action) #tripInspect{top:35dvh}
+}
+@media(prefers-reduced-motion:no-preference){
+ .nap-time-cut #roomTripClock{animation:rollClock .48s ease-out!important}
+ @keyframes rollClock{from{transform:translateY(6px) rotateX(-70deg);opacity:.35}55%{transform:scale(1.1)}}
+ #gameUI .roomDockAction:active#navChat .uiIcon{translate:0 -3px}
+ #gameUI .roomDockAction:active#roomClean .uiIcon{rotate:16deg}
+ #gameUI .roomDockAction:active#roomBathroom .uiIcon{scale:1.3;rotate:0deg}
+}
 #chatRoom #forumPauseHint::before{display:none}
 @media(max-height:640px){
  #gameUI.room-trip .roomTripFace{gap:2px}
@@ -6153,7 +6290,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <button type="button" class="chip chip-ico" id="settingsBtn" aria-label="開啟設定" aria-haspopup="dialog" aria-controls="gameSettings" onclick="openSettings()"><span class="hudToolFace" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.6 2-2 .9-2-.4-2 3.5 1.4 1.5v2.8L2.4 15l2 3.5 2-.4 2 .9.6 2h4l.6-2 2-.9 2 .4 2-3.5-1.4-1.7v-2.8L19.6 9l-2-3.5-2 .4-2-.9L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></span></button>
     </nav>
       <div id="roomUnease" hidden>
-        <div class="roomUneaseLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg><span>不安度</span><span id="roomUneaseValue"></span></div>
+        <div class="roomUneaseLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg><span>不安度</span><svg class="heartPulse" viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 9h10l4-5 4 10 5-13 4 8h13"/></svg><span id="roomUneaseValue"></span></div>
         <div id="roomUneaseTrack" class="roomUneaseTrack" role="progressbar" aria-label="不安度" aria-valuemin="0"><span id="roomUneaseFill"></span><span id="roomUneaseGoal" aria-hidden="true" hidden></span></div>
         <span id="roomUneaseGain" role="status" hidden></span>
         <span id="roomPeekCue" role="status" hidden>今晚可窺探</span>
@@ -6182,8 +6319,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="morningCue" role="status"><b>阿祿</b><span></span></div>
     <div id="tripInspect" class="roomTripCard" role="group" aria-labelledby="roomTripLabel">
       <svg class="roomTripFlower" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="#fff5df"><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.8" rx="2.2" ry="4.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="3" fill="#bb9061"/></svg>
+      <span class="clockMedallion" aria-hidden="true"><i></i></span>
       <span class="roomTripFace"><strong id="roomTripLabel"></strong><span id="roomTripClockWrap"><time id="roomTripClock"></time><span id="roomTripTimeCut" role="status" hidden></span></span><small id="roomReturnHint"></small></span>
       <div id="roomTripRail"><progress id="roomTripProgress" aria-label="外出時間進度"></progress></div>
+      <div id="timeScale" aria-hidden="true"><span>14:00</span><span>16:00</span><span>18:00</span></div>
+      <div id="delayLine" hidden role="status"></div>
     </div>
     <div id="diaryRoom" aria-hidden="true"></div>
     <div id="cohabSceneCurtain" aria-hidden="true"></div>
@@ -6523,9 +6663,10 @@ function syncOutingAudio(trip,storm){
   const bigClock="unannounced_outing_discovered";
   const cue=samples.get(bigClock);
   if(cue&&cue.ambient!==!!late)stopGameAudio(bigClock);
+  const tick=trip?.clock?.now>=1260 ? .34 : trip?.clock?.now>=1170 ? .27 : .17;
   var levels={
-    clock:running&&!late?.17:0,
-    ...(late?{[bigClock]:.17}:{}),
+    clock:running&&!late?tick:0,
+    ...(late?{[bigClock]:tick}:{}),
     rain:audible&&storm&&!thunder?.35:0,
     rain_thunder:audible&&thunder?.32:0
   };
@@ -6613,6 +6754,9 @@ function syncStoryMusic(scene,target){
 function syncMusic(trip,intro,duck){
   var scene=chooseMusicScene(trip),ctx=soundRuntime.context;
   var level=scene==="outing"?.62:scene?1:0;
+  if(scene==="outing"&&trip?.clock?.now>=1080){
+    level=trip.clock.now>=1260 ? 0 : trip.clock.now>=1170 ? .28 : .45;
+  }
   const stage=$("memoryStage");
   const memory=scene==="memoryMusic";
   // The supplied recording averages about 10 dB above the living room loop.
@@ -6634,11 +6778,11 @@ function syncMusic(trip,intro,duck){
   }
   if(target!==soundRuntime.lastMusic){
     soundRuntime.lastMusic=target;
-    if(soundRuntime.musicGain)soundRuntime.musicGain.gain.setTargetAtTime(target,ctx.currentTime,memory&&stage.dataset.closing!=="skip" ? .28 : .08);
+    if(soundRuntime.musicGain)soundRuntime.musicGain.gain.setTargetAtTime(target,ctx.currentTime,scene==="outing"&&trip?.clock?.now>=1080 ? .35 : memory&&stage.dataset.closing!=="skip" ? .28 : .08);
   }
   var track=scene==="living"?bgm:scene==="outing"?outingBgm:null;
   for(const player of [bgm,outingBgm]){
-    if(player!==track||!target)player.pause();
+    if(player!==track||(!target&&!(player===outingBgm&&soundRuntime.musicGain&&mOn&&!document.hidden&&presentationPrefs.music>0&&trip?.clock?.now>=1260)))player.pause();
   }
   syncStoryMusic(scene,target);
   if(track&&target&&soundRuntime.unlocked&&track.paused&&!track.ended&&!track._playPending){
@@ -7776,7 +7920,7 @@ var DEPART_P=[["超市・補貨","缺牛奶。……真的只是短途。"],["�
 var BLANK_ACT=[
 ["call","📞","打電話","本次外出一句"],
 ["jack","💦","去廁所","本次外出一則"],
-["nap","😴","打瞌睡","60～120 分鐘"]
+["nap","😴","打瞌睡","30～90 分鐘"]
 ];
 var BLANK_TXT={"msg": [[["你傳：「在哪？」已讀很久。她才回：「在{place}。」中間刪過一行，沒提別處。"], ["你傳：「在哪？」已讀很久。她才回：「在{place}。」中間刪過一行，沒提別處。"], ["你傳：「在哪？」已讀很久。她才回：「在{place}。」中間刪過一行，沒提別處。"]], [["已讀很久。她回得晚，刪掉一句後只留下：「還在{place}。別擔心。」"], ["已讀很久。她回得晚，刪掉一句後只留下：「還在{place}。別擔心。」"], ["已讀很久。她回得晚，刪掉一句後只留下：「還在{place}。別擔心。」"]], [["你傳：「在哪？」很久才回。你只看見地點「{place}」——她沒說自己在哪裡坐著。"], ["你傳：「在哪？」很久才回。你只看見地點「{place}」——她沒說自己在哪裡坐著。"], ["你傳：「在哪？」很久才回。你只看見地點「{place}」——她沒說自己在哪裡坐著。"]]], "call": [[["接通。她聲音壓得很低。背景不像店裡。她輕輕說「馬上回來……對不起」，不像在生氣。"], ["接通。她聲音壓得很低。背景不像店裡。她輕輕說「馬上回來……對不起」，不像在生氣。"], ["接通。她聲音壓得很低。背景不像店裡。她輕輕說「馬上回來……對不起」，不像在生氣。"]], [["接通。聲音很輕，沒有店內廣播。她重複「別擔心」，比較像內疚。"], ["接通。聲音很輕，沒有店內廣播。她重複「別擔心」，比較像內疚。"], ["接通。聲音很輕，沒有店內廣播。她重複「別擔心」，比較像內疚。"]], [["響很久才接。幾乎耳語。背景不是店。她說「對不起……還在外面」，很快掛斷。"], ["響很久才接。幾乎耳語。背景不是店。她說「對不起……還在外面」，很快掛斷。"], ["響很久才接。幾乎耳語。背景不是店。她說「對不起……還在外面」，很快掛斷。"]]]};
 const OUTING_CLEANING_LOCATIONS = {"table":"茶几","sofa":"沙發旁","laundry":"待摺衣物"};
@@ -9127,9 +9271,9 @@ function blankActNow(id){
   }else msg=pickBathroomText(S.trip);
   if(!msg)return;S.trip.blankOnce[id]=msg;
   if(!S.trip.acts)S.trip.acts=[];if(S.trip.acts.indexOf(id)<0)S.trip.acts.push(id);
-  advanceOuting(S.trip,OUTING_TIME.costs[id]);
+  advanceOuting(S.trip,OUTING_TIME.costs[id],callGain);
   markBlankOptSeen(id);var face=id==="jack"?"shy":"sad";setEx(face);faceTf(face);addLog("⏳ "+title+"｜"+msg);
-  showOutingActLine(id,msg);if(id==="call"&&missed)playGameAudio("phone_unavailable");if(tab==="go")closePane();render(false);showRoomUneaseGain(callGain);
+  showOutingActLine(id,msg);if(id==="call"&&missed)playGameAudio("phone_unavailable");if(tab==="go")closePane();render(false);
 }
 var sqReply=null;
 function migrateSq(){if(!S)return;if(!S.sq)S.sq=[];if(!S.sqAsked)S.sqAsked=S.sq.slice();if(!S.sqToday)S.sqToday=[];S.sqVer=2}
@@ -9355,9 +9499,9 @@ const homeDirectionQte = new DirectionQte($("homeQte"), { sound: kind => {if(kin
 const OUTING_NAP = {
   legMs:750, railScale:.5, goodWidth:.20, greatWidth:.05, resultMs:520,
   results:{
-    miss:{label:"失敗",minutes:60},
-    good:{label:"成功",minutes:90},
-    great:{label:"大成功",minutes:120}
+    miss:{label:"失敗",minutes:30},
+    good:{label:"成功",minutes:60},
+    great:{label:"大成功",minutes:90}
   }
 };
 
@@ -9779,7 +9923,8 @@ function startDeparturePresentation(pending){
   if(!prefersReducedMotion())uiTransit.midTimer=setTimeout(function(){
     paintRoomTripLabel("小紅外出中",true);
     paintRoomTripClock(OUTING_TIME.start);
-    $("roomReturnHint").textContent="預計返家 "+outingTimeLabel(OUTING_TIME.expected);$("roomTripProgress").value=0;
+    $("roomReturnHint").textContent="預計返家 "+outingTimeLabel(OUTING_TIME.expected);
+    paintTimeline(OUTING_TIME.start,$("roomReturnHint").textContent);
     $("tripInspect").classList.remove("is-due","return-soon","return-cue");
     root.classList.add("hanging-plaque");
   },440);
@@ -9807,10 +9952,7 @@ function startReturnPresentation(){
       const arrival=S.roomTransit?.arrival;
       if(Number.isInteger(arrival)){
         paintRoomTripClock(arrival);
-        const meter=$("roomTripProgress");
-        meter.max=(S.roomTransit.leftEarly?OUTING_TIME.storm:OUTING_TIME.expected)-OUTING_TIME.start;
-        meter.value=Math.min(meter.max,arrival-OUTING_TIME.start);
-        meter.setAttribute("aria-valuetext",outingTimeLabel(arrival)+" · 小紅回來了");
+        paintTimeline(arrival,"小紅回來了");
       }
       $("roomReturnHint").textContent="小紅回來了";
       root.classList.add("return-home-arrival");
@@ -10562,7 +10704,7 @@ function toggleForumLike(index,button){
 }
 function paintChatNotice(){var b=$("navChat");if(!b)return;var on=!!(S&&S.chatNotice);b.innerHTML=forumDockContents();b.classList.toggle("chat-notice",on)}
 function markChatThreadsNotice(){if(!S||typeof chatThreadList!=="function")return;var n=chatThreadList().length;if(S._chatThreadCount==null){S._chatThreadCount=n;return}if(n>(S._chatThreadCount|0))S.chatNotice=true;S._chatThreadCount=n}
-var forumUneaseGain=0;
+var forumUneaseGain=0,forumMinutes=0;
 function openChatRoom(){
   var el=$("chatRoom");
   if(el.classList.contains("on"))return;
@@ -10577,11 +10719,11 @@ function openChatRoom(){
   const firstVisit=S.trip&&!S.trip.uneaseSources?.forum;
   if(firstVisit){
     addOutingUnease(S.trip,"forum");
-    advanceOuting(S.trip,OUTING_TIME.costs.chat);save();
+    forumMinutes=advanceOuting(S.trip,OUTING_TIME.costs.chat,0,true);save();
   }
   forumUneaseGain=uneaseValue(S.unease)-before;
   $("forumPauseHint").hidden=!S.trip;
-  $("forumPauseHint").textContent=firstVisit?"閱讀討論區 · "+OUTING_TIME.costs.chat+" 分鐘":"再次閱讀不消耗時間";
+  $("forumPauseHint").textContent=firstVisit?"閱讀討論區 · ＋"+forumMinutes+" 分鐘":"再次閱讀不消耗時間";
   S.chatOpenStep=null;
   if(S.chatNotice)chatReadingPositions.list=0;
   S.chatNotice=false;
@@ -10601,6 +10743,8 @@ function closeChatRoom(){
   el.classList.remove("on");
   el.setAttribute("aria-hidden","true");
   S.chatOpenStep=null;
+  if(forumMinutes&&S.trip){showElapsed(forumMinutes);showDelayLine(S.trip);save()}
+  forumMinutes=0;
   if(tripDue()){forumUneaseGain=0;maybeReturnHome();return}
   if(S.trip){paintRoomTrip();showRoomUneaseGain(forumUneaseGain);}
   forumUneaseGain=0;
@@ -11172,6 +11316,7 @@ $("outingCleaning").addEventListener("cancel",event=>{
 });
 function resumeOutingPresentation(){
   if(openingActive()||!S.trip)return false;
+  if(S.trip.delayLine){showDelayLine(S.trip);save()}
   if(S.trip.viewTransit||S.trip.showDetails){
     if(S.trip.viewTransit){S.trip.end=Date.now()+Math.max(0,Number(S.trip.viewTransit.remaining)||0);delete S.trip.viewTransit}
     S.trip.showDetails=false;save();render(false);
@@ -11181,14 +11326,22 @@ function resumeOutingPresentation(){
 
 // All outing times are minutes since midnight. Only the prediction is public.
 const OUTING_TIME={
-  start:840, expected:1020, storm:1320,
-  costs:{call:15,clean:45,jack:30,chat:30},
-  ranges:[[960,990],[1020,1020],[1050,1080],[1110,1200],[1230,1320]],
-  weights:{early:[20,60,20,0,0],middle:[10,35,35,20,0],late:[5,15,30,35,15]}
+  start:840, expected:1080, storm:1320,
+  costs:{call:5,clean:30,jack:15,chat:15},
+  ranges:[[960,1050],[1080,1080],[1110,1140],[1170,1200],[1230,1320]],
+  weights:{
+    early: [[25,60,13,2,0],[10,45,33,10,2]],
+    middle:[[20,55,20,4,1],[5,20,35,30,10]],
+    late:  [[15,50,25,8,2],[2,3,20,40,35]]
+  },
+  delays:[
+    [1110,3,"……還沒回來嗎？"],[1140,3],
+    [1170,4,"都這個時間了，她到底去了哪裡……"],[1200,5],
+    [1260,5,"……不會是發生甚麼事了吧？"]
+  ]
 };
 function drawReturnTime(period,met,random=Math.random){
-  const weights=OUTING_TIME.weights[period].slice();
-  if(met){weights[0]-=5;weights[1]-=5;weights[2]+=10}
+  const weights=OUTING_TIME.weights[period][met?1:0];
   let roll=random()*100;
   const [first,last]=OUTING_TIME.ranges[weights.findIndex(weight=>(roll-=weight)<0)];
   return first+30*Math.floor(random()*((last-first)/30+1));
@@ -11220,11 +11373,57 @@ function tripMinutesLeft(){
 function tripDue(){
   return !!(S.trip&&!S.trip.auto&&!S.trip.morningIntro&&!S.trip.viewTransit&&!tripMinutesLeft());
 }
-function advanceOuting(trip,minutes){
-  if(!trip||trip!==S.trip||trip.auto||trip.morningIntro||tripDue())return 0;
+function advanceOuting(trip,minutes,extraGain=0,defer=false){
+  if(!trip||trip!==S.trip||trip.auto||trip.morningIntro||tripDue()||!(minutes>0))return 0;
   const clock=tripClock(trip),before=clock.now;
   clock.now=Math.min(clock.arrival,before+minutes);
-  return clock.now-before;
+  const elapsed=clock.now-before,initial=uneaseValue(S.unease);
+  let gain=0,line="";
+  // The saved clock is monotonic. Arrival itself never earns a delay bonus.
+  for(const [at,points,quote] of OUTING_TIME.delays){
+    if(before>=at||clock.now<at||at>=clock.arrival)continue;
+    gain+=points;
+    if(quote&&delayQuoteDue(at))line=quote;
+  }
+  S.unease=uneaseValue(initial+gain);
+  if(initial<UNEASE.peek&&S.unease>=UNEASE.peek&&nightPeekStoryUnlocked())roomPeekCueTrip=trip;
+  if(!defer){
+    showRoomUneaseGain(extraGain+S.unease-initial);
+    if(Number.isFinite(minutes))showElapsed(elapsed);
+  }
+  if(line)trip.delayLine=line;
+  if(!defer)showDelayLine(trip);
+  syncSceneAudio();
+  return elapsed;
+}
+function delayQuoteDue(at){
+  S.delayVisits??={};
+  S.delayVisits[at]=(S.delayVisits[at]||0)+1;
+  return S.delayVisits[at]%3===0;
+}
+function showDelayLine(trip){
+  if(!trip?.delayLine)return;
+  const line=$("delayLine");
+  line.textContent=trip.delayLine;
+  delete trip.delayLine;
+  clearTimeout(line.hideTimer);
+  line.hidden=false;
+  line.hideTimer=setTimeout(()=>line.hidden=true,3200);
+}
+function paintTimeline(now,hint){
+  const card=$("tripInspect"),meter=$("roomTripProgress"),scale=$("timeScale");
+  const late=now>=OUTING_TIME.expected,start=late?OUTING_TIME.expected:OUTING_TIME.start;
+  const end=late?OUTING_TIME.storm:OUTING_TIME.expected;
+  if(card.dataset.rail!==(late?"late":"day")){
+    card.dataset.rail=late?"late":"day";
+    [start,(start+end)/2,end].forEach((time,index)=>scale.children[index].textContent=outingTimeLabel(time));
+    if(late&&S.trip&&!tripDue())pulsePresentation(card,"turn-evening",700);
+  }
+  card.style.setProperty("--minute-hand",now*6+"deg");
+  card.style.setProperty("--hour-hand",now*.5+"deg");
+  meter.max=end-start;
+  meter.value=Math.min(meter.max,now-start);
+  meter.setAttribute("aria-valuetext",outingTimeLabel(now)+" · "+hint);
 }
 function outingCostText(trip,action){
   const used=action==="chat"?trip.uneaseSources?.forum:action==="clean"?trip.cleaning:trip.blankOnce?.[action];
@@ -11263,6 +11462,8 @@ function paintRoomTrip(){
   else delete root.dataset.morningOuting;
   if(!room){
     delete root.dataset.outingLight;
+    delete root.dataset.delay;
+    $("delayLine").hidden=true;
     roomPeekCueTrip=null;
     clearRoomPeekCue();
     clearRoomNapTimeCut();
@@ -11273,16 +11474,15 @@ function paintRoomTrip(){
   const card=$("tripInspect"),meter=$("roomTripProgress");
   paintRoomTripLabel(due&&stormDue()?"暴風雨之夜":early?"小紅已經出門了":"小紅外出中",!due&&!early);
   paintRoomTripClock(now);
-  const hint=early?"返家時間不明":late>0?"已遲 "+late+" 分鐘":"預計返家 "+outingTimeLabel(OUTING_TIME.expected);
+  const hint=late>0?"已遲到 "+late+" 分鐘":late===0?"已到預計返家時間":"預計返家 "+outingTimeLabel(OUTING_TIME.expected);
   if($("roomReturnHint").textContent!==hint)$("roomReturnHint").textContent=hint;
-  const near=!early&&late>=-30;
+  const near=late>=-30;
   if(near&&!card.classList.contains("return-soon"))pulsePresentation(card,"return-cue",560);
   card.classList.toggle("return-soon",near);
   card.classList.toggle("is-due",due);
-  root.dataset.outingLight=now>=1260?"night":now>=1140?"evening":now>=990?"sunset":"day";
-  meter.max=(early?OUTING_TIME.storm:OUTING_TIME.expected)-OUTING_TIME.start;
-  meter.value=Math.min(meter.max,now-OUTING_TIME.start);
-  meter.setAttribute("aria-valuetext",outingTimeLabel(now)+" · "+hint);
+  root.dataset.outingLight=now>=1260?"night":now>=1200?"dusk":now>=1140?"violet":now>=1080?"red":now>=1050?"sunset":now>=960?"gold":"day";
+  root.dataset.delay=late>=180?"4":late>=90?"3":late>=30?"2":late>=0?"1":"0";
+  paintTimeline(now,hint);
   if($("roomNap"))$("roomNap").disabled=due;
   for(const [action,id] of Object.entries({call:"roomContact",clean:"roomClean",jack:"roomBathroom",chat:"navChat"})){
     const button=$(id);if(!button)continue;
@@ -11290,11 +11490,13 @@ function paintRoomTrip(){
     button.disabled=due||locked||dialing;
     const status=button.querySelector(".roomDockState");
     const caption=locked?OUTING_CALL_AFFINITY+" 解鎖":dialing?"撥號中":outingCostText(trip,action);
+    button.classList.toggle("used",caption==="不耗時");
     if(status&&status.textContent!==caption)status.textContent=caption;
   }
   var unease=$("roomUnease");
   if(!unease.hidden&&!$("chatRoom").classList.contains("on")){
     var value=uneaseValue(S.unease),canPeek=!S.trip.auto&&nightPeekStoryUnlocked();
+    unease.dataset.band=value>=50?"4":value>=40?"3":value>=30?"2":value>=15?"1":"0";
     var ready=value>=UNEASE.peek,goal=$("roomUneaseGoal");
     goal.hidden=!canPeek;
     goal.textContent=UNEASE.peek;
@@ -11341,7 +11543,7 @@ function paintDock(){
       (open?'':' disabled aria-disabled="true" aria-label="打電話，親密度 '+OUTING_CALL_AFFINITY+' 解鎖"')+'>'+roomDockContents("call","打電話")+'</button>'+
       (!S.trip.auto&&!endingMode()?'<button type="button" class="roomDockAction" id="roomClean" onclick="openOutingCleaning()">'+roomDockContents("clean","執拾房屋")+'</button>':'')+
       '<button type="button" class="roomDockAction" id="roomBathroom" onclick="blankAct(\'jack\')">'+roomDockContents("jack","去廁所")+(blankOptNew("jack")?optNewBadge():"")+'</button>'+
-      forumDockButton()+'<button type="button" class="dockSleep" id="roomNap" onclick="openOutingNap()">'+homeUiIcon("sleep")+'<span>打瞌睡<small>60～120 分鐘</small></span></button>';
+      forumDockButton()+'<button type="button" class="dockSleep" id="roomNap" onclick="openOutingNap()">'+homeUiIcon("sleep")+'<span>打瞌睡<small>30～90 分鐘</small></span></button>';
     if(open&&!S.callUpgradeShown){S.callUpgradeShown=true;pulsePresentation($("roomContact"),"nav-unlock",700);save()}
     paintRoomTrip();return;
   }
@@ -11509,6 +11711,7 @@ function validSaveTree(value,depth=0){
 }
 function validSaveTrip(trip){
   return saveRecordObject(trip)&&validSavePlace(trip.id)&&validSaveTime(trip.end)&&
+    (trip.delayLine==null||OUTING_TIME.delays.some(([,,line])=>line===trip.delayLine))&&
     (trip.clock==null||saveRecordObject(trip.clock)&&Number.isInteger(trip.clock.now)&&Number.isInteger(trip.clock.arrival)&&
       trip.clock.now>=OUTING_TIME.start&&trip.clock.now<=trip.clock.arrival&&trip.clock.arrival>=960&&trip.clock.arrival<=OUTING_TIME.storm)&&
     (!trip.acts||Array.isArray(trip.acts))&&
@@ -11534,6 +11737,9 @@ function validSaveState(state){
     !Number.isFinite(state.aff)||state.aff<0||state.aff>100||
     !Number.isFinite(state.m)||state.m<0||state.m>100||
     !Number.isFinite(state.dsec)||state.dsec<0||!validSaveTree(state))return false;
+  if(state.delayVisits!=null&&(!saveRecordObject(state.delayVisits)||
+    !Object.entries(state.delayVisits).every(([key,n])=>Number.isSafeInteger(n)&&n>=0&&
+      OUTING_TIME.delays.some(([at,,line])=>line&&String(at)===key))))return false;
   if((state.unease!=null&&state.unease!==uneaseValue(state.unease))||
     (state.uneaseIntroduced!=null&&typeof state.uneaseIntroduced!=="boolean")||
     (state.uneaseMaxAffinitySeen!=null&&typeof state.uneaseMaxAffinitySeen!=="boolean"))return false;
@@ -11802,20 +12008,30 @@ function resolveOutingNap(trip,key,result){
   outingNapQte.showResult(key,result.label,"＋"+elapsed+" 分鐘",()=>settleOutingNap(trip));
   paintRoomTrip();
   playGameAudio("nap");
-  showRoomNapTimeCut(elapsed);
+
 }
 var roomNapTimeCutTimer=0;
 function clearRoomNapTimeCut(){
   clearTimeout(roomNapTimeCutTimer);
   $("roomTripTimeCut").hidden=true;
 }
-function showRoomNapTimeCut(minutes){
+function showElapsed(minutes){
   clearRoomNapTimeCut();
   const label=$("roomTripTimeCut");
-  label.textContent="＋"+minutes+"分";
+  label.textContent="＋"+minutes+" 分鐘";
+  const ctx=soundRuntime.context;
+  if(ctx?.state==="running"&&!document.hidden&&presentationPrefs.sfx>0){
+    for(const offset of [0,.105,.21]){
+      const note=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+offset;
+      note.frequency.value=offset===.105?960:1350;
+      gain.gain.setValueAtTime(.09*presentationPrefs.sfx,at);
+      gain.gain.exponentialRampToValueAtTime(.0001,at+.045);
+      note.connect(gain);gain.connect(ctx.destination);note.start(at);note.stop(at+.05);
+    }
+  }
   label.hidden=false;
   pulsePresentation($("tripInspect"),"nap-time-cut",650);
-  roomNapTimeCutTimer=setTimeout(clearRoomNapTimeCut,725);
+  roomNapTimeCutTimer=setTimeout(clearRoomNapTimeCut,850);
 }
 function settleOutingNap(trip){
   outingNapQte.close();

@@ -58,7 +58,7 @@ assert(await p.locator('#roomActionDialogue').evaluate(e=>{
 }));
 await p.evaluate(()=>closeRoomActionDialogue());
 }
-const remaining=await p.evaluate(()=>tripMinutesLeft()-30);await p.locator('#navChat').click();
+const remaining=await p.evaluate(()=>tripMinutesLeft()-15);await p.locator('#navChat').click();
 await p.clock.fastForward(90000);assert.equal(await p.evaluate(()=>tripMinutesLeft()),remaining);assert(await p.locator('#forumPauseHint').isVisible());
 await p.reload();assert(await p.locator('#roomTripLabel').isVisible());
 assert(await p.evaluate(r=>tripMinutesLeft()===r,remaining));
@@ -135,7 +135,7 @@ await p.clock.runFor(1700);
 assert(await p.locator('#roomPeekCue').isHidden());
 await p.locator('#navChat').click();await p.locator('#chatClose').click();
 assert(await p.locator('#roomPeekCue').isHidden());
-await p.evaluate(()=>{S.trip.clock={now:990,arrival:1110};paintRoomTrip();});
+await p.evaluate(()=>{S.trip.clock={now:1050,arrival:1110};paintRoomTrip();});
 assert(await p.locator('#tripInspect.return-soon.return-cue').isVisible());
 assert(await p.locator('#roomTripProgress').evaluate(el=>getComputedStyle(el).animationIterationCount==='1'));
 await p.clock.runFor(650);
