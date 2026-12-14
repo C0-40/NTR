@@ -5146,7 +5146,7 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
  --rim:0 3px 9px #33202745,inset 0 0 0 3px #ffffff47,inset 0 0 0 4px color-mix(in srgb,var(--gold) 55%,transparent);
  --button:repeating-linear-gradient(4deg,#faf4da06 0 1px,transparent 1px 3px);
 }
-:is(.b1-home,.opening-active,.outing-room,[data-finale]){
+:is(.b1-home,.opening-active,.outing-room,[data-finale],#nightPeek){
  --home-daisy:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22%23fffae0%22%20stroke%3D%22%23ad7147%22%20stroke-width%3D%22.7%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%280%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%2830%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%2860%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%2890%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28120%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28150%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28180%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28210%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28240%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28270%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28300%2012%2012%29%22/%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%221.96%22%20ry%3D%224.9%22%20transform%3D%22rotate%28330%2012%2012%29%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%20fill%3D%22%23d6a354%22/%3E%3C/svg%3E");
  --u:clamp(3px,1vw,4.6px)
 }
@@ -6003,6 +6003,116 @@ body:has(#outingCleaning[open][data-phase=pick]) #gameUI .dock{opacity:.54}
  #mask.mask.return-window.return-fading #obsBtn svg circle{transform:scale(1.38);transition:transform .25s}
  #mask.mask.return-window.return-observing .box{transition:box-shadow .4s ease,background-color .4s ease}
 }
+/* D1 stationery details shared by the E2 room and the F3 fragments. */
+#nightPeek,#gameUI.room-trip{
+ --grain:repeating-linear-gradient(4deg,#fff4e407 0 1px,transparent 1px 3px);
+ --sewn-edge:inset 0 0 0 3px #ffefe20c,inset 0 0 0 4px #eac3b43b,0 4px 10px #160e1138;
+ --dark-stock:var(--grain),linear-gradient(122deg,#533e39,#332627);
+ --name-stock:var(--grain),linear-gradient(135deg,#995952,#79443e);
+ --key-edge:inset 0 1px #fff6ed42,0 3px #422c2b,0 5px 8px #130c1033;
+}
+#gameUI:is([data-morning-outing=call],[data-morning-outing=notice]) #morningCue,
+#gameUI .is-phone-call:not(.is-dialing) #roomActionBody{
+ box-sizing:border-box;height:104px;max-height:none;padding:20px 15px 10px;
+ color:#fff5ee;background:var(--dark-stock);box-shadow:var(--sewn-edge);border:1px solid #be9985;
+ border-radius:9px;line-height:1.55;font-size:clamp(13px,3.85vw,15px);letter-spacing:.015em;
+ overflow:visible;isolation:isolate;
+}
+#gameUI:is([data-morning-outing=call],[data-morning-outing=notice]) #morningCue{
+ inset:auto max(10px,calc( min(4.35vw,21px) - 5px)) 106px;
+}
+#gameUI[data-morning-outing=notice] #morningCue{
+ display:grid;align-items:center;padding-block:12px;border-inline:3px double #cba995;
+ background:var(--grain),linear-gradient(120deg,#473734,#302524);color:#eeded4;
+}
+#gameUI #morningCue b:not([hidden]),#gameUI .is-phone-call #callSpeaker:not([hidden]),#nightPeek #nightVoiceTitle{
+ position:absolute;top:-15px;left:15px;display:flex;align-items:center;justify-content:center;gap:5px;
+ height:30px;min-width:min(84px,24vw);padding:0 10px;margin:0;border:1px solid #cbab97;
+ border-radius:3px 10px 3px 3px;background:var(--name-stock);box-shadow:0 2px 3px #130d123d;
+ color:#fff9f2;font-size:15px;font-weight:400;line-height:1;letter-spacing:.04em;
+}
+#morningCue b:before,#callSpeaker:before,#nightVoiceTitle:before,#nightPeek #nightTitle:before,#nightPeek #nightTitle:after{
+ content:"";display:inline-block;width:17px;height:17px;background:var(--home-daisy) center/contain no-repeat;
+}
+#morningCue:after,.is-phone-call:not(.is-dialing) #roomActionBody:after,#nightVoice:after{
+ content:"";position:absolute;right:9px;bottom:6px;width:64px;height:64px;z-index:-1;
+ background:var(--home-daisy) center/contain no-repeat;opacity:.08;pointer-events:none;
+}
+/* The portrait and wave remain visible during the wait. */
+#gameUI.room-trip.reading-room-action .gameFrame>#roomActionDialogue.is-phone-call{
+ background:var(--grain),radial-gradient(ellipse at 50% 31%,var(--halo),transparent 55%),linear-gradient(150deg,var(--call-bg),#211819ef);
+ --call-bg:#362724c9;--ring:#e4c6ad;--halo:#d4aa8547;
+ padding:5% max(12px,calc(min(4.35vw,21px) - 3px)) max(42px,env(safe-area-inset-bottom));gap:8px;grid-template-rows:minmax(0,1fr) auto minmax(46px,.85fr) 104px 54px;
+}
+#gameUI.room-trip #roomActionDialogue.is-phone-call.is-inquiry{--call-bg:#342125db;--ring:#e2b0ae;--halo:#9d4a5652}
+#gameUI .is-phone-call .callPortrait{outline:1px solid var(--ring);outline-offset:4px;border-width:1px}
+#gameUI .is-phone-call #roomActionStatus{margin:0;padding:4px 9px;background:var(--grain),#372927;border-radius:4px 8px 4px 4px;font-size:13px}
+#gameUI .is-phone-call #roomActionBody{position:relative;width:100%;grid-row:4}
+#gameUI .is-phone-call.is-dialing #roomActionBody{align-self:center}
+#gameUI .is-phone-call .callWave{align-self:start}
+#gameUI .is-phone-call:not(.is-dialing) #roomActionText{overflow-y:auto;height:100%;overscroll-behavior:contain;touch-action:pan-y}
+#gameUI .is-phone-call #roomActionNext{grid-row:5;align-self:center}
+#gameUI .is-phone-call #roomActionNext.is-close{
+ display:flex;align-items:center;justify-content:center;gap:9px;min-width:122px;height:44px;
+ color:#fff5ef;background:var(--name-stock);border:1px solid #c79886;border-radius:9px;box-shadow:var(--key-edge);
+ outline:1px dashed #f6c6b276;outline-offset:-5px
+}
+#gameUI .is-phone-call #roomActionNext.is-close:before{
+ content:"";width:19px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Cpath fill='none' stroke='%23fff5ef' stroke-width='1.7' d='M1 10C1 2 21 2 21 10L20 12L15 11V8Q11 7 7 8V11L2 12Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@media(max-height:490px){
+ #gameUI.room-trip.reading-room-action .gameFrame>#roomActionDialogue.is-phone-call{grid-template-rows:1fr auto 1fr;grid-template-columns:32% minmax(0,1fr);padding:16px}
+ #gameUI .is-phone-call #roomActionBody{grid-area:1/2/3/3;align-self:end}
+ #gameUI .is-phone-call #roomActionNext{grid-area:3/2;align-self:start}
+ #gameUI:is([data-morning-outing=call],[data-morning-outing=notice]) #morningCue{bottom:22px}
+}
+/* F3 retains an uninterrupted silhouette, with stitching only on the controls. */
+#nightPeek{--name-stock:var(--grain),linear-gradient(130deg,#945961,#683942)}
+#nightPeek #nightSheet:after{
+ content:"";position:absolute;inset:0;pointer-events:none;background:var(--grain);opacity:.65;z-index:4;
+}
+#nightPeek:not(.viewing-fragment) #nightSheet:before{border-radius:9px;outline:1px dashed #e6b6a953;box-shadow:var(--sewn-edge)}
+#nightPeek:not(.viewing-fragment) #nightTitle{display:flex;align-items:center;justify-content:center;gap:10px}
+#nightPeek:not(.viewing-fragment) #nightTitle:after{transform:rotate(25deg)}
+#nightPeek #nightEnter,#nightPeek:not(.viewing-fragment) #nightContinue,#nightPeek.viewing-fragment #nightContinue,#nightPeek .privateThoughtChoices button{
+ border-radius:9px;box-shadow:var(--key-edge);border:1px solid #c1988e;
+ outline:1px dashed #f9dfd15e;outline-offset:-5px;background:var(--grain),linear-gradient(155deg,#975861,#713841);
+ transition:translate var(--daisy-release),filter var(--daisy-release);
+}
+#nightPeek button:enabled:active{translate:0 2px;transition-duration:var(--daisy-press)}
+#nightPeek button:focus-visible{outline:2px solid #fff1db;outline-offset:1px}
+#nightPeek:not(.viewing-fragment) #nightContinue{width:49%;bottom:max(min(4%,27px),env(safe-area-inset-bottom));background:var(--grain),#53434a;color:#f1e5de;border-color:#9b8080}
+#nightPeek.viewing-fragment #nightContinue{background:var(--grain),#4b3539;outline-style:solid}
+#nightPeek #nightWindow{box-shadow:inset 0 0 17cqw #150d15b5,inset 0 0 0 4px #ecd8c710}
+#nightPeek #nightHeart{padding:22px 4% 10px;gap:3%;overflow:visible;background:linear-gradient(transparent,#281f24ab 18%,#281f24)}
+#nightPeek #nightPortrait{width:21%;outline:1px solid #cd9e8e88;outline-offset:2px}
+#nightPeek #nightVoice{display:block;isolation:isolate;padding:18px 12px 13px;
+ background:var(--grain),linear-gradient(110deg,#503639cc,#342328c7);border:1px solid #b58d83;border-radius:9px;box-shadow:var(--sewn-edge)}
+#nightPeek #nightVoiceTitle{left:9px;font-size:14px}
+#nightVoiceTitle svg,#nightVoiceTitle:after{display:none}
+#nightPeek #nightLine{height:100%;font-size:clamp(14px,4cqw,18px);line-height:1.48}
+#nightPeek #nightNext{bottom:1px;right:8px}
+#nightPeek #nightDesireTrack{padding:2px;background:#25171c;border:1px solid #ab8079;box-shadow:inset 0 2px 3px #170f13}
+#nightDesireTrack span:first-child{border-radius:8px 0 0 8px}
+#nightDesireTrack span:last-child{border-radius:0 8px 8px 0}
+#nightPeek .privateThoughtChoices button{background:var(--grain),linear-gradient(#644648,#423034)}
+#nightPeek .privateThoughtChoices button:nth-child(2){background:var(--grain),linear-gradient(#59444a,#3c2d33)}
+#nightPeek .privateThoughtChoices button:last-child{background:var(--grain),linear-gradient(#703f48,#4a2b32)}
+#nightPeek .privateThoughtChoices button[aria-pressed=true]{border-color:#ffddd2;outline-color:#ffc2b5;box-shadow:inset 0 3px 8px #210f19}
+#nightPeek .privateThoughtChoices button:disabled{box-shadow:none;outline:none}
+#nightPeek #privateThoughtView{border-radius:9px;background:var(--grain),#312326f5;box-shadow:var(--sewn-edge)}
+@media(max-height:650px){
+ #nightPeek #nightHeart{padding-block:15px 4px}
+ #nightPeek #nightLine{line-height:1.33}
+ #nightPeek:not(.viewing-fragment) #nightContinue{bottom:3.5%}
+}
+@media(max-height:485px){
+ #nightPeek #nightVoice{padding:14px 12px 6px}
+ #nightPeek #nightVoiceTitle{height:24px;top:-12px}
+ #nightPeek #nightLine{font-size:13px}
+ #nightPeek:not(.viewing-fragment) #nightContinue{bottom:5%;width:42%}
+ #nightPeek #nightTitle:before,#nightPeek #nightTitle:after{display:none}
+}
 </style>
 <!-- Zen Maru Gothic title subset
 Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
@@ -6209,6 +6319,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <path fill="#d9b1ac" filter="url(#F3blur)" d="M249 64H290V350L420 430H232Z"/>
 <path fill="url(#F3light)" opacity=".6" d="M252 355L290 365L420 460H145Z"/>
 </g><g class="doorLeaf"><path fill="url(#F3wood)" stroke="#f6e2d7" d="M96 58L255 77V349L96 365Z"/>
+<g stroke="#ecc5a9" opacity=".16" stroke-width="1" fill="none">
+<path d="M101 73q3 31 0 69t1 105t-1 105M118 84q4 54 0 101t1 139M169 108q-4 18 0 28t0 43m1 98q4 9 0 29M237 87l2 77-2 26m3 52-2 95M250 93q-2 37 0 77t-2 155"/>
+<path d="M122 98q7 39-1 85M200 111q-3 44 1 52m5-25q-4 11-2 18M144 269q6 10 1 45m4-27q3 9 0 18"/>
+</g>
 <g transform="matrix(.83 .04 0 .96 96 58)" fill="none" stroke="#947276">
 <path d="M14 14L179 25V183L14 187ZM14 202L179 198V287L14 304Z" stroke="#191419" stroke-width="5"/>
 <path d="M16 17L177 28V181L16 185ZM16 204L177 200V285L16 302Z"/>
@@ -6216,7 +6330,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <use href="#F3daisy" transform="translate(96 105) scale(1.4)" opacity=".64"/>
 </g>
 <path stroke="#d7b2ab" stroke-width="3" d="M255 78V349M98 365L255 349"/>
-<rect x="223" y="196" width="16" height="45" rx="8" fill="#4b363a" stroke="#f1d8ce"/>
+<path d="M223 198Q229 186 239 198L239 241Q230 251 223 241Z" fill="#704d43" stroke="#d7ad93"/><rect x="223" y="196" width="16" height="45" rx="8" fill="#4b363a" stroke="#f1d8ce"/>
 <g class="doorHandle"><circle cx="231" cy="211" r="8" fill="#f5dfd5"/><path stroke="#f7e4da" stroke-width="5" d="M232 210L206 211"/></g><path stroke="#f0d6cc" stroke-width="3" d="M231 228v4"/>
 </g><g class="doorDust">
 <path d="M266 77V349" stroke="#d7b2ab" stroke-width="16" filter="url(#F3blur)"/>

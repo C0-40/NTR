@@ -125,7 +125,7 @@ const server=http.createServer((req,res)=>{
       assert.equal(portrait.height,portrait.width);
       assert(portrait.width>=60&&portrait.width<=160);
       assert(portrait.x<card.x&&portrait.x+portrait.width<=card.x);
-      assert(label.x>portrait.x+portrait.width&&label.y>=card.y&&label.y+label.height<line.y,JSON.stringify({portrait,label,card,line}));
+      assert(label.x>portrait.x+portrait.width&&label.y<card.y&&label.y+label.height>card.y&&label.y+label.height<line.y,JSON.stringify({portrait,label,card,line}));
       assert(line.x>=label.x&&line.x+line.width<=card.x+card.width+1);
       const date=await page.locator('#nightDate').boundingBox(),title=await page.locator('#nightPlace').boundingBox();
       assert(date.x+date.width<title.x&&title.x+title.width<button.x);

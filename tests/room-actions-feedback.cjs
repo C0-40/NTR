@@ -46,6 +46,11 @@ for(const affinity of [25,60]){
   const initialPositions=await positions();
   await p.locator('#roomContact').click();await p.clock.runFor(4300);
   assert(await p.locator('#roomActionDialogue').isVisible());
+  const replyBox=await p.locator('#roomActionBody').boundingBox();
+  assert.equal(replyBox.height,104);
+  if(await p.locator('#callSpeaker').isVisible()){
+    assert((await p.locator('#callSpeaker').boundingBox()).y<replyBox.y);
+  }
   assert.deepEqual(await positions(),initialPositions);
   assert.equal(await p.evaluate(()=>S.unease),0);
   assert.equal(await p.evaluate(()=>isTyping($('roomActionText'))),false);
@@ -247,10 +252,13 @@ await finishReading();await p.clock.runFor(900);
 assert.equal(await p.locator('#roomContact .roomDockLabel').textContent(),'致電詢問');
 assert.equal(await p.locator('#roomContact .roomDockState').textContent(),'5 分鐘');
 await p.evaluate(()=>{Math.random=()=>.19});
+// Freeze the test clock so browser input latency cannot shorten the measured wait.
+await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
 await p.locator('#roomContact').tap();
 const pending=await p.evaluate(()=>S.trip.pendingCall);
 assert(pending.inquiry);
-assert(await p.evaluate(()=>S.trip.pendingCall.until-Date.now()>=7700&&S.trip.pendingCall.until-Date.now()<=7750));
+assert.equal(await p.evaluate(()=>S.trip.pendingCall.until-Date.now()),7750);
+await p.clock.resume();
 await p.reload();assert.deepEqual(await p.evaluate(()=>S.trip.pendingCall),pending);
 await p.clock.runFor(7800);
 assert.equal(await panel.getAttribute('data-call-state'),'missed');

@@ -257,12 +257,17 @@ const server=http.createServer((request,response)=>{
     assert.deepEqual(await page.evaluate(()=>[S.trip.uid,S.trip.id,S.trip.metUncle,S.trips]),trip);
     await page.clock.runFor(850);
     assert.equal(await intro(),'call');
+    const searchBox=await cue.boundingBox();
+    assert.equal(searchBox.height,104);
+    assert((await cue.locator('b').boundingBox()).y<searchBox.y);
     assert.match(await cue.innerText(),/阿祿[\s\S]*……小紅？/);
     assert(!await card.isVisible()&&!await progress.isVisible());
     await page.reload();
     assert.equal(await intro(),'call');
     await page.clock.runFor(1020);
     assert.equal(await intro(),'notice');
+    assert.deepEqual(await cue.boundingBox(),searchBox);
+    assert(await cue.locator('b').isHidden());
     assert.equal(await cue.innerText(),'你在家找不到小紅，她已經先出外了');
     assert(!await card.isVisible()&&!await progress.isVisible());
     await page.reload();
