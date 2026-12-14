@@ -105,6 +105,28 @@ const server=http.createServer((req,res)=>{
       (S.dailyLineCounts["morning-late"]||0)===Number(plan.afterGreeting),plan));
   }
   console.log("PASS 70% boundary, nightmare before both paths, persisted trip and morning greeting");
+  await page.clock.runFor(1000);
+  await start();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.evaluate(()=>{sleepDay();talk();talk()});
+  assert(await page.evaluate(()=>uiTransit.name==='night-rest'&&!daySummaryOpen()&&$('gameUI').inert&&
+    getComputedStyle($('dailyLight'),'::after').animationDuration==='0.56s'));
+  await page.clock.runFor(500);
+  assert(await page.evaluate(()=>!daySummaryOpen()&&S.aff===47));
+  await page.clock.runFor(100);
+  assert(await page.evaluate(()=>daySummaryOpen()&&getComputedStyle($('daySummary')).animationName==='none'));
+  await page.evaluate(()=>continueDaySummary());await page.clock.runFor(1600);
+  assert(await page.evaluate(()=>getComputedStyle($('dailyLight')).animationName==='dawnReveal'));
+  await tap();
+  await start();
+  await page.evaluate(()=>{sleepDay();talk()});
+  await page.reload();
+  assert(await page.evaluate(()=>daySummaryOpen()&&S.aff===47&&S.dailyLineCounts['night-early']===1));
+  await page.evaluate(()=>{S.sleepRun.sawUncle=true;continueDaySummary()});
+  await page.clock.runFor(1600);
+  assert(await page.evaluate(()=>getComputedStyle($('dailyLight'),'::after').animationName==='dreamBlink'&&
+    getComputedStyle($('scene')).animationName==='dreamSight'&&getComputedStyle($('av')).visibility==='hidden'));
+  console.log('PASS goodnight fade, repeated taps, reload mid-fade, dawn and nightmare presentation');
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

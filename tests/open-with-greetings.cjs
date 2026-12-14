@@ -6,6 +6,7 @@ module.exports = async function openWithGreetings(page,url){
       if(!document.querySelector('#gameUI[data-daily-line]'))return;
       stopTyping($('say'),true);
       $('dlg').click();
+      if(uiTransit.name==='night-rest')finishUiTransition();
     }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-daily-line']});
   });
   await require('./open-game.cjs')(page,url);

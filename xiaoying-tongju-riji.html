@@ -4216,12 +4216,38 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #gameUI.waking-up :is(.topHud,.dock,.dialogueTools,.contextActions,.sideNav,#av,#dlg),
 #gameUI[data-daily-line="dream"] :is(#av,#dlgAv),
 #gameUI[data-daily-line] #dlg:has(.is-typing) #dlgNext{visibility:hidden!important}
-#gameUI[data-daily-line="dream"] .scene{box-shadow:inset 0 0 110px 42px #2c152699}
-@media(prefers-reduced-motion:no-preference){
- #gameUI[data-daily-line] #dlg{animation:dailyLineIn .35s ease-out}
- #gameUI[data-daily-line="dream"] #dlg{animation-duration:.65s}
- #gameUI[data-daily-line="morning"] #av{animation:dailyLineIn .5s ease-out}
+/* Dawn uses the same light in the occupied and empty living room. */
+#dailyLight{display:none;position:absolute;inset:0;pointer-events:none;z-index:80;border-radius:inherit}
+#gameUI[data-morning-outing]:not([data-morning-outing="card"]) :is(.topHud,.dialogueTools,.contextActions,.sideNav){visibility:hidden!important}
+#gameUI[data-daily-line="dream"] #dailyLight{
+ display:block;background:radial-gradient(ellipse at 50% 48%,transparent 28%,#42202d45 70%,#180f1c99);
 }
+#gameUI[data-daily-line="night"] #dailyLight{
+ display:block;background:linear-gradient(160deg,#46202b24,transparent 50%),radial-gradient(ellipse,transparent 54%,#27152045);
+}
+@media(prefers-reduced-motion:no-preference){
+ #gameUI[data-daily-line] #dlg{animation:dailyLineIn .32s ease-out}
+ #gameUI[data-daily-line="morning"] #av{animation:dailyLineIn .56s ease-out}
+ #gameUI:is([data-daily-line="morning"],[data-morning-outing="empty"]) #dailyLight{
+   display:block;overflow:hidden;background:radial-gradient(ellipse at 87% 14%,#fff8efbb,transparent 67%),#ecd8ca42;
+   animation:dawnReveal .78s ease-out both;
+ }
+ #dailyLight::after{content:"";position:absolute;inset:0;background:#170f15;opacity:0}
+ #gameUI[data-daily-line="dream"] #dailyLight::after{animation:dreamBlink .94s ease-out both}
+ #gameUI[data-daily-line="dream"] #dlg{animation:dailyLineIn .4s .36s ease-out both}
+ #gameUI[data-daily-line="dream"] .scene{animation:dreamSight .94s ease-out both}
+ #gameUI[data-transition="night-rest"] #dailyLight::after{animation:dailyLineIn var(--rest-ms) ease-in-out both}
+ #gameUI[data-transition="night-rest"] #dlg{animation:dailyLineOut .26s ease-in both}
+ #gameUI[data-transition="night-rest"] #dlgNext{visibility:hidden}
+}
+@keyframes dailyLineOut{to{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #daySummary.from-rest:not(.is-leaving){animation:none}
+ #daySummary.from-rest::after{content:"";position:absolute;inset:0;z-index:5;background:#170f15;animation:dailyLineOut .32s ease-out both;pointer-events:none}
+}
+@keyframes dawnReveal{from{opacity:1;translate:0 -2%}to{opacity:0;translate:0 0}}
+@keyframes dreamBlink{0%,22%{opacity:1}46%{opacity:.55}58%{opacity:.71}100%{opacity:0}}
+@keyframes dreamSight{0%,28%{filter:blur(4px)}100%{filter:none}}
 @keyframes dailyLineIn{from{opacity:0}to{opacity:1}}
 #gameUI.departure-scene :is(.topHud,.dock,.dialogueTools,.contextActions,.sideNav){visibility:hidden!important;pointer-events:none!important}
 #cohabSceneCurtain{display:none;position:absolute;inset:0;z-index:80;pointer-events:none;border-radius:inherit;background:#3c2a24}
@@ -6530,6 +6556,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     <div id="roomOutingLight" aria-hidden="true"></div>
     <div id="roomEntryLight" aria-hidden="true"></div>
+    <div id="dailyLight" aria-hidden="true"></div>
     <div id="morningShade" aria-hidden="true"></div>
     <div id="morningCue" role="status"><b>阿祿</b><span></span></div>
     <div id="tripInspect" class="roomTripCard" role="group" aria-labelledby="roomTripLabel">
@@ -7129,7 +7156,7 @@ function homePageFlip(){
 }
 function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hint=$("presentationHint"),phase=scenePresentation.phase;if(!root)return;
 root.classList.toggle("diary-scene",!!S?.cohabScene||phase==="cohab-exiting");
-root.classList.toggle("departure-scene",phase==="daily-line"||phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting"||phase==="nstory-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="daily-line"||phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase||!!(roomActionReading?.active&&$("roomActionDialogue").classList.contains("is-phone-call"))});
+root.classList.toggle("departure-scene",phase==="night-rest"||phase==="daily-line"||phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting"||phase==="nstory-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="daily-line"||phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase||!!(roomActionReading?.active&&$("roomActionDialogue").classList.contains("is-phone-call"))});
 syncHomeTheme();
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?(isStormNight()?"暴風雨之夜…":"小紅回來了…"):phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
   syncSceneAudio();
@@ -8771,8 +8798,15 @@ function showDailyLine(run,kind){
   $("dlg").focus({preventScroll:true});
 }
 function clearDailyLine(){
+  $("gameUI").style.removeProperty("--rest-ms");
   delete $("gameUI").dataset.dailyLine;
   $("nm").textContent="小紅";
+}
+function settleGoodnight(run){
+  if(S.sleepRun!==run)return;
+  clearDailyLine();
+  syncSleepLock();
+  finishSleepPreparation();
 }
 function continueDailyLine(){
   const run=S.sleepRun||S.pendingDayEnd;
@@ -8780,18 +8814,27 @@ function continueDailyLine(){
   const kind=run.line.kind;
   if(kind==="morning"&&run.plannedTrip?.afterGreeting)run.plannedTrip.depart=run.line.text;
   delete run.line;
-  clearDailyLine();
-  scenePresentation.phase="";
-  updatePresentationState();
   playUiCue("uiClick");
   if(kind==="night"){
     run.goodnightDone=true;
-    syncSleepLock();save();
-    finishSleepPreparation();
-  }else{
-    run[kind]=false;
-    save();finishDayArrival();
+    save();
+    if(!prefersReducedMotion()){
+      const duration=560;
+      $("gameUI").style.setProperty("--rest-ms",duration+"ms");
+      $("gameUI").inert=true;
+      startUiTransition("night-rest",duration,()=>settleGoodnight(run),"night-rest");
+      return;
+    }
+    scenePresentation.phase="";
+    updatePresentationState();
+    settleGoodnight(run);
+    return;
   }
+  clearDailyLine();
+  scenePresentation.phase="";
+  updatePresentationState();
+  run[kind]=false;
+  save();finishDayArrival();
 }
 function finishSleepPreparation(){
   var run=S&&S.sleepRun;if(!run||S.endingDone||maskOpen()||presentationHeld()||mq.length)return;
@@ -8873,6 +8916,7 @@ function showDaySummary(force,totals){
   $("daySummaryAff").hidden=!(run.aff>0);$("daySummaryAffValue").textContent="＋"+run.aff;
   $("daySummaryUncle").hidden=!(run.uncle>0);el.classList.toggle("has-uncle",run.uncle>0);el.classList.toggle("has-aff",run.aff>0);el.classList.remove("is-leaving");$("daySummaryContinue").disabled=false;
   var entering=el.hidden;
+  el.classList.toggle("from-rest",!!S.sleepRun?.goodnightDone);
   el.hidden=false;$("gameUI").inert=true;save();$("daySummaryContinue").focus({preventScroll:true});
   if(entering)playGameAudio("settlement");
   clearTimeout(daySummaryToneTimer);
