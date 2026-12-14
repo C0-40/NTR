@@ -160,6 +160,8 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>S.day===8&&S.aff===60&&!daySummaryOpen()));
     await page.getByRole('button',{name:'進入下一天',exact:true}).click();
     await page.clock.runFor(350);
+    assert(await page.evaluate(()=>S.day===9&&S.pendingDayEnd?.line?.kind==="morning"&&S.aff===60));
+    await page.locator("#dlg").click();
     assert(await page.evaluate(()=>S.day===9&&S.aff===60&&!S.pendingDayEnd));
     await page.locator('#settingsBtn').click();
     await page.locator('#rs').click();
