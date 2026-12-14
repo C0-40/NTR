@@ -222,6 +222,10 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(place=>S.trip?.id===place&&S.outToday,selected));
     console.log('PASS daily post-rain autonomy with no read/return flags, including legacy saves with a failed 50% roll');
 
+    // These tests exercise the empty-room branch under both encounter outcomes.
+    // daily-lines.cjs checks the independent 70% draw and both morning flows.
+    await page.addInitScript(()=>addEventListener("DOMContentLoaded",()=>{window.leavesBeforeWake=()=>true}));
+    await page.evaluate(()=>{window.leavesBeforeWake=()=>true});
     const intro=()=>page.evaluate(()=>S.trip?.morningIntro);
     const progress=page.locator('#roomTripProgress');
     const cue=page.locator('#morningCue');

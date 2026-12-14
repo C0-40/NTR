@@ -83,6 +83,28 @@ const server=http.createServer((req,res)=>{
     assert.deepEqual(lines,[...expected,key==='dream'?expected.at(-1):expected[0]]);
   }
   console.log('PASS 40 exact lines, six independent cycles and dream cap');
+  for(const roll of [.69999,.70]){
+    await start(11);
+    await page.evaluate(roll=>{
+      Math.random=()=>roll;
+      S.sleepRun={day:S.day,force:true,phase:"ready",queued:[],sawUncle:true};
+      advanceAfterSleep(true,true);
+    },roll);
+    await page.clock.runFor(400);
+    assert.equal((await line())[0],"dream");
+    const plan=await page.evaluate(()=>S.pendingDayEnd.plannedTrip);
+    assert.equal(plan.afterGreeting,roll>=.70);
+    await page.reload();await tap();
+    if(plan.afterGreeting){
+      assert.equal((await line())[0],"morning");
+      await page.reload();await tap();
+      await page.clock.runFor(950);
+    }else assert(await page.evaluate(()=>S.trip.morningIntro==="empty"));
+    assert(await page.evaluate(plan=>S.trip.id===plan.id&&S.trip.metUncle===plan.metUncle&&
+      S.trip.clock.arrival===plan.clock.arrival&&!!S.trip.leftEarly!==plan.afterGreeting&&
+      (S.dailyLineCounts["morning-late"]||0)===Number(plan.afterGreeting),plan));
+  }
+  console.log("PASS 70% boundary, nightmare before both paths, persisted trip and morning greeting");
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

@@ -8778,6 +8778,7 @@ function continueDailyLine(){
   const run=S.sleepRun||S.pendingDayEnd;
   if(!run?.line?.ready)return;
   const kind=run.line.kind;
+  if(kind==="morning"&&run.plannedTrip?.afterGreeting)run.plannedTrip.depart=run.line.text;
   delete run.line;
   clearDailyLine();
   scenePresentation.phase="";
@@ -8935,8 +8936,11 @@ function finishDayArrival(){
   if(arrival?.dream)return showDailyLine(arrival,"dream");
   if(arrival?.morning)return showDailyLine(arrival,"morning");
   const trip=arrival?.plannedTrip;
-  if(trip)beginEarlyOuting(trip);
+  if(trip?.afterGreeting){
+    S.roomTransit={kind:"departure",place:trip.id,trip,read:true};
+  }else if(trip)beginEarlyOuting(trip);
   dayLock=0;S._dayAdvancing=false;S.pendingDayEnd=null;$("gameUI").inert=false;save();
+  if(trip?.afterGreeting){startDeparturePresentation(S.roomTransit);return}
   if(resumeStormStay()||resumeMorningOuting())return;
   try{render()}catch(e){}
 
@@ -10468,6 +10472,7 @@ function makeOutingTrip(i,auto){
   if(!auto&&!endingMode())trip.cleaningContext=captureOutingCleaningContext();
   return trip;
 }
+function leavesBeforeWake(){return Math.random()<.70}
 function prepareMorningOuting(arrival){
   if(S.trip||S.outToday||S.taken||S.endingDone||!canArrangeOwnOuting()||
     S.nstory.returnPending||S.nstory.active||canOfferFinalEnding())return;
@@ -10476,7 +10481,9 @@ function prepareMorningOuting(arrival){
   var trip=makeOutingTrip(notes.slots[notes.chosen],false);
   if(arrival){
     arrival.plannedTrip=trip;
-    arrival.morning=false;
+    // Draw once for the morning, independently of the outing's encounter roll.
+    arrival.morning=!leavesBeforeWake();
+    trip.afterGreeting=arrival.morning;
     return;
   }
   beginEarlyOuting(trip);
@@ -10994,7 +11001,7 @@ $("outingUnlockNotice").addEventListener("cancel",event=>{
   event.preventDefault();
   confirmOutingUnlock();
 });
-function nextPop(){if(openingActive())return;if(maskOpen()||presentationHeld()||S.trip&&S.trip.leftEarly)return;
+function nextPop(){if(openingActive())return;if(maskOpen()||presentationHeld()||S.trip&&(S.trip.leftEarly||S.trip.afterGreeting))return;
 if(resumeMemoryReading()||resumeNstoryPresentation())return;if(playHomeHairFollowup())return;if(!mq.length){if(S.endingPreludePending&&endingReady()){showEndingPrep();return;}dayLock=0;hideSqOpts();if(moodPeekOn)clearMoodPeek();if(sleepFlowHeld()){rememberSleepQueue(null);resumeSleepRun()}else showOutingUnlockNotice();return}var m=mq.shift();if(!m){releaseDayLock();hideSqOpts();if(moodPeekOn)clearMoodPeek();return}
 if(Array.isArray(m)&&m[0]==="🩺 石膏拆了"){nextPop();return;}
 if(Array.isArray(m)&&m[0]==="暴風雨之夜")m={stormNight:true};

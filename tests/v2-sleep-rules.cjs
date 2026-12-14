@@ -182,7 +182,8 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   const timeline=[];
   let atDay30;
   for(let d=1;d<=42;d++){
-   if(await p.evaluate(()=>!!S.trip?.leftEarly)){await p.clock.runFor(4500);await p.evaluate(()=>{busy=0;advanceOuting(S.trip,Infinity);maybeReturnHome()});await p.clock.runFor(900);}
+   if(await p.evaluate(()=>!!S.roomTransit?.trip?.afterGreeting))await p.clock.runFor(900);
+   if(await p.evaluate(()=>!!(S.trip?.leftEarly||S.trip?.afterGreeting))){await p.clock.runFor(4500);await p.evaluate(()=>{busy=0;advanceOuting(S.trip,Infinity);maybeReturnHome()});await p.clock.runFor(900);}
    for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){if(await p.evaluate(()=>sqOptsOn()))throw new Error('Premature final options '+d);await dismiss(p);await p.clock.runFor(250)}
    if(scenario.active.includes(d))await p.evaluate(()=>{busy=0;homeActNow(0)});
    for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){await dismiss(p);await p.clock.runFor(250)}
