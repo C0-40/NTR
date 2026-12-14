@@ -38,6 +38,16 @@ const server = http.createServer((request, response) => {
         if(soundRuntime.musicSample?.scene==='memoryMusic'&&soundRuntime.musicSample.source===this)window.memoryOffset=args[1];
         if (sampled) {
           startedCues.push(sampled[0]);
+          if(sampled[0]==='phone_calling'&&args.length===3){
+            const audio=this.buffer.getChannelData(0),rate=this.buffer.sampleRate;
+            let count=0,last=-rate;
+            for(let i=Math.round(args[1]*rate);i<(args[1]+args[2])*rate;i++){
+              if(Math.abs(audio[i])<.018)continue;
+              if(i-last>rate*.35)count++;
+              last=i;
+            }
+            window.rings=count;
+          }
           if (sampled[0] === 'uiClick') window.buttonClickGain = sampled[1].gain.gain.value;
         }
         if (this.loop&&!sampled&&soundRuntime.musicSample?.source!==this) untrackedLoops++;
@@ -199,6 +209,7 @@ const server = http.createServer((request, response) => {
     await cue('cleaningRummage');
     assert(await page.evaluate(() => $('outingCleaning').dataset.phase==='reveal'&&!startedCues.includes('cleaning_item_found')));
     await cue('cleaning_item_found');
+    await page.waitForFunction(()=>$('outingCleaning').dataset.phase==='reading');
     assert(await page.evaluate(() => $('outingCleaning').dataset.phase==='reading'));
     await page.evaluate(() => { finishOutingCleaning(); openOutingCleaning(); });
     assert.equal(await page.evaluate(() => startedCues.filter(name=>name==='cleaning_item_found').length), 1);
@@ -212,11 +223,15 @@ const server = http.createServer((request, response) => {
     await fixture();
     await page.evaluate(() => {
       goNow(0);
-      S.trip.pendingCall={text:OUTING_CALL_TEXT[0].missed[0],until:Date.now()};
-      finishCallWait();
+      S.trip.clock={now:1100,arrival:1200};
+      const random=Math.random;
+      try{Math.random=()=>0;blankActNow('call')}finally{Math.random=random}
     });
+    await page.waitForFunction(()=>window.rings!=null);
+    assert.equal(await page.evaluate(()=>rings),3);
+    await page.waitForFunction(()=>!S.trip.pendingCall);
     await cue('phone_unavailable');
-    await page.evaluate(() => { closeRoomActionDialogue(); showOutingActLine('call',S.trip.blankOnce.call,true); });
+    await page.evaluate(() => { closeRoomActionDialogue(); blankActNow('call'); });
     assert(await page.evaluate(() => !soundRuntime.samples.has('phone_unavailable')));
 
     await fixture();

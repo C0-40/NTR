@@ -89,7 +89,7 @@ node tests/forum-ui.cjs
 
 ## 外出執拾房屋
 
-`node tests/outing-cleaning.cjs` 驗證三處位置、九件定稿正文、分階段開放、同一地點的發現順序、每趟一次與整局不重複。另驗證手機直橫畫面的底部三張卡、中央倒數、各位置的整理動作、直接重看、舊檔、整理或閱讀中倒數歸零，以及告白後日談適用範圍。
+`node tests/outing-cleaning.cjs` 驗證三處位置、九件定稿正文、分階段開放、同一地點的發現順序、每趟一次與整局不重複。另驗證手機直橫畫面的底部三張卡、中央時鐘、三段搜尋、九張 SVG 及結果置中、直接重看、舊檔、整理或閱讀中倒數歸零，以及告白後日談適用範圍。
 
 ## 小賴字體
 
@@ -125,9 +125,9 @@ node tests/forum-ui.cjs
 
 ## 狀態頁進場與全屏電話
 
-`node tests/room-actions-feedback.cjs` 包含 17:55 撥號跨時段、獨立致電、20%／40% 未接邊界、讀檔重看及不安度單次結算。
+`node tests/room-actions-feedback.cjs` 包含 17:55 撥號跨時段、獨立致電、20%／40% 未接邊界、六組輪替、讀檔接續與防重開及不安度單次結算。
 
-`node tests/status-entry-call-wait.cjs` 驗證白天時間條、舊狀態頁讀檔返回客廳、首次撥號等待、接通／未接聽、原文、同趟重看、手機版面與主線推進。
+`node tests/status-entry-call-wait.cjs` 驗證白天時間條、舊狀態頁讀檔返回客廳、首次撥號等待、接通／未接聽、姓名與原文分行、逐字排版、禁止重看、手機版面與主線推進。
 
 `node tests/room-actions-feedback.cjs` 驗證整框輕觸與鍵盤閱讀、定稿分段、輪替及同趟重看、實際不安度加值、讀檔接續與到達返家時刻後只返家一次。
 

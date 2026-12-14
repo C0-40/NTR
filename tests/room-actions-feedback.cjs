@@ -56,7 +56,7 @@ for(const affinity of [25,60]){
   const text=await bathroomText.innerText();
   assert.equal(await p.locator('#roomActionStatus').innerText(),'已接通');
   assert.equal(await p.locator('#roomContact .roomDockLabel').textContent(),'打電話');
-  assert.equal(await p.locator('#roomContact .roomDockState').innerText(),'不耗時');
+  assert.equal(await p.locator('#roomContact .roomDockState').innerText(),'已致電');
   assert(await p.locator('#roomUneaseGain').isHidden());
   const before=await p.evaluate(()=>tripMinutesLeft());assert.equal(before,115);
   await p.clock.runFor(16200);
@@ -64,10 +64,10 @@ for(const affinity of [25,60]){
   assert.equal(await bathroomText.innerText(),text);
   assert(await p.evaluate(before=>tripMinutesLeft()===before,before));
   await finishReading();
-  await p.locator('#roomContact').click();
-  assert.equal(await bathroomText.innerText(),text);
-  assert.equal(await panel.getAttribute('data-call-state'),'connected');
-  await finishReading();
+  assert(await p.locator('#roomContact').isDisabled());
+  await p.evaluate(()=>blankActNow('call'));
+  assert(await panel.isHidden());
+  assert.equal(await p.evaluate(()=>tripMinutesLeft()),before);
   await bathroom.click();
   assert.equal(await panel.locator('b').innerText(),'阿祿');
   assert.equal(await bathroom.locator('.roomDockLabel').textContent(),'去廁所');
@@ -79,7 +79,7 @@ for(const affinity of [25,60]){
   assert(await p.locator('#chatRoom.on').isVisible());
   assert(!(await p.locator('#roomActionDialogue').isVisible()));
   await p.locator('#chatClose').click();await p.clock.runFor(300);
-  console.log('PASS call status, manual reading, action clock, cached reread and direct actions at affinity '+affinity);
+  console.log('PASS call status, manual reading, action clock, blocked recall and direct actions at affinity '+affinity);
 }
 await fixture();
 await p.evaluate(()=>goNow(0));
@@ -104,7 +104,7 @@ assert.equal(await p.evaluate(()=>S.trip.uneaseSources.call),true);
 assert.equal(await p.locator('#roomActionStatus').innerText(),'未接聽');
 await finishReading();assert.equal(await p.locator('#roomUneaseGain').textContent(),'+10');
 await p.reload();
-await finishReading();await p.locator('#roomContact').click();
+await finishReading();assert(await p.locator('#roomContact').isDisabled());
 assert.equal(await p.evaluate(()=>S.unease),30);
 assert(await p.locator('#roomUneaseGain').isHidden());
 assert.equal(await p.locator('#roomUneaseTrack').getAttribute('aria-valuenow'),'30');
@@ -123,7 +123,7 @@ assert.equal(await p.evaluate(()=>S.unease),15);
 await p.clock.runFor(4100);
 assert.equal(await p.locator('#roomUneaseValue').textContent(),'25／50');
 assert.equal(await p.evaluate(()=>S.trip.blankOnce.call),await p.evaluate(()=>UNCLE_ROUTE_CALLS[1]));
-await finishReading();await p.locator('#roomContact').click();
+await finishReading();assert(await p.locator('#roomContact').isDisabled());
 assert.equal(await p.evaluate(()=>S.unease),25);
 assert.equal(await p.evaluate(()=>S.uncleStep),0);
 console.log('PASS connected uncle-event reply adds once and does not advance the event');
@@ -139,7 +139,7 @@ await finishReading();assert.equal(await p.locator('#roomUneaseGain').textConten
 assert.equal(await p.evaluate(()=>S.unease),50);
 await p.clock.runFor(1300);
 assert(await p.locator('#roomUneaseGain').isHidden());
-await p.locator('#roomContact').click();
+assert(await p.locator('#roomContact').isDisabled());
 assert(await p.locator('#roomUneaseGain').isHidden());
 assert.equal(await p.evaluate(()=>S.unease),50);
 
@@ -250,23 +250,38 @@ await p.evaluate(()=>{Math.random=()=>.19});
 await p.locator('#roomContact').tap();
 const pending=await p.evaluate(()=>S.trip.pendingCall);
 assert(pending.inquiry);
-assert(await p.evaluate(()=>S.trip.pendingCall.until-Date.now()>=3000&&S.trip.pendingCall.until-Date.now()<=6000));
+assert(await p.evaluate(()=>S.trip.pendingCall.until-Date.now()>=7700&&S.trip.pendingCall.until-Date.now()<=7750));
 await p.reload();assert.deepEqual(await p.evaluate(()=>S.trip.pendingCall),pending);
-await p.clock.runFor(6100);
+await p.clock.runFor(7800);
 assert.equal(await panel.getAttribute('data-call-state'),'missed');
 assert.deepEqual(await p.evaluate(()=>[S.trip.clock.now,S.unease,S.trip.blankOnce.inquiry,S.missedCallCycles[0]]),[1085,5,pending.text,1]);
 await p.reload();
 assert.equal(await bathroomText.textContent(),pending.text);
-await finishReading();await p.locator('#roomContact').tap();await finishReading();
+await finishReading();assert(await p.locator('#roomContact').isDisabled());
 assert.deepEqual(await p.evaluate(()=>[S.trip.clock.now,S.unease,S.missedCallCycles[0]]),[1085,5,1]);
 for(const [met,roll,miss] of [[false,.20,false],[true,.399,true],[true,.40,false]]){
  await fixture();
  await p.evaluate(([met,roll])=>{goNow(0);S.trip.clock={now:1090,arrival:1200};S.trip.metUncle=met;S.unease=0;render(false);Math.random=()=>roll},[met,roll]);
- await p.locator('#roomContact').tap();await p.clock.runFor(6100);
+ await p.locator('#roomContact').tap();await p.clock.runFor(7800);
  assert.deepEqual(await p.evaluate(()=>[S.unease,S.trip.clock.now,!!S.trip.blankOnce.call,$('roomActionDialogue').dataset.callState]),[miss?5:0,1095,false,miss?'missed':'connected']);
  await finishReading();
 }
 console.log('PASS 17:55 boundary, second call, independent inquiry, exact miss thresholds, reload and one charge');
+await fixture();
+await p.evaluate(()=>{
+  goNow(0);Math.random=()=>.99;
+  for(const route of ["ordinary","uncle"])for(const period of ["early","middle","late"]){
+    S.trip.period=period;S.trip.metUncle=route==="uncle";
+    for(const index of [0,1,0]){
+      if(pickInquiry(S.trip)!=="小紅："+INQUIRY_LINES[route][period][index])throw Error(route+period);
+    }
+  }
+  save();
+});
+await p.reload();
+assert.equal(await p.evaluate(()=>Object.keys(S.inquiryCycles).length),6);
+assert(await p.evaluate(()=>{Math.random=()=>.99;return pickInquiry(S.trip)==="小紅："+INQUIRY_LINES.uncle.late[1]}));
+console.log("PASS six independent inquiry rotations including reload");
 assert.deepEqual(errors,[]);
 }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

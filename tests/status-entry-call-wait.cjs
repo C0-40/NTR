@@ -102,8 +102,8 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   await page.clock.runFor(500);
   await page.reload();
   assert.deepEqual(await page.evaluate(()=>[S.trip.pendingCall.text,S.missedCallCycles]),pending);
-  await page.clock.runFor(3600);
-  await closeCall();await page.locator('#roomContact').click();
+  await page.clock.runFor(7300);
+  await closeCall();assert(await page.locator('#roomContact').isDisabled());
   assert.deepEqual(await page.evaluate(()=>[S.trip.blankOnce.call,S.missedCallCycles]),pending);
  }
  console.log('PASS simulated misses rotate independently 1→2→1 across periods, preserving pending and repeated results');
@@ -124,14 +124,14 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   await closeCall();await page.locator('#roomContact').click();
   assert.deepEqual(await page.evaluate(()=>[S.trip.pendingCall.text,S.missedCallCycles]),[expected,routeCycles]);
   if(step===3||step===9){await page.clock.runFor(500);await page.reload();assert.equal(await page.evaluate(()=>S.trip.pendingCall.text),expected);}
-  await page.clock.runFor(4050);
+  await page.clock.runFor(7900);
   assert.equal(await page.locator('#roomActionStatus').textContent(),index===undefined?'已接通':'未接聽');
   for(const [i,paragraph] of expected.split(/\n\s*\n/).entries()){
    if(i)await page.locator('#roomActionDialogue').click();
    await page.evaluate(()=>stopTyping($('roomActionText'),true));
-   assert.equal(await page.locator('#roomActionText').textContent(),paragraph);
+   assert.equal(await page.locator('#roomActionText').textContent(),paragraph.replace(/^小紅：/,""));assert.equal(await page.locator("#callSpeaker").isVisible(),paragraph.startsWith("小紅："));
   }
-  await closeCall();await page.locator('#roomContact').click();
+  await closeCall();assert(await page.locator('#roomContact').isDisabled());
   assert.deepEqual(await page.evaluate(()=>[S.trip.blankOnce.call,S.missedCallCycles,S.unease]),[expected,routeCycles,25]);
   assert.deepEqual(await page.evaluate(()=>[S.uncleStep,S.aff,S.m,S.desire]),before);
  }
@@ -151,10 +151,10 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await fixture(60);await closeCall();await page.locator('#roomContact').click();assert.equal(await page.locator('#roomActionText').textContent(),'撥號中…');assert.equal(await page.evaluate(()=>scenePresentation.phase),'phone-wait');assert(await page.locator('#roomContact').isDisabled());
  const pending=await page.evaluate(()=>({...S.trip.pendingCall})),height=await page.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().height);
  assert(pending.until-await page.evaluate(()=>Date.now())>=2000);const stats=await page.evaluate(()=>[S.day,S.aff,S.m,S.uncleStep,S.ending]);await page.evaluate(()=>blankActNow('call'));assert.deepEqual(await page.evaluate(()=>({...S.trip.pendingCall})),pending);await page.clock.runFor(1000);assert.equal(await page.locator('#roomActionText').textContent(),'撥號中…');assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),undefined);
- await page.clock.runFor(3100);assert.equal(await page.evaluate(()=>presentationHeld()),false);assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),pending.text);assert.equal(await page.evaluate(()=>S.trip.acts.filter(id=>id==='call').length),1);assert.equal(await page.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().height),height);await page.evaluate(()=>stopTyping($('roomActionText'),true));assert.equal(await page.locator('#roomActionText').textContent(),pending.text.split(/\n\s*\n/)[0]);assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.m,S.uncleStep,S.ending]),stats);
- await closeCall();await page.locator('#roomContact').click();assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);assert.equal(await page.evaluate(()=>scenePresentation.phase),'');assert.equal(await page.evaluate(()=>S.trip.acts.filter(id=>id==='call').length),1);assert.equal(await page.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().height),height);
- console.log('PASS first phone waits 2–4s, repeated press cannot reroll/restart, fixed-height text result, cached reread has no wait or gains');
- await fixture(60);await closeCall();await page.locator('#roomContact').click();const cached=await page.evaluate(()=>({...S.trip.pendingCall}));await page.clock.runFor(500);await page.reload();assert.equal(await page.locator('#roomActionText').textContent(),'撥號中…');assert.deepEqual(await page.evaluate(()=>({...S.trip.pendingCall})),cached);await page.clock.runFor(3600);assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),cached.text);assert.equal(await page.evaluate(()=>S.trip.acts.filter(id=>id==='call').length),1);await page.reload();assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);await closeCall();await page.locator('#roomContact').click();assert.equal(await page.evaluate(()=>scenePresentation.phase),'');
+ await page.clock.runFor(3100);assert.equal(await page.evaluate(()=>presentationHeld()),false);assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),pending.text);assert.equal(await page.evaluate(()=>S.trip.acts.filter(id=>id==='call').length),1);assert.equal(await page.locator('#roomActionDialogue').evaluate(e=>e.getBoundingClientRect().height),height);await page.evaluate(()=>stopTyping($('roomActionText'),true));assert.equal(await page.locator('#roomActionText').textContent(),pending.text.replace(/^小紅：/,"").split(/\n\s*\n/)[0]);assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.m,S.uncleStep,S.ending]),stats);
+ await closeCall();assert(await page.locator('#roomContact').isDisabled());assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);assert.equal(await page.evaluate(()=>scenePresentation.phase),'');assert.equal(await page.evaluate(()=>S.trip.acts.filter(id=>id==='call').length),1);assert(await page.locator('#roomActionDialogue').isHidden());
+ console.log('PASS first phone waits 2–4s, repeated press cannot reroll/restart, fixed-height text result, spent phone stays locked');
+ await fixture(60);await closeCall();await page.locator('#roomContact').click();const cached=await page.evaluate(()=>({...S.trip.pendingCall}));await page.clock.runFor(500);await page.reload();assert.equal(await page.locator('#roomActionText').textContent(),'撥號中…');assert.deepEqual(await page.evaluate(()=>({...S.trip.pendingCall})),cached);await page.clock.runFor(3600);assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),cached.text);assert.equal(await page.evaluate(()=>S.trip.acts.filter(id=>id==='call').length),1);await page.reload();assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);await closeCall();assert(await page.locator('#roomContact').isDisabled());assert.equal(await page.evaluate(()=>scenePresentation.phase),'');
  console.log('PASS pending call resumes remaining wait/result after reload, completed result remains cached once');
  await fixture(24);
  assert(await page.locator('#roomContact').isDisabled());
@@ -178,11 +178,29 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await page.clock.runFor(4050);
  assert(await page.evaluate(()=>S.trip.blankOnce.call&&S.trip.blankOnce.call!==S.trip.blankOnce.msg));
  assert(await page.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-phone-call')));
- await fixture(100,{endingFlow:{version:1,route:'confess',stage:'days',dayIndex:1}});await closeCall();await page.locator('#roomContact').click();await page.clock.runFor(4050);assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),await page.evaluate(()=>ENDING_SCRIPT.confessCall));assert.equal(await page.evaluate(()=>S.endingFlow.route),'confess');
+ await fixture(100,{endingFlow:{version:1,route:'confess',stage:'days',dayIndex:1}});await closeCall();await page.locator('#roomContact').click();await page.clock.runFor(7800);assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),await page.evaluate(()=>ENDING_SCRIPT.confessCall));assert.equal(await page.evaluate(()=>S.endingFlow.route),'confess');
  await fixture(100,{day:16,m:90,uncleStep:4,uncleStarted:true});await page.evaluate(()=>{S.trip.metUncle=true;S.trip.clock.now=S.trip.clock.arrival-5;save()});await closeCall();await page.locator('#roomContact').click();await page.clock.runFor(700);assert.equal(await page.evaluate(()=>S.trips),0);
  assert.equal(await page.evaluate(()=>S.trip.pendingCall.text),await page.evaluate(()=>pickBlank('call')));
  await page.clock.runFor(3500);await page.evaluate(()=>closeRoomActionDialogue());await page.clock.runFor(1400);assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>S.uncleStep),5);
  console.log('PASS phone opens at affinity 25, old message saves can call, original confession phone body retained, expiring outing still advances uncle story once after feedback');
+ await page.setViewportSize({width:320,height:568});
+ await fixture(60);
+ await page.evaluate(()=>{
+   presentationPrefs.textSpeed=60;
+   S.trip.pendingCall={text:OUTING_CALL_TEXT[0].answered.early,until:Date.now()};
+   finishCallWait();
+ });
+ const anchor=()=>page.evaluate(()=>['.callPortrait','#callSpeaker','#roomActionBody','#roomActionText'].map(selector=>{
+   const e=document.querySelector(selector),r=e.getBoundingClientRect();return [r.top,r.height]
+ }));
+ const layout=await anchor();
+ assert.equal(await page.locator('#callSpeaker').innerText(),'小紅');
+ assert(await page.locator('#roomActionText').evaluate(el=>el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)));
+ await page.clock.runFor(950);
+ assert.deepEqual(await anchor(),layout);
+ await page.evaluate(()=>stopTyping($('roomActionText'),true));
+ assert.deepEqual(await anchor(),layout);
+ console.log('PASS stable multiline phone entry and speaker placement');
  await page.emulateMedia({reducedMotion:'reduce'});await fixture(60);await closeCall();await page.locator('#roomContact').click();await page.clock.runFor(1000);assert.equal(await page.locator('#roomActionText').textContent(),'撥號中…');await page.clock.runFor(3100);assert.equal(await page.evaluate(()=>S.trip.pendingCall),undefined);
  for(const [width,height] of [[320,568],[390,844],[740,360]]){
   await page.setViewportSize({width,height});await fixture(60);await closeCall();await page.locator('#roomContact').click();
@@ -193,6 +211,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
    const frame=await page.locator('.gameFrame').boundingBox();
    assert(Math.abs(bounds.height-frame.height)<10&&Math.abs(bounds.width-frame.width)<10,JSON.stringify({bounds,frame}));
    assert(await panel.evaluate(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1));
+   assert(await page.locator(".callPortrait").evaluate(e=>getComputedStyle(e).backgroundImage.includes("sil-hero-av.png")));
    assert(await page.locator('.callPortrait').isVisible());
   }
  }

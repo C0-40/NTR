@@ -81,7 +81,16 @@ async function select(page, location, expected) {
   assert.equal(await page.locator('#cleaningTitle').textContent(),'整理中…');
   assert(await page.locator('#cleaningCopy').isHidden());
   assert.equal(await page.locator('#outingCleaning[data-found]').count(),0);
-  await page.clock.runFor(2500);
+  await page.clock.runFor(1500);
+  assert.equal(await page.locator('#outingCleaning').getAttribute('data-search'),'pause');
+  await page.clock.runFor(500);
+  assert.equal(await page.locator('#outingCleaning').getAttribute('data-search'),'show');
+  assert.equal(await page.locator('#cleaningArt').isVisible(),!!expected);
+  if(expected){
+    assert.equal(await page.locator('#foundObject').getAttribute('href'),'#find-'+expected);
+    assert(await page.locator('#foundObject').evaluate(el=>el.getBBox().width>0));
+  }
+  await page.clock.runFor(500);
   assert.equal(await page.locator('#outingCleaning[data-found]').count(),expected===null?0:1);
   const state = await status(page);
   assert.deepEqual(state.trip,{location,item:expected,phase:'reading'});
@@ -259,13 +268,17 @@ async function select(page, location, expected) {
       assert.equal(await page.locator('#cleaningTitle').textContent(),pool[item]);
       for(const [width,height] of [[320,568],[390,844],[844,390]]){
         await page.setViewportSize({width,height});
-        await checkCleaningLayout(page);
+        await page.locator("#outingCleaning").evaluate(el=>el.getAnimations().forEach(a=>a.finish()));
+        assert(await page.locator('#outingCleaning').evaluate(el=>{
+          const r=el.getBoundingClientRect();
+          return Math.abs(r.top+r.height/2-innerHeight/2)<2&&r.bottom<=innerHeight&&el.scrollHeight<=el.clientHeight+1&&$('cleaningCopy').clientHeight>=36;
+        }));
         assert(await page.locator('#cleaningContinue').evaluate(button=>button.offsetHeight>=44));
       }
       await page.setViewportSize({width:320,height:640});
       await page.locator('#cleaningContinue').click();
       if(location==='table'){
-        await page.clock.runFor(1100);
+        await page.clock.runFor(2600);
         assert(await page.locator('#mask.return-window').isVisible());
         assert.equal(await page.evaluate(()=>S.trips),1);
         continue;
