@@ -237,7 +237,7 @@ const server=http.createServer((request,response)=>{
       assert.equal(await intro(),undefined);
       assert(await progress.isVisible());
       assert.equal(await page.locator('#roomTripLabel').innerText(),'小紅已經出門了');
-      assert.equal(await page.locator('#roomTripClock').innerText(),'02:00');
+      assert.equal(await page.locator('#roomTripClock').innerText(),'14:00');
       assert(await page.locator('#roomNap').isVisible());
     }
 
@@ -277,8 +277,8 @@ const server=http.createServer((request,response)=>{
     assert.equal(await intro(),'card');
     await page.clock.runFor(490);
     assert.equal(await intro(),undefined);
-    assert.equal(await progress.evaluate(el=>el.value),120);
-    assert.equal(await page.locator('#roomTripClock').innerText(),'02:00');
+    assert.equal(await progress.evaluate(el=>el.value),0);
+    assert.equal(await page.locator('#roomTripClock').innerText(),'14:00');
     assert.deepEqual(await page.evaluate(()=>[S.trip.uid,S.trip.id,S.trip.metUncle,S.trips]),trip);
     await page.reload();
     assert(!await cue.isVisible());
@@ -305,7 +305,7 @@ const server=http.createServer((request,response)=>{
     assert.equal(await card.evaluate(el=>getComputedStyle(el).animationName),'morningCardIn');
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.clock.runFor(480);
-    assert.equal(await progress.evaluate(el=>el.value),120);
+    assert.equal(await progress.evaluate(el=>el.value),0);
     await returnHome();
     assert(await page.evaluate(()=>S.day===27&&S.trips===2&&S.outingMisses===0));
     for(const [number,line] of [[3,'……小紅，到底去了哪兒……'],[4,'……'],[5,'……']]){
@@ -317,7 +317,7 @@ const server=http.createServer((request,response)=>{
       await finishMorning();
       await returnHome();
     }
-    console.log('PASS five mornings, exact dialogue and narration rotation, countdown start and reload without replaying a beat');
+    console.log('PASS five mornings, exact dialogue and narration rotation, action clock start and reload without replaying a beat');
 
     for(const random of [.1,.99]){
       await unlockLateOnDay29();

@@ -187,7 +187,7 @@ const server = http.createServer((request, response) => {
     await page.evaluate(() => { goNow(0); openOutingNap(); });
     await page.evaluate(() => resolveOutingNap(S.trip, 'good', OUTING_NAP.results.good));
     await cue('nap');
-    assert(await page.evaluate(() => tripSeconds() <= OUTING_SECONDS - 20 && bgm.paused));
+    assert(await page.evaluate(() => S.trip.clock.now>=900 && bgm.paused));
 
     await fixture();
     await page.evaluate(() => { goNow(0); blankActNow('call'); });

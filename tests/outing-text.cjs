@@ -145,6 +145,8 @@ const server=http.createServer((request,response)=>{
     });
     await page.reload();
     assert.equal(await page.evaluate(()=>S.trip.place),'咖啡店');
+    assert.equal(await page.evaluate(()=>tripMinutesLeft()),15);
+    await page.locator('#roomNap').click();await page.locator('#outingNapSkip').click();
     await page.clock.runFor(3100);
     assert(await page.evaluate(()=>returnWindowOpen()&&S.dEv[0].id===2&&!S.dEv[0].outingText));
     assert.deepEqual(errors,[]);

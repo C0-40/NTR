@@ -167,12 +167,12 @@ async function fixture(page, options = {}) {
   check('Outing actions follow the requested reading and tap order',JSON.stringify(dockOrder)===
     JSON.stringify(['roomContact','roomClean','roomBathroom','navChat','roomNap']));
   await page.locator('#navChat').click();
-  check('Price of reading is applied once and the timer stays paused', await page.evaluate(()=>S.unease===50&&S.trip.forumRemaining!=null));
+  check('Price of reading is applied once and the timer stays paused', await page.evaluate(()=>S.unease===50&&S.trip.uneaseSources.forum));
   check('Unease feedback waits until the forum closes', await page.locator('#roomUneaseGain').isHidden());
   await page.evaluate(()=>openChatRoom());
   await page.locator('#chatClose').click();
-  check('Closing the forum displays the actual capped gain and resumes the countdown', await page.locator('#roomUneaseGain').textContent()==='+2' &&
-    await page.evaluate(()=>S.trip.forumRemaining==null && S.trip.uneaseSources.forum));
+  check('Closing the forum displays the actual capped gain without a second charge', await page.locator('#roomUneaseGain').textContent()==='+2' &&
+    await page.evaluate(()=>S.trip.uneaseSources.forum));
   await page.locator('#navChat').click();
   await page.locator('#chatClose').click();
   check('Same outing forum reopens without extra unease or feedback', await page.locator('#roomUneaseGain').isHidden() &&

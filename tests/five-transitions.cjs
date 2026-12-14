@@ -75,16 +75,16 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  assert(await page.evaluate(()=>!S.trip&&getComputedStyle($('tripInspect')).animationName==='roomPlaqueHang'));
  await page.reload();assert.equal(await page.evaluate(()=>scenePresentation.phase),'leaving');await settle();
  assert.deepEqual(await page.evaluate(()=>[!!S.trip,$("nightPeek").open,S.trip.departureRead,S.outToday,S.trips,S.aff]),[true,false,true,true,0,60]);
- assert(await page.evaluate(()=>S.trip.end-Date.now()>119000&&!maskOpen()));
+ assert(await page.evaluate(()=>S.trip.clock.now===840&&!maskOpen()));
  assert.equal(await page.evaluate(()=>S.trip.depart),decision.depart);
  await page.reload();assert.equal(await page.locator('#mask.departure-window.on').count(),0);
  assert.equal(await page.evaluate(()=>$("gameUI").classList.contains("outing-shell")),false);
- console.log('PASS departure dialogue before exit, first-tap completion, reload in both phases, one decision and full timer');
+ console.log('PASS departure dialogue before exit, first-tap completion, reload in both phases, one decision and fresh action clock');
  await page.evaluate(()=>{
   window.arrivalSounds=[];
   const original=playGameAudio;
   playGameAudio=(kind,options)=>{window.arrivalSounds.push(kind);return original(kind,options)};
-  S.trip.showDetails=true;back();render(false);
+  S.trip.showDetails=true;S.trip.clock.arrival=1050;advanceOuting(S.trip,Infinity);back();render(false);
  });
  assert.deepEqual(await page.evaluate(()=>[S.trips,S.dEv.length,S.roomTransit.kind,S.trip]),[1,1,'return',null]);
  assert(await page.locator('#gameUI.return-home-arrival').isVisible());
@@ -103,7 +103,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   return hidden&&Number(getComputedStyle(el).opacity)>.8;
  }));
  assert(await page.locator('#mask.return-window.on').isHidden());
- const night=await page.evaluate(()=>S.pendingObs.nightTxt);await page.reload();assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>scenePresentation.phase),'returning');assert.equal(await page.locator('#dlg').isVisible(),false);await settle();assert(await page.locator('#mask.return-window.on').isVisible());assert.equal(await page.locator('#dlg').isVisible(),false);assert.equal(await page.locator('#mp').textContent(),night);
+ const night=await page.evaluate(()=>S.pendingObs.nightTxt);await page.reload();assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>scenePresentation.phase),'returning');assert.equal(await page.locator('#roomTripClock').textContent(),'17:30');assert.equal(await page.locator('#dlg').isVisible(),false);await settle();assert(await page.locator('#mask.return-window.on').isVisible());assert.equal(await page.locator('#dlg').isVisible(),false);assert.equal(await page.locator('#mp').textContent(),night);
  await close();assert.equal(await page.locator('#dlg').isVisible(),true);await page.reload();assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>S.pendingObs),null);assert.equal(await page.locator('#mask.return-window.on').count(),0);
  await fixture();
  await page.evaluate(()=>{goNow(0);back();render(false)});

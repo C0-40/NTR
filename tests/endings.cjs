@@ -97,7 +97,7 @@ try{
  assert(await page.evaluate(()=>!!S.trip),'confess normal outing');assert(!await page.locator('#nightPeek').isVisible());
  await page.locator('#navChat').click();await page.locator('#chatClose').click();assert.equal(await page.evaluate(()=>S.unease),40);
  await page.evaluate(()=>{S.trip.showDetails=false;render(false);blankActNow('call')});await page.clock.runFor(1550);assert.equal(await page.locator('#roomActionText').textContent(),data.confessCall.split(/\n\s*\n/)[0]);assert.equal(await page.evaluate(()=>S.unease),50);await page.evaluate(()=>{closeRoomActionDialogue();blankActNow('jack')});assert.equal(await page.locator('#roomActionText').textContent(),data.confessBathroom.split(/\n\s*\n/)[0]);assert.equal(await page.evaluate(()=>S.trip.blankOnce.jack),data.confessBathroom);
- await page.evaluate(()=>{closeRoomActionDialogue();S.trip.end=Date.now()-1;maybeReturnHome()});await page.clock.runFor(1200);await drainDayIfNoop();
+ await page.evaluate(()=>{closeRoomActionDialogue();advanceOuting(S.trip,Infinity);maybeReturnHome()});await page.clock.runFor(1200);await drainDayIfNoop();
  for(let i=1;i<=3;i++){
    assert.equal((await state()).dayIndex,i);const current=(await state()).day;
    await page.evaluate(()=>{dayLock=busy=mbLock=0;sleepDay()});

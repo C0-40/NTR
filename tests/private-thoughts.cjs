@@ -42,10 +42,10 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('#privateThoughts').isVisible(),false);
     for(let place=0;place<5;place++){
       await fixture(100);
-      const elapsed=await page.evaluate(place=>{goNow(place);return S.trip.end-Date.now()},place);
-      assert(elapsed<=120000&&elapsed>119000);
+      const elapsed=await page.evaluate(place=>{goNow(place);return S.trip.clock.now},place);
+      assert(elapsed===840);
     }
-    console.log('PASS all five destinations use 120 seconds');
+    console.log('PASS all destinations start at 14:00');
     assert.deepEqual(await page.evaluate(()=>PLACE_META.map(place=>place.tag)),[
       '補些日用品，帶點喜歡的小點心','逛逛櫥窗，挑些日常小物','坐下歇歇，喝杯暖暖的飲品','沿著綠蔭散步，吹吹微風','聽聽海浪，看看遠方的天空'
     ]);

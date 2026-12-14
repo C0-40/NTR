@@ -130,7 +130,7 @@ async function select(page, location, expected) {
     await page.setViewportSize({width:320,height:640});
     const timerText=await page.locator('#roomTripClock').textContent();
     await page.clock.runFor(1200);
-    assert.notEqual(await page.locator('#roomTripClock').textContent(),timerText);
+    assert.equal(await page.locator('#roomTripClock').textContent(),timerText);
     await page.locator('[data-cleaning-location=sofa]').tap();
     await page.clock.runFor(2500);
     assert.equal(await page.locator('#cleaningTitle').textContent(),'發圈');
@@ -149,8 +149,9 @@ async function select(page, location, expected) {
     assert(await page.evaluate(()=>validSaveRecord(createSaveRecord(S,Date.now()))));
     await page.locator('#cleaningContinue').tap();
     assert.equal((await status(page)).trip.phase,'done');
+    assert.equal(await page.evaluate(()=>S.trip.clock.now),885);
     assert.equal(await button.locator('.roomDockLabel').textContent(),'執拾房屋');
-    assert.equal(await button.innerText(),'執拾房屋');
+    assert.equal(await button.locator('.roomDockState').innerText(),'不耗時');
     await button.tap();
     assert.equal(await page.locator('#cleaningTitle').textContent(),'發圈');
     assert.equal(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
@@ -195,7 +196,7 @@ async function select(page, location, expected) {
 
     await beginTrip(page,0);
     await page.locator('#roomClean').tap();
-    await page.evaluate(()=>{S.trip.end=Date.now();});
+    await page.evaluate(()=>{advanceOuting(S.trip,Infinity);});
     await page.locator('[data-cleaning-location=table]').dispatchEvent('click');
     await page.clock.runFor(1000);
     assert(await page.locator('#outingCleaning').isHidden());
@@ -204,7 +205,7 @@ async function select(page, location, expected) {
 
     await beginTrip(page,0);
     await select(page,'table','lip-balm');
-    await page.evaluate(()=>{S.trip.end=Date.now();save();});
+    await page.evaluate(()=>{advanceOuting(S.trip,Infinity);save();});
     await page.clock.runFor(1000);
     assert(await page.locator('#outingCleaning').isVisible());
     await page.reload();
@@ -245,7 +246,7 @@ async function select(page, location, expected) {
         assert.equal(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
       }else{
         if(location==='table'){
-          await page.evaluate(()=>{S.trip.end=Date.now();save();maybeReturnHome();});
+          await page.evaluate(()=>{advanceOuting(S.trip,Infinity);save();maybeReturnHome();});
           assert.equal(await page.locator('#outingCleaning').getAttribute('data-phase'),'reveal');
           assert.equal(await page.evaluate(()=>S.trips),0);
         }
@@ -279,7 +280,7 @@ async function select(page, location, expected) {
     assert.notEqual(await page.locator('#outingCleaning').getAttribute('data-fresh'),null);
     assert(await page.locator('#cleaningMotion').isHidden());
     assert.deepEqual(errors,[]);
-    console.log('PASS bottom panel and visible countdown, three one-tap motions, instant reread, mobile, exact copy, unlock order, saved results, reading after expiry and one return');
+    console.log('PASS bottom panel and visible clock, three one-tap motions, instant reread, mobile, exact copy, unlock order, saved results, reading after expiry and one return');
   } finally {
     await browser.close();
     server.close();

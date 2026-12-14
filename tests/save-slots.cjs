@@ -105,7 +105,7 @@ const server=http.createServer((request,response)=>{
     const remaining=await page.evaluate(()=>{
       S.trip={id:1,place:PLACES[1][1],end:Date.now()+78000,acts:[],metUncle:false};
       S.outToday=true;render();
-      return tripSeconds();
+      return tripMinutesLeft();
     });
     await openMenu();
     assert(await button(1,'store').isDisabled());
@@ -129,8 +129,8 @@ const server=http.createServer((request,response)=>{
     page.once('dialog',dialog=>dialog.accept());
     await Promise.all([page.waitForNavigation(),button(3,'load').click()]);
     assert.deepEqual(await page.evaluate(()=>[S.outToday,S.trip.id,S.trip.metUncle]),[true,1,false]);
-    const timeLeft=await page.evaluate(()=>tripSeconds());
-    assert(timeLeft<=remaining&&timeLeft>=remaining-3);
+    const timeLeft=await page.evaluate(()=>tripMinutesLeft());
+    assert(timeLeft===remaining);
     await openMenu();
     assert(await menu.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
 
@@ -166,6 +166,6 @@ const server=http.createServer((request,response)=>{
     await page.locator('#rs').click();
     assert(await page.evaluate(()=>S.day===1&&[1,2,3,4,5,6].every(index=>readSaveSlot(index).record)));
     assert.deepEqual(errors,[]);
-    console.log('PASS legacy autosave, six independent slots, confirmations, export and import, preserved trip countdown and narrow viewport');
+    console.log('PASS legacy autosave, six independent slots, confirmations, export and import, preserved trip clock and narrow viewport');
   }finally{await browser.close();server.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

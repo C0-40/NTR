@@ -58,12 +58,12 @@ assert(await p.locator('#roomActionDialogue').evaluate(e=>{
 }));
 await p.evaluate(()=>closeRoomActionDialogue());
 }
-await p.locator('#navChat').click();const remaining=await p.evaluate(()=>S.trip.forumRemaining);
-await p.clock.runFor(90000);assert.equal(await p.evaluate(()=>tripSeconds()),Math.ceil(remaining/1000));assert(await p.locator('#forumPauseHint').isVisible());
+const remaining=await p.evaluate(()=>tripMinutesLeft()-30);await p.locator('#navChat').click();
+await p.clock.fastForward(90000);assert.equal(await p.evaluate(()=>tripMinutesLeft()),remaining);assert(await p.locator('#forumPauseHint').isVisible());
 await p.reload();assert(await p.locator('#roomTripLabel').isVisible());
-assert(await p.evaluate(r=>S.trip.end-Date.now()<=r&&S.trip.end-Date.now()>r-1000,remaining));
+assert(await p.evaluate(r=>tripMinutesLeft()===r,remaining));
 await p.locator('#navChat').click();await p.locator('#chatClose').click();
-await p.locator('#roomBathroom').click();await p.evaluate(()=>S.trip.end=Date.now()-1);await p.clock.runFor(1000);
+await p.locator('#roomBathroom').click();await p.evaluate(()=>advanceOuting(S.trip,Infinity));await p.clock.runFor(1000);
 assert(await p.locator('#roomActionDialogue').isVisible());
 for(let i=0;i<9&&await p.locator('#roomActionDialogue').isVisible();i++){
   await p.locator('#roomActionDialogue').click();
@@ -72,7 +72,7 @@ for(let i=0;i<9&&await p.locator('#roomActionDialogue').isVisible();i++){
 assert(await p.locator('#mask.on.return-window').isVisible());
 await p.locator('#mb').click();await p.clock.runFor(300);
 assert.equal(await p.evaluate(()=>S.pendingObs),null);assert(await p.locator('.dock [data-t="go"]').isDisabled());
-console.log('PASS room entry, mobile layout, forum pause/reload, deferred automatic return and one-time observation');
+console.log('PASS room entry, mobile layout, forum cost/reload, deferred automatic return and one-time observation');
 // Cross days using the selected slot saved before departure.
 await fixture(60);await openNotes();
 const firstPair=await p.evaluate(()=>S.outingNotes.slots);
@@ -99,7 +99,7 @@ const auto=await p.evaluate(()=>({id:S.sleepRun.autoTrip.id,chosen:S.outingNotes
 assert.deepEqual(auto.slots,secondPair);assert.equal(auto.id,secondPair[auto.chosen]);
 await p.reload();assert.deepEqual(await p.evaluate(()=>S.outingNotes.slots),secondPair);
 console.log('PASS mobile note selection, persistence, same-slot carry, fresh destination and automatic outing');
-await fixture();await p.evaluate(()=>{S.trip={id:0,place:'超市',end:Date.now()+1000,acts:[],showDetails:true,metUncle:false};render()});
+await fixture();await p.evaluate(()=>{S.trip={id:0,place:'超市',end:Date.now(),acts:[],showDetails:true,metUncle:false};render()});
 await p.clock.runFor(2000);assert(await p.locator('#mask.on.return-window').isVisible());
 console.log('PASS automatic return from status screen');
 await fixture();
@@ -135,7 +135,7 @@ await p.clock.runFor(1700);
 assert(await p.locator('#roomPeekCue').isHidden());
 await p.locator('#navChat').click();await p.locator('#chatClose').click();
 assert(await p.locator('#roomPeekCue').isHidden());
-await p.evaluate(()=>{S.trip.end=Date.now()+14900;paintRoomTrip();});
+await p.evaluate(()=>{S.trip.clock={now:990,arrival:1110};paintRoomTrip();});
 assert(await p.locator('#tripInspect.return-soon.return-cue').isVisible());
 assert(await p.locator('#roomTripProgress').evaluate(el=>getComputedStyle(el).animationIterationCount==='1'));
 await p.clock.runFor(650);
@@ -143,7 +143,7 @@ assert(await p.locator('#tripInspect.return-soon').isVisible());
 assert.equal(await p.locator('#tripInspect.return-cue').count(),0);
 await p.locator('#navChat').click();await p.locator('#chatClose').click();
 assert.equal(await p.locator('#tripInspect.return-cue').count(),0);
-await p.evaluate(()=>{S.trip.end=Date.now()-1;paintRoomTrip();});
+await p.evaluate(()=>{advanceOuting(S.trip,Infinity);paintRoomTrip();});
 await p.clock.runFor(1300);
 assert(await p.locator('#mask.on.return-window').isVisible());
 await p.emulateMedia({reducedMotion:'reduce'});
@@ -152,7 +152,7 @@ await p.evaluate(()=>{S.nstory.read[1]=false;S.unease=20;goNow(0);});
 assert.equal(await p.evaluate(()=>S.unease),35);
 assert(await p.locator('#roomUneaseGoal').isHidden());
 assert(await p.locator('#roomPeekCue').isHidden());
-console.log('PASS empty-room handoff, one-shot final countdown accent, gated peek marker and real crossing feedback');
+console.log('PASS empty-room handoff, one-shot planned return accent, gated peek marker and real crossing feedback');
 await fixture(38);
 await p.evaluate(()=>{S.day=6;S.seen=[30,...NSTORY.map(x=>'n'+x[0])];S.cohabToday=true;S.memSeen=MEMORIES.map(x=>x[0]);S.outToday=false;Math.random=()=>.99;ensureDailyBase();save();sleepDay()});
 for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){

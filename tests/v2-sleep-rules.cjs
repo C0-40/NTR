@@ -111,7 +111,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  await p.locator('#outingUnlockContinue').click();
  await p.reload();
  check('Confirmed unlock popup stays closed after reload',await p.evaluate(()=>S.outingUnlockConfirmed&&!$('outingUnlockNotice').open));
- await p.evaluate(()=>{goNow(0);S.trip.end=Date.now();back();render()});await p.clock.runFor(900);await dismiss(p);
+ await p.evaluate(()=>{goNow(0);advanceOuting(S.trip,Infinity);back();render()});await p.clock.runFor(900);await dismiss(p);
  await sleep(p);await drainNight(p,3,{stopSummary:true});
  check('Day 3 settles a real trip without the preview',await p.evaluate(()=>S.trips===1&&!hasNightPeek()));
  await continueSummary(p);
@@ -182,7 +182,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   const timeline=[];
   let atDay30;
   for(let d=1;d<=42;d++){
-   if(await p.evaluate(()=>!!S.trip?.leftEarly)){await p.clock.runFor(4500);await p.evaluate(()=>{busy=0;S.trip.end=Date.now();maybeReturnHome()});await p.clock.runFor(900);}
+   if(await p.evaluate(()=>!!S.trip?.leftEarly)){await p.clock.runFor(4500);await p.evaluate(()=>{busy=0;advanceOuting(S.trip,Infinity);maybeReturnHome()});await p.clock.runFor(900);}
    for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){if(await p.evaluate(()=>sqOptsOn()))throw new Error('Premature final options '+d);await dismiss(p);await p.clock.runFor(250)}
    if(scenario.active.includes(d))await p.evaluate(()=>{busy=0;homeActNow(0)});
    for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){await dismiss(p);await p.clock.runFor(250)}
