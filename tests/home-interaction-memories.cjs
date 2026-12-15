@@ -132,8 +132,8 @@ const server=http.createServer((request,response)=>{
       await advanceMemory();
       assert(await page.evaluate(memory=>S.memSeen.length===1&&S.memSeen[0]===memory&&!S.memoryReading,memory));
       await page.locator('#navMem').click();
-      assert.equal(await page.locator('#pane .row').count(),1);
-      await page.getByRole('button',{name:'播放',exact:true}).click();
+      assert.equal(await page.locator('#notebook button.memento').count(),1);
+      await page.locator('#notebook button.memento').click();
       assert(await page.locator('#memoryStage').isVisible());
       await advanceMemory();
       const [aff,time,count,today]=await snapshot(key);

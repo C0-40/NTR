@@ -163,6 +163,7 @@ async function select(page, location, expected) {
     assert.equal((await status(page)).end,legacyEnd);
     await page.reload();
     assert(await page.locator('#outingCleaning').isVisible());
+    assert.equal(await page.evaluate(()=>S.bookDays['ihair-tie']),24);
     assert.deepEqual((await status(page)).trip,{location:'sofa',item:'hair-tie',phase:'reading'});
     assert(await page.evaluate(()=>validSaveRecord(createSaveRecord(S,Date.now()))));
     await page.locator('#cleaningContinue').tap();

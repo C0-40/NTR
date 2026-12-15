@@ -186,7 +186,9 @@ await p.locator('#cohabOfferSkip').click();
 await p.reload();
 assert(await p.evaluate(()=>S.seen.includes(30)&&S.cohabOffer==null));
 await p.evaluate(()=>{setTab('story')});
-assert((await p.locator('#pane').innerText()).includes('首次增加親密度'));
+await p.locator("#notebook nav button").nth(1).click();
+assert.match(await p.locator('#notebook [data-story="0"]').innerText(),/倒水.*第.*天/s);
+await p.locator("#notebook [data-close]").click();
 console.log('PASS first positive affinity boundary, original ID and saved unlock record');
 
 const cases=await p.evaluate(()=>STORY.map((event,index)=>({id:event[0],name:event[1],text:event[2],index,aff:cohabRequiredAff(event)})));
