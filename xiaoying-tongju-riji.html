@@ -4433,10 +4433,6 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightQuestion,#nightSealedReason p{margin:0;font-size:clamp(13px,4.1cqw,20px);color:#e9d2cb;line-height:1.5}
 #nightSealedReason strong{display:block;font-size:18px;margin:1dvh auto}
 .peekDoor{position:absolute;width:100%;height:55%;top:21%;left:0;fill:none;stroke:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;transform-origin:69% 50%;pointer-events:none}
-.doorLeaf{transform-origin:96px 210px}
-.doorHandle{transform-origin:231px 211px}
-.sealed-unavailable .doorLeaf{transform:matrix(1.22,0,0,1,0,0)}
-.sealed-unavailable .doorLight,.sealed-unavailable .doorDust{display:none}
 .sealed-unavailable .peekDoor{filter:brightness(.7);top:20%}
 .sealed-unavailable #nightSealedReason{position:absolute;inset:auto 0 11%}
 #nightEnter,#nightContinue{display:flex;align-items:center;justify-content:center;gap:.45em;position:absolute;left:50%;transform:translateX(-50%);min-height:44px}
@@ -4486,8 +4482,6 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightPeek .privateMatureIcon:after{display:none}
 #nightPeek .privateMatureIcon{font-family:system-ui;font-size:12px;width:30px;height:30px}
 #nightPeek :is(#nightVoiceTitle,.privateThoughtChoices) svg{width:20px;height:20px;color:#ebb1ab}
-#privateThoughtView:not([hidden]){position:absolute;z-index:3;top:calc(25% - 25px);left:7%;width:86%;height:auto;max-height:24%;padding:18px 20px;text-align:left;border-radius:18px;color:#fff4eb;background:#281f24eb;border:1px solid #b98884;font-size:16px;box-shadow:0 12px 48px #15091288}
-#nightWindow:has(~ #privateThoughts #privateThoughtView:not([hidden])){filter:blur(3px)}
 #nightPeek #privateThoughtBack{min-height:44px;margin:-11px 0}
 #nightPeek .privateThoughtTools{max-width:49%}
 #nightPeek .privateThoughtHeading:has(#privateThoughtLock:not([hidden])){font-size:clamp(13px,3.8cqw,18px)}
@@ -4521,16 +4515,9 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
  #nightWindow img{top:13%;height:152%}
  #nightDesireLabel,#nightDesireValue{font-size:15px}
  #nightPeek .privateThoughtHeading{font-size:14px}
- #privateThoughtView:not([hidden]){top:14%;max-height:20%;padding:6px 10px}
 }
 @media(prefers-reduced-motion:no-preference){
- .doorLight{animation:litEntry 4s ease-in-out infinite alternate}
- .doorDust{animation:driftingDust 8s ease-in-out infinite alternate}
- #nightPeek[data-transition=opening] .nightLead{animation:doorApproach var(--night-transition-duration) ease-in both;transform-origin:68% 46%}
  #nightPeek[data-transition=opening] :is(.nightHead,#nightOffer){animation:doorFade .3s forwards}
- #nightPeek[data-transition=opening] .doorHandle{animation:doorTurn .4s .3s forwards}
- #nightPeek[data-transition=opening] .doorLeaf{animation:doorOpen .9s .7s ease-in-out forwards}
- #nightPeek[data-transition=opening] .doorLight{animation:litEntry .7s .7s both}
  #nightPeek[data-transition=skipping] #nightSheet{animation:doorFade .24s both}
  #nightWindow img{animation:nightSilhouetteReveal 1s ease-out both}
  .viewing-fragment :is(.nightHead,#nightContinue){animation:fragmentIn .36s .5s backwards}
@@ -4539,11 +4526,6 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
  #privateThoughtView{animation:fragmentIn .24s backwards}
 
 }
-@keyframes litEntry{from{opacity:.68}to{opacity:1}}
-@keyframes driftingDust{to{transform:translateY(-18px);opacity:.52}}
-@keyframes doorTurn{to{transform:rotate(-29deg)}}
-@keyframes doorOpen{to{transform:scaleX(.17) skewY(15deg)}}
-@keyframes doorApproach{0%,46%{transform:scale(1)}82%{opacity:1}100%{transform:scale(4);opacity:0}}
 @keyframes doorFade{to{opacity:0}}
 @keyframes nightSilhouetteReveal{from{opacity:0;filter:brightness(.18) blur(13px)}}
 @keyframes fragmentIn{from{opacity:0;transform:translateY(6px)}}
@@ -6146,11 +6128,99 @@ body:has(#outingCleaning[open][data-phase=pick]) #gameUI .dock{opacity:.54}
 }
 @media(max-height:485px){
  #nightPeek #nightVoice{padding:14px 12px 6px}
- #nightPeek #nightVoiceTitle{height:24px;top:-12px}
+
  #nightPeek #nightLine{font-size:13px}
  #nightPeek:not(.viewing-fragment) #nightContinue{bottom:5%;width:42%}
  #nightPeek #nightTitle:before,#nightPeek #nightTitle:after{display:none}
 }
+
+/* F3 門縫與片段 */
+#nightPeek:not(.viewing-fragment) #nightSheet{background:radial-gradient(ellipse at 50% 47%,#583d40,#36262c 46%,#211a20 88%)}
+/* 左側門鉸，光線從右側門框及門底透出。 */
+#nightPeek .peekDoor{top:25%;height:46%;display:grid;place-items:center;isolation:isolate;perspective:850px}
+#nightPeek.viewing-fragment .peekDoor{display:none}
+.peekDoor:before,.peekDoor:after,.peekDoor i{content:"";position:absolute;pointer-events:none}
+.peekDoor:before{width:37%;height:79%;top:2%;border:2px solid #98726b;border-bottom:0;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#9b7061,#ffdbac);box-shadow:0 0 0 4px #34242a,0 0 0 5px #95716580,8px 2px 46px #ffc69838}
+.peekDoor:after{top:81%;left:31.5%;width:58%;height:19%;background:linear-gradient(#ffddaca8,transparent);clip-path:polygon(0 0,64% 0,100% 100%,43% 100%)}
+.peekDoor .homeDoor{position:absolute;top:2%;left:31.5%;width:37%;height:79%;background:linear-gradient(100deg,#2d2024,#493034 90%,#56393a);border:1px solid #725052;box-shadow:inset -3px 0 #352327,inset 0 0 0 6px #402c30,inset 0 0 0 7px #9b756645;transform-origin:0 50%;transform:rotateY(-19deg)}
+.homeDoor:after{content:"";position:absolute;right:10%;top:52%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 70% 33%,#f2cfac,#9a705f 54%,#543a37);box-shadow:-2px 3px 5px #201419}
+.peekDoor i{top:2%;height:79%;left:68%;width:2px;background:linear-gradient(transparent,#fff1da 12%,#ffd19f);box-shadow:0 0 9px #ffcfab,0 0 32px 8px #ffc3a070;transform-origin:right}
+.peekDoor i:before{content:"";position:absolute;left:0;top:52%;width:2px;height:2px;border-radius:50%;box-shadow:-19px 37px #ffe1c2,27px -16px #ffdbbb99,-8px -32px #fff0dc,10px 54px #fff0dc77,-42px 6px #ffd3b666,31px 44px #ffd3b688,16px -65px #fff1d699}
+#nightPeek.sealed-unavailable .peekDoor{filter:none}
+.sealed-unavailable .peekDoor .homeDoor{transform:none}
+.sealed-unavailable .peekDoor :is(i),.sealed-unavailable .peekDoor:after{opacity:0}
+#nightPeek #nightHeart{height:auto;align-items:flex-end;gap:13px;padding:0 4% 16px;background:none}
+#nightPeek #nightPortrait{width:clamp(60px,16cqw,64px);margin-bottom:3px}
+#nightPeek #nightVoice{height:auto;flex:0 1 auto;width:fit-content;min-width:64px;min-height:46px;border-radius:19px 19px 19px 8px;padding:10px 13px 15px;background:linear-gradient(125deg,#56393ce6,#301f27ec);box-shadow:0 4px 16px #1b091733,inset 0 1px #ffd6bf24;border-color:#c9948e}
+#nightPeek #nightVoice:before{content:"";position:absolute;left:-6px;bottom:21px;width:10px;height:10px;transform:rotate(45deg);background:#483036;border:solid #c9948e;border-width:0 0 1px 1px}
+#nightPeek #nightVoiceTitle{display:none}
+#nightPeek #nightNext{bottom:2px;right:12px}
+
+#nightPeek #nightLine{height:auto;max-height:27dvh;overflow-wrap:anywhere;overflow-y:auto;line-height:1.38;touch-action:pan-y}
+#nightPeek #privateThoughts{position:relative;grid-template-rows:auto minmax(0,1fr);padding-bottom:max(9px,env(safe-area-inset-bottom))}
+#nightPeek #privateThoughts .privateThoughtChoices[hidden]{display:none}
+#nightPeek #privateThoughts:has(#privateThoughtView:not([hidden])) .privateThoughtHeading{justify-content:space-between;margin:0 0 6px}
+#nightPeek #privateThoughts:has(#privateThoughtView:not([hidden])) .privateThoughtHeading:before,#nightPeek #privateThoughts:has(#privateThoughtView:not([hidden])) .privateThoughtHeading:after{display:none}
+#nightPeek #privateThoughtView:not([hidden]){position:static;min-height:0;max-height:none;width:100%;margin:0;overflow:auto;overscroll-behavior:contain;padding:8px 12px;font-size:clamp(14px,4cqw,17px);line-height:1.45}
+#nightPeek #privateThoughtBack{margin:-8px 0;padding:0;width:44px;font-size:22px}
+@media(max-height:485px){
+ #nightPeek .peekDoor{top:7%;height:84%}
+ #nightPeek #nightVoice{padding:5px 12px 12px}
+ #nightPeek #nightHeart{padding-bottom:6px}
+ #nightPeek #privateThoughts{padding-block:3px}
+ #nightPeek #privateThoughtView:not([hidden]){padding:1px 8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #nightPeek:not(.sealed-unavailable):not([data-transition]) .peekDoor i{animation:slitGlow 3s ease-in-out infinite alternate}
+ .peekDoor i:before{animation:slitDust 6s ease-in-out infinite alternate}
+ #nightPeek:not([data-transition]) #nightEnter{animation:slitGlow 3s ease-in-out infinite alternate}
+ #nightPeek[data-transition=opening] .peekDoor i{animation:slitSpread 1s .3s ease-in forwards}
+ #nightPeek[data-transition=opening] #nightSheet{animation:doorFade .4s 1.3s both}
+ #nightPeek[data-transition=opening] .homeDoor{animation:homeDoorOpen 1s .3s ease-in forwards}
+ #nightPeek.sealed-unavailable .peekDoor i,#nightPeek.sealed-unavailable .peekDoor:after{animation:slitDim .9s both}
+ .sealed-unavailable #nightSealedReason{animation:fragmentIn .32s .85s backwards}
+ #nightPeek.viewing-fragment #nightHeart{animation:none}
+ .viewing-fragment #nightPortrait{animation:bubbleRise .32s .8s backwards}
+ .viewing-fragment #nightVoice{animation:bubbleRise .34s 1s backwards;transform-origin:0 78%}
+ #nightPeek #privateThoughtView:not([hidden]),#privateThoughts.turn-back .privateThoughtChoices{animation:thoughtTurn .26s ease-out}
+}
+@keyframes slitGlow{to{filter:brightness(1.19)}}
+@keyframes slitDust{to{transform:translate(10px,-27px);opacity:.35}}
+@keyframes slitSpread{50%{filter:brightness(1.5);transform:scaleX(2)}100%{transform:scaleX(36);opacity:.45}}
+@keyframes homeDoorOpen{to{transform:rotateY(-68deg)}}
+@keyframes slitDim{from{opacity:1}to{opacity:0}}
+@keyframes bubbleRise{from{opacity:0;transform:translateY(7px) scale(.91)}}
+@keyframes thoughtTurn{from{opacity:0;transform:perspective(450px) rotateX(-48deg)}}
+
+/* 惡夢醒轉，保持客廳操作鎖定 */
+#gameUI[data-transition="dream-wake"] #dailyLight{display:block;overflow:hidden;background:none}
+#gameUI[data-transition="dream-wake"] #dailyLight:after{animation:wakeEyes 2.7s both}
+#gameUI[data-transition="dream-wake"] #dlg{animation:dailyLineOut .4s both}
+#gameUI[data-transition="dream-wake"] :is(#dlgAv,#dlgNext){visibility:hidden!important}
+#gameUI[data-transition="dream-wake"] .scene{animation:wakeFocus 2.7s both}
+#gameUI[data-transition="dream-wake"] #av{animation:wakeFigure 2.7s both}
+#gameUI[data-transition="dream-wake"][data-empty-room] #av{visibility:hidden!important}
+@keyframes wakeEyes{0%,15%{opacity:0}33%,55%{opacity:1;clip-path:ellipse(100% 100% at center)}56%{opacity:1;clip-path:polygon(0 0,100% 0,100% 50%,0 50%,0 50%,100% 50%,100% 100%,0 100%)}82%,100%{opacity:1;clip-path:polygon(0 0,100% 0,100% 0,0 0,0 100%,100% 100%,100% 100%,0 100%)}}
+@keyframes wakeFocus{0%,34%,100%{filter:none}55%,79%{filter:blur(6px)}}
+@keyframes wakeFigure{0%,56%{opacity:0}100%{opacity:1}}
+
+/* 錯過的午後 */
+#automaticReview{background:#211a20;text-align:center;isolation:isolate;animation:none}
+#automaticReview:before{background:linear-gradient(#28182061,#27181fc9),var(--room) 56% center/cover;filter:blur(2px);opacity:.54}
+#automaticReview .automaticReviewContent{padding:0 0 5vh}
+#automaticReviewDay{font-size:15px;margin-bottom:6px;color:#fee4cc}
+#reviewTime{display:block;font:500 clamp(44px,13vw,64px)/1.3 Georgia,serif;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#fff0dc;text-shadow:0 3px 18px #170f16}
+#automaticReview .automaticReviewCopy{padding:16px 0;margin:18px auto 0;border:none;background:linear-gradient(90deg,transparent,#ebc8ae9c,transparent) top center/65% 1px no-repeat}
+#automaticReviewReturn{opacity:1;translate:none;white-space:pre-line;color:#fff2e5;text-shadow:0 2px 5px #251620;animation:none}
+@media(prefers-reduced-motion:no-preference){
+ #automaticReview:not(.is-revealed):before{animation:afternoonPass 2.4s both}
+ #automaticReview:not(.is-revealed):after{content:"";position:absolute;bottom:-12px;left:50%;width:min(202vw,calc(100svh - 70px),880px);aspect-ratio:1;pointer-events:none;z-index:-1;background:url("xiaohong-normal.png?v=24106b42") center -15.35% / auto 139.1% no-repeat;animation:afternoonLeave .5s ease-in both}
+ #automaticReview:not(.is-revealed) .automaticReviewContent{animation:fragmentIn .35s .36s both}
+ #automaticReview:not(.is-revealed) #automaticReviewReturn{animation:fragmentIn .64s 2.35s backwards}
+ #automaticReview:not(.is-revealed) #reviewTime{animation:fragmentIn .36s both}
+}
+@keyframes afternoonLeave{from{transform:translateX(-50%)}to{transform:translateX(-45%);opacity:0}}
+@keyframes afternoonPass{from{filter:none;opacity:.96}to{filter:blur(2px);opacity:.54}}
 
 /* 同居手帳 */
 
@@ -6469,9 +6539,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 <section id="automaticReview" class="automaticReview" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="automaticReviewDay" aria-describedby="automaticReviewReturn" hidden>
   <div class="automaticReviewContent">
-    <svg class="automaticReviewEmblem" viewBox="0 0 32 38" aria-hidden="true"><path d="M5 34h23M8 34V6l15-2v30M23 8h4v26M18 19v3"/></svg>
     <h2 class="automaticReviewDay" id="automaticReviewDay">準備休息</h2>
-    <div class="automaticReviewCopy"><p class="automaticReviewLine" id="automaticReviewReturn">她自行出門了一趟,傍晚才回到家中。</p></div>
+    <time id="reviewTime" aria-hidden="true"></time>
+    <div class="automaticReviewCopy"><p class="automaticReviewLine" id="automaticReviewReturn">她自行出門了一趟,<br>傍晚才回到家中。</p></div>
   </div>
   <button type="button" class="automaticReviewContinue" id="automaticReviewContinue" aria-label="繼續日結"><span id="automaticReviewHint">輕觸繼續</span></button>
 </section>
@@ -6480,100 +6550,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div id="nightSheet" class="nightSheet">
     <div class="outingSceneBody">
     <div class="nightLead">
-<svg class="peekDoor" aria-hidden="true" viewBox="0 0 390 460">
-<defs>
-<linearGradient id="F3wood" x2="1" y2=".3"><stop stop-color="#33262b"/><stop offset=".78" stop-color="#583f42"/><stop offset="1" stop-color="#9c7270"/></linearGradient>
-<linearGradient id="F3light" x2="0" y2="1"><stop stop-color="#d9b1ac"/><stop offset=".8" stop-color="#d7b2ab"/><stop offset="1" stop-color="#d7b2ab" stop-opacity="0"/></linearGradient>
-<filter id="F3blur" x="-150%" width="400%" y="-50%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>
-<g id="F3daisy" fill="#f5dfd5"><ellipse ry="5" rx="2" cy="-10" transform="rotate(0)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(30)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(60)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(90)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(120)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(150)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(180)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(210)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(240)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(270)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(300)"/><ellipse ry="5" rx="2" cy="-10" transform="rotate(330)"/><circle r="4" fill="#eed2c8"/></g>
-</defs>
-<path fill="#2d2227" stroke="#b48481" stroke-width="2" d="M81 370V42H305V370"/>
-<path fill="none" stroke="#ad8c8d" d="M87 369V49H299V369M77 42H309V35H77Z"/>
-<g class="doorLight"><path fill="url(#F3light)" d="M96 58H290V365H96Z"/>
-<path fill="#d9b1ac" filter="url(#F3blur)" d="M249 64H290V350L420 430H232Z"/>
-<path fill="url(#F3light)" opacity=".6" d="M252 355L290 365L420 460H145Z"/>
-</g><g class="doorLeaf"><path fill="url(#F3wood)" stroke="#f6e2d7" d="M96 58L255 77V349L96 365Z"/>
-<g stroke="#ecc5a9" opacity=".16" stroke-width="1" fill="none">
-<path d="M101 73q3 31 0 69t1 105t-1 105M118 84q4 54 0 101t1 139M169 108q-4 18 0 28t0 43m1 98q4 9 0 29M237 87l2 77-2 26m3 52-2 95M250 93q-2 37 0 77t-2 155"/>
-<path d="M122 98q7 39-1 85M200 111q-3 44 1 52m5-25q-4 11-2 18M144 269q6 10 1 45m4-27q3 9 0 18"/>
-</g>
-<g transform="matrix(.83 .04 0 .96 96 58)" fill="none" stroke="#947276">
-<path d="M14 14L179 25V183L14 187ZM14 202L179 198V287L14 304Z" stroke="#191419" stroke-width="5"/>
-<path d="M16 17L177 28V181L16 185ZM16 204L177 200V285L16 302Z"/>
-<path d="M30 37L163 45V167L30 169ZM30 218L163 214V272L30 284Z" opacity=".65"/>
-<use href="#F3daisy" transform="translate(96 105) scale(1.4)" opacity=".64"/>
-</g>
-<path stroke="#d7b2ab" stroke-width="3" d="M255 78V349M98 365L255 349"/>
-<path d="M223 198Q229 186 239 198L239 241Q230 251 223 241Z" fill="#704d43" stroke="#d7ad93"/><rect x="223" y="196" width="16" height="45" rx="8" fill="#4b363a" stroke="#f1d8ce"/>
-<g class="doorHandle"><circle cx="231" cy="211" r="8" fill="#f5dfd5"/><path stroke="#f7e4da" stroke-width="5" d="M232 210L206 211"/></g><path stroke="#f0d6cc" stroke-width="3" d="M231 228v4"/>
-</g><g class="doorDust">
-<path d="M266 77V349" stroke="#d7b2ab" stroke-width="16" filter="url(#F3blur)"/>
-<circle cx="342" cy="152" r="0.982" fill="#f7e4da" opacity="0.539"/>
-<circle cx="191" cy="312" r="1.001" fill="#f7e4da" opacity="0.587"/>
-<circle cx="320" cy="162" r="1.329" fill="#f7e4da" opacity="0.597"/>
-<circle cx="307" cy="231" r="1.316" fill="#f7e4da" opacity="0.348"/>
-<circle cx="277" cy="211" r="1.293" fill="#f7e4da" opacity="0.419"/>
-<circle cx="204" cy="278" r="0.659" fill="#f7e4da" opacity="0.327"/>
-<circle cx="76" cy="378" r="1.209" fill="#f7e4da" opacity="0.446"/>
-<circle cx="193" cy="230" r="0.905" fill="#f7e4da" opacity="0.449"/>
-<circle cx="110" cy="95" r="0.669" fill="#f7e4da" opacity="0.585"/>
-<circle cx="159" cy="100" r="1.099" fill="#f7e4da" opacity="0.081"/>
-<circle cx="214" cy="191" r="0.862" fill="#f7e4da" opacity="0.211"/>
-<circle cx="231" cy="335" r="1.008" fill="#f7e4da" opacity="0.366"/>
-<circle cx="249" cy="161" r="1.037" fill="#f7e4da" opacity="0.580"/>
-<circle cx="236" cy="388" r="1.097" fill="#f7e4da" opacity="0.369"/>
-<circle cx="113" cy="99" r="0.498" fill="#f7e4da" opacity="0.078"/>
-<circle cx="212" cy="68" r="0.407" fill="#f7e4da" opacity="0.181"/>
-<circle cx="153" cy="165" r="1.026" fill="#f7e4da" opacity="0.256"/>
-<circle cx="356" cy="309" r="1.139" fill="#f7e4da" opacity="0.389"/>
-<circle cx="282" cy="224" r="0.836" fill="#f7e4da" opacity="0.006"/>
-<circle cx="244" cy="261" r="1.107" fill="#f7e4da" opacity="0.238"/>
-<circle cx="174" cy="74" r="1.286" fill="#f7e4da" opacity="0.418"/>
-<circle cx="211" cy="150" r="1.259" fill="#f7e4da" opacity="0.481"/>
-<circle cx="297" cy="84" r="1.040" fill="#f7e4da" opacity="0.584"/>
-<circle cx="194" cy="303" r="0.629" fill="#f7e4da" opacity="0.624"/>
-<circle cx="258" cy="200" r="0.822" fill="#f7e4da" opacity="0.410"/>
-<circle cx="296" cy="265" r="0.370" fill="#f7e4da" opacity="0.262"/>
-<circle cx="216" cy="152" r="0.455" fill="#f7e4da" opacity="0.122"/>
-<circle cx="213" cy="385" r="1.302" fill="#f7e4da" opacity="0.599"/>
-<circle cx="138" cy="248" r="1.181" fill="#f7e4da" opacity="0.286"/>
-<circle cx="221" cy="255" r="1.100" fill="#f7e4da" opacity="0.387"/>
-<circle cx="311" cy="84" r="1.200" fill="#f7e4da" opacity="0.412"/>
-<circle cx="56" cy="183" r="0.830" fill="#f7e4da" opacity="0.526"/>
-<circle cx="348" cy="107" r="0.922" fill="#f7e4da" opacity="0.131"/>
-<circle cx="146" cy="168" r="1.300" fill="#f7e4da" opacity="0.047"/>
-<circle cx="55" cy="360" r="0.784" fill="#f7e4da" opacity="0.348"/>
-<circle cx="240" cy="70" r="1.208" fill="#f7e4da" opacity="0.102"/>
-<circle cx="61" cy="112" r="1.163" fill="#f7e4da" opacity="0.091"/>
-<circle cx="70" cy="77" r="0.938" fill="#f7e4da" opacity="0.138"/>
-<circle cx="334" cy="183" r="1.025" fill="#f7e4da" opacity="0.220"/>
-<circle cx="95" cy="322" r="1.217" fill="#f7e4da" opacity="0.638"/>
-<circle cx="58" cy="70" r="0.847" fill="#f7e4da" opacity="0.191"/>
-<circle cx="218" cy="234" r="0.874" fill="#f7e4da" opacity="0.474"/>
-<circle cx="100" cy="240" r="0.736" fill="#f7e4da" opacity="0.495"/>
-<circle cx="188" cy="170" r="1.217" fill="#f7e4da" opacity="0.348"/>
-<circle cx="115" cy="199" r="0.450" fill="#f7e4da" opacity="0.273"/>
-<circle cx="116" cy="137" r="1.150" fill="#f7e4da" opacity="0.359"/>
-<circle cx="285" cy="232" r="0.989" fill="#f7e4da" opacity="0.155"/>
-<circle cx="61" cy="79" r="0.428" fill="#f7e4da" opacity="0.222"/>
-<circle cx="234" cy="196" r="0.587" fill="#f7e4da" opacity="0.405"/>
-<circle cx="54" cy="320" r="0.799" fill="#f7e4da" opacity="0.252"/>
-<circle cx="194" cy="204" r="0.574" fill="#f7e4da" opacity="0.027"/>
-<circle cx="131" cy="268" r="1.328" fill="#f7e4da" opacity="0.228"/>
-<circle cx="109" cy="163" r="0.995" fill="#f7e4da" opacity="0.631"/>
-<circle cx="219" cy="190" r="1.159" fill="#f7e4da" opacity="0.027"/>
-<circle cx="171" cy="133" r="0.865" fill="#f7e4da" opacity="0.521"/>
-<circle cx="247" cy="382" r="1.226" fill="#f7e4da" opacity="0.051"/>
-<circle cx="304" cy="163" r="1.129" fill="#f7e4da" opacity="0.576"/>
-<circle cx="270" cy="212" r="0.631" fill="#f7e4da" opacity="0.253"/>
-<circle cx="209" cy="387" r="0.784" fill="#f7e4da" opacity="0.387"/>
-<circle cx="243" cy="299" r="0.793" fill="#f7e4da" opacity="0.263"/>
-<circle cx="100" cy="255" r="1.118" fill="#f7e4da" opacity="0.104"/>
-<circle cx="161" cy="83" r="0.453" fill="#f7e4da" opacity="0.123"/>
-<circle cx="218" cy="311" r="1.261" fill="#f7e4da" opacity="0.550"/>
-<circle cx="117" cy="188" r="0.446" fill="#f7e4da" opacity="0.089"/>
-<circle cx="317" cy="279" r="1.253" fill="#f7e4da" opacity="0.605"/>
-</g></svg>
+      <div class="peekDoor" aria-hidden="true"><span class="homeDoor"></span><i></i></div>
       <header class="nightHead">
         <small id="nightDate">第<strong id="nightDayNumber"></strong>天</small>
         <h2 id="nightTitle" tabindex="-1">窺探今日外出</h2>
@@ -6605,7 +6582,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
       </section>
   <section id="privateThoughts" aria-label="小紅的想法" hidden>
-    <div class="privateThoughtHeading"><span id="privateThoughtTitle">她埋藏心底的想法</span><div class="privateThoughtTools"><p id="privateThoughtLock" hidden>不安度達 50 開放</p><button type="button" id="privateThoughtBack" onclick="selectThoughtTopic('')" hidden>返回選擇</button></div></div>
+    <div class="privateThoughtHeading"><span id="privateThoughtTitle">她埋藏心底的想法</span><div class="privateThoughtTools"><p id="privateThoughtLock" hidden>不安度達 50 開放</p><button type="button" id="privateThoughtBack" onclick="selectThoughtTopic('')" aria-label="返回選擇" hidden>×</button></div></div>
     <div class="privateThoughtChoices" role="group" aria-label="選擇想法">
       <button type="button" data-thought-topic="alu" aria-label="阿祿的想法" aria-pressed="false" onclick="selectThoughtTopic('alu')">♡ 阿祿</button>
       <button type="button" data-thought-topic="uncle" aria-label="強叔的想法" aria-pressed="false" onclick="selectThoughtTopic('uncle')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2a9 7 0 0 1 18 0v2Z"/></svg>強叔</button>
@@ -7052,7 +7029,7 @@ function syncOutingAudio(trip,storm){
   const mood=overdueMood(trip);
   const tick=mood==="late"?(trip.clock.now>=1260?.36:.29):mood==="middle"?(trip.clock.now>=1170?.27:.21):.17;
   var levels={
-    clock:running&&!late?tick:0,
+    clock:running&&!late?tick:audible&&automaticReview?.tick ? .21 : 0,
     ...(late?{[bigClock]:tick}:{}),
     rain:audible&&storm&&!thunder?.35:0,
     rain_thunder:audible&&thunder?.32:0
@@ -7195,7 +7172,7 @@ function syncSceneAudio(){
     intro=prologuePhase(phase)||phase==="notice"||phase==="messages"?0:phase==="doorbell"||phase==="chapter"||phase==="narration"?.25:.65;
   }
   var duck=presentationPrefs.sfx>0&&Array.from(soundRuntime.samples.values()).some(request=>request.duck&&request.source);
-  syncMusic(trip,intro,duck);
+  syncMusic(trip,scenePresentation.phase==="dream-wake" ? 0.001 : intro,duck);
   if(!ctx)return;
   if(nightPeekAudioStageOpen()&&!S.sleepRun?.nightReading&&!$("nightPeek").dataset.transition&&soundRuntime.unlocked&&
      !document.hidden&&soundRuntime.nightOfferRun!==S.sleepRun){
@@ -7295,7 +7272,7 @@ function homePageFlip(){
 }
 function updatePresentationState(){paintReturnDialogue();var root=$("gameUI"),hint=$("presentationHint"),phase=scenePresentation.phase;if(!root)return;
 root.classList.toggle("diary-scene",!!S?.cohabScene||phase==="cohab-exiting");
-root.classList.toggle("departure-scene",phase==="night-rest"||phase==="daily-line"||phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting"||phase==="nstory-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="daily-line"||phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase||!!(roomActionReading?.active&&$("roomActionDialogue").classList.contains("is-phone-call"))});
+root.classList.toggle("departure-scene",phase==="night-rest"||phase==="dream-wake"||phase==="daily-line"||phase==="departure-dialogue"||phase==="leaving");root.classList.toggle("phone-waiting",callWaitActive());root.classList.toggle("cohab-playing",phase==="cohab-reading"||phase==="cohab-entering"||phase==="cohab-exiting"||phase==="nstory-exiting");root.classList.toggle("reading-room-action",!!(roomActionReading&&roomActionReading.active));root.classList.toggle("presentation-held",!!phase);root.classList.toggle("presentation-reading",phase==="daily-line"||phase==="reaction-reading"||phase==="departure-dialogue");root.classList.toggle("departure-pending",scenePresentation.departurePending);root.setAttribute("aria-busy",phase&&phase!=="reaction-reading"&&phase!=="departure-dialogue"?"true":"false");root.querySelectorAll(".topHud,.dock,.sideNav,.contextActions,#pane,#tripRoomBack,#heartRow,#privateThoughts").forEach(function(el){el.inert=!!phase||!!(roomActionReading?.active&&$("roomActionDialogue").classList.contains("is-phone-call"))});
 syncHomeTheme();
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?(isStormNight()?"暴風雨之夜…":"小紅回來了…"):phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
   syncSceneAudio();
@@ -8560,15 +8537,20 @@ function liftOutingNote(button){
   var motion=paper.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY(-18px) rotate(-3deg)",opacity:0}],{duration:220,easing:"ease-out"});
   motion.onfinish=motion.oncancel=function(){paper.remove()};
 }
-var automaticReview={timer:0,ready:false};
+var automaticReview={timer:0,tick:0,ready:false};
+function stopAfternoonClock(){
+  clearInterval(automaticReview.tick);automaticReview.tick=0;
+  $("reviewTime").textContent=outingTimeLabel(OUTING_TIME.expected);
+  syncSceneAudio();
+}
 function automaticReviewOpen(){var el=$("automaticReview");return !!(el&&!el.hidden)}
 function finishAutomaticReviewReveal(){
   if(!automaticReviewOpen())return;
-  clearTimeout(automaticReview.timer);automaticReview.timer=0;automaticReview.ready=true;
+  clearTimeout(automaticReview.timer);automaticReview.timer=0;automaticReview.ready=true;stopAfternoonClock();
   $("automaticReview").classList.add("is-revealed");$("automaticReviewHint").textContent="輕觸繼續";
 }
 function hideAutomaticReview(){
-  clearTimeout(automaticReview.timer);automaticReview.timer=0;automaticReview.ready=false;
+  clearTimeout(automaticReview.timer);automaticReview.timer=0;automaticReview.ready=false;if(automaticReview.tick)stopAfternoonClock();
   var el=$("automaticReview");if(!el)return;
   if(el.contains(document.activeElement))document.activeElement.blur();
   el.hidden=true;el.setAttribute("aria-hidden","true");el.classList.remove("is-revealed");
@@ -8587,7 +8569,23 @@ function showAutomaticOutingNotice(){
   var el=$("automaticReview");el.hidden=false;el.setAttribute("aria-hidden","false");
   dayLock=1;syncSleepLock();$("automaticReviewContinue").focus({preventScroll:true});
   if(prefersReducedMotion())finishAutomaticReviewReveal();
-  else automaticReview.timer=setTimeout(finishAutomaticReviewReveal,1000);
+  else{
+    // Automatic outings have no rolled return time. The montage never advances the game clock.
+    let minutes=OUTING_TIME.start;
+    $("reviewTime").textContent=outingTimeLabel(minutes);
+    playGameAudio("door",{fallback:"leave"});
+    automaticReview.tick=setTimeout(()=>{
+      automaticReview.tick=setInterval(()=>{
+        minutes+=15;
+        $("reviewTime").textContent=outingTimeLabel(minutes);
+        if(minutes>=OUTING_TIME.expected){
+          stopAfternoonClock();playReturnAudio();
+        }
+      },115);
+    },480);
+    syncSceneAudio();
+    automaticReview.timer=setTimeout(finishAutomaticReviewReveal,3500);
+  }
 }
 function continueAutomaticReview(){
   var run=S&&S.sleepRun;if(!automaticReviewOpen()||!run||run.outingReviewSeen)return;
@@ -8751,13 +8749,13 @@ function showNightPeek(){
     if(!$("nightOther").hidden&&!run.sawUncle){run.sawUncle=true;save()}
     resolveNightBeliefs(fragment);
     el.querySelector(".outingSceneBody").scrollTop=0;
-    thT=Date.now();
-    paintNightLine();paintNightDesire();
+    paintNightDesire();
+    paintNightLine();
   }
   paintThoughtTopics();
   (sealed?$("nightContinue"):reading?$("nightTitle"):$("nightEnter")).focus({preventScroll:true});
 }
-var NIGHT_LOAD_MS=2500,NIGHT_SKIP_MS=240,nightTransitionTimer=0,nightHandleTimer=0;
+var NIGHT_LOAD_MS=1700,NIGHT_SKIP_MS=240,nightTransitionTimer=0,nightHandleTimer=0;
 function clearNightTransition(){
   clearTimeout(nightTransitionTimer);clearTimeout(nightHandleTimer);
   nightTransitionTimer=0;
@@ -8799,17 +8797,15 @@ function setNightVoiceAction(action){
 function paintNightLine(){
   var lines=nightFragment().lines,index=S.sleepRun.nightLine||0;
   var last=index>=lines.length-1;
-  setNightVoiceAction("顯示全文");
-  var line=$("nightLine");
-  line.scrollTop=0;
-  typeDialogue(line,lines[index],function(){
-    thT=Date.now();setNightVoiceAction(last?"":"下一句");
-  });
+  $("nightLine").textContent=lines[index];
+  $("nightLine").scrollTop=0;
+  thT=Date.now();
+  setNightVoiceAction(last?"":"下一句");
 }
 function continueNightLine(){
   if(!nightReading()||$("nightNext").hidden)return;
   playUiCue("uiClick");
-  if(!stopTyping($("nightLine"),true))nextNightLine();
+  nextNightLine();
 }
 $("nightVoice").addEventListener("click",continueNightLine);
 $("nightVoice").addEventListener("keydown",function(event){
@@ -8821,7 +8817,8 @@ function nextNightLine(){
   if(!nightReading())return;
   var run=S.sleepRun,index=run.nightLine||0;
   if(index>=nightFragment().lines.length-1)return;
-  run.nightLine=index+1;thT=Date.now();paintNightLine();save();
+  run.nightLine=index+1;thT=Date.now();paintNightLine();
+  save();
 }
 function finishNightPeek(){
   var dialog=$("nightPeek"),run=S&&S.pendingDayEnd;
@@ -8851,7 +8848,7 @@ function finishNightPeek(){
 $("nightPeek").addEventListener("close",function(){
   if(this.open)return;
   stopGameAudio("nightOffer");
-  stopTyping($("nightLine"),false);clearNightTransition();syncSceneAudio();
+  clearNightTransition();syncSceneAudio();
 });
 $("nightPeek").addEventListener("cancel",function(event){event.preventDefault();finishNightPeek()});
 const DAILY_LINES={
@@ -8970,10 +8967,23 @@ function continueDailyLine(){
     return;
   }
   clearDailyLine();
+  run[kind]=false;
+  save();
+  if(kind==="dream"&&!prefersReducedMotion()){
+    const root=$("gameUI");
+    $("nm").textContent="阿祿";
+    root.inert=true;
+    startUiTransition("dream-wake",2700,()=>{
+      $("nm").textContent="小紅";
+      root.inert=false;
+      finishDayArrival();
+    },"dream-wake");
+    root.toggleAttribute("data-empty-room",!run.morning);
+    return;
+  }
   scenePresentation.phase="";
   updatePresentationState();
-  run[kind]=false;
-  save();finishDayArrival();
+  finishDayArrival();
 }
 function finishSleepPreparation(){
   var run=S&&S.sleepRun;if(!run||S.endingDone||maskOpen()||presentationHeld()||mq.length)return;
@@ -10407,7 +10417,8 @@ function paintThoughtTopics(){
     button.setAttribute("aria-pressed",selected&&button.dataset.thoughtTopic===selected.id?"true":"false");
   });
   $("privateThoughtBack").hidden=!selected;
-  panel.querySelector(".privateThoughtChoices").hidden=false;
+  panel.classList.toggle("turn-back",!selected&&!$("privateThoughtView").hidden);
+  panel.querySelector(".privateThoughtChoices").hidden=!!selected;
   $("privateThoughtTitle").textContent=selected?selected.title:"她埋藏心底的想法";
   var view=$("privateThoughtView"),entry=selected&&fragment.beliefs[selected.id];
   view.hidden=!selected;
@@ -10467,6 +10478,7 @@ function cancelUiTransition(){
   if(root){
     if($("cohabOffer").classList.contains("leaving"))closeDiaryCard();
     delete root.dataset.diarySkip;
+    delete root.dataset.emptyRoom;
     delete root.dataset.transition;
     root.classList.remove("hanging-plaque","return-home-arrival");
     if(root.dataset.lateReturn){
@@ -12630,7 +12642,7 @@ setInterval(function(){var now=Date.now(),dt=(now-last)/1000;last=now;if(!S)retu
 if(!S.taken&&!S.trip&&!paused)S.dsec=Math.min(DL,S.dsec+dt*DAY_RATE);
 
 maybeReturnHome();
-if(endingDays("confess")&&nightReading()&&!isTyping($("nightLine"))&&!document.hidden&&now-thT>5000)nextNightLine();
+if(endingDays("confess")&&nightReading()&&!document.hidden&&now-thT>5000)nextNightLine();
 tickLivingRoomDialogue(now,paused);
 status()},500);
 var bgm=new Audio();

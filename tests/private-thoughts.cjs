@@ -120,13 +120,16 @@ const server=http.createServer((req,res)=>{
       const heart=page.getByRole('region',{name:'小紅的心聲'});
       const portrait=await heart.locator('#nightPortrait').boundingBox();
       const card=await heart.locator('.nightVoice').boundingBox();
-      const label=await heart.getByRole('heading',{name:'小紅的心聲'}).boundingBox();
+      assert(await heart.locator('#nightVoiceTitle').isHidden());
+      assert(await page.locator('.privateThoughtChoices').isHidden());
+      const view=await page.locator('#privateThoughtView').boundingBox();
+      const panel=await page.locator('#privateThoughts').boundingBox();
+      assert(view.y>=panel.y&&view.y+view.height<=panel.y+panel.height+1);
       const line=await heart.locator('#nightLine').boundingBox();
       assert.equal(portrait.height,portrait.width);
       assert(portrait.width>=60&&portrait.width<=160);
       assert(portrait.x<card.x&&portrait.x+portrait.width<=card.x);
-      assert(label.x>portrait.x+portrait.width&&label.y<card.y&&label.y+label.height>card.y&&label.y+label.height<line.y,JSON.stringify({portrait,label,card,line}));
-      assert(line.x>=label.x&&line.x+line.width<=card.x+card.width+1);
+      assert(line.x>=card.x&&line.x+line.width<=card.x+card.width+1);
       const date=await page.locator('#nightDate').boundingBox(),title=await page.locator('#nightPlace').boundingBox();
       assert(date.x+date.width<title.x&&title.x+title.width<button.x);
     }
@@ -171,7 +174,7 @@ const server=http.createServer((req,res)=>{
       const lead=document.querySelector('.nightLead');
       return $('nightPeek').dataset.transition==='opening'&&$('nightSheet').inert&&$('nightDetails').hidden&&
         !loading.hidden&&document.activeElement===loading&&
-        getComputedStyle(lead).animationName==='doorApproach'&&getComputedStyle(lead).visibility==='visible'&&!nightReading();
+        getComputedStyle(lead.querySelector('.homeDoor')).animationName==='homeDoorOpen'&&getComputedStyle(lead.querySelector('.peekDoor i')).animationName==='slitSpread'&&getComputedStyle(lead).visibility==='visible'&&!nightReading();
     }));
     await page.clock.runFor(850);
     assert(await page.getByRole('status').filter({hasText:'正在打開外出紀錄'}).isVisible());
@@ -179,7 +182,10 @@ const server=http.createServer((req,res)=>{
     await page.keyboard.press('Escape');
     await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click()});
     assert(await page.evaluate(()=>S.day===6&&S.pendingDayEnd.phase==='night-peek'&&!$('nightLoading').hidden));
-    await page.clock.runFor(1750);
+    await page.clock.runFor(950);
+    assert.equal(await page.locator('#nightLine').textContent(),await page.evaluate(()=>nightFragment().lines[0]));
+    await page.clock.runFor(1250);
+    assert(await page.locator('#nightLine').textContent());
     assert(!await page.locator('#nightLoading').isVisible());
     assert(await page.locator('#nightWindow').isVisible());
     assert(await page.locator('.peekDoor').isHidden());
@@ -214,7 +220,7 @@ const server=http.createServer((req,res)=>{
     await openNight(60,false,0,false);
     await page.locator('#nightContinue').click();
     assert(await page.evaluate(()=>$('nightPeek').dataset.transition==='skipping'&&$('nightDetails').hidden&&
-      getComputedStyle(document.querySelector('.doorLeaf')).animationName==='none'&&S.day===6));
+      getComputedStyle(document.querySelector('.peekDoor i')).animationName!=='slitSpread'&&S.day===6));
     await page.evaluate(()=>{$('nightEnter').click();$('nightContinue').click();});
     await page.clock.runFor(850);
     assert(!await page.locator('#nightPeek').isVisible());

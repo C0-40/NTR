@@ -68,7 +68,12 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  check('Ordinary unobserved trip reaches a full-screen transition without a return modal',await p.evaluate(()=>automaticReviewOpen()&&!document.querySelector('#mask').classList.contains('on')&&!returnWindowOpen()&&document.querySelector('#gameUI').inert&&maskOpen()));
  check('Transition shows only the return line',await copy()==='她自行出門了一趟,傍晚才回到家中。');
  check('Transition retains the dark unframed stage',await p.evaluate(()=>{const r=getComputedStyle(document.querySelector('#automaticReview')),a=getComputedStyle(document.querySelector('#automaticReviewReturn'));return r.position==='fixed'&&r.borderTopWidth==='0px'&&r.backgroundColor==='rgb(33, 26, 32)'&&parseFloat(a.animationDelay)>0}));
- check('First transition frame has no forced reading wait',await p.evaluate(()=>!automaticReview.ready&&!S.sleepRun.outingReviewSeen));
+ check('Afternoon opens at 14:00',await p.evaluate(()=>$('reviewTime').textContent==='14:00'));
+ for(let i=0;i<16&&await p.locator('#reviewTime').textContent()!=='16:00';i++)await p.clock.runFor(100);
+ check('Clock reaches 16:00 without another outing',await p.evaluate(()=>$('reviewTime').textContent==='16:00'&&S.trips===1),await p.locator('#reviewTime').textContent());
+ await p.clock.runFor(920);
+ check('Door cue at 18:00 stops the clock',await p.evaluate(()=>$('reviewTime').textContent==='18:00'&&!automaticReview.tick));
+ check('Return text can be shown immediately',await p.evaluate(()=>!automaticReview.ready&&!S.sleepRun.outingReviewSeen));
  await p.locator('#automaticReviewContinue').click();check('First early tap reveals all text without dismissing',await p.evaluate(()=>automaticReviewOpen()&&automaticReview.ready&&document.querySelector('#automaticReview').classList.contains('is-revealed')&&!S.sleepRun.outingReviewSeen));
  await p.locator('#automaticReviewContinue').click();check('The day summary follows the automatic outing notice',await p.evaluate(()=>!automaticReviewOpen()&&daySummaryOpen()&&!$('nightPeek').open&&S.sleepRun.outingReviewSeen&&S.day===6&&S.aff===2&&S.trips===1));
  await p.reload();check('Acknowledged transition does not replay on summary reload',await p.evaluate(()=>daySummaryOpen()&&!automaticReviewOpen()&&S.trips===1&&S.aff===2));await p.locator('#daySummaryContinue').click();await p.reload();

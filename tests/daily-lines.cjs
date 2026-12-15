@@ -126,6 +126,16 @@ const server=http.createServer((req,res)=>{
   await page.clock.runFor(1600);
   assert(await page.evaluate(()=>getComputedStyle($('dailyLight'),'::after').animationName==='dreamBlink'&&
     getComputedStyle($('scene')).animationName==='dreamSight'&&getComputedStyle($('av')).visibility==='hidden'));
+  await page.clock.runFor(2600);
+  assert(await page.evaluate(()=>S.pendingDayEnd.line.ready));
+  await tap();
+  assert(await page.evaluate(()=>$('gameUI').inert&&$('gameUI').dataset.transition==='dream-wake'&&
+    getComputedStyle($('dailyLight'),'::after').animationName==='wakeEyes'));
+  await page.clock.runFor(2600);
+  assert(await page.evaluate(()=>!S.pendingDayEnd.line&&!S.pendingDayEnd.dream));
+  await page.clock.runFor(150);
+  assert.equal((await line())[0],'morning');
+  assert(await page.evaluate(()=>!$('gameUI').inert&&S.dailyLineCounts.dream===1));
   console.log('PASS goodnight fade, repeated taps, reload mid-fade, dawn and nightmare presentation');
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
