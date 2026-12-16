@@ -129,23 +129,24 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  check('Night preview opens on the first completed encounter day',await p.locator('#nightPeek').isVisible());
  await p.reload();check('First night preview restores on reload',await p.locator('#nightPeek').isVisible());
  await p.locator('#nightContinue').click();await p.clock.runFor(1600);
- await fixture(p,{day:20,aff:95,step:0,m:0});await p.evaluate(()=>homeActNow(0));check('Day20 remains playable before final check',await p.evaluate(()=>S.aff===100&&!S.endingDone&&S.day20Check===null));await sleep(p);await drainNight(p,20);check('Day20 final interaction can pass',await p.evaluate(()=>S.aff===100&&S.day===21&&S.day20Check==='passed'&&!S.endingDone));
- await fixture(p,{day:20,aff:93,step:0,m:0});await sleep(p);await drainNight(p,20);check('Day20 93 goes to ending four without a bonus',await p.evaluate(()=>S.aff===93&&S.day===21&&S.endingDone&&S.ending===4&&S.day20Check==='failed'&&!S.stormStay));
+ await fixture(p,{day:20,aff:55,step:0,m:0});await p.evaluate(()=>homeActNow(0));check('Day20 remains playable before final check',await p.evaluate(()=>S.aff===60&&!S.endingDone&&S.day20Check===null));await sleep(p);await drainNight(p,20);check('Day20 final interaction can pass',await p.evaluate(()=>S.aff===60&&S.day===21&&S.day20Check==='passed'&&!S.endingDone));
+ await fixture(p,{day:20,aff:59,step:0,m:0});await sleep(p);await drainNight(p,20);check('Day20 59 goes to ending four without a bonus',await p.evaluate(()=>S.aff===59&&S.day===21&&S.endingDone&&S.ending===4&&S.day20Check==='failed'&&!S.stormStay));
  check('Ending four uses approved farewell and remains terminal',await p.evaluate(()=>S.endingFlow.stage==='complete'&&S.endingFlow.route==='early'&&S.m<100&&!ENDING_SCRIPT.early.includes('阿姨')));
- await p.reload();check('Ending four survives reload without a new day or grant',await p.evaluate(()=>S.ending===4&&S.aff===93&&S.day===21&&!S.sleepRun&&S.endingFlow.stage==='complete'));await dismiss(p);check('Ending four provides review and restart actions',await p.locator('#reviewEndingFour').isVisible()&&await p.locator('#restartEndingFour').isVisible());await p.locator('#reviewEndingFour').click();await dismiss(p);await p.locator('#restartEndingFour').click();check('Restart uses new rules from day1 and resets ending',await p.evaluate(()=>S.day===1&&S.aff===0&&!S.endingDone&&S.affinityRulesStartDay===1));
+ await p.reload();check('Ending four survives reload without a new day or grant',await p.evaluate(()=>S.ending===4&&S.aff===59&&S.day===21&&!S.sleepRun&&S.endingFlow.stage==='complete'));await dismiss(p);check('Ending four provides review and restart actions',await p.locator('#reviewEndingFour').isVisible()&&await p.locator('#restartEndingFour').isVisible());await p.locator('#reviewEndingFour').click();await dismiss(p);await p.locator('#restartEndingFour').click();check('Restart uses new rules from day1 and resets ending',await p.evaluate(()=>S.day===1&&S.aff===0&&!S.endingDone&&S.affinityRulesStartDay===1));
 
  // Full twenty-day accounting through the real sleep/outing pipeline.
  for(const activeDays of [Array.from({length:12},(_,i)=>i+9),Array.from({length:11},(_,i)=>i+10),[],Array.from({length:20},(_,i)=>i+1)]){
   await fixture(p,{day:1,aff:0,step:0,m:0});await p.evaluate(()=>{S.seen=[];S.memSeen=[];S.memPending=[];S.cohabToday=false;S.dailyBase={day:1,aff:0,m:0};save()});
-  for(let d=1;d<=20;d++){
+  let played=0;for(let d=1;d<=20;d++){
+   if(await p.evaluate(()=>S.day>20))break;played=d;
    // Read any newly unlocked event before pressing sleep.
    for(let j=0;j<20&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){await dismiss(p);await p.clock.runFor(250)}
    if(activeDays.includes(d))await p.evaluate(()=>{busy=0;homeActNow(S.day===20&&S.aff>=95?5:0)});
    await sleep(p);await drainNight(p,d);await p.clock.runFor(350);
   }
   const got=await p.evaluate(()=>({aff:S.aff,day:S.day,ending:S.ending,checked:S.day20Check,trips:S.trips,last:S.lastDailyAffinityGrantedDay}));
-  const expected=Math.min(100,activeDays.length*5);
-  check(`20 days / ${activeDays.length} interactions: exact accounting and correct branch`,got.aff===expected&&got.last===0&&got.trips===18&&(expected===100?got.day===21&&got.checked==='passed'&&!got.ending:got.day===21&&got.ending===4),got);
+  const expected=Math.min(100,activeDays.filter(day=>day<=played).length*5);
+  check(`20 days / ${activeDays.length} interactions: exact accounting and correct branch`,got.aff===expected&&got.last===0&&got.trips===played-2&&(expected>=60?got.day===21&&got.checked==='passed'&&!got.ending:got.day===21&&got.ending===4),got);
  }
  // Old saves preserve their earned total and their in-progress old-rule day.
  await fixture(p,{day:10,aff:35,step:0,m:0});await p.evaluate(()=>{delete S.affinityRulesVersion;delete S.affinityRulesStartDay;delete S.lastDailyAffinityGrantedDay;S.outToday=true;save()});await p.reload();
@@ -158,10 +159,10 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  // Persisted auto decision is reused across refresh before and after settlement.
  await fixture(p,{day:8,aff:100,step:1,m:4});await sleep(p);const decision=await p.evaluate(()=>JSON.stringify(S.sleepRun.autoTrip));check('Automatic settlement is saved before its return transition ends',await p.evaluate(()=>S.trips===1&&!S.trip&&!returnWindowOpen()));const afterAuto=await p.evaluate(()=>({trips:S.trips,m:S.m,step:S.uncleStep}));await p.reload();check('Reload preserves the automatic destination and encounter',await p.evaluate(x=>JSON.stringify(S.sleepRun.autoTrip)===x&&S.trips===1,decision));check('Reload during return preserves one settlement and original day',await p.evaluate(x=>S.day===8&&S.trips===x.trips&&S.m===x.m&&S.uncleStep===x.step,afterAuto));await drainNight(p,8);check('Finishing resumed auto outing still advances once',await p.evaluate(()=>S.day===9&&S.trips===1&&S.aff===100));
  // A b14cea2 save on the former pre-outing notice migrates without a false return report.
- await fixture(p,{day:8,aff:100,step:1,m:4});await p.evaluate(()=>{S.sleepRun={day:8,force:true,phase:'notice',active:{automaticOutingNotice:true},queued:[],autoTrip:{uid:'day-8-outing',day:8,id:0,place:PLACES[0][1],end:Date.now(),acts:[],auto:true,skipped:true,metUncle:true}};save()});await p.reload();await p.clock.runFor(50);check('Former pre-outing notice saves settle once before showing retrospective text',await p.evaluate(()=>S.trips===1&&!returnWindowOpen()));await drainNight(p,8,{stopReview:true});check('Migrated old notice reaches the new before-results review',await p.evaluate(()=>S.trips===1&&S.sleepRun.phase==='outing-review'&&!daySummaryOpen()));await drainNight(p,8);
+ await fixture(p,{day:6,aff:100,step:1,m:0});await p.evaluate(()=>{S.sleepRun={day:6,force:true,phase:'notice',active:{automaticOutingNotice:true},queued:[],autoTrip:{uid:'day-6-outing',day:6,id:0,place:PLACES[0][1],end:Date.now(),acts:[],auto:true,skipped:true,metUncle:true}};save()});await p.reload();await p.clock.runFor(50);check('Former pre-outing notice saves settle once before showing retrospective text',await p.evaluate(()=>S.trips===1&&!returnWindowOpen()));await drainNight(p,6,{stopReview:true});check('Migrated old notice reaches the new before-results review',await p.evaluate(()=>S.trips===1&&S.sleepRun.phase==='outing-review'&&!daySummaryOpen()));await drainNight(p,6);
  // Day20 storm: one night, no grant, then next-morning return or early-ending cancellation.
  await fixture(p,{day:20,aff:100,step:9,m:69});await sleep(p);await drainNight(p,20,{stopSummary:true});check('Day20 storm is still night before summary confirmation',await p.evaluate(()=>S.aff===100&&isStormNight()&&!automaticReviewOpen()&&S.day===20&&S.trips===1&&S.day20Check==='passed'));await p.reload();await continueSummary(p);check('Storm returns next morning without another outing or bonus',await p.evaluate(()=>S.day===21&&S.aff===100&&S.trips===1&&!S.stormStay&&document.querySelector('#mt').textContent==='她回來了'));
- await fixture(p,{day:20,aff:93,step:9,m:69});await sleep(p);await drainNight(p,20);check('Day20 failed storm cannot resurrect a return after ending four',await p.evaluate(()=>S.ending===4&&S.day===21&&S.aff===93&&S.trips===1&&!S.stormStay&&!S.pendingObs));
+ await fixture(p,{day:20,aff:59,step:9,m:69});await sleep(p);await drainNight(p,20);check('Day20 failed storm cannot resurrect a return after ending four',await p.evaluate(()=>S.ending===4&&S.day===21&&S.aff===59&&S.trips===1&&!S.stormStay&&!S.pendingObs));
  // Sleeping does not grant an interaction memory.
  await fixture(p,{day:7,aff:18,step:0,m:0});await p.evaluate(()=>{S.memSeen=[];S.memPending=[];S.outToday=true;save()});await sleep(p);check('Rest does not grant an interaction memory',await p.evaluate(()=>S.aff===18&&!memoryUnlocked(memByAff(20))&&daySummaryOpen()));await p.reload();check('Rest reload preserves the summary without awarding a memory',await p.evaluate(()=>S.aff===18&&daySummaryOpen()&&!memoryUnlocked(memByAff(20))));await drainNight(p,7);check('No bonus on reload',await p.evaluate(()=>S.day===8&&S.aff===18));
  // Repeated sleep while a transaction is active cannot create another decision.
@@ -174,18 +175,19 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  await p.evaluate(()=>{S.lateOutingCompleted=true});
  check('Day30 completed stage11 and a late outing can provide existing ending',await p.evaluate(()=>canOfferFinalEnding()));
  // Explicit encounter boundaries are identical for manual and automatic trips.
- for(const [day,r,expected] of [[1,0,false],[5,0,false],[6,.59,true],[15,.6,false],[16,.69,true],[16,.7,false],[16,.99,false]]){await fixture(p,{day,aff:100,step:4,m:0});check(`Encounter boundary day${day} random${r}`,await p.evaluate(o=>{Math.random=()=>o.r;return uncleAppearRoll()===o.expected},{r,expected}));}
+ for(const [day,r,expected] of [[1,0,false],[3,0,false],[4,.59,true],[15,.6,false],[16,.69,true],[16,.7,false],[16,.99,false]]){await fixture(p,{day,aff:100,step:6,m:0});check(`Encounter boundary day${day} random${r}`,await p.evaluate(o=>{Math.random=()=>o.r;return uncleAppearRoll()===o.expected},{r,expected}));}
  // Four seed/schedule observations check day 30 and follow unfinished routes to the final prelude.
  const simulations=[];
  for(const scenario of [{seed:1,active:Array.from({length:20},(_,i)=>i+1)},{seed:77,active:Array.from({length:20},(_,i)=>i+1)},{seed:11,active:Array.from({length:20},(_,i)=>i+1)},{seed:27,active:Array.from({length:20},(_,i)=>i+1)}]){
   await fixture(p,{day:1,aff:0,step:0,m:0});await p.evaluate(seed=>{S.seen=[];S.memSeen=[];S.memPending=[];S.cohabToday=false;S.dailyBase={day:1,aff:0,m:0};window.__rng=seed;Math.random=()=>{window.__rng=(Math.imul(window.__rng,1664525)+1013904223)>>>0;return window.__rng/4294967296};save()},scenario.seed);
   const timeline=[];
   let atDay30;
-  for(let d=1;d<=42;d++){
+  for(let turn=1;turn<=42;turn++){
+   const d=await p.evaluate(()=>S.day);
    if(await p.evaluate(()=>!!S.roomTransit?.trip?.afterGreeting))await p.clock.runFor(900);
    if(await p.evaluate(()=>!!(S.trip?.leftEarly||S.trip?.afterGreeting))){await p.clock.runFor(4500);await p.evaluate(()=>{busy=0;advanceOuting(S.trip,Infinity);maybeReturnHome()});await p.clock.runFor(900);}
    for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){if(await p.evaluate(()=>sqOptsOn()))throw new Error('Premature final options '+d);await dismiss(p);await p.clock.runFor(250)}
-   if(scenario.active.includes(d))await p.evaluate(()=>{busy=0;homeActNow(S.day===20&&S.aff>=95?5:0)});
+   if(scenario.active.includes(turn))await p.evaluate(()=>{busy=0;homeActNow(S.aff>=95?5:0)});
    for(let j=0;j<25&&await p.evaluate(()=>(maskOpen()||!!S.cohabScene)&&!daySummaryOpen());j++){await dismiss(p);await p.clock.runFor(250)}
    await sleep(p);await drainNight(p,d,{stopEnding:true});await p.clock.runFor(350);
    const current=await p.evaluate(()=>({day:S.day,step:S.uncleStep,aff:S.aff,trips:S.trips,ending:S.ending,

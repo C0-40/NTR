@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     }
     const results=[];
     function check(name,test){if(!test)throw Error(name);results.push(name)}
-    for(const [i,[first,last]] of [[6,8],[9,11],[12,14],[15,18]].entries()){
+    for(const [i,[first,last]] of [[4,5],[6,7],[9,10],[11,12],[14,15]].entries()){
       setup(first-1);S.uncleStep=i;S.m=29;Math.random=()=>.99;
       check("before "+first,!canAdvanceUncle());
       S.day=first;check("open "+first,canAdvanceUncle()&&!uncleAppearRoll(0));
@@ -44,12 +44,8 @@ const server=http.createServer((req,res)=>{
     setup(7,99);S.trip=makeOutingTrip(0,false);
     call(false,true);check("miss keeps chance",S.aff===99);
     call(true);check("inquiry and cap",S.aff===100&&daySummaryTotals().aff===1);
-    setup(20,100);S.homeActToday=true;render(false);
-    sleepDay();
-    busy=0;
-    check("hair required",!S.sleepRun&&tab==="home"&&document.querySelectorAll("[data-home-act]").length===1);
-    homeAct(HOME_ACTS.findIndex(a=>a[0]==="hair"));
-    check("bonus QTE save",S.homeQte?.id==="hair"&&validSaveState(JSON.parse(JSON.stringify(S))));
+    setup(20,100);S.homeActToday=true;
+    check("no bonus hair",!homeActMenu().cards.includes("data-home-act="));
     setup(8);S.uncleStep=1;S.nstory.active={id:1,kind:"home"};S.m=7;completeNstory();
     check("first chapter waits",!appearMAmt()&&S.nstory.uncleStartDay===9);
     advanceAfterSleep(true,true);
@@ -61,23 +57,45 @@ const server=http.createServer((req,res)=>{
   console.log(result);
   await page.clock.runFor(500);
   await page.evaluate(()=>{
-    cancelScenePresentation();S=def();Object.assign(S,{day:17,aff:100,uncleStep:4,m:25,momIntroSeen:true,heroIntroPending:false});
-    if(chapterReady()||canAdvanceUncle())throw Error('missing hair');
-    S.seen=[100];S.finalMemoryConfirmed=true;
-    if(!chapterReady())throw Error('two routes');
-    S.cohabOffer=100;if(chapterReady())throw Error('pending hair');
-    S.cohabOffer=null;advanceAfterSleep(true,true);
-    if(S.day!==21||S.day20Check!=="passed"||!canAdvanceUncle()||S.m!==25||S.trips)throw Error('chapter jump');
+    cancelScenePresentation();S=def();Object.assign(S,{day:15,aff:60,uncleStep:5,m:25,momIntroSeen:true,heroIntroPending:false});
+    S.seen=[60];S.nstory.active={id:45,kind:"home"};
+    if(chapterReady())throw Error('confession in progress');
+    completeNstory();
+    S.seen=[];S.homeActCounts.tv=1;
+    if(chapterReady())throw Error('TV interaction is not the cohabitation episode');
+    S.seen=[60];S.cohabOffer=60;if(chapterReady())throw Error('pending TV');
+    S.cohabOffer=null;
+    if(!chapterReady())throw Error('both stories finished');
+    advanceAfterSleep(true,true);
+    if(S.day!==21||S.day20Check!=="passed"||canAdvanceUncle()||S.m!==25||S.trips||S.aff!==60)throw Error('chapter jump');
+  });
+  await page.clock.runFor(500);
+  await page.reload();
+  await page.evaluate(()=>{
+    Math.random=()=>0;S.outingMisses=2;
+    for(const day of [21,22]){
+      S.day=day;S.outingNotes={day,slots:[0,3],risk:[2,0],chosen:null};
+      if(!noContact()||canAdvanceUncle()||makeOutingTrip(0,true).metUncle||makeOutingTrip(0,false).metUncle||
+        /遭遇強叔|遇見強叔|不好.*預感/.test(outingNoteMenu()))throw Error("break "+day);
+    }
+    S.day=23;
+    if(noContact()||!uncleAppearRoll(0))throw Error("resume");
+    S.m=UNCLE_STEP_MNEED[6]-1;
+    if(canAdvanceUncle())throw Error("threshold was waived");
+    S.m++;if(!canAdvanceUncle())throw Error("sixth blocked");
+    delete S.nstory.read[45];if(canAdvanceUncle())throw Error("missing confession");
   });
   await page.clock.runFor(500);
   await page.evaluate(()=>{
     cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
     S=def();Object.assign(S,{day:20,aff:100,uncleStep:4,momIntroSeen:true,heroIntroPending:false,homeActToday:true,outToday:true,cohabToday:true});
     mq=[];busy=dayLock=backLock=mbLock=0;tab='';$('gameUI').inert=false;
-    render(false);sleepDay();
+    // Existing save with a bonus QTE in progress must still load.
+    S.homeQte={id:"hair",sequence:homeDirectionQte.createSequence(8),index:0};save();
+    resumeHomeQte();
   });
   await page.clock.runFor(350);
-  await page.locator('[data-home-act="hair"]').click();
+
   const sequence=await page.evaluate(()=>S.homeQte.sequence);
   const press=d=>page.locator('#homeQte [data-dir="'+d+'"]').evaluate(el=>el.click());
   await press(sequence[0]);
@@ -93,7 +111,7 @@ const server=http.createServer((req,res)=>{
   if(await page.locator('#cohabOffer').isVisible())await page.locator('#cohabOfferSkip').click();
   else await page.locator('#cohabSkip').click();
   await page.clock.runFor(500);
-  assert(await page.evaluate(()=>chapterReady()&&!needsDeadlineHair(S)&&S.desire.value===10));
+  assert(await page.evaluate(()=>S.seen.includes(100)&&S.desire.value===10));
   assert.deepEqual(errors,[]);console.log('PASS chapter jump and deadline hair after reload');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

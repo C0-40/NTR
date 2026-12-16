@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const fs=require('fs'),path=require('path'),http=require('http'),vm=require('vm');
-const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'xiaoying-tongju-riji.html'),'utf8'),before=require('child_process').execFileSync('git',['show','c98097c:xiaoying-tongju-riji.html'],{cwd:root,maxBuffer:8*1024*1024,encoding:'utf8'});
+const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'xiaoying-tongju-riji.html'),'utf8'),before=require('child_process').execFileSync('git',['show','c98097c:xiaoying-tongju-riji.html'],{cwd:root,maxBuffer:8*4096*4096,encoding:'utf8'});
 const artifactDir=process.env.NTR_TEST_ARTIFACT_DIR||require('os').tmpdir();fs.mkdirSync(artifactDir,{recursive:true});
 const checks=[],errors=[];let browser;
 function check(name,pass,detail){checks.push({name,pass:!!pass,detail});if(!pass)throw new Error(name+' '+JSON.stringify(detail));}
@@ -90,13 +90,13 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  // Favorable actual-trip simulation: every possible encounter succeeds, and all cohab is ready.
  await fixture(p,{day:1,aff:100,step:0,m:0});await p.evaluate(()=>S.finalMemoryConfirmed=true);const timeline=[];
  for(let day=1;day<=31;day++){
-  await p.evaluate(day=>{cancelScenePresentation();document.querySelector('#mask').classList.remove('on');mq=[];busy=mbLock=backLock=dayLock=0;S.day=day;S.pendingObs=null;S.outToday=false;S.dEv=[];S.cohabToday=true;S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:day>=6};back();render()},day);
+  await p.evaluate(day=>{cancelScenePresentation();document.querySelector('#mask').classList.remove('on');mq=[];busy=mbLock=backLock=dayLock=0;S.day=day;S.pendingObs=null;S.outToday=false;S.dEv=[];S.cohabToday=true;S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:day>=4&&!noContact()};back();render()},day);
   const r=await p.evaluate(()=>({day:S.day,step:S.uncleStep,m:S.m}));timeline.push(r);if(r.step===10)break;
  }
- check('Actual most-favorable trip path reaches rain on Day29',timeline.at(-1).day===29&&timeline.at(-1).step===10,timeline);
- check('Day20 is still stage4 with relationship29 under the current gains',timeline.find(x=>x.day===20).step===4&&timeline.find(x=>x.day===20).m===29,timeline.find(x=>x.day===20));
- // Exhaust all 1024 possible encounter schedules for Days6-15, then guaranteed daily encounters.
- const bound=await p.evaluate(()=>{const original=S;let earliest=Infinity;for(let schedule=0;schedule<1024;schedule++){S=def();S.aff=100;S.seen=STORY.map(x=>x[0]);S.finalMemoryConfirmed=true;for(let day=1;day<=30;day++){S.day=day;const met=earlyDeadline()||day>=16||(day>=6&&!!(schedule&(1<<(day-6))));if(met&&canAdvanceUncle()){S.uncleStep++;if(S.uncleStep===1)S.nstory.uncleStartDay=day+1;NSTORY.forEach(event=>{if(NSTORY_STEPS[event[0]]===S.uncleStep)S.nstory.read[event[0]]=true});addM(uncleStepMAmt())}if(met)addM(appearMAmt());if(S.uncleStep===10){earliest=Math.min(earliest,day);break}}}S=original;return earliest});check('All legal early encounter schedules have earliest rain Day29',bound===29,bound);
+ check('Actual most-favorable trip path reaches rain on Day31',timeline.at(-1).day===31&&timeline.at(-1).step===10,timeline);
+ check('Day20 is still stage5 with relationship33 under the current gains',timeline.find(x=>x.day===20).step===5&&timeline.find(x=>x.day===20).m===33,timeline.find(x=>x.day===20));
+ // Exhaust all 4096 possible encounter schedules for Days4-15, then guaranteed daily encounters.
+ const bound=await p.evaluate(()=>{const original=S;let earliest=Infinity;for(let schedule=0;schedule<4096;schedule++){S=def();S.aff=100;S.seen=STORY.map(x=>x[0]);S.finalMemoryConfirmed=true;for(let day=1;day<=36;day++){S.day=day;const met=!noContact()&&(earlyDeadline()||day>=16||(day>=4&&!!(schedule&(1<<(day-4)))));if(met&&canAdvanceUncle()){S.uncleStep++;if(S.uncleStep===1)S.nstory.uncleStartDay=day+1;NSTORY.forEach(event=>{if(NSTORY_STEPS[event[0]]===S.uncleStep)S.nstory.read[event[0]]=true});addM(uncleStepMAmt())}if(met)addM(appearMAmt());if(S.uncleStep===10){earliest=Math.min(earliest,day);break}}}S=original;return earliest});check('All legal early encounter schedules have earliest rain Day31',bound===31,bound);
  fs.writeFileSync(path.join(artifactDir,'ntr-rain-earliest.json'),JSON.stringify({earliestDay:bound,day20:timeline.find(x=>x.day===20),actualTimeline:timeline},null,2));
  check('No browser errors',errors.length===0,errors);await p.close();
 })().then(async()=>{await browser.close();server.close();fs.writeFileSync(path.join(artifactDir,'ntr-hair-memory-gate-tests.json'),JSON.stringify({passed:checks.length,errors,checks},null,2));console.log(JSON.stringify({passed:checks.length,errors}));}).catch(async e=>{console.error(e.stack);console.log(JSON.stringify({last:checks.slice(-2),errors}));if(browser)await browser.close();server.close();process.exit(1)});

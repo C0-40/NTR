@@ -8368,7 +8368,10 @@ function detect(t){var R=[["surprise",/呀|咦|嚇|驚|突然/],["sad",/哭|難�
 var DL=180,DAY_RATE=2;
 // Day 1 = May 20. UTC arithmetic keeps the calendar independent of device timezones.
 // Keep internal day keys for saved trips, queued events and forum publication.
-const CALENDAR={deadline:20,middle:21,storm:36,late:37};
+const CALENDAR={deadline:20,middle:21,resume:23,storm:36,late:37};
+const EARLY_TARGET=60;
+const EARLY_WINDOWS=[[4,5],[6,7],[9,10],[11,12],[14,15]];
+const FIRST_MEETING=EARLY_WINDOWS[0][0];
 function calendarOffset(state){
   if(!state)return 0;
   if(Number.isInteger(state.calendarOffset))return state.calendarOffset;
@@ -8453,7 +8456,7 @@ function todaysOutingNotes(){
     carriedSlot=1-previous.chosen;
     slots=previous.slots.slice();
     slots[previous.chosen]=pick(places.filter(function(id){return !slots.includes(id)}));
-    if((S.day|0)>=6)risk[carriedSlot]=Math.min(2,1+((previous.risk||[])[carriedSlot]|0));
+    if(S.day>=FIRST_MEETING)risk[carriedSlot]=Math.min(2,(noContact()?0:1)+((previous.risk||[])[carriedSlot]|0));
   }else{
     var first=pick(places);
     slots=[first,pick(places.filter(function(id){return id!==first}))];
@@ -8546,14 +8549,14 @@ function autoOutingPlace(){
   return notes.slots[notes.chosen];
 }
 function outingHasEncounterHint(notes,slot){
-  return !!notes.risk[slot]&&(S.uncleStep|0)>0&&(S.day|0)>6;
+  return !noContact()&&!!notes.risk[slot]&&(S.uncleStep|0)>0&&S.day>FIRST_MEETING;
 }
 function outingNoteMenu(){
   var notes=todaysOutingNotes();
   save();
-  var uncleKnown=(S.uncleStep|0)>0;
+  var uncleKnown=(S.uncleStep|0)>0&&!noContact();
   var cards=notes.slots.map(function(id,slot){
-    var carried=notes.carriedSlot===slot,hunch=!!notes.risk[slot],rejected=notes.rejectedSlot===slot;
+    var carried=notes.carriedSlot===slot,hunch=!noContact()&&!!notes.risk[slot],rejected=notes.rejectedSlot===slot;
     var refusalClass=notes.rejectedSlot==null?"":rejected?" is-rejected":" is-alternative";
     var label=carried?'<small class="outingCarriedLabel">上次留下</small>':'';
     var footer=rejected?'<span class="outingRejectSeal">婉拒</span>':'';
@@ -8644,20 +8647,13 @@ function queueAutomaticReturnStory(){
   if(!mq.some(function(m){return m&&m.automaticReturnStory===step}))mq.unshift({automaticReturnStory:step});
 }
 
-function needsDeadlineHair(state){
-  return calendarDay(state.day,state)===CALENDAR.deadline&&!state.endingFlow&&!state.endingDone&&
-    state.day20Check==null&&state.aff>=100&&!state.seen?.includes(100);
-}
-function extraHair(state,id){
-  return id==="hair"&&needsDeadlineHair(state)&&!state.homeActCounts?.hair;
+// A bonus QTE already begun on the old deadline may finish, but cannot be started again.
+function legacyHairInProgress(state){
+  return state.homeQte?.id==="hair"&&calendarDay(state.day,state)===CALENDAR.deadline&&
+    state.aff>=100&&!state.seen?.includes(100)&&!state.homeActCounts?.hair;
 }
 function startSleepRun(force){
   if(sleepFlowHeld()||S.endingDone||S.trip)return;
-  if(needsDeadlineHair(S)){
-    if(homeHairFollowupReady()){playHomeHairFollowup();return}
-    if(S.homeActCounts?.hair&&!S.finalMemoryConfirmed){showMemoryReading(95,"replay");return}
-    setTab("home");return;
-  }
   ensureDailyBase();closePane();S.sleepRun={day:S.day|0,force:!!force,phase:"events",active:null,queued:[],autoTrip:null};
   if(outingsOpen()&&!S.outToday&&!(S.dEv&&S.dEv.length)&&!isStormNight()){
     var id=autoOutingPlace();
@@ -9038,7 +9034,7 @@ function finishSleepPreparation(){
     run.phase="bonus-events";
     showDailyLine(run,"night");return;
   }
-  if(calendarDay(S.day)===CALENDAR.deadline&&S.day20Check==null){S.day20Check=S.aff>=100?"passed":"failed";save()}
+  if(calendarDay(S.day)===CALENDAR.deadline&&S.day20Check==null){S.day20Check=S.aff>=EARLY_TARGET?"passed":"failed";save()}
   run.phase=S.day20Check==="failed"&&calendarDay(S.day)===CALENDAR.deadline?"ending-four":"ready";rememberSleepQueue(null);
   dayLock=0;endDay(run.force);syncSleepLock();
 }
@@ -9110,7 +9106,7 @@ function showDaySummary(force,totals){
   $("daySummaryContinue").textContent=locked?"進入下一天":"輕觸繼續";
   $("daySummaryAff").hidden=!(run.aff>0);$("daySummaryAffValue").textContent="＋"+run.aff;
   $("daySummaryUncle").hidden=!(run.uncle>0);el.classList.toggle("has-uncle",run.uncle>0);el.classList.toggle("has-aff",run.aff>0);el.classList.remove("is-leaving");$("daySummaryContinue").disabled=false;
-  $("bookGoalDone").hidden=!chapterReady()&&!(S.aff===100&&run.aff>0&&calendarDay(S.day)<=CALENDAR.deadline&&!endingMode());
+  $("bookGoalDone").hidden=!chapterReady()&&!(S.aff>=EARLY_TARGET&&S.aff-run.aff<EARLY_TARGET&&calendarDay(S.day)<=CALENDAR.deadline&&!endingMode());
   $("bookGoalDone").textContent=chapterReady()?"❀ 第一階段完成　即將進入 6月9日":"❀ 目標達成　再次走進她的心";
   var entering=el.hidden;
   el.classList.toggle("from-rest",!!S.sleepRun?.goodnightDone);
@@ -9160,8 +9156,9 @@ function publishDueForumThreads(){
 }
 
 function chapterReady(){
-  return !endingMode()&&calendarDay(S.day)<=CALENDAR.deadline&&S.aff>=100&&
-    S.seen.includes(100)&&!S.cohabScene&&S.cohabOffer==null&&S.uncleStep===4;
+  return !endingMode()&&calendarDay(S.day)<=CALENDAR.deadline&&S.aff>=EARLY_TARGET&&
+    S.seen.includes(60)&&!S.cohabScene&&S.cohabOffer==null&&!S.morningCohab?.some(e=>e.id===60)&&
+    S.uncleStep===5&&nstorySatisfied(45)&&!S.nstory.active;
 }
 function playDayAdvance(newDay,onDark,done,chapterChange){
  playGameAudio("nextDay",{duck:true});
@@ -9496,14 +9493,16 @@ function uncleAffinityActive(){
 function appearMAmt(){if(!uncleAffinityActive())return 0;return typeof OUTING_M==="number"?OUTING_M:4}
 function uncleStepMAmt(){var d=S.day|0,st=S.uncleStep|0;if(st<=4)return 0;if(d>=16&&st>=5)return typeof UNCLE_STEP_M==="number"?UNCLE_STEP_M:3;return 0}
 // Inclusive story windows. Unscheduled meetings still use the normal encounter rules.
-const EARLY_WINDOWS=[[6,8],[9,11],[12,14],[15,18]];
+function noContact(){
+  return !endingMode()&&S.uncleStep===5&&calendarDay(S.day)<(S.nstory?.contactResumes||CALENDAR.resume);
+}
 function earlyDeadline(){
   const dates=EARLY_WINDOWS[S.uncleStep|0];
   return !!dates&&calendarDay(S.day)>=dates[1];
 }
 function uncleAppearRoll(place){
   var day=S.day|0;
-  if(day<6)return false;
+  if(day<FIRST_MEETING||noContact())return false;
   if(endingMode())return day>=16||Math.random()<.6;
   if(earlyDeadline())return true;
   if(day>=16&&(S.outingMisses|0)>=2)return true;
@@ -9512,7 +9511,7 @@ function uncleAppearRoll(place){
   return Math.random()<((day>=16?70:60)+risk*10)/100;
 }
 function memoriesComplete(){if(!S.memSeen||!MEMORIES||!MEMORIES.length)return false;for(var i=0;i<MEMORIES.length;i++){if(S.memSeen.indexOf(MEMORIES[i][0])<0)return false}return true}
-/* 第五階段：中期起，第四階段後，0篇同居；原路線日數／數值／相遇仍檢查。 */
+/* 第五階段：6月2日起，第四階段後，0篇同居；原路線日數／數值／相遇仍檢查。 */
 var NSTORY_STEPS={1:1,20:2,45:5,70:8,100:10};
 var NSTORY_OLD_TITLES=["街角的強叔","陌生的聯絡人","漸漸變冷的餐桌","沒有回來的夜晚","空掉的房間"];
 function nstoryById(id){return NSTORY.find(function(event){return event[0]===id})}
@@ -9569,6 +9568,8 @@ function registerNstoryReturn(arc,latestCopy){
 }
 function completeNstory(){
   var active=S.nstory.active;if(!active)return;
+  // Older saves can reach the confession after June 8. Preserve two full mornings for them too.
+  if(active.id===45&&!nstorySatisfied(45))S.nstory.contactResumes=Math.max(CALENDAR.resume,calendarDay(S.day)+3);
   if(active.id===1&&!nstorySatisfied(1))S.nstory.uncleStartDay=S.day+1;
   S.nstory.read[active.id]=true;
   if(active.kind==="home"||active.kind==="automatic-home"){
@@ -9638,7 +9639,7 @@ function traceBand(met){var st=stage();if(st<=0)return met?1:0;if(st==1)return m
 function dissonanceOn(){return stage()>=2&&effM()>=38}
 function pickTripMotif(pid,met,acts,st){return null}
 function buildTraces(met,acts,placeName,motif){var d=S.day|0,placeBag=null;
-if(met&&d>=6&&d<=15&&PLACE_TRACE_OFF&&placeName&&PLACE_TRACE_OFF[placeName])placeBag=PLACE_TRACE_OFF[placeName];
+if(met&&d>=FIRST_MEETING&&d<=15&&PLACE_TRACE_OFF&&placeName&&PLACE_TRACE_OFF[placeName])placeBag=PLACE_TRACE_OFF[placeName];
 else placeBag=PLACE_TRACE&&placeName?PLACE_TRACE[placeName]:null;
 if(!placeBag)return[];
 if(!met){var match=placeBag.time||placeBag.body||placeBag.item||[];return match.length?[match[0]]:[];}
@@ -9647,7 +9648,7 @@ if(!arr||!arr.length){arr=placeBag.time||placeBag.body||placeBag.item||[];}
 return arr.length?[arr[0]]:[];
 }
 function tname(){if(endingMode())return S.endingDone?ENDING_TITLES[S.ending]:S.endingFlow.route==="truth"?"一個月後":"共同生活";if(isEndingFour())return"離開之後";if(S.endingDone&&(S.ending|0)===2||S.taken)return"女主已搬走";if(S.endingDone&&(S.ending|0)===1)return"出軌之後";if(S.endingDone&&(S.ending|0)===3)return"回不去的戀人";return effM()>=70?"對你愧疚的人":effM()>=45?"嘴硬心虛的人":TIERS[tier()][1]}
-function ntrOn(){return uncleOpen()&&((S.day|0)>=6)&&((S.uncleStep|0)>0||effM()>0||(S.aff>=100&&S.trips>=5)||canAdvanceUncle())}
+function ntrOn(){return uncleOpen()&&(S.day>=FIRST_MEETING)&&((S.uncleStep|0)>0||effM()>0||(S.aff>=100&&S.trips>=5)||canAdvanceUncle())}
 function rate(){return +(1+tier()*1.5).toFixed(1)}
 function $(i){return document.getElementById(i)}
 function fmt(n){return Math.floor(n).toLocaleString()}
@@ -10346,7 +10347,7 @@ function migrateHomeActs(){
     });
   }
   if(!S.homeActToday||S.homeActCounts[S.homeActReaction]!==1)S.homeActReaction=null;
-  if((S.homeActToday&&!extraHair(S,S.homeQte?.id))||S.trip||S.taken||S.endingDone||!validHomeQte(S.homeQte)||
+  if((S.homeActToday&&!legacyHairInProgress(S))||S.trip||S.taken||S.endingDone||!validHomeQte(S.homeQte)||
     S.aff<HOME_ACTS.find(act=>act[0]===S.homeQte.id)[3])S.homeQte=null;
 }
 function canSkipHomeAct(act){
@@ -10355,7 +10356,7 @@ function canSkipHomeAct(act){
 function homeAct(i,button){
   if(presentationHeld()||busy||maskOpen()||dayLock||S.taken||S.endingDone||isStormNight())return;
   if(S.trip){say("（她出門了，現在做不了室內互動。）","pout");return}
-  if(S.homeActToday&&!extraHair(S,HOME_ACTS[i]?.[0])){say("（今天的室內互動用過了。睡一覺，明天再陪她。）","pout");return}
+  if(S.homeActToday){say("（今天的室內互動用過了。睡一覺，明天再陪她。）","pout");return}
   if(endingDays()){withBusy(function(){homeActNow(i)});return;}
   const act=HOME_ACTS[i];
   if(!act||S.aff<act[3]||openingActive()||sleepFlowHeld()||S.homeQte)return;
@@ -10375,8 +10376,9 @@ function resumeHomeQte(){
   const i=HOME_ACTS.findIndex(act=>act[0]===run.id);
   const complete=(skipped=false)=>{
     if(S.homeQte!==run)return;
+    const legacy=legacyHairInProgress(S);
     S.homeQte=null;
-    homeActNow(i,skipped,!skipped);
+    homeActNow(i,skipped,!skipped,legacy);
   };
   if(run.index===run.sequence.length){complete();return true;}
   return homeDirectionQte.open({
@@ -10408,11 +10410,11 @@ function finishHomeActReaction(){
   }else save();
   render(false);
 }
-function homeActNow(i,skip,playedQte){
+function homeActNow(i,skip,playedQte,legacy=false){
   if(endingDays()){endingHomeAct();return;}
   if(isStormNight()||sleepFlowHeld()||openingActive()||presentationHeld()||maskOpen()||dayLock||S.homeQte)return;
   var act=HOME_ACTS[i];
-  if(!act||S.taken||S.trip||(S.homeActToday&&!extraHair(S,act[0]))||S.endingDone)return;
+  if(!act||S.taken||S.trip||(S.homeActToday&&!legacy)||S.endingDone)return;
   if(S.aff<act[3]){say("（親密再高一點，才能做這件事。）","pout");return}
   if(skip&&!canSkipHomeAct(act))return;
   if(!S.homeActCounts)S.homeActCounts={};
@@ -10431,7 +10433,7 @@ function homeActNow(i,skip,playedQte){
 }
 function outingThoughtPool(trip){trip=trip||S.trip;var st=voiceBand(),pool=[],d=S.day|0,met=!!(trip&&trip.metUncle);
 if(met&&S.uncleTh&&S.uncleTh.length)pool=pool.concat(S.uncleTh);
-if(met&&d>=6&&d<=15){var early=EARLY_MEET_TH&&EARLY_MEET_TH[trip.id];if(early&&early.length)pool=pool.concat(early)}
+if(met&&d>=FIRST_MEETING&&d<=15){var early=EARLY_MEET_TH&&EARLY_MEET_TH[trip.id];if(early&&early.length)pool=pool.concat(early)}
 else if(met&&st>=2){var bag=HOME_TH[Math.min(st,HOME_TH.length-1)]||HOME_TH[2];if(bag&&bag.length)pool=pool.concat(bag)}
 else if(trip&&PLACE_TH[trip.id]){var rows=PLACE_TH[trip.id],row=(!met?rows[0]:(rows[Math.min(st,rows.length-1)]||rows[0]));if(row&&row.length)pool=pool.concat(row)}
 return pool.length?pool:["……"]}
@@ -10981,14 +10983,14 @@ function back(){if(!S.trip||backLock)return;backLock=1;scenePresentation.phase="
 if(!acts.length)acts=[];
 /* outing: +0 親密度 */clampAff();S.trips++;
 var met=!!(trip&&trip.metUncle),g=0,st,dNow=S.day|0;
-if(dNow>=16&&!endingMode())S.outingMisses=met?0:Math.min(2,(S.outingMisses|0)+1);
-if(met){S.metOut=true;ev=(dNow>=6&&dNow<=15)?pickPlaceEv(pid,false):pickPlaceEv(pid,true)}
+if(dNow>=16&&!endingMode()&&!noContact())S.outingMisses=met?0:Math.min(2,(S.outingMisses|0)+1);
+if(met){S.metOut=true;ev=(dNow>=FIRST_MEETING&&dNow<=15)?pickPlaceEv(pid,false):pickPlaceEv(pid,true)}
 st=stage();
 var motif=pickTripMotif(pid,met,acts,st);
 var locationText=outingTextFor(trip);
 var traces=buildTraces(met,acts,trip.place||p[1],motif);S.motif=null;S.trip=null;
 var t;
-if(met&&dNow>=6&&dNow<=15)t="「阿祿，我回來了。我去了"+p[1]+"，"+ev+"。」她把"+it+"放在桌上，沒提別處。";
+if(met&&dNow>=FIRST_MEETING&&dNow<=15)t="「阿祿，我回來了。我去了"+p[1]+"，"+ev+"。」她把"+it+"放在桌上，沒提別處。";
 else if(met&&dissonanceOn())t="「我回來了。」她把"+it+"放在桌上，語氣平常得像只是去買菜。";
 else if(met)t="「……我回來了。」她把"+it+"放在桌上，語氣平得像練習過。";
 else t="「阿祿，我回來了！我去了"+p[1]+"，"+ev+"。這個"+it+"送給你！」";
@@ -10999,7 +11001,7 @@ S.pendingObs={trTxt:trTxt,met:met,motif:motif?{id:motif.id,mode:motif.mode}:null
 setObsBtn(true);
 var latestCopy=trip.routeTextVersion===UNCLE_ROUTE_TEXT_VERSION;
 if(met&&canAdvanceUncle())queueUncleStep(latestCopy); /* Phone calls provide information only. */
-if(met&&returnStepBefore>=1)addM(appearMAmt());
+if(met&&returnStepBefore>=1&&(returnStepBefore!==5||!noContact()))addM(appearMAmt());
 if(returnStepBefore>=11&&!endingMode())S.lateOutingCompleted=true;
 if(canOfferFinalEnding()){var hasPrep=false;for(var _ei=0;_ei<mq.length;_ei++){if(mq[_ei]&&mq[_ei].endingPrep)hasPrep=true}if(!hasPrep)mq.push({endingPrep:1})}
 /* ❓ 問題改到隔日進天再 queueSqAsk，回家不掛按鈕 */
@@ -11099,9 +11101,9 @@ const wish=(art,n,t,l,r,p,reward)=>'<section class="card"><div class="flex">'+ar
    if(next){
      cards.push('<section class="card"><div class="flex"><h3>兩個人的日常</h3><b>'+done+' / '+STORY.length+'</b></div><small>收集全部同居事件</small><div class="stamps">'+STORY.map((_,i)=>stamp(i,done)).join('')+'</div><div class="reward">下一篇　'+need(next)+'</div></section>');
    }else completed.push('✓ 兩個人的日常　8 / 8');
-   if(S.aff>=100&&S.day20Check!=="failed")completed.push('✓ 再次走進她的心　100 / 100');
+   if(S.aff>=EARLY_TARGET&&S.day20Check!=="failed")completed.push('✓ 再次走進她的心　60 / 60');
    else if(calendarDay(S.day)<=CALENDAR.deadline&&!S.endingDone&&S.day20Check!=="failed"){
-     cards.push('<section class="card goal"><div class="flex"><div class="copy"><h3>再次走進她的心</h3>6月8日結束前，親密度達 100</div><div class="cal">'+calendarParts(S.day)[0]+'月<b>'+calendarParts(S.day)[1]+'</b></div></div><div class="goalRow"><span>♡ 阿祿親密度</span><b>'+S.aff+' / 100</b></div><div class="bar"><i style="width:'+S.aff+'%"></i></div><div class="reward">'+(calendarDay(S.day)===CALENDAR.deadline?'今天是最後一天':'連今天在內，還有 '+(CALENDAR.middle-calendarDay(S.day))+' 天')+'</div></section>');
+     cards.push('<section class="card goal"><div class="flex"><div class="copy"><h3>再次走進她的心</h3>6月8日結束前，親密度達 60</div><div class="cal">'+calendarParts(S.day)[0]+'月<b>'+calendarParts(S.day)[1]+'</b></div></div><div class="goalRow"><span>♡ 阿祿親密度</span><b>'+S.aff+' / 60</b></div><div class="bar"><i style="width:'+(S.aff*100/EARLY_TARGET)+'%"></i></div><div class="reward">'+(calendarDay(S.day)===CALENDAR.deadline?'今天是最後一天':'連今天在內，還有 '+(CALENDAR.middle-calendarDay(S.day))+' 天')+'</div></section>');
    }
    const all=count===MEMORIES.length&&!next;
    return '<h2>現在的目標<small>'+cards.length+' 項</small></h2>'+cards.join('')+
@@ -11741,11 +11743,10 @@ S.cohabToday=true;
 mq.push({cohabScene:s[0]});addLog("📌 同居事件・"+s[1]);if(!maskOpen())nextPop()}
 function uncleArcByStep(n){for(var i=0;i<UNCLE_ARC.length;i++)if(UNCLE_ARC[i].step===n)return UNCLE_ARC[i];return null}
 function canAdvanceUncle(){if(endingMode())return false;if(isStormNight())return false;var next=(S.uncleStep|0)+1;if(next>11)return false;
-if(next<=4&&calendarDay(S.day)<EARLY_WINDOWS[next-1][0])return false;
-if(next===5&&calendarDay(S.day)<CALENDAR.middle)return false;
-if(next===6&&!nstorySatisfied(45))return false;
+if(next<=EARLY_WINDOWS.length&&calendarDay(S.day)<EARLY_WINDOWS[next-1][0])return false;
+if(next===6&&(!nstorySatisfied(45)||noContact()))return false;
 if(next===10&&!nstorySatisfied(70))return false;
-if(next===11&&(!nstorySatisfied(100)||(!S.nstory.milestones["10-return"]&&S.nstory.legacyBefore<10)))return false;if((S.day|0)<6)return false;var a=uncleArcByStep(next);if(!a)return false;if(a.needStep5&&!step5Open())return false;/* 第10階段起同居解鎖即完成；最後同居另受回憶確認限制。 */if(next>=10&&!storyComplete())return false;var need=(a.mNeed!=null)?(a.mNeed|0):(UNCLE_STEP_MNEED&&UNCLE_STEP_MNEED[next]!=null?UNCLE_STEP_MNEED[next]|0:0);return effM()>=need||earlyDeadline()}
+if(next===11&&(!nstorySatisfied(100)||(!S.nstory.milestones["10-return"]&&S.nstory.legacyBefore<10)))return false;var a=uncleArcByStep(next);if(!a)return false;if(a.needStep5&&!step5Open())return false;/* 第10階段起同居解鎖即完成；最後同居另受回憶確認限制。 */if(next>=10&&!storyComplete())return false;var need=(a.mNeed!=null)?(a.mNeed|0):(UNCLE_STEP_MNEED&&UNCLE_STEP_MNEED[next]!=null?UNCLE_STEP_MNEED[next]|0:0);return effM()>=need||earlyDeadline()}
 function queueUncleStep(latestCopy){if(!canAdvanceUncle())return false;var next=(S.uncleStep|0)+1;var a=uncleArcByStep(next);if(!a)return false;
 S.uncleStep=next;S.uncleStarted=true;S.metOut=true;S.uncleTh=(a.th||[]).slice();
 var gained=addM(uncleStepMAmt());
@@ -12625,7 +12626,7 @@ function paintDock(){
   dock.classList.remove("is-places");
   dock.classList.remove("is-blank-acts");
   dock.setAttribute("aria-label","主要行動");
-  var ended=!!(S.endingDone), homeUsed=!!S.homeActToday&&!extraHair(S,"hair"), outUsed=!!S.outToday;
+  var ended=!!(S.endingDone), homeUsed=!!S.homeActToday, outUsed=!!S.outToday;
   const dailyIcons={home:'<svg class="uiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18C7 16 1 12 1 7.6 1 3 7 2 10 6c3-4 8-3 8 1M17 21c-2-2-6-4-6-7.5 0-3 4-4 6-1.6 2-2.4 6-1.4 6 1.6 0 3.5-4 5.5-6 7.5Z"/></svg>',go:'<svg class="uiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l2 13H3ZM8 10V6a4 4 0 0 1 8 0v4M9 14q3 4 6 0"/></svg>'};
   function mkDock(t,ico,lab,used){
     var locked=t==="go"&&!outingsOpen(),dead=ended||used||locked;
@@ -12658,10 +12659,10 @@ document.addEventListener("keydown",function(event){
 document.querySelectorAll(".bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(a){a.onclick=function(e){e.preventDefault();if(a.disabled||a.classList.contains("is-off"))return;setTab(a.dataset.t)}});
 function homeActMenu(){
   const used=!!S.homeActToday;
-  const summary=needsDeadlineHair(S)?"換日前請完成梳理頭髮":used?"今日互動已完成":"每日一次";
+  const summary=used?"今日互動已完成":"每日一次";
 
   const cards=HOME_ACTS.map(function(act,index){
-    const id=act[0],locked=S.aff<act[3],state=locked?"locked":used&&!extraHair(S,id)?"used":"ready";
+    const id=act[0],locked=S.aff<act[3],state=locked?"locked":used?"used":"ready";
     const start=state==="ready";
     const gate=locked?'<span class="homeActGate">親密度 '+act[3]+' 開放</span>':"";
     const contents='<span class="homeActProp" aria-hidden="true"></span><span class="homeActCopy"><strong class="homeActTitle">'+act[1]+'</strong>'+gate+'</span>';
@@ -12818,6 +12819,7 @@ function validSaveState(state){
     if(Array.isArray(initial)&&!Array.isArray(state[key]))return false;
     if(saveRecordObject(initial)&&!saveRecordObject(state[key]))return false;
   }
+  if(state.nstory?.contactResumes!=null&&!validSaveDay(state.nstory.contactResumes))return false;
   if(state.phoneAffinityDay!=null&&(!validSaveDay(state.phoneAffinityDay)||state.phoneAffinityDay>state.day))return false;
   if(state.nstory?.uncleStartDay!=null&&(!validSaveDay(state.nstory.uncleStartDay)||state.nstory.uncleStartDay>state.day+1))return false;
   if(state.calendarOffset!=null&&(!Number.isSafeInteger(state.calendarOffset)||state.calendarOffset<0||state.calendarOffset>CALENDAR.late))return false;
@@ -12832,7 +12834,7 @@ function validSaveState(state){
   if(state.desire!==undefined&&!validDesireState(state.desire))return false;
   if(state.homeActCounts&&!validHomeActCounts(state.homeActCounts))return false;
   if(state.homeQteCounts&&!validHomeActCounts(state.homeQteCounts))return false;
-  if(state.homeQte!=null&&(!validHomeQte(state.homeQte)||(state.homeActToday&&!extraHair(state,state.homeQte.id))||state.trip))return false;
+  if(state.homeQte!=null&&(!validHomeQte(state.homeQte)||(state.homeActToday&&!legacyHairInProgress(state))||state.trip))return false;
   if(state.homeActReaction!=null&&(!state.homeActToday||state.homeActCounts?.[state.homeActReaction]!==1))return false;
   if(!saveRecordObject(state.nstory.read)||!saveRecordObject(state.nstory.milestones))return false;
   if(state.trip!=null&&!validSaveTrip(state.trip))return false;

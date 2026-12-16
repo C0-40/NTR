@@ -55,7 +55,7 @@ assert.match(await book.innerText(),/沙發旁/);
 assert.doesNotMatch(await book.locator('article').innerText(),/第.*天/);
 await p.keyboard.press('Escape');assert.equal(await book.locator('.seal').count(),7);
 await close();
-await p.evaluate(()=>{S.day=20;S.aff=99;S.memSeen=[95,35];render()});
+await p.evaluate(()=>{S.day=20;S.aff=59;S.memSeen=[95,35];render()});
 await p.locator('#navStory').click();assert.match(await book.innerText(),/今天是最後一天/);
 await view(2);assert.equal(await book.locator('button.memento').first().getAttribute('data-memory'),'1');
 await view(1);await book.locator('[data-story="0"]').click();assert(await p.locator('#mask.on').isVisible());

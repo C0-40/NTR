@@ -166,11 +166,11 @@ const server=http.createServer((request,response)=>{
     console.log('PASS 70% boundary, one veto, paper animation, seal, and focus on the alternative');
 
     for(const [day,risk,random,expected] of [
-      [5,2,0,false],[6,0,.6,false],[7,1,.69,true],[15,2,.79,true],
+      [3,2,0,false],[6,0,.6,false],[7,1,.69,true],[15,2,.79,true],
       [16,0,.7,false],[16,1,.79,true],[16,2,.89,true],[16,2,.9,false]
     ]){
       assert.equal(await page.evaluate(({day,risk,random})=>{
-        S.day=day;S.outingMisses=0;S.outingNotes={day,slots:[0,3],risk:[risk,0]};
+        S.day=day;S.uncleStep=6;S.outingMisses=0;S.outingNotes={day,slots:[0,3],risk:[risk,0]};
         Math.random=()=>random;return uncleAppearRoll(0);
       },{day,risk,random}),expected);
     }
@@ -181,7 +181,7 @@ const server=http.createServer((request,response)=>{
     }),[[2,0],0,true]);
     console.log('PASS day boundaries, per-note increments, and the two-increment cap');
 
-    await fixture(16,4,.99,{aff:90});
+    await fixture(16,6,.99,{aff:90});
     await beginManual(0);
     assert(await page.evaluate(()=>!S.trip.metUncle));
     await page.reload();
