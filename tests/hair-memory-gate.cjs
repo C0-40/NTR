@@ -65,7 +65,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  await p.locator('#memoryStageNext').click();check('Tapping memory text does not count as confirmation',await p.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));
  await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);check('Skip confirms memory and unlocks hair at affinity100',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabToday&&document.querySelector('#cohabOfferTitle').textContent.includes('替她整理頭髮')));
  check('Hair scores at the first offer, before playback or skip',await p.evaluate(()=>S.desire.value===10&&S.desire.awarded.join()==='hair'));
- await p.evaluate(()=>{S.uncleStep=9;S.m=69});check('Unlocked cohabitation counts as complete before its own Continue',await p.evaluate(()=>storyComplete()&&canAdvanceUncle()&&S.cohabOffer===100));await dismiss(p);
+ await p.evaluate(()=>{S.day=36;S.uncleStep=9;S.m=69});check('Unlocked cohabitation counts as complete before its own Continue',await p.evaluate(()=>storyComplete()&&canAdvanceUncle()&&S.cohabOffer===100));await dismiss(p);
  await p.reload();check('Skipping and reloading preserve the one hair award',await p.evaluate(()=>S.desire.value===10&&!S.cohabOffer));
  await p.evaluate(()=>replay(STORY.findIndex(event=>event[0]===100)));await dismiss(p);
  check('Reviewing hair cannot pay again',await p.evaluate(()=>S.desire.value===10&&S.desire.awarded.length===1));
@@ -90,14 +90,36 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
 
  // Favorable actual-trip simulation: every possible encounter succeeds, and all cohab is ready.
  await fixture(p,{day:1,aff:100,step:0,m:0});await p.evaluate(()=>S.finalMemoryConfirmed=true);const timeline=[];
- for(let day=1;day<=31;day++){
-  await p.evaluate(day=>{cancelScenePresentation();document.querySelector('#mask').classList.remove('on');mq=[];busy=mbLock=backLock=dayLock=0;S.day=day;S.pendingObs=null;S.outToday=false;S.dEv=[];S.cohabToday=true;S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:day>=4&&!noContact()};back();render()},day);
+ for(let day=1;day<=36;day++){
+  await p.evaluate(day=>{cancelScenePresentation();document.querySelector('#mask').classList.remove('on');mq=[];busy=mbLock=backLock=dayLock=0;S.day=day;S.pendingObs=null;S.outToday=false;S.dEv=[];S.cohabToday=true;S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:uncleAppearRoll(0)};back();render()},day);
   const r=await p.evaluate(()=>({day:S.day,step:S.uncleStep,m:S.m}));timeline.push(r);if(r.step===10)break;
  }
- check('Actual most-favorable trip path reaches rain on Day28',timeline.at(-1).day===28&&timeline.at(-1).step===10,timeline);
- check('Day20 is still stage5 with relationship33 under the current gains',timeline.find(x=>x.day===20).step===5&&timeline.find(x=>x.day===20).m===33,timeline.find(x=>x.day===20));
- // Exhaust all 4096 possible encounter schedules for Days4-15, then guaranteed daily encounters.
- const bound=await p.evaluate(()=>{const original=S;let earliest=Infinity;for(let schedule=0;schedule<4096;schedule++){S=def();S.aff=100;S.seen=STORY.map(x=>x[0]);S.finalMemoryConfirmed=true;for(let day=1;day<=36;day++){S.day=day;const met=!noContact()&&(earlyDeadline()||day>=16||(day>=4&&!!(schedule&(1<<(day-4)))));if(met&&canAdvanceUncle()){S.uncleStep++;if(S.uncleStep===1)S.nstory.uncleStartDay=day+1;NSTORY.forEach(event=>{if(NSTORY_STEPS[event[0]]===S.uncleStep)S.nstory.read[event[0]]=true});addM(uncleStepMAmt())}if(met)addM(appearMAmt());if(S.uncleStep===10){earliest=Math.min(earliest,day);break}}}S=original;return earliest});check('All legal early encounter schedules have earliest rain Day28',bound===28,bound);
- fs.writeFileSync(path.join(artifactDir,'ntr-rain-earliest.json'),JSON.stringify({earliestDay:bound,day20:timeline.find(x=>x.day===20),actualTimeline:timeline},null,2));
+ check('Actual most-favorable trip path reaches rain on Day36',timeline.at(-1).day===36&&timeline.at(-1).step===10,timeline);
+ check('Day20 is still stage5 with relationship36 under the current gains',timeline.find(x=>x.day===20).step===5&&timeline.find(x=>x.day===20).m===36,timeline.find(x=>x.day===20));
+ // Explore all reachable branches (miss / meet) with the same stage and scoring functions as back().
+ const bound=await p.evaluate(()=>{
+   const original=S,random=Math.random;
+   let states=[[0,0,0,0]],paths=0;
+   try {
+     for(let day=6;day<=36;day++){
+       const next=new Map();
+       for(const [step,m,stageMeetings,outingMisses] of states)for(const r of [0,.999]){
+         S=def();Object.assign(S,{day,aff:100,uncleStep:step,m,stageMeetings,outingMisses,seen:STORY.map(x=>x[0])});
+         S.nstory.read={1:true,20:true,45:true,70:true};
+         Math.random=()=>r;
+         const met=uncleAppearRoll(0);
+         if(met)settleUncleMeeting(true);
+         if(!noContact())S.outingMisses=met?0:Math.min(3,outingMisses+1);
+         const key=[S.uncleStep,S.m,S.stageMeetings,S.outingMisses];
+         if((day===17&&S.uncleStep!==5)||(day===35&&S.uncleStep!==9)||(day<36&&S.uncleStep>=10)||
+            (day===36&&S.uncleStep!==10)||(step===9&&day<36&&S.m!==m))throw Error(JSON.stringify({day,step,m,key}));
+         next.set(key.join(),key);paths++;
+       }
+       states=[...next.values()];
+     }
+     return {day:36,paths,states};
+   } finally {S=original;Math.random=random}
+ });check('All reachable meeting and miss branches reach rain Day36',bound.day===36,bound);
+ fs.writeFileSync(path.join(artifactDir,'ntr-rain-earliest.json'),JSON.stringify({earliestDay:bound.day,simulation:bound,day20:timeline.find(x=>x.day===20),actualTimeline:timeline},null,2));
  check('No browser errors',errors.length===0,errors);await p.close();
 })().then(async()=>{await browser.close();server.close();fs.writeFileSync(path.join(artifactDir,'ntr-hair-memory-gate-tests.json'),JSON.stringify({passed:checks.length,errors,checks},null,2));console.log(JSON.stringify({passed:checks.length,errors}));}).catch(async e=>{console.error(e.stack);console.log(JSON.stringify({last:checks.slice(-2),errors}));if(browser)await browser.close();server.close();process.exit(1)});

@@ -72,7 +72,7 @@ try{
  async function deny(){await prelude();await choose('是我想多了');await scene('denial');assert.equal((await state()).stage,'await-confession');assert(!(await state()).held);assert.equal((await state()).day,30);await page.reload();assert.equal((await state()).stage,'await-confession');assert.equal(await page.locator('#cohabPlay').isVisible(),false);await page.locator('#sleepBtn').click();await scene('confession-choice');}
  async function drainDay(day){
   if(day==null)day=(await state()).day;await page.clock.runFor(350);for(let i=0;i<150;i++){
-   if((await state()).day!==day||(await state()).done||['early-proposal','confess-night'].includes((await state()).stage))return;
+   if((await state()).day!==day||(await state()).done||['early-proposal','leave','confess-night'].includes((await state()).stage))return;
    await page.evaluate(()=>{
     busy=mbLock=0;if($("nightPeek").open){finishNightPeek();return;}if(daySummaryOpen()){continueDaySummary();return;}if(automaticReviewOpen()){continueAutomaticReview();return;}
     if(S.cohabScene){finishCohabScene();return;}if(maskOpen()){dismissMask();return;}nextPop();
@@ -153,9 +153,25 @@ try{
  await page.locator('#endingPhoneNext').click();assert.equal(await page.locator('#endingMessages .who').last().innerText(),'阿祿');await page.reload();assert.equal((await state()).day,60);assert(await page.locator('#endingPhone.on').isVisible());
  await scene('gift-invite');await choose('外出前往她家');await scene('gift-arrive');await choose('上樓');assert.equal(await page.evaluate(()=>endingStageText()),data.giftDoor);assert.equal(await page.locator('#av').isVisible(),false);await scene('gift-door');await choose('結束');assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day]),[2,true,60]);assert.equal(await page.evaluate(()=>chatThreadUnlocked(CHAT_THREADS[14])||chatThreadUnlocked(CHAT_THREADS[15])),false);
  console.log('PASS gift month skip, phone sender boundary/reload, three action buttons, door viewpoint and retired pregnancy posts');
+ await fixture({day:35,uncleStep:9,m:69,lateOutingCompleted:false});
+ await page.evaluate(()=>{S.seen=S.seen.filter(id=>id!==100);S.finalMemoryConfirmed=false;S.nstory.legacyBefore=9;sleepDay()});
+ await drainDay(35);
+ assert.equal((await state()).stage,'leave');
+ assert.equal(await page.evaluate(()=>endingStageText()),data.leave);
+ assert.equal(await page.evaluate(()=>endingTurns()[0].speaker),'阿祿');
+ await page.reload();
+ assert.equal(await page.evaluate(()=>endingStageText()),data.leave);
+ await scene('leave');assert.equal((await state()).day,65);
+ await scene('gift-invite');await choose('外出前往她家');await scene('gift-arrive');await choose('上樓');
+ await scene('gift-door');await choose('結束');
+ assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day,S.uncleStep,!!S.stormStay]),[2,true,65,9,false]);
+ await fixture({day:35,uncleStep:9,m:69,lateOutingCompleted:false});
+ await page.evaluate(()=>sleepDay());await drainDay(35);
+ assert.deepEqual(await page.evaluate(()=>[S.day,!!S.endingFlow,makeOutingTrip(0,false).metUncle]),[36,false,true]);
+ console.log('PASS June 23 requires eight unlocks, full departure after reload, existing gift to ending 2 and successful June 24 entry');
  await fixture({day:20,aff:95});await page.evaluate(()=>{homeActNow(0);continueReactionReading();sleepDay()});await drainDay(20);assert.equal((await state()).day,21);assert.equal((await state()).aff,100);assert.equal((await state()).ending,0);
- await fixture({day:20,aff:90});await page.evaluate(()=>sleepDay());await drainDay();assert.equal((await state()).stage,'early-proposal');assert.equal((await state()).day,20);assert.equal((await state()).done,false);await page.reload();await scene('early-proposal');assert.equal((await state()).day,21);await scene('early-farewell');assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day]),[4,true,21]);assert.equal(await page.evaluate(()=>canOfferFinalEnding()),false);
- console.log('PASS Day20 after interaction/daily +2, exactly 100 passes, failed day proposes leaving and next day farewells without later branches');
+ await fixture({day:20,aff:59});await page.evaluate(()=>sleepDay());await drainDay();assert.equal((await state()).stage,'early-proposal');assert.equal((await state()).day,20);assert.equal((await state()).done,false);await page.reload();await scene('early-proposal');assert.equal((await state()).day,21);await scene('early-farewell');assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day]),[4,true,21]);assert.equal(await page.evaluate(()=>canOfferFinalEnding()),false);
+ console.log('PASS Day20 after interaction +7, 60 or more passes, failed day proposes leaving and next day farewells without later branches');
  for(const ending of [1,2,3,4]){await fixture({endingDone:true,ending,day:38});await page.evaluate(()=>{delete S.endingFlow;save()});await page.reload();assert.deepEqual(await page.evaluate(()=>[S.endingFlow.stage,S.ending,S.day]),['complete',ending,38]);
    assert.equal(await page.locator('#gameUI[data-finale-complete]').getAttribute('data-finale'),[null,'confess','gift','truth','early'][ending]);
  }
@@ -196,7 +212,7 @@ try{
  }
  await neutralDecision();
  assert.deepEqual(await page.evaluate(()=>[S.endingFlow.stage,S.endingFlow.route,document.activeElement.parentElement.id]),['prelude',null,'endingActions']);
- await page.reload();assert(await page.getByRole('button',{name:'向小紅問清楚',exact:true}).isVisible());
+ await page.reload();await page.clock.runFor(2500);assert(await page.getByRole('button',{name:'向小紅問清楚',exact:true}).isVisible());
  assert(!await skip.isVisible());
  await choose('是我想多了');
  await skip.click();assert.equal((await state()).stage,'await-confession');

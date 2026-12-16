@@ -228,7 +228,7 @@ const server=http.createServer((request,response)=>{
 
     console.log('PASS centred cards and touch targets at 320px, independent shortcuts after one QTE, and saved counters');
 
-    await fixture({day:24,aff:95,uncleStep:9,m:69},true);
+    await fixture({day:36,aff:95,uncleStep:9,m:69},true);
     await page.evaluate(()=>{S.nstory.read[70]=true;save()});
     await menu();
     await page.setViewportSize({width:320,height:568});
@@ -261,7 +261,7 @@ const server=http.createServer((request,response)=>{
     await page.evaluate(index=>replay(index),hairIndex);
     await advanceMemory();
     await page.reload();
-    assert(await page.evaluate(()=>!S.cohabScene&&S.day===24&&S.seen.filter(id=>id===100).length===1&&S.homeActCounts.hair===1&&S.desire.value===10));
+    assert(await page.evaluate(()=>!S.cohabScene&&S.day===36&&S.seen.filter(id=>id===100).length===1&&S.homeActCounts.hair===1&&S.desire.value===10));
     console.log('PASS hair bypasses the same-day cohab slot after explicit skip, counts toward stage 10 and grants desire exactly once');
 
     await fixture({aff:100,memSeen:[20],memPending:[50],homeActToday:true});

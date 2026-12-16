@@ -21,31 +21,49 @@ const server=http.createServer((req,res)=>{
     }
     const results=[];
     function check(name,test){if(!test)throw Error(name);results.push(name)}
-    for(const [i,[first,last]] of [[4,5],[6,7],[9,10],[11,12],[14,15]].entries()){
-      setup(first-1);S.uncleStep=i;S.m=29;Math.random=()=>.99;
+    for(const [i,[first,last]] of [[6,7],[8,9],[12,13],[14,15],[16,17]].entries()){
+      setup(first-1);S.uncleStep=i;S.stageMeetings=i===2?1:0;S.m=29;Math.random=()=>.99;
       check("before "+first,!canAdvanceUncle());
       S.day=first;check("open "+first,canAdvanceUncle()&&!uncleAppearRoll(0));
       S.day=last;S.m=0;
       check("deadline "+last,canAdvanceUncle()&&makeOutingTrip(0,false).metUncle&&makeOutingTrip(0,true).metUncle&&!S.m);
     }
-    const gates=[0,4,8,12,16,24,34,44,54,64,80];
+    const gates=[0,4,8,12,16,24,31,45,56,69,80];
     for(const [index,need] of gates.entries()){
-      setup([4,6,9,11,14][index]||23,100);
+      setup([6,8,12,14,16,23,25,27,29,36,38][index],100);
+      S.stageMeetings=[2,5,7,10].includes(index)?1:0;
       S.uncleStep=index;S.seen=STORY.map(row=>row[0]);
       S.nstory.read={1:true,20:true,45:true,70:true,100:true};
       S.nstory.milestones["10-return"]=true;
       check("configured "+(index+1),UNCLE_STEP_MNEED[index+1]===need);
       if(need){
-        S.m=need-1;
+        S.m=need-appearMAmt()-1;
         check("below "+(index+1),!canAdvanceUncle());
       }
-      S.m=need;
-      check("threshold "+(index+1),canAdvanceUncle()&&S.m===need);
+      S.m=need-appearMAmt();
+      check("threshold "+(index+1),canAdvanceUncle()&&S.m+appearMAmt()===need);
       if(index===9){
         S.seen=S.seen.filter(id=>id!==100);
         check("rain still requires hair",!canAdvanceUncle());
       }
     }
+    setup(23,100);
+    S.uncleStep=5;S.m=16;S.nstory.read={1:true,20:true,45:true};
+    S.seen=STORY.map(e=>e[0]);
+    for(const [day,step,points] of [[23,5,20],[24,6,27],[25,7,37],[26,7,41],[27,8,52],[28,9,65],[29,9,65],[35,9,65],[36,10,72],[37,10,76],[38,11,83]]){
+      S.day=day;
+      if(day===36)S.nstory.read[70]=true;
+      if(day===37){S.nstory.read[100]=true;S.nstory.milestones['10-return']=true}
+      settleUncleMeeting(true);
+      check('settlement '+day,S.uncleStep===step&&S.m===points);
+      S=JSON.parse(JSON.stringify(S));
+    }
+    setup(24);S.uncleStep=5;S.nstory.read[45]=true;S.outingMisses=2;
+    Math.random=()=>.799;check('third meeting boosted',uncleAppearRoll(0));
+    Math.random=()=>.8;check('third can miss',!uncleAppearRoll(0));
+    S.outingMisses=3;check('fourth guaranteed',uncleAppearRoll(0));
+    S.outingMisses=0;S.day=29;check('one free day',!uncleAppearRoll(0));
+    S.day=30;check('six remaining days',uncleAppearRoll(0));
     setup(6);
     check("dates",[1,3,6,12,13,20,21].map(d=>dateLabel(d)).join()==="5月20日,5月22日,5月25日,5月31日,6月1日,6月8日,6月9日");
     check("old dates",dateLabel(14,{day:14,uncleStep:5})==="6月9日");
@@ -98,7 +116,7 @@ const server=http.createServer((req,res)=>{
     }
     S.day=23;
     if(noContact()||!uncleAppearRoll(0))throw Error("resume");
-    S.m=UNCLE_STEP_MNEED[6]-1;
+    S.stageMeetings=1;S.m=UNCLE_STEP_MNEED[6]-appearMAmt()-1;
     if(canAdvanceUncle())throw Error("threshold was waived");
     S.m++;if(!canAdvanceUncle())throw Error("sixth blocked");
     delete S.nstory.read[45];if(canAdvanceUncle())throw Error("missing confession");
@@ -130,6 +148,21 @@ const server=http.createServer((req,res)=>{
   else await page.locator('#cohabSkip').click();
   await page.clock.runFor(500);
   assert(await page.evaluate(()=>S.seen.includes(100)&&S.desire.value===10));
+  await page.evaluate(()=>{
+    cancelScenePresentation();
+    S=def();Object.assign(S,{day:23,aff:100,m:31,uncleStep:5,momIntroSeen:true,heroIntroPending:false});
+    S.nstory.read={1:true,20:true,45:true};S.seen=STORY.map(e=>e[0]);
+    settleUncleMeeting(true);save();
+  });
+  await page.reload();
+  assert(await page.evaluate(()=>S.uncleStep===5&&S.stageMeetings===1&&S.m===35&&canAdvanceUncle()&&validSaveState(S)));
+  await page.evaluate(()=>{
+    S.day=35;S.uncleStep=9;S.m=65;S.nstory.read[70]=true;
+    delete S.stageMeetings;delete S.outingMisses;save();
+  });
+  await page.reload();
+  assert(await page.evaluate(()=>S.stageMeetings===0&&S.m===65&&!canAdvanceUncle()));
+  assert(await page.evaluate(()=>{S.day=36;return canAdvanceUncle()&&S.m===65}));
   assert.deepEqual(errors,[]);console.log('PASS chapter jump and deadline hair after reload');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

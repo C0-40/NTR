@@ -101,7 +101,7 @@ const server = http.createServer((request, response) => {
         document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(element => element.classList.remove('on'));
         $('gameUI').inert = false;
         S = def();
-        Object.assign(S, { day: 24, aff: 100, m: 90, uncleStep: step - 1, uncleStarted: true, momIntroSeen: true, cohabToday: true });
+        Object.assign(S, { day: step===10?36:24, stageMeetings:[3,6,8,11].includes(step)?1:0, aff: 100, m: 90, uncleStep: step - 1, uncleStarted: true, momIntroSeen: true, cohabToday: true });
         S.seen = STORY.map(event => event[0]); S.memSeen = MEMORIES.map(event => event[0]);
         for (const event of NSTORY) if (NSTORY_STEPS[event[0]] < step) S.nstory.read[event[0]] = true;
         mq = []; tab = ''; busy = backLock = mbLock = dayLock = 0;
@@ -208,7 +208,7 @@ const server = http.createServer((request, response) => {
       assert(!await page.locator('#obsBtn').isVisible());
       await page.reload();
       assert(await page.evaluate(id=>S.nstory.read[id]&&!maskOpen()&&!presentationHeld(),id));
-      if (step === 5) assert(await page.evaluate(() => canAdvanceUncle()&&livingRoomNTStep()===5));
+      if (step === 5) assert(await page.evaluate(() => noContact()&&!canAdvanceUncle()&&livingRoomNTStep()===5));
       const before = await page.evaluate(() => JSON.stringify([S.day, S.aff, S.m, S.uncleStep, S.trips, S.dEv, S.livingRoomEvent]));
       await page.evaluate(id => replayN(NSTORY.findIndex(event => event[0] === id)), id);
       await dismiss();
@@ -295,7 +295,7 @@ const server = http.createServer((request, response) => {
     await page.reload();
     assert.equal(await page.locator('#mask.on').count(),0);
     await page.evaluate(() => sleepDay());
-    for (let i = 0; i < 80 && await page.evaluate(() => S.day===24&&!daySummaryOpen()); i++) {
+    for (let i = 0; i < 80 && await page.evaluate(() => S.day===36&&!daySummaryOpen()); i++) {
       await page.clock.runFor(100);
       await page.evaluate(() => { busy = mbLock = 0; if ($("nightPeek").open) finishNightPeek(); else if (maskOpen() && !daySummaryOpen()) dismissMask(); });
     }
@@ -311,7 +311,7 @@ const server = http.createServer((request, response) => {
     await page.clock.runFor(1800);
     assert.equal(await page.locator('#mt').innerText(), '她回來了');
     assert.equal(await page.locator('#mp').innerText(),overnightHome);
-    assert.equal(await page.evaluate(()=>S.day),25);
+    assert.equal(await page.evaluate(()=>S.day),37);
     assert(await page.evaluate(()=>!S.trip&&S.nstory.returnPending));
     assert(await page.evaluate(()=>livingRoomNTStep()===0));
     await page.evaluate(() => observeTraces()); await page.clock.runFor(400);
@@ -321,7 +321,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#mp').innerText(),overnightHome);
     assert(await page.evaluate(()=>$('obsBtn').disabled&&S.uncleStep===10));
     await dismiss();
-    assert(await page.evaluate(() => !isStormNight() && S.nstory.milestones['10-return'] && canAdvanceUncle() && livingRoomNTStep()===10));
+    assert(await page.evaluate(() => !isStormNight() && S.nstory.milestones['10-return'] && !canAdvanceUncle() && S.stageMeetings===0 && livingRoomNTStep()===10));
     assert.deepEqual(await page.evaluate(()=>S.desire),{value:20,awarded:['uncle-10']});
     console.log('PASS single approved rain scene, side-effect-free review, sleep-only day advance, exact revised return and trace, and step11 gate');
 

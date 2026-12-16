@@ -112,7 +112,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
 
  let routeCycles={0:1};
  for(const [step,id,index] of [[1,0],[2,1],[3,0,1],[4,4,0],[5,0,0],[6,3,0],[7,4,1],[8,3],[9,1],[11,1,0]]){
-  await fixture(60,{day:24,m:90,uncleStep:step-1,uncleStarted:step>1,missedCallCycles:routeCycles});
+  await fixture(60,{day:step===10?36:24,stageMeetings:[3,6,8,11].includes(step)?1:0,m:90,uncleStep:step-1,uncleStarted:step>1,missedCallCycles:routeCycles});
   await page.evaluate(({step,id})=>{
    S.m=UNCLE_STEP_MNEED[step];
    S.nstory.milestones['10-return']=true;
