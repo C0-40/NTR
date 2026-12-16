@@ -181,7 +181,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  assert(await page.evaluate(()=>S.trip.blankOnce.call&&S.trip.blankOnce.call!==S.trip.blankOnce.msg));
  assert(await page.locator('#roomActionDialogue').evaluate(e=>e.classList.contains('is-phone-call')));
  await fixture(100,{endingFlow:{version:1,route:'confess',stage:'days',dayIndex:1}});await closeCall();await page.locator('#roomContact').click();await page.clock.runFor(7800);assert.equal(await page.evaluate(()=>S.trip.blankOnce.call),await page.evaluate(()=>ENDING_SCRIPT.confessCall));assert.equal(await page.evaluate(()=>S.endingFlow.route),'confess');
- await fixture(100,{day:16,m:90,uncleStep:4,uncleStarted:true});await page.evaluate(()=>{S.trip.metUncle=true;S.trip.clock.now=S.trip.clock.arrival-5;save()});await closeCall();await page.locator('#roomContact').click();await page.clock.runFor(700);assert.equal(await page.evaluate(()=>S.trips),0);
+ await fixture(100,{day:21,m:90,uncleStep:4,uncleStarted:true});await page.evaluate(()=>{S.trip.metUncle=true;S.trip.clock.now=S.trip.clock.arrival-5;save()});await closeCall();await page.locator('#roomContact').click();await page.clock.runFor(700);assert.equal(await page.evaluate(()=>S.trips),0);
  assert.equal(await page.evaluate(()=>S.trip.pendingCall.text),await page.evaluate(()=>pickBlank('call')));
  await page.clock.runFor(3500);await page.evaluate(()=>closeRoomActionDialogue());await page.clock.runFor(1400);assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>S.uncleStep),5);
  console.log('PASS phone opens at affinity 25, old message saves can call, original confession phone body retained, expiring outing still advances uncle story once after feedback');
