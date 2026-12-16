@@ -57,11 +57,11 @@ const server=http.createServer((req,res)=>{
     }
     Math.random=()=>.99;
     S.trip=makeOutingTrip(0,false);
-    call();check("first pickup",S.aff===47&&S.phoneAffinityDay===6);
-    call(true);check("no second award",S.aff===47&&daySummaryTotals().aff===2);
+    call();check("first pickup has no bonus",S.aff===45&&S.phoneAffinityDay==null);
+    call(true);check("inquiry has no bonus",S.aff===45&&daySummaryTotals().aff===0);
     setup(7,99);S.trip=makeOutingTrip(0,false);
-    call(false,true);check("miss keeps chance",S.aff===99);
-    call(true);check("inquiry and cap",S.aff===100&&daySummaryTotals().aff===1);
+    call(false,true);check("miss unchanged",S.aff===99);
+    call(true);check("inquiry after miss stays at 99",S.aff===99&&daySummaryTotals().aff===0&&!S.uneaseMaxAffinitySeen);
     setup(20,100);S.homeActToday=true;
     check("no bonus hair",!homeActMenu().cards.includes("data-home-act="));
     setup(8);S.uncleStep=1;S.nstory.active={id:1,kind:"home"};S.m=7;completeNstory();

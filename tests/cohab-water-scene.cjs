@@ -60,14 +60,14 @@ await fixture(0);
 await p.evaluate(()=>{S.day=1;S.seen=S.seen.filter(id=>id!==30);S.memSeen=[];S.cohabToday=false;render()});
 assert(await p.evaluate(()=>!S.cohabOffer&&!S.seen.includes(30)&&S.aff===0));
 await p.evaluate(()=>homeActNow(0));
-assert(await p.evaluate(()=>S.aff===5&&!S.cohabOffer&&S.homeActReaction==='care'));
+assert(await p.evaluate(()=>S.aff===7&&!S.cohabOffer&&S.homeActReaction==='care'));
 await p.evaluate(()=>continueReactionReading());
 assert(await p.evaluate(()=>S.memoryReading?.id===20&&S.memoryReading.phase==='notice'&&!S.cohabOffer));
 await p.locator('#mb').click();await p.clock.runFor(300);
 await p.locator('#memoryStageSkip').click();await p.clock.runFor(350);
 assert.equal(await p.locator('#cohabOfferTitle').innerText(),'倒水');
 await p.reload();
-assert(await p.evaluate(()=>S.aff===5&&S.cohabOffer===30&&!S.cohabScene));
+assert(await p.evaluate(()=>S.aff===7&&S.cohabOffer===30&&!S.cohabScene));
 for(const [width,height] of [[320,568],[568,320]]){
   await p.setViewportSize({width,height});
   assert(await p.locator('#cohabOffer').evaluate(dialog=>{

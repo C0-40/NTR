@@ -7306,13 +7306,14 @@ function homeUiIcon(name){var paths={"call-missed":"<path d=\"m5 19 14-14M10.5 4
 var TIERS=[[0,"重逢的青梅竹馬"],[30,"漸漸熟稔"],[100,"無話不談的夥伴"],[250,"值得信賴的人"],[500,"特別的人"],[1000,"一輩子的家人"]];
 var HOME_TIME=12;
 /* [id, label, icon, unlockAff, affGain, memoryId, firstReaction, qteLength] */
+const HOME_AFFINITY=7;
 var HOME_ACTS=[
-["care","關心對方","💗",0,5,20,"我又沒事……你還是關心你自己吧！",3],
-["tv","看電視","📺",35,5,35,"甚麼呀？我就不可以喜歡看特攝節目嗎？",4],
-["cook","幫忙煮飯","🍳",50,5,50,"哼，看你沒有勉強自己……下次也可以讓你幫忙。",5],
-["game","玩桌遊","🎲",65,5,65,"可惡！下次一定要贏你！",6],
-["video","玩電玩","🎮",80,5,80,"你說我跟這個角色很像？……我哪有她那麼嘴硬！",7],
-["hair","梳理頭髮","🪮",95,5,95,"這次又麻煩你了……",8]
+["care","關心對方","💗",0,HOME_AFFINITY,20,"我又沒事……你還是關心你自己吧！",3],
+["tv","看電視","📺",35,HOME_AFFINITY,35,"甚麼呀？我就不可以喜歡看特攝節目嗎？",4],
+["cook","幫忙煮飯","🍳",50,HOME_AFFINITY,50,"哼，看你沒有勉強自己……下次也可以讓你幫忙。",5],
+["game","玩桌遊","🎲",65,HOME_AFFINITY,65,"可惡！下次一定要贏你！",6],
+["video","玩電玩","🎮",80,HOME_AFFINITY,80,"你說我跟這個角色很像？……我哪有她那麼嘴硬！",7],
+["hair","梳理頭髮","🪮",95,HOME_AFFINITY,95,"這次又麻煩你了……",8]
 ];
 var OUTING_SECONDS=120; /* 舊檔倒數換算及地點資料相容 */
 var PLACES=[["🏪","超市",OUTING_SECONDS,0,4,12,["買了飯糰與牛奶","猶豫很久才選好布丁","順路帶了洗髮精"],["一盒布丁","一瓶麥茶"]],["🏬","商場",OUTING_SECONDS,0,8,40,["試了幾件衣服","在廣場站一會兒","買了日用品"],["一條手帕","一盒餅乾"]],["☕","咖啡店",OUTING_SECONDS,30,12,70,["點了熱可可坐很久","靠窗看人來人往","帶了本雜誌沒怎麼翻"],["一張店名片","一塊蛋糕"]],["🌳","公園",OUTING_SECONDS,0,14,85,["在長椅坐了一會兒","沿著步道慢慢走","拍了花壇"],["一枚落葉書籤","一小袋烤地瓜"]],["🌊","海邊",OUTING_SECONDS,0,20,100,["在防波堤坐了很久看海","沿著沙灘慢慢走了一趟","拍了日落與浪花的照片"],["一枚白色貝殼","一小袋海鹽糖"]]];
@@ -8404,9 +8405,7 @@ function paintCalendar(){
   el.setAttribute("aria-label",label);
   el.innerHTML='<span class="dayMark-k">'+month+'月</span><span class="dayMark-n">'+num+'</span>';
 }
-var PHONE_AFFINITY=2,AFFINITY_RULES_VERSION=2,sleepSettlementInProgress=false;
-function newAffinityRulesToday(){return !!(S&&(S.affinityRulesVersion|0)>=AFFINITY_RULES_VERSION&&(S.day|0)>=(S.affinityRulesStartDay|0))}
-function homeAffinityGain(a){return newAffinityRulesToday()?(a[4]|0):7}
+var AFFINITY_RULES_VERSION=2,sleepSettlementInProgress=false;
 function migrateAffinityRules(){
   if(!S||S.affinityRulesVersion===AFFINITY_RULES_VERSION)return;
   /* Preserve every earned point and the current old-rule day; no historical grants. */
@@ -9963,19 +9962,7 @@ function blankActNow(id){
     callGain=uneaseValue(S.unease)-before;
   }else msg=pickBathroomText(S.trip);
   if(!msg)return;
-  const firstAnswer=id==="call"&&!missed&&!endingMode()&&!S.trip.auto&&
-    ![S.trip.blankOnce.call,S.trip.blankOnce.inquiry].some(line=>line&&!roomCallMissed(S.trip,line));
   S.trip.blankOnce[slot]=msg;
-  if(firstAnswer&&S.phoneAffinityDay!==S.day){
-    ensureDailyBase();
-    const previousTier=tier(),beforeAff=S.aff;
-    S.phoneAffinityDay=S.day;
-    S.aff+=PHONE_AFFINITY;clampAff();
-    if(S.aff>beforeAff){
-      addLog("☎ 電話接通・親密 +"+(S.aff-beforeAff));
-      afterAffTier(previousTier);
-    }
-  }
   if(!S.trip.acts)S.trip.acts=[];if(S.trip.acts.indexOf(slot)<0)S.trip.acts.push(slot);
   const beforeGain=S.unease;
   const minutes=advanceOuting(S.trip,OUTING_TIME.costs[id],callGain,id==="call");
@@ -10423,7 +10410,7 @@ function homeActNow(i,skip,playedQte,legacy=false){
   ensureDailyBase();
   S.homeActToday=true;S.homeActCounts[act[0]]=Math.min(Number.MAX_SAFE_INTEGER,count+1);
   if(playedQte)S.homeQteCounts[act[0]]=Math.min(Number.MAX_SAFE_INTEGER,homeQteCount(act)+1);
-  S.aff+=homeAffinityGain(act);clampAff();
+  S.aff+=act[4];clampAff();
   S.dsec=Math.min(DL,(S.dsec|0)+HOME_TIME);
   if(!count)S.homeActReaction=act[0];
   addLog("🛋️ "+act[1]+"・親密 +"+(S.aff-before));
@@ -12718,7 +12705,7 @@ function maybeUncleUneaseCue(){
   S.uncleCuePending=false;save();pulsePresentation($("mbox"),"uncle-unease",900);
 }
 function paintStats(){clampAff();
-$("inc").textContent=newAffinityRulesToday()?"每日首次接通 +2・互動 +5":"舊存檔本日維持原計分，翌日起首次接通 +2／互動 +5";
+$("inc").textContent="室內互動 +"+HOME_AFFINITY+"・每天一次";
 $("affn").textContent=fmt(S.aff);
 paintMeterValue($("affbar"),Math.min(100,Math.max(0,S.aff))+"%");
 /* 強叔卡片：路線開始（首次遇見、uncleStarted）才顯示，不改數值 */

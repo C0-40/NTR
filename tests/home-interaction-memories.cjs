@@ -113,13 +113,13 @@ const server=http.createServer((request,response)=>{
       assert(await page.evaluate(()=>!S.homeActToday&&!S.sleepRun));
       await playQte(index+3,index===0);
       assert(await page.evaluate(key=>S.homeQteCounts[key]===1,key));
-      assert.deepEqual(await snapshot(key),[Math.min(100,threshold+5),12,1,true]);
+      assert.deepEqual(await snapshot(key),[Math.min(100,threshold+7),12,1,true]);
       assert.equal(await page.locator('#say').textContent(),text);
       assert(await page.evaluate(memory=>!memoryUnlocked(memByAff(memory))&&!maskOpen(),memory));
       if(index===0){
         await page.reload();
         assert.equal(await page.locator('#say').textContent(),text);
-        assert.deepEqual(await snapshot(key),[5,12,1,true]);
+        assert.deepEqual(await snapshot(key),[7,12,1,true]);
       }
       await completeReaction();
       assert(await page.evaluate(memory=>S.memoryReading?.id===memory&&S.memoryReading.phase==='notice',memory));
@@ -137,7 +137,7 @@ const server=http.createServer((request,response)=>{
       assert(await page.locator('#memoryStage').isVisible());
       await advanceMemory();
       const [aff,time,count,today]=await snapshot(key);
-      assert.deepEqual([aff,count,today],[Math.min(100,threshold+5),1,true]);
+      assert.deepEqual([aff,count,today],[Math.min(100,threshold+7),1,true]);
       assert(time>=12&&time<24,'Rereading does not charge another interaction');
     }
     console.log('PASS all six first responses, affinity thresholds, memory IDs and exact memory reading, with reload and reread');
@@ -147,10 +147,10 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.locator('#pane [aria-label^="直接完成"]').count(),0);
     await page.getByRole('button',{name:'開始互動：關心對方'}).click();
     await playQte(3);
-    assert(await page.evaluate(()=>S.aff===35&&S.homeActCounts.care===3&&S.homeQteCounts.care===1&&S.homeActToday));
+    assert(await page.evaluate(()=>S.aff===37&&S.homeActCounts.care===3&&S.homeQteCounts.care===1&&S.homeActToday));
     await page.evaluate(()=>{busy=0;sleepDay()});
     await page.locator('#daySummaryContinue').click();await page.clock.runFor(400);
-    assert(await page.evaluate(()=>S.day===2&&S.aff===35&&!S.homeActToday));
+    assert(await page.evaluate(()=>S.day===2&&S.aff===37&&!S.homeActToday));
     await menu();
     assert(!await page.getByRole('button',{name:/直接完成/}).count());
     await page.getByRole('button',{name:'開始互動：關心對方'}).click();
@@ -201,12 +201,12 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.evaluate(()=>S.homeQte.index),1);
     assert(await shortcut.isVisible());
     await shortcut.tap();
-    assert(await page.evaluate(()=>S.aff===42&&S.homeActCounts.care===4&&S.homeQteCounts.care===1&&S.homeActToday&&!S.homeQte));
+    assert(await page.evaluate(()=>S.aff===44&&S.homeActCounts.care===4&&S.homeQteCounts.care===1&&S.homeActToday&&!S.homeQte));
     await page.clock.runFor(350);
     await page.evaluate(()=>storeManualSave(2));
     assert(await page.evaluate(()=>readSaveSlot(2).record.state.homeQteCounts.care===1));
     await Promise.all([page.waitForNavigation(),page.evaluate(()=>loadSaveSlot(2))]);
-    assert(await page.evaluate(()=>S.homeActCounts.care===4&&S.homeQteCounts.care===1&&S.aff===42&&S.homeActToday&&!S.memoryReading));
+    assert(await page.evaluate(()=>S.homeActCounts.care===4&&S.homeQteCounts.care===1&&S.aff===44&&S.homeActToday&&!S.memoryReading));
     await fixture({aff:100,homeActCounts:{tv:1,care:7},homeQteCounts:{tv:1},memSeen:[20,35]});
     await menu();
     await page.getByRole('button',{name:'開始互動：看電視'}).click();
