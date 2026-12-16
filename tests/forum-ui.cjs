@@ -25,6 +25,7 @@ for (const name of ['CHAT_THREADS', 'UNCLE_ARC', 'STORY', 'NSTORY']) {
  if(name==='NSTORY')continue; // Approved replacement is verified in nstory-integration.cjs.
   const current=data(source,name),previous=data(before,name);
   if(name==='UNCLE_ARC'){
+   require('./approved-uncle-gates.cjs')(previous);
     current.find(event=>event.step===10).home=previous.find(event=>event.step===10).home;
     current.find(event=>event.step===5).th=previous.find(event=>event.step===5).th;
     current.find(event=>event.step===6).th=previous.find(event=>event.step===6).th;

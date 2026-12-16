@@ -28,6 +28,24 @@ const server=http.createServer((req,res)=>{
       S.day=last;S.m=0;
       check("deadline "+last,canAdvanceUncle()&&makeOutingTrip(0,false).metUncle&&makeOutingTrip(0,true).metUncle&&!S.m);
     }
+    const gates=[0,4,8,12,16,24,34,44,54,64,80];
+    for(const [index,need] of gates.entries()){
+      setup([4,6,9,11,14][index]||23,100);
+      S.uncleStep=index;S.seen=STORY.map(row=>row[0]);
+      S.nstory.read={1:true,20:true,45:true,70:true,100:true};
+      S.nstory.milestones["10-return"]=true;
+      check("configured "+(index+1),UNCLE_STEP_MNEED[index+1]===need);
+      if(need){
+        S.m=need-1;
+        check("below "+(index+1),!canAdvanceUncle());
+      }
+      S.m=need;
+      check("threshold "+(index+1),canAdvanceUncle()&&S.m===need);
+      if(index===9){
+        S.seen=S.seen.filter(id=>id!==100);
+        check("rain still requires hair",!canAdvanceUncle());
+      }
+    }
     setup(6);
     check("dates",[1,3,6,12,13,20,21].map(d=>dateLabel(d)).join()==="5月20日,5月22日,5月25日,5月31日,6月1日,6月8日,6月9日");
     check("old dates",dateLabel(14,{day:14,uncleStep:5})==="6月9日");

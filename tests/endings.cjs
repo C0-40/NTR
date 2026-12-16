@@ -12,6 +12,7 @@ function arrayData(text,name){
 const previous=cp.execFileSync('git',['show','f14e2b4:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
 for(const name of ['STORY','NSTORY','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA']){
  const expected=arrayData(previous,name);
+ if(name==='UNCLE_ARC')require('./approved-uncle-gates.cjs')(expected);
  if(name==='NSTORY'){
   const rain=expected.find(event=>event[0]===100);
   rain[2]=applyApprovedRainMessage(rain[2]);

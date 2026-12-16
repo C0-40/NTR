@@ -7,6 +7,7 @@ assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buff
 for(const name of ['STORY','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES','PLACE_TH','FLAT_NIGHT','NIGHT']){
  const data=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
  const previousData=data(prior);
+ if(name==='UNCLE_ARC')require('./approved-uncle-gates.cjs')(previousData);
  if(name==='NSTORY'){
   const rain=previousData.find(event=>event[0]===100);
   rain[2]=applyApprovedRainMessage(rain[2]);

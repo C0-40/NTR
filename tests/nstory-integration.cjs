@@ -75,6 +75,7 @@ assert.deepEqual(currentArc.find(event=>event.step===6).th,["……他已經為�
 currentArc.find(event=>event.step===5).th=previousArc.find(event=>event.step===5).th;
 currentArc.find(event=>event.step===6).th=previousArc.find(event=>event.step===6).th;
 currentArc.find(event=>event.step===1).trace=previousArc.find(event=>event.step===1).trace;
+require('./approved-uncle-gates.cjs')(previousArc);
 assert.deepEqual(currentArc,previousArc,'Other main-story data changed');
 assert.deepEqual(JSON.parse(JSON.stringify(actual.map(event => event.slice(1)))), expected);
 assert(fs.readFileSync(path.join(root, '小櫻的同居日記.html')).equals(Buffer.from(source)));

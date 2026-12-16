@@ -13,6 +13,7 @@ for(const name of ['UNCLE_ARC','CHAT_THREADS','STORY','NSTORY','HOME_TH','PLACE_
  if(name==='NSTORY')continue; // Approved replacement is verified in nstory-integration.cjs.
  const actual=literal(source,name),expected=literal(before,name);
  if(name==='UNCLE_ARC'){
+   require('./approved-uncle-gates.cjs')(expected);
    actual.find(event=>event.step===10).home=expected.find(event=>event.step===10).home;
    actual.find(event=>event.step===5).th=expected.find(event=>event.step===5).th;
    actual.find(event=>event.step===6).th=expected.find(event=>event.step===6).th;

@@ -13,6 +13,7 @@ for(const name of ['UNCLE_ARC','CHAT_THREADS','STORY','NSTORY','HOME_TH','PLACE_
  if(name==='NSTORY')continue; // Approved replacement is verified in nstory-integration.cjs.
  const actual=literal(source,name),expected=literal(before,name);
  if(name==='UNCLE_ARC'){
+   require('./approved-uncle-gates.cjs')(expected);
    actual.find(event=>event.step===10).home=expected.find(event=>event.step===10).home;
    actual.find(event=>event.step===5).th=expected.find(event=>event.step===5).th;
    actual.find(event=>event.step===6).th=expected.find(event=>event.step===6).th;
@@ -93,10 +94,10 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
   await p.evaluate(day=>{cancelScenePresentation();document.querySelector('#mask').classList.remove('on');mq=[];busy=mbLock=backLock=dayLock=0;S.day=day;S.pendingObs=null;S.outToday=false;S.dEv=[];S.cohabToday=true;S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:day>=4&&!noContact()};back();render()},day);
   const r=await p.evaluate(()=>({day:S.day,step:S.uncleStep,m:S.m}));timeline.push(r);if(r.step===10)break;
  }
- check('Actual most-favorable trip path reaches rain on Day31',timeline.at(-1).day===31&&timeline.at(-1).step===10,timeline);
+ check('Actual most-favorable trip path reaches rain on Day28',timeline.at(-1).day===28&&timeline.at(-1).step===10,timeline);
  check('Day20 is still stage5 with relationship33 under the current gains',timeline.find(x=>x.day===20).step===5&&timeline.find(x=>x.day===20).m===33,timeline.find(x=>x.day===20));
  // Exhaust all 4096 possible encounter schedules for Days4-15, then guaranteed daily encounters.
- const bound=await p.evaluate(()=>{const original=S;let earliest=Infinity;for(let schedule=0;schedule<4096;schedule++){S=def();S.aff=100;S.seen=STORY.map(x=>x[0]);S.finalMemoryConfirmed=true;for(let day=1;day<=36;day++){S.day=day;const met=!noContact()&&(earlyDeadline()||day>=16||(day>=4&&!!(schedule&(1<<(day-4)))));if(met&&canAdvanceUncle()){S.uncleStep++;if(S.uncleStep===1)S.nstory.uncleStartDay=day+1;NSTORY.forEach(event=>{if(NSTORY_STEPS[event[0]]===S.uncleStep)S.nstory.read[event[0]]=true});addM(uncleStepMAmt())}if(met)addM(appearMAmt());if(S.uncleStep===10){earliest=Math.min(earliest,day);break}}}S=original;return earliest});check('All legal early encounter schedules have earliest rain Day31',bound===31,bound);
+ const bound=await p.evaluate(()=>{const original=S;let earliest=Infinity;for(let schedule=0;schedule<4096;schedule++){S=def();S.aff=100;S.seen=STORY.map(x=>x[0]);S.finalMemoryConfirmed=true;for(let day=1;day<=36;day++){S.day=day;const met=!noContact()&&(earlyDeadline()||day>=16||(day>=4&&!!(schedule&(1<<(day-4)))));if(met&&canAdvanceUncle()){S.uncleStep++;if(S.uncleStep===1)S.nstory.uncleStartDay=day+1;NSTORY.forEach(event=>{if(NSTORY_STEPS[event[0]]===S.uncleStep)S.nstory.read[event[0]]=true});addM(uncleStepMAmt())}if(met)addM(appearMAmt());if(S.uncleStep===10){earliest=Math.min(earliest,day);break}}}S=original;return earliest});check('All legal early encounter schedules have earliest rain Day28',bound===28,bound);
  fs.writeFileSync(path.join(artifactDir,'ntr-rain-earliest.json'),JSON.stringify({earliestDay:bound,day20:timeline.find(x=>x.day===20),actualTimeline:timeline},null,2));
  check('No browser errors',errors.length===0,errors);await p.close();
 })().then(async()=>{await browser.close();server.close();fs.writeFileSync(path.join(artifactDir,'ntr-hair-memory-gate-tests.json'),JSON.stringify({passed:checks.length,errors,checks},null,2));console.log(JSON.stringify({passed:checks.length,errors}));}).catch(async e=>{console.error(e.stack);console.log(JSON.stringify({last:checks.slice(-2),errors}));if(browser)await browser.close();server.close();process.exit(1)});
