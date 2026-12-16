@@ -1,0 +1,99 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http');
+const {chromium}=require('playwright');
+const server=http.createServer((req,res)=>{
+  if(req.url==='/')res.end(fs.readFileSync(__dirname+'/../xiaoying-tongju-riji.html'));
+  else res.writeHead(404).end();
+});
+(async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+ try{
+  const page=await browser.newPage({viewport:{width:360,height:740},hasTouch:true,reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.clock.install();
+  await require('./open-game.cjs')(page,'http://127.0.0.1:'+server.address().port);
+  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));
+  const result=await page.evaluate(()=>{
+    cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
+    function setup(day,aff=45){
+      S=def();Object.assign(S,{day,aff,cohabToday:true,momIntroSeen:true,heroIntroPending:false,outToday:true});
+      mq=[];busy=dayLock=mbLock=backLock=0;tab='';$('gameUI').inert=false;ensureDailyBase();
+    }
+    const results=[];
+    function check(name,test){if(!test)throw Error(name);results.push(name)}
+    for(const [i,[first,last]] of [[6,8],[9,11],[12,14],[15,18]].entries()){
+      setup(first-1);S.uncleStep=i;S.m=29;Math.random=()=>.99;
+      check("before "+first,!canAdvanceUncle());
+      S.day=first;check("open "+first,canAdvanceUncle()&&!uncleAppearRoll(0));
+      S.day=last;S.m=0;
+      check("deadline "+last,canAdvanceUncle()&&makeOutingTrip(0,false).metUncle&&makeOutingTrip(0,true).metUncle&&!S.m);
+    }
+    setup(6);
+    check("dates",[1,3,6,12,13,20,21].map(d=>dateLabel(d)).join()==="5月20日,5月22日,5月25日,5月31日,6月1日,6月8日,6月9日");
+    check("old dates",dateLabel(14,{day:14,uncleStep:5})==="6月9日");
+    function call(inquiry=false,miss=false){
+      const trip=S.trip;
+      trip.pendingCall={text:miss?OUTING_CALL_TEXT[trip.id].missed[0]:pickCallText(trip,true),inquiry,until:0};
+      blankActNow("call");closeRoomActionDialogue();
+      S=JSON.parse(JSON.stringify(S));
+    }
+    Math.random=()=>.99;
+    S.trip=makeOutingTrip(0,false);
+    call();check("first pickup",S.aff===47&&S.phoneAffinityDay===6);
+    call(true);check("no second award",S.aff===47&&daySummaryTotals().aff===2);
+    setup(7,99);S.trip=makeOutingTrip(0,false);
+    call(false,true);check("miss keeps chance",S.aff===99);
+    call(true);check("inquiry and cap",S.aff===100&&daySummaryTotals().aff===1);
+    setup(20,100);S.homeActToday=true;render(false);
+    sleepDay();
+    busy=0;
+    check("hair required",!S.sleepRun&&tab==="home"&&document.querySelectorAll("[data-home-act]").length===1);
+    homeAct(HOME_ACTS.findIndex(a=>a[0]==="hair"));
+    check("bonus QTE save",S.homeQte?.id==="hair"&&validSaveState(JSON.parse(JSON.stringify(S))));
+    setup(8);S.uncleStep=1;S.nstory.active={id:1,kind:"home"};S.m=7;completeNstory();
+    check("first chapter waits",!appearMAmt()&&S.nstory.uncleStartDay===9);
+    advanceAfterSleep(true,true);
+    check("next morning zero",S.day===9&&S.m===0&&appearMAmt()>0);
+    addM(4);S.nstory.active={id:1,kind:"home"};completeNstory();
+    check("replay safe",S.m===4&&S.nstory.uncleStartDay===9);
+    return results;
+  });
+  console.log(result);
+  await page.clock.runFor(500);
+  await page.evaluate(()=>{
+    cancelScenePresentation();S=def();Object.assign(S,{day:17,aff:100,uncleStep:4,m:25,momIntroSeen:true,heroIntroPending:false});
+    if(chapterReady()||canAdvanceUncle())throw Error('missing hair');
+    S.seen=[100];S.finalMemoryConfirmed=true;
+    if(!chapterReady())throw Error('two routes');
+    S.cohabOffer=100;if(chapterReady())throw Error('pending hair');
+    S.cohabOffer=null;advanceAfterSleep(true,true);
+    if(S.day!==21||S.day20Check!=="passed"||!canAdvanceUncle()||S.m!==25||S.trips)throw Error('chapter jump');
+  });
+  await page.clock.runFor(500);
+  await page.evaluate(()=>{
+    cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
+    S=def();Object.assign(S,{day:20,aff:100,uncleStep:4,momIntroSeen:true,heroIntroPending:false,homeActToday:true,outToday:true,cohabToday:true});
+    mq=[];busy=dayLock=backLock=mbLock=0;tab='';$('gameUI').inert=false;
+    render(false);sleepDay();
+  });
+  await page.clock.runFor(350);
+  await page.locator('[data-home-act="hair"]').click();
+  const sequence=await page.evaluate(()=>S.homeQte.sequence);
+  const press=d=>page.locator('#homeQte [data-dir="'+d+'"]').evaluate(el=>el.click());
+  await press(sequence[0]);
+  await page.reload();
+  assert.equal(await page.evaluate(()=>S.homeQte.index),1);
+  for(const dir of sequence.slice(1))await press(dir);
+  await page.clock.runFor(500);
+  assert(await page.evaluate(()=>S.homeActReaction==="hair"&&S.homeActCounts.hair===1&&S.aff===100));
+  await page.evaluate(()=>continueReactionReading());
+  await page.clock.runFor(350);
+  await page.locator('#mb').click();await page.clock.runFor(350);
+  await page.locator('#memoryStageSkip').click();await page.clock.runFor(500);
+  if(await page.locator('#cohabOffer').isVisible())await page.locator('#cohabOfferSkip').click();
+  else await page.locator('#cohabSkip').click();
+  await page.clock.runFor(500);
+  assert(await page.evaluate(()=>chapterReady()&&!needsDeadlineHair(S)&&S.desire.value===10));
+  assert.deepEqual(errors,[]);console.log('PASS chapter jump and deadline hair after reload');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

@@ -150,7 +150,7 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>S.aff===35&&S.homeActCounts.care===3&&S.homeQteCounts.care===1&&S.homeActToday));
     await page.evaluate(()=>{busy=0;sleepDay()});
     await page.locator('#daySummaryContinue').click();await page.clock.runFor(400);
-    assert(await page.evaluate(()=>S.day===2&&S.aff===37&&!S.homeActToday));
+    assert(await page.evaluate(()=>S.day===2&&S.aff===35&&!S.homeActToday));
     await menu();
     assert(!await page.getByRole('button',{name:/直接完成/}).count());
     await page.getByRole('button',{name:'開始互動：關心對方'}).click();

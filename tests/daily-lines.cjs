@@ -36,12 +36,12 @@ const server=http.createServer((req,res)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await page.reload();
   assert.deepEqual(await line(),night);
   await tap();
-  assert(await page.evaluate(()=>daySummaryOpen()&&S.aff===47&&S.dailyLineCounts['night-early']===1));
+  assert(await page.evaluate(()=>daySummaryOpen()&&S.aff===45&&S.dailyLineCounts['night-early']===1));
   await page.evaluate(()=>continueDaySummary());await page.clock.runFor(400);
   assert.equal((await line())[0],'morning');
   await page.reload();await tap();
   assert(await page.evaluate(()=>S.day===13&&!S.pendingDayEnd&&S.dailyLineCounts['morning-early']===1&&!presentationHeld()));
-  console.log('PASS typewriter, HUD, touch, nightly grant, reload and morning');
+  console.log('PASS typewriter, HUD, touch, night without a grant, reload and morning');
   for(const [event,peek,storm] of [[true,true,false],[true,false,false],[false,true,false],[true,true,true]]){
    await start(storm?10:3,storm);
    await page.evaluate(event=>{
@@ -112,7 +112,7 @@ const server=http.createServer((req,res)=>{
   assert(await page.evaluate(()=>uiTransit.name==='night-rest'&&!daySummaryOpen()&&$('gameUI').inert&&
     getComputedStyle($('dailyLight'),'::after').animationDuration==='0.56s'));
   await page.clock.runFor(500);
-  assert(await page.evaluate(()=>!daySummaryOpen()&&S.aff===47));
+  assert(await page.evaluate(()=>!daySummaryOpen()&&S.aff===45));
   await page.clock.runFor(100);
   assert(await page.evaluate(()=>daySummaryOpen()&&getComputedStyle($('daySummary')).animationName==='none'));
   await page.evaluate(()=>continueDaySummary());await page.clock.runFor(1600);
@@ -121,7 +121,7 @@ const server=http.createServer((req,res)=>{
   await start();
   await page.evaluate(()=>{sleepDay();talk()});
   await page.reload();
-  assert(await page.evaluate(()=>daySummaryOpen()&&S.aff===47&&S.dailyLineCounts['night-early']===1));
+  assert(await page.evaluate(()=>daySummaryOpen()&&S.aff===45&&S.dailyLineCounts['night-early']===1));
   await page.evaluate(()=>{S.sleepRun.sawUncle=true;continueDaySummary()});
   await page.clock.runFor(1600);
   assert(await page.evaluate(()=>getComputedStyle($('dailyLight'),'::after').animationName==='dreamBlink'&&

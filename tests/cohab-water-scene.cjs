@@ -86,14 +86,11 @@ assert(await p.evaluate(()=>!S.cohabOffer&&!S.cohabScene&&S.seen.filter(id=>id==
 
 await fixture(0);
 await p.evaluate(()=>{S.day=1;S.seen=S.seen.filter(id=>id!==30);S.cohabToday=false;render();sleepDay()});
-assert(await p.evaluate(()=>S.aff===2&&S.cohabOffer===30&&!daySummaryOpen()));
-await p.reload();
-await p.locator('#cohabOfferSkip').click();
-assert(await p.evaluate(()=>S.aff===2&&S.day===1&&S.seen.filter(id=>id===30).length===1&&daySummaryOpen()));
+assert(await p.evaluate(()=>S.aff===0&&!S.cohabOffer&&!S.seen.includes(30)&&daySummaryOpen()));
 await p.locator('#daySummaryContinue').click();
 await p.clock.runFor(1000);
-assert(await p.evaluate(()=>S.aff===2&&S.day===2&&!S.cohabOffer&&S.seen.includes(30)));
-console.log('PASS first interaction or sleep increase unlocks water once, after reaction or before day summary');
+assert(await p.evaluate(()=>S.aff===0&&S.day===2&&!S.cohabOffer&&!S.seen.includes(30)));
+console.log('PASS first increase unlocks water once, sleeping alone does not');
 
 await fixture(30);
 await p.emulateMedia({reducedMotion:'no-preference'});
@@ -187,7 +184,7 @@ await p.reload();
 assert(await p.evaluate(()=>S.seen.includes(30)&&S.cohabOffer==null));
 await p.evaluate(()=>{setTab('story')});
 await p.locator("#notebook nav button").nth(1).click();
-assert.match(await p.locator('#notebook [data-story="0"]').innerText(),/倒水.*第.*天/s);
+assert.match(await p.locator('#notebook [data-story="0"]').innerText(),/倒水.*月.*日/s);
 await p.locator("#notebook [data-close]").click();
 console.log('PASS first positive affinity boundary, original ID and saved unlock record');
 

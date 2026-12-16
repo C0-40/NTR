@@ -41,7 +41,7 @@ const server=http.createServer((request,response)=>{
       await page.getByRole('button',{name:'關閉設定'}).click();
     };
     await openMenu();
-    assert.equal(await slot(0).locator('.saveSlotScene').innerText(),'第 4 天・客廳');
+    assert.equal(await slot(0).locator('.saveSlotScene').innerText(),'5月23日・客廳');
     assert.equal(await slot(0).locator('time').innerText(),'時間未記錄');
     assert.equal(await menu.locator('.saveSlot').count(),7);
     assert.equal(await slot(6).locator('h3').innerText(),'手動存檔 6');
@@ -51,18 +51,18 @@ const server=http.createServer((request,response)=>{
     assert(!await button(0,'load').isDisabled());
     await page.evaluate(()=>grantDesire('uncle-3'));
     await button(1,'store').click();
-    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'第 4 天・客廳');
+    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'5月23日・客廳');
     assert(await slot(1).locator('time').getAttribute('datetime'));
     await closeMenu();
     await page.evaluate(()=>{S.day=5;S.aff=50;S.outingNotes={day:5,slots:[2,1],lastChosenSlot:1,chosen:null};render()});
     await openMenu();
     page.once('dialog',dialog=>dialog.dismiss());
     await button(1,'store').click();
-    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'第 4 天・客廳');
+    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'5月23日・客廳');
     await button(2,'store').click();
     for(const index of [4,5,6]){
       await button(index,'store').click();
-      assert.equal(await slot(index).locator('.saveSlotScene').innerText(),'第 5 天・客廳');
+      assert.equal(await slot(index).locator('.saveSlotScene').innerText(),'5月24日・客廳');
     }
     const extraBackup=page.waitForEvent('download');
     await button(6,'export').click();
@@ -87,7 +87,7 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.locator('#saveImportTarget').inputValue(),'3');
     assert.deepEqual(await page.locator('#saveImportTarget option').evaluateAll(options=>options.map(option=>option.value)),['1','2','3','4','5','6']);
     await page.getByRole('button',{name:'存入指定位置'}).click();
-    assert.equal(await slot(3).locator('.saveSlotScene').innerText(),'第 4 天・客廳');
+    assert.equal(await slot(3).locator('.saveSlotScene').innerText(),'5月23日・客廳');
     assert.equal(await page.evaluate(()=>S.day),5);
     page.once('dialog',dialog=>dialog.dismiss());
     await button(3,'load').click();
@@ -98,7 +98,7 @@ const server=http.createServer((request,response)=>{
     await page.evaluate(()=>grantDesire('uncle-3'));
     assert.deepEqual(await page.evaluate(()=>S.desire),{value:5,awarded:['uncle-3']});
     await openMenu();
-    assert.equal(await slot(2).locator('.saveSlotScene').innerText(),'第 5 天・客廳');
+    assert.equal(await slot(2).locator('.saveSlotScene').innerText(),'5月24日・客廳');
     await closeMenu();
 
     // Export an in-progress outing and import it into a manual slot.
@@ -109,7 +109,7 @@ const server=http.createServer((request,response)=>{
     });
     await openMenu();
     assert(await button(1,'store').isDisabled());
-    assert.equal(await slot(0).locator('.saveSlotScene').innerText(),'第 4 天・外出');
+    assert.equal(await slot(0).locator('.saveSlotScene').innerText(),'5月23日・外出');
     const exportingTrip=page.waitForEvent('download');
     await button(0,'export').click();
     const tripBackup=JSON.parse(fs.readFileSync(await (await exportingTrip).path(),'utf8'));
@@ -151,8 +151,8 @@ const server=http.createServer((request,response)=>{
     await page.locator('#saveImportTarget').selectOption('6');
     page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'存入指定位置'}).click();
-    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'第 4 天・客廳');
-    assert.equal(await slot(6).locator('.saveSlotScene').innerText(),'第 8 天・日結');
+    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'5月23日・客廳');
+    assert.equal(await slot(6).locator('.saveSlotScene').innerText(),'5月27日・日結');
     page.once('dialog',dialog=>dialog.accept());
     await Promise.all([page.waitForNavigation(),button(6,'load').click()]);
     assert(await page.locator('#nightPeek').isVisible());

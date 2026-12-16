@@ -78,7 +78,7 @@ const server = http.createServer((request, response) => {
     });
     await title.waitFor({ state: 'visible' });
     await page.locator('#titleContinue').waitFor({ state: 'visible' });
-    assert.match(await page.locator('#titleContinuePreview').textContent(), /第 18 天/);
+    assert.match(await page.locator('#titleContinuePreview').textContent(), /6月6日/);
     const savesBefore = await page.evaluate(() => [0,1,6].map(index => localStorage.getItem(saveSlotKey(index))));
     await page.locator('#titleStart').tap();
     assert(await page.locator('#titleNewGame').isVisible());
@@ -111,7 +111,7 @@ const server = http.createServer((request, response) => {
       history.replaceState(null,'');
     });
     await page.reload();
-    assert.match(await page.locator('#titleContinuePreview').textContent(), /第 8 天/);
+    assert.match(await page.locator('#titleContinuePreview').textContent(), /5月27日/);
     await page.locator('#titleContinue').tap();
     assert.equal(await page.evaluate(() => S.day),8);
     assert.deepEqual(errors, []);

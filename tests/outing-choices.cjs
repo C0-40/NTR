@@ -181,7 +181,7 @@ const server=http.createServer((request,response)=>{
     }),[[2,0],0,true]);
     console.log('PASS day boundaries, per-note increments, and the two-increment cap');
 
-    await fixture(16,0);
+    await fixture(16,4,.99,{aff:90});
     await beginManual(0);
     assert(await page.evaluate(()=>!S.trip.metUncle));
     await page.reload();

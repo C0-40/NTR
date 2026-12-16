@@ -60,6 +60,7 @@ const server=http.createServer((req,res)=>{
     async function openNight(aff,met=false,place=0,enter=true,{step=1,unread=[],event=false}={}){
       await fixture(aff);
       await page.evaluate(({met,place,step,unread,event})=>{
+        if(event)S.day=9;
         S.uncleStep=step;S.unease=50;S.m=event?100:0;
         unread.forEach(id=>delete S.nstory.read[id]);
         S.outToday=true;S.trip={id:place,place:PLACES[place][1],end:Date.now(),acts:[],metUncle:met};
@@ -71,7 +72,7 @@ const server=http.createServer((req,res)=>{
       await page.locator('#mb').click();
       await page.clock.runFor(500);
       await page.locator('#sleepBtn').click();
-      assert.equal(await page.locator('#daySummaryTitle').innerText(),'第 6 天結束');
+      assert.equal(await page.locator('#daySummaryTitle').innerText(),event?'5月28日結束':'5月25日結束');
       assert(await page.locator('#daySummary').isVisible());
       assert(!await page.locator('#nightPeek').isVisible());
       if(aff===100)assert(!await page.locator('#daySummaryKicker').isVisible());
@@ -202,7 +203,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('#nightLine').evaluate(el=>getComputedStyle(el).filter),'none');
     assert.equal(await page.locator('#nightWindow').evaluate(el=>getComputedStyle(el,'::after').content),'none');
     assert(await page.locator('#nightWindow').evaluate(el=>el.getBoundingClientRect().height>=innerHeight*.38));
-    assert.equal(await page.locator('#nightDate').textContent(),'第6天');
+    assert.equal(await page.locator('#nightDate').textContent(),'5月25日');
     for(const place of [0,1,2,3,4]){
       await openNight(60,true,place);
       assert.equal(await page.locator('#nightPlace').innerText(),await page.evaluate(place=>'原定地點・'+PLACES[place][1],place));
@@ -266,20 +267,20 @@ const server=http.createServer((req,res)=>{
     }
     await reachUneaseSummary(98,20);
     assert.equal(await page.locator('#daySummaryUnease').textContent(),'不安度不足（20／30）');
-    assert(await page.evaluate(()=>S.aff===100&&S.unease===0&&S.uneaseMaxAffinitySeen));
+    assert(await page.evaluate(()=>S.aff===98&&S.unease===20&&!S.uneaseMaxAffinitySeen));
     await page.reload();
     await page.getByRole('button',{name:'進入下一天',exact:true}).click();
     await page.clock.runFor(450);
     assert(await page.evaluate(()=>S.day===7&&!$('nightPeek').open));
     assert(await page.locator('#roomUnease').isHidden());
     await page.evaluate(()=>goNow(0));
-    assert.equal(await page.locator('#roomUneaseValue').textContent(),'15／50');
+    assert.equal(await page.locator('#roomUneaseValue').textContent(),'35／50');
     await page.reload();
-    assert.equal(await page.locator('#roomUneaseValue').textContent(),'15／50');
-    assert(await page.evaluate(()=>S.aff===100&&S.unease===15));
+    assert.equal(await page.locator('#roomUneaseValue').textContent(),'35／50');
+    assert(await page.evaluate(()=>S.aff===98&&S.unease===35));
 
     await reachUneaseSummary(98,30);
-    assert(await page.evaluate(()=>S.aff===100&&S.unease===0&&hasNightPeek()));
+    assert(await page.evaluate(()=>S.aff===98&&S.unease===30&&hasNightPeek()));
     await page.reload();
     await page.locator('#daySummaryContinue').click();
     assert(await page.locator('#nightPeek').isVisible());
@@ -290,7 +291,7 @@ const server=http.createServer((req,res)=>{
     assert(await page.locator('#privateThoughtView').isHidden());
     await page.locator('#nightContinue').click();
     await page.clock.runFor(450);
-    assert(await page.evaluate(()=>S.day===7&&S.unease===0));
+    assert(await page.evaluate(()=>S.day===7&&S.unease===30));
 
     await openNight(60,false,0,false);
     await page.evaluate(()=>{S.unease=30;save()});
