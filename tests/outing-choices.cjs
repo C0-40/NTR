@@ -61,14 +61,14 @@ const server=http.createServer((request,response)=>{
       await page.clock.runFor(900);
     }
     async function unlockLateOnDay29(){
-      await fixture(29,10,.1,{m:90,uncleStarted:true,stageMeetings:1});
+      await fixture(29,10,.1,{m:90,uncleStarted:true});
       await sleep();
       assert(await page.evaluate(()=>S.uncleStep===11&&maskOpen()&&!S.lateOutingCompleted));
       await page.locator('#mb').click();
       await page.clock.runFor(350);
     }
 
-    await fixture(8,4,.1);
+    await fixture(23,6,.1);
     await page.locator('.dock [data-t="go"]').click();
     const notes=page.locator('.outingNote');
     assert.equal(await page.locator('#pane h2').innerText(),'想提議去哪裡？');
@@ -166,8 +166,8 @@ const server=http.createServer((request,response)=>{
     console.log('PASS 70% boundary, one veto, paper animation, seal, and focus on the alternative');
 
     for(const [day,risk,random,expected] of [
-      [3,2,0,false],[6,0,.4,false],[7,1,.59,true],[15,2,.59,true],
-      [16,0,.39,true],[16,1,.6,false],[16,2,.59,true],[16,2,.6,false]
+      [3,2,0,false],[6,0,.25,false],[7,1,.44,true],[15,2,.44,true],
+      [16,0,.24,true],[16,1,.45,false],[16,2,.44,true],[16,2,.45,false]
     ]){
       assert.equal(await page.evaluate(({day,risk,random})=>{
         S.day=day;S.uncleStep=6;S.outingMisses=0;S.outingNotes={day,slots:[0,3],risk:[risk,0]};
@@ -196,10 +196,12 @@ const server=http.createServer((request,response)=>{
     await nextDay();await beginManual(0);
     assert(await page.evaluate(()=>S.day===18&&!S.trip.metUncle));
     await returnHome();await sleep();await nextDay();await beginManual(0);
-    assert(await page.evaluate(()=>S.day===19&&S.trip.metUncle));
+    assert(await page.evaluate(()=>S.day===19&&!S.trip.metUncle));
+    await returnHome();await sleep();await nextDay();await beginManual(0);
+    assert(await page.evaluate(()=>S.day===20&&S.trip.metUncle));
     await returnHome();
-    assert(await page.evaluate(()=>S.outingMisses===0&&S.trips===4));
-    console.log('PASS three manual/automatic misses guarantee the fourth settled encounter, with no reroll after reload');
+    assert(await page.evaluate(()=>S.outingMisses===0&&S.trips===5));
+    console.log('PASS four manual/automatic misses guarantee the fifth settled encounter, with no reroll after reload');
 
     await fixture(25,9,.49);
     await page.locator('.dock [data-t="go"]').click();
@@ -297,11 +299,11 @@ const server=http.createServer((request,response)=>{
     await returnHome();
     assert(await page.locator('.dock [data-t="home"]').isEnabled());
     assert(await page.locator('.dock [data-t="go"]').isDisabled());
-    assert(await page.evaluate(()=>S.trips===1&&S.outingMisses===1&&!S.lateOutingCompleted));
+    assert(await page.evaluate(()=>S.trips===1&&S.outingMisses===0&&S.uncleStep===10&&!S.lateOutingCompleted));
     await page.evaluate(()=>{Math.random=()=>.1});
     await sleep();await nextDay();
     assert.equal(await intro(),'empty');
-    await expectMorningIntro(true);
+    await expectMorningIntro(false); // Missing rain return acknowledgement still blocks an encounter;
     await page.emulateMedia({reducedMotion:'no-preference'});
     assert.equal(await page.locator('#morningShade').evaluate(el=>getComputedStyle(el).animationName),'morningShadeIn');
     await page.clock.runFor(850);

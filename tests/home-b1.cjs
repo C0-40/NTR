@@ -33,7 +33,7 @@ for(const [width,height] of [[320,568],[360,740],[390,776],[430,932],[1024,900]]
   await p.evaluate(()=>document.fonts.ready);
   for(const both of [false,true]){
     const checks=await p.evaluate(both=>{
-      S.uncleStarted=both;
+      S.uncleStarted=both;S.m=55;
       render();
       const box=s=>document.querySelector(s).getBoundingClientRect();
       const mid=b=>(b.left+b.right)/2;
@@ -47,7 +47,8 @@ for(const [width,height] of [[320,568],[360,740],[390,776],[430,932],[1024,900]]
         }),
         wrap:getComputedStyle($('say')).textWrap!=='balance',
         rows:Math.abs(meters.top+meters.height/2-calendar.top-calendar.height/2)<2,
-        privacy:!!box('#mbox').height===both&&(!both||$('mnum').textContent==='不明'),
+        publicMeter:!!box('#mbox').height===both&&(!both||($('mnum').textContent==='55'&&
+          $('mbarwrap').getAttribute('aria-valuenow')==='55'&&Math.abs(box('#mbar').width/box('#mbarwrap').width-.55)<.025)),
         question:q.width>0&&Math.abs(mid(q)-mid(dlg))<1&&q.right<box('#navAsk').left,
         tools:meters.right<=calendar.left&&calendar.right<=box('#navStory').left,
         dialogue:dlg.bottom<box('.dock button').top&&dlg.top>q.bottom,
@@ -91,5 +92,5 @@ assert.equal(await p.evaluate(()=>{S.homeActToday=true;S.outToday=true;render();
 await p.evaluate(()=>{scenePresentation.phase='cohab-entering';updatePresentationState()});
 assert.equal(await p.locator('.b1-home').count(),0);
 assert.deepEqual(errors,[]);
-console.log('PASS D1 layout, single/dual meters, privacy, prompts, actions, five panels, motion and scene isolation');
+console.log('PASS D1 layout, single/dual meters, public score, prompts, actions, five panels, motion and scene isolation');
 } finally {await b.close();server.close()}})()

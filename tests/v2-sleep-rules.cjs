@@ -176,7 +176,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  await p.evaluate(()=>{S.lateOutingCompleted=true});
  check('Day30 completed stage11 and a late outing can provide existing ending',await p.evaluate(()=>canOfferFinalEnding()));
  // Explicit encounter boundaries are identical for manual and automatic trips.
- for(const [day,r,expected] of [[1,0,false],[3,0,false],[5,0,false],[6,.39,true],[15,.4,false],[16,.39,true],[16,.4,false],[16,.99,false]]){await fixture(p,{day,aff:100,step:6,m:0});check(`Encounter boundary day${day} random${r}`,await p.evaluate(o=>{Math.random=()=>o.r;return uncleAppearRoll()===o.expected},{r,expected}));}
+ for(const [day,r,expected] of [[1,0,false],[3,0,false],[5,0,false],[6,.24,true],[15,.25,false],[16,.24,true],[16,.25,false],[16,.99,false]]){await fixture(p,{day,aff:100,step:6,m:0});check(`Encounter boundary day${day} random${r}`,await p.evaluate(o=>{Math.random=()=>o.r;return uncleAppearRoll()===o.expected},{r,expected}));}
  // Four seed/schedule observations check day 30 and follow unfinished routes to the final prelude.
  const simulations=[];
  for(const scenario of [{seed:1,active:Array.from({length:20},(_,i)=>i+1)},{seed:77,active:Array.from({length:20},(_,i)=>i+1)},{seed:11,active:Array.from({length:20},(_,i)=>i+1)},{seed:27,active:Array.from({length:20},(_,i)=>i+1)}]){

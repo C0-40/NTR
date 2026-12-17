@@ -54,8 +54,8 @@ const server=http.createServer((req,res)=>{
 
     assert.deepEqual(await page.evaluate(()=>PLACE_META.map(place=>[place.meet,place.mMul])),[[.32,.55],[.75,.95],[1.2,1.3],[.65,.85],[1.15,1.25]]);
     await page.evaluate(()=>{S.uncleStarted=true;render()});
-    assert.equal(await page.locator('#mnum').innerText(),'不明');
-    console.log('PASS approved warm descriptions, hidden relationship label and unchanged outing probabilities');
+    assert.equal(await page.locator('#mnum').innerText(),'0');
+    console.log('PASS approved warm descriptions, public relationship label and place metadata');
 
     async function openNight(aff,met=false,place=0,enter=true,{step=1,unread=[],event=false}={}){
       await fixture(aff);
