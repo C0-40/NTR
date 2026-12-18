@@ -1,0 +1,59 @@
+name: Publish playtest
+
+on:
+  push:
+    branches: [cursor/swap-side-nav-0c9e]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: playtest-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare game
+        run: |
+          cmp '小櫻的同居日記.html' xiaoying-tongju-riji.html
+          mkdir -p _site
+          cp -R fonts _site/fonts
+          cp -R audio _site/audio
+          cp xiaoying-tongju-riji.html _site/index.html
+          cp '小櫻的同居日記.html' xiaoying-tongju-riji.html sakura-portrait.png xiaohong-normal.png sil-*.png home-interaction-props.webp _site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Wait for Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..8}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '.artifacts[] | select(.expired == false) | .id' | grep -q .; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages artifact did not become available"
+          exit 1
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+# Trigger deployment
