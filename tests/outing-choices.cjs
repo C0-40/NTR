@@ -69,7 +69,11 @@ const server=http.createServer((request,response)=>{
     };
     const notes=screen.locator('.card');
     await fixture(1,0,0,{aff:0});
-    await start();await action('draw').click();await page.clock.runFor(50);
+    await start();
+    assert.equal(await action('draw').count(),0);
+    assert.equal(await notes.locator('svg.place').count(),3);
+    assert((await screen.locator('.faces').boundingBox()).y < (await notes.first().boundingBox()).y);
+    await action('pick0').click();await page.clock.runFor(50);
     assert.equal(await notes.count(),3);
     assert.equal(await screen.locator('.faces i').count(),6);
     assert(!await screen.locator('main').innerText().then(t=>t.includes('%')));
@@ -101,7 +105,7 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>S.aff===14&&outingDeck.used(S)));
     console.log('PASS tutorial, swipe, reload, two interactions only');
     await fixture(12,3,0);
-    await start();await action('draw').click();await page.clock.runFor(50);
+    await start();await action('pick0').click();await page.clock.runFor(50);
     await action('offer').click();
     assert(await page.evaluate(()=>S.cards.hand[0].bad));
     await action('back').click();
@@ -113,13 +117,13 @@ const server=http.createServer((request,response)=>{
     console.log('PASS refusal, reselect and hidden encounter');
     await page.reload();
     await fixture(26,9,.999);
-    await start();await action('draw').click();await page.clock.runFor(50);
+    await start();await action('pick0').click();await page.clock.runFor(50);
     await action('offer').click();await action('bin1').click();
     await screen.locator('.stage').press('Enter');await page.clock.runFor(50);
     assert(await page.evaluate(()=>!S.roomTransit.trip.metUncle&&S.cards.hand.length===1));
     await page.reload();
     await fixture(27,9,.99,{m:70});
-    await start();await action('draw').click();await page.clock.runFor(50);
+    await start();await action('pick0').click();await page.clock.runFor(50);
     await action('free').click();await action('yes').click();
     await page.evaluate(()=>{stopTyping($('say'),true);continueDepartureDialogue()});
     await page.clock.runFor(1050);

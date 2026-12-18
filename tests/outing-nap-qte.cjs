@@ -40,7 +40,7 @@ async function startOuting(page,{storm=false}={}){
   await page.locator('.dock [data-t=go]').click();
   if(storm)await page.locator("#outingCards [data-action=fixed]").click();
   else{
-    await page.locator("#outingCards [data-action=draw]").click();await page.clock.runFor(950);
+    await page.locator("#outingCards [data-action=pick0]").click();await page.clock.runFor(950);
     await page.locator("#outingCards [data-action=offer]").click();
     await page.locator("#outingCards .stage").press("Enter");await page.clock.runFor(2100);
   }

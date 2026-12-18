@@ -28,7 +28,7 @@ const hand=()=>p.evaluate(()=>S.cards.hand.map(c=>c.id));
 async function openNotes(){
  await p.evaluate(()=>Math.random=()=>.25);
  await p.locator('.dock button[data-t="go"]').click();
- if(await action('draw').isVisible()){await action('draw').click();await p.clock.runFor(930)}
+ await p.clock.runFor(930)
 }
 async function selectCard(i){
  await action('pick'+i).click();await action('offer').click();
