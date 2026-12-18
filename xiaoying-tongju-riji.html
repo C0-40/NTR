@@ -6899,9 +6899,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><div class="box"><div class="modalReading" id="modalReading"><div class="face"></div><h3 id="mt"></h3><button type="button" class="btn returnObsButton" id="obsBtn" aria-label="起疑，觀察本次回家的痕跡" hidden onclick="observeTraces()">起疑</button><p id="memoryEventTitle" hidden></p><p id="mp"></p></div><div class="readingHint" id="readingHint" aria-hidden="true">向下捲動閱讀 ↓</div><div class="sqopts" id="sqopts"></div><div class="tl"><button type="button" class="btn" id="mb">繼續</button></div></div></div>
 <div id="endingPhone" class="momPhone" aria-hidden="true"><div class="chromeWin phone" role="dialog" aria-modal="true" aria-labelledby="endingPhoneTitle"><div class="msgHead"><strong id="endingPhoneTitle">小紅</strong><button type="button" id="endingPhoneSkip" onclick="skipEndingScene()" hidden aria-label="跳過" title="跳過"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></svg></button></div><div id="endingMessages" class="msgThread"></div><button id="endingPhoneNext" type="button" class="btn" onclick="continueEndingScene()">輕觸繼續</button></div></div>
 <style>
-#outingCards{margin:auto;width:min(100vw,63dvh,510px);height:min(100dvh,1050px);max-width:100%;max-height:100dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:0;background:#382326}
+#outingCards{margin:auto;width:min(94vw,60dvh,450px);height:min(85dvh,760px);max-width:96vw;max-height:96dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:1px solid #c49d85;border-radius:22px;background:#382326;box-shadow:0 14px 42px #23131780}
 #outingCards>div{height:100%}
-#outingCards::backdrop{background:#211617ed;backdrop-filter:blur(5px)}
+#outingCards::backdrop{background:#22131880;backdrop-filter:blur(2px)}
+#outingCards.throwing{inset:auto 0 max(4dvh,env(safe-area-inset-bottom)) 0;width:min(88vw,400px);height:min(49dvh,400px)}
+#outingCards.throwing::backdrop{background:linear-gradient(#291c2010 35%,#27141a85 90%);backdrop-filter:none}
+#outingCards.throwing.obscured::backdrop{background-color:#100c0e;transition:background-color .38s}
+body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#qHomeBtn){visibility:hidden!important}
 </style><script>
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
@@ -8603,7 +8607,7 @@ function chance(){
   const n=S.uncleStep;
   return n<=2 ? .1 : n<=4 ? .2 : n<=7 ? .3 : .4;
 }
-const css=`main{position:relative;isolation:isolate;overflow:hidden;container-type:size;width:100%;height:100%;min-height:500px;font:17px Xiaolai,sans-serif;color:#fff0da;background:radial-gradient(ellipse at 48% 40%,#805953 0%,transparent 66%),linear-gradient(155deg,#584040,#412a2c 65%,#291d20);text-align:center;text-shadow:0 2px 4px #230d07}
+const css=`main{position:relative;isolation:isolate;overflow:hidden;container-type:size;width:100%;height:100%;min-height:min(460px,84dvh);font:17px Xiaolai,sans-serif;color:#fff0da;background:radial-gradient(ellipse at 48% 40%,#805953 0%,transparent 66%),linear-gradient(155deg,#584040,#412a2c 65%,#291d20);text-align:center;text-shadow:0 2px 4px #230d07}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation;transition:.24s;-webkit-tap-highlight-color:transparent}
 button:active{scale:.96}button:focus-visible{outline:2px solid #ffe695}svg{display:block;width:100%;height:100%;overflow:visible}
 header,.title,.tray,.info,.hand,.go,.free{position:absolute;left:50%;translate:-50% -50%;display:flex;align-items:center;justify-content:center}
@@ -8660,6 +8664,19 @@ main.dark{background:radial-gradient(ellipse at center,#694940,#281e20 75%)}
 .side svg{padding:8px}
 .stage{width:100%;max-height:45cqh}
 #veil{z-index:5}
+main.dark{min-height:0}
+.dark header{top:max(9%,25px);z-index:1;pointer-events:none}.dark header button{pointer-events:auto}
+.dark header span{display:none}
+.dark section{inset:2% 5% 5%;gap:1cqh}
+.dark h1{font-size:clamp(19px,6cqw,25px);line-height:44px}
+.dark .stage{flex:1;max-height:none;min-height:0}
+.dark .toss{top:40%;scale:.86;transform-origin:50% 0}
+.dark .shadow{top:80%}
+.dark .arrow{top:15%;font-size:24px}
+.dark p{font-size:clamp(17px,5.5cqw,23px);letter-spacing:.1em}
+.dark small{font-size:14px;color:#eacfc2}
+@container (max-height:340px){.dark .toss{scale:.7}}
+@container (max-height:270px){.dark .toss{scale:.55}.dark small{display:none}}
 .stage{position:relative;perspective:690px;height:clamp(260px,45svh,430px);touch-action:none;user-select:none;cursor:grab;outline-offset:-5px}.stage *{touch-action:none;pointer-events:none}.cube,.toss{position:absolute;width:96px;height:96px;transform-style:preserve-3d}.toss{top:55%;left:calc(50% - 48px)}.cube{transform:rotateX(-24deg) rotateY(31deg)}.side{position:absolute;inset:0;box-shadow:inset 0 0 15px #805b3a56;background:#eedacd;border-radius:7px;backface-visibility:hidden}.side:nth-child(2){background:#cab1a0}.side:nth-child(5){background:#fff6e8}.shadow{position:absolute;top:calc(55% + 89px);height:24px;width:40%;left:30%;background:#11090899;border-radius:50%;filter:blur(9px)}
 .arrow{font-size:35px;position:absolute;top:20%;left:45%;animation:up 1.5s infinite}@keyframes up{to{translate:0 -36px;opacity:0}}#veil{position:fixed;inset:0;background:#100c0e;opacity:0;pointer-events:none;transition:opacity .38s}#veil.on{opacity:1;pointer-events:auto}main.lock{pointer-events:none}
 `;
@@ -8712,6 +8729,7 @@ const header=()=>'<header><button data-action="close" aria-label="返回客廳">
 const petals=[[18,7,48],[84,15,67],[4,32,34],[87,70,57],[93,73,101],[4,81,-40],[70,96,60]].map(([x,y,r])=>
   `<i class="petal" style="left:${x}%;top:${y}%;rotate:${r}deg"></i>`).join('');
 function show(body,dark=false){
+  dialog.classList.toggle('throwing',dark);
   app.className=dark?'dark':'';
   app.innerHTML=header()+petals+'<section>'+body+'</section>';
   dialog.scrollTop=0;
@@ -8762,6 +8780,7 @@ function menu(refused=false,bin=false,deal=false){
 function open(){
   if(maskOpen()||S.trip||S.roomTransit||S.taken||S.outToday||busy||sleepFlowHeld()||presentationHeld()||openingActive())return;
   closePane();s=deck();locked=false;discard=null;
+  dialog.classList.remove('throwing','obscured');
   const deal=!s.drawn&&['lesson','quiet','normal'].includes(s.mode);
   if(deal)draw(s);
   chosen=s.hand.length===3?1:0;
@@ -8796,10 +8815,11 @@ async function roll(free=false){
     const q=x=>app.querySelector(x);
     q('.arrow').remove();
     q('.cube').animate([{transform:'rotateX(-24deg) rotateY(31deg)'},{transform:'rotateX(-1020deg) rotateY(694deg)'}],{duration:1700,fill:'forwards'});
-    q('.toss').animate([0,-145,0,-46,0,-12,0].map((y,i)=>({transform:'translateY('+y+'px)',offset:[0,.26,.52,.68,.84,.91,1][i],easing:i%2?'ease-in':'ease-out'})),{duration:1600,fill:'forwards'});
+    const lift=q('.stage').clientHeight*.32;
+    q('.toss').animate([0,-lift,0,-lift*.32,0,-lift*.09,0].map((y,i)=>({transform:'translateY('+y+'px)',offset:[0,.26,.52,.68,.84,.91,1][i],easing:i%2?'ease-in':'ease-out'})),{duration:1600,fill:'forwards'});
     q('.shadow').animate([{opacity:1},{opacity:.15},{opacity:1}],830);
     await wait(830);playUiCue('uiSelect');await wait(215);
-    veil.className='on';await wait(410);playUiCue('uiClick');await wait(310);
+    dialog.classList.add('obscured');veil.className='on';await wait(410);playUiCue('uiClick');await wait(310);
   }
   dialog.close();app.inert=false;app.replaceChildren();veil.className='';locked=false;
   if(S.roomTransit===pending)showDepartureDialogue(pending);

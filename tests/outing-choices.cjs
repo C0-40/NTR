@@ -79,6 +79,10 @@ const server=http.createServer((request,response)=>{
     assert(!await screen.locator('main').innerText().then(t=>t.includes('%')));
     assert(await page.evaluate(()=>validSaveState(S)&&S.cards.hand.every(c=>!outingDeck.info(c,S.cards).faces.includes(2))));
     await action('offer').click();
+    const diceWindow=await screen.boundingBox();
+    assert(diceWindow.y>640*.44&&diceWindow.y+diceWindow.height<=640);
+    assert(await page.locator('#av').isVisible());
+    assert(await page.locator('#dlg').isHidden());
     const box=await screen.locator('.stage').boundingBox();
     const session=await page.context().newCDPSession(page);
     await session.send('Emulation.setTouchEmulationEnabled',{enabled:true});
@@ -105,7 +109,15 @@ const server=http.createServer((request,response)=>{
     assert(await page.evaluate(()=>S.aff===14&&outingDeck.used(S)));
     console.log('PASS tutorial, swipe, reload, two interactions only');
     await fixture(12,3,0);
-    await start();await action('pick0').click();await page.clock.runFor(50);
+    await start();
+    const picker=await screen.boundingBox();
+    assert(picker.width<320&&picker.height<640);
+    for(const [index,skill,faces] of [[1,'意外收穫','000222'],[2,'故地重遊','001122'],[0,'速去速回','011112']]){
+      await action('pick'+index).click();
+      assert.equal(await screen.locator('.info b').innerText(),skill);
+      assert.equal(await screen.locator('.face').evaluateAll(nodes=>nodes.map(n=>n.dataset.face).join('')),faces);
+    }
+    await action('pick0').click();await page.clock.runFor(50);
     await action('offer').click();
     assert(await page.evaluate(()=>S.cards.hand[0].bad));
     await action('back').click();
