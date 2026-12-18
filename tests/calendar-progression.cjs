@@ -21,13 +21,28 @@ const server=http.createServer((req,res)=>{
     }
     const results=[];
     function check(name,test){if(!test)throw Error(name);results.push(name)}
-    for(const [i,[first,last]] of [[6,7],[8,9],[12,13],[14,15],[16,17]].entries()){
-      setup(first-1);S.uncleStep=i;S.m=29;Math.random=()=>.99;
-      check("before "+first,!canAdvanceUncle());
-      S.day=first;check("open "+first,canAdvanceUncle()&&!uncleAppearRoll(0));
-      S.day=last;S.m=0;
-      check("deadline "+last,canAdvanceUncle()&&makeOutingTrip(0,false).metUncle&&makeOutingTrip(0,true).metUncle&&!S.m);
+    setup(3);check('lesson',!canAdvanceUncle());
+    S.day=4;check('first encounter',canAdvanceUncle()&&outingDeck.auto().met);
+    for(let i=1;i<=4;i++){S.day++;S.uncleStep=i;check('no date window '+i,canAdvanceUncle())}
+    setup(5);S.uncleStep=1;
+    const deck=outingDeck.deck();
+    outingDeck.draw(deck);
+    for(const [id,normal,bad] of [[0,'011112','011122'],[1,'000222','002222'],[3,'001122','001222'],[4,'001111','001112']]){
+      for(const penalty of [false,true])
+        check('faces '+id+' '+penalty,outingDeck.info({id,bad:penalty},deck).faces.join('')===(penalty?bad:normal));
     }
+    deck.last=4;
+    check('park copies beach',outingDeck.info({id:3},deck).k===4);
+    deck.hand=[{id:3,bad:false}];
+    check('last card fallback',outingDeck.info(deck.hand[0],deck).k===-1);
+    setup(1);Math.random=()=>0;
+    S.nstory.read={1:true,20:true,45:true,70:true};
+    const days=[];
+    for(let d=1;d<=35;d++){
+      S.day=d;
+      if(outingDeck.auto().met&&queueUncleStep(true))days.push(d);
+    }
+    check('all safe rolls still meet dates',days.join()==='4,8,12,16,20,23,27,31,35');
     const scores=[0,5,12,20,10,30,42,55,70,90,100];
     setup(6,100);
     S.nstory.read={1:true,20:true,45:true,70:true,100:true};
@@ -58,15 +73,10 @@ const server=http.createServer((req,res)=>{
       S=JSON.parse(JSON.stringify(S));
     }
     setup(23);S.uncleStep=5;S.nstory.read[45]=true;
-    for(const [misses,cutoff] of [[0,.25],[1,.25],[2,.50],[3,.75],[4,1]]){
-      S.outingMisses=misses;Math.random=()=>cutoff-.001;
-      check('below '+cutoff,uncleAppearRoll(0));
-      if(cutoff<1){Math.random=()=>cutoff;check('at '+cutoff,!uncleAppearRoll(0))}
-    }
-    S.outingMisses=0;Math.random=()=>.99;S.day=31;check('one free day',!uncleAppearRoll(0));
-    S.day=32;check('four remaining days',uncleAppearRoll(0));
+    Math.random=()=>.99;
+    check('scheduled reunion',outingDeck.auto().met);
     setup(10);S.uncleStep=2;S.outingMisses=4;Math.random=()=>0;
-    check('closed window before stage 3',!uncleAppearRoll(0)&&!makeOutingTrip(0,true).metUncle);
+    check('old misses have no effect',!outingDeck.auto().met&&canAdvanceUncle());
     setup(6);
     check("dates",[1,3,6,12,13,20,21].map(d=>dateLabel(d)).join()==="5月20日,5月22日,5月25日,5月31日,6月1日,6月8日,6月9日");
     check("old dates",dateLabel(14,{day:14,uncleStep:5})==="6月9日");

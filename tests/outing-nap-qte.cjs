@@ -24,7 +24,7 @@ async function startOuting(page,{storm=false}={}){
     cancelScenePresentation();resetMomReading();hideSqOpts();clearMoodPeek();
     document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(node=>node.classList.remove('on'));
     $('gameUI').inert=false;S=def();
-    Object.assign(S,{day:storm?23:8,aff:60,m:storm?90:0,uncleStep:storm?9:0,
+    Object.assign(S,{day:storm?36:1,aff:60,m:storm?90:0,uncleStep:storm?9:0,
       uncleStarted:storm,momIntroSeen:true,cohabToday:true,heroIntroPending:false});
     S.seen=STORY.map(item=>item[0]);S.memSeen=MEMORIES.map(item=>item[0]);
     S.nstory.read=Object.fromEntries(NSTORY.map(item=>[item[0],true]));
@@ -38,7 +38,12 @@ async function startOuting(page,{storm=false}={}){
     ensureDailyBase();render();
   },storm);
   await page.locator('.dock [data-t=go]').click();
-  await page.locator('.outingNote').first().click();
+  if(storm)await page.locator("#outingCards [data-action=fixed]").click();
+  else{
+    await page.locator("#outingCards [data-action=draw]").click();await page.clock.runFor(950);
+    await page.locator("#outingCards [data-action=offer]").click();
+    await page.locator("#outingCards .stage").press("Enter");await page.clock.runFor(2100);
+  }
   await page.locator('#dlg').click();
   await page.clock.runFor(900);
   if(storm)assert.equal(await page.evaluate(()=>S.trip.clock.arrival),1320);
@@ -200,7 +205,7 @@ async function measureRail(page){
     }));
     await mobile.clock.runFor(1700);
     assert(await mobile.locator('#outingNapQte').isHidden());
-    assert.deepEqual(await mobile.evaluate(()=>[S.day,S.uncleStep,S.stormStay?.phase,S.trips]),[23,10,'night',1]);
+    assert.deepEqual(await mobile.evaluate(()=>[S.day,S.uncleStep,S.stormStay?.phase,S.trips]),[36,10,'night',1]);
     assert(await mobile.locator('#nstorySkip').isVisible());
     assert.equal(await mobile.locator('#cohabTitle').textContent(),'沒有回音的雨夜');
     await startOuting(page);

@@ -12,7 +12,7 @@ const server=http.createServer((request,response)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
 try {
-const p=await b.newPage({viewport:{width:360,height:740},reducedMotion:'reduce'});p.setDefaultTimeout(3000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+const p=await b.newPage({viewport:{width:360,height:740},reducedMotion:'reduce'});p.setDefaultTimeout(10000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.clock.install();await p.clock.pauseAt(new Date(Date.now()+1000));await require('./open-with-greetings.cjs')(p, 'http://127.0.0.1:'+server.address().port+'/xiaoying-tongju-riji.html?test=1');
 async function fixture(aff=60){await p.evaluate(aff=>{
 cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
@@ -23,16 +23,26 @@ S.seen=STORY.map(x=>x[0]).concat(NSTORY.map(x=>'n'+x[0]));S.memSeen=MEMORIES.map
 Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDailyBase();render();
 },aff)}
 await fixture();
-const openNotes=()=>p.locator('.dock button[data-t="go"]').click();
+const action=a=>p.locator('#outingCards [data-action="'+a+'"]');
+const hand=()=>p.evaluate(()=>S.cards.hand.map(c=>c.id));
+async function openNotes(){
+ await p.evaluate(()=>Math.random=()=>.25);
+ await p.locator('.dock button[data-t="go"]').click();
+ if(await action('draw').isVisible()){await action('draw').click();await p.clock.runFor(930)}
+}
+async function selectCard(i){
+ await action('pick'+i).click();await action('offer').click();
+ await p.locator('#outingCards .stage').press('Enter');await p.clock.runFor(1900);
+}
 await openNotes();
-const slots=await p.evaluate(()=>S.outingNotes.slots);
-assert.equal(new Set(slots).size,2);
-await p.locator('#pane .pane-x').click();await openNotes();
-assert.deepEqual(await p.evaluate(()=>S.outingNotes.slots),slots);
+const slots=await hand();
+assert.equal(new Set(slots).size,3);
+await action('close').click();await openNotes();
+assert.deepEqual(await hand(),slots);
 await p.reload();await openNotes();
-assert.deepEqual(await p.evaluate(()=>S.outingNotes.slots),slots);
-await p.locator('.outingNote').nth(1).click();await p.locator('#dlg').click();await p.clock.runFor(600);
-assert.deepEqual(await p.evaluate(()=>[S.trip.id,S.outingNotes.chosen]),[slots[1],1]);
+assert.deepEqual(await hand(),slots);
+await selectCard(1);await p.locator('#dlg').click();await p.clock.runFor(600);
+assert.equal(await p.evaluate(()=>S.trip.id),slots[1]);
 assert(await p.locator('#roomTripLabel').isVisible());assert.equal(await p.evaluate(()=>$("gameUI").classList.contains("outing-shell")),false);
 assert(await p.locator('#roomTripProgress').isVisible());
 assert.deepEqual(await p.locator('#tripInspect').evaluate(card=>{
@@ -75,8 +85,8 @@ assert.equal(await p.evaluate(()=>S.pendingObs),null);assert(await p.locator('.d
 console.log('PASS room entry, mobile layout, forum cost/reload, deferred automatic return and one-time observation');
 // Cross days using the selected slot saved before departure.
 await fixture(60);await openNotes();
-const firstPair=await p.evaluate(()=>S.outingNotes.slots);
-await p.locator('.outingNote').nth(0).click();await p.locator('#dlg').click();await p.clock.runFor(600);
+const firstPair=await hand();
+await selectCard(0);await p.locator('#dlg').click();await p.clock.runFor(600);
 await p.locator('#roomNap').click();await p.locator('#outingNapSkip').click();await p.clock.runFor(1200);
 await p.locator('#mb').click();await p.clock.runFor(300);
 await p.reload();await p.clock.runFor(500);await p.locator('#sleepBtn').click();
@@ -89,22 +99,19 @@ assert(await p.evaluate(()=>daySummaryOpen()),'Manual outing reaches the nightly
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
 await p.locator('#nightContinue').click();await p.clock.runFor(1600);
 await p.reload();await openNotes();
-const secondPair=await p.evaluate(()=>S.outingNotes.slots);
-assert.equal(secondPair[1],firstPair[1]);assert(!firstPair.includes(secondPair[0]));
-assert.equal(await p.locator('.outingNote').nth(1).locator('.outingCarriedLabel').textContent(),'上次留下');
-assert.equal(await p.locator('.outingCarriedLabel').count(),1);
-assert.equal(await p.locator('.outingHunch').count(),0);
-await p.locator('#pane .pane-x').click();await p.locator('#sleepBtn').click();
-const auto=await p.evaluate(()=>({id:S.sleepRun.autoTrip.id,chosen:S.outingNotes.chosen,slots:S.outingNotes.slots}));
-assert.deepEqual(auto.slots,secondPair);assert.equal(auto.id,secondPair[auto.chosen]);
-await p.reload();assert.deepEqual(await p.evaluate(()=>S.outingNotes.slots),secondPair);
-console.log('PASS mobile note selection, persistence, same-slot carry, fresh destination and automatic outing');
+const secondPair=await hand();
+assert.deepEqual(secondPair,firstPair.slice(1));
+await action('close').click();await p.evaluate(()=>Math.random=()=>.45);await p.locator('#sleepBtn').click();
+const auto=await p.evaluate(()=>S.sleepRun.autoTrip.id);
+assert(secondPair.includes(auto));
+await p.reload();assert.deepEqual(await hand(),secondPair.filter(id=>id!==auto));
+console.log('PASS mobile selection, hand persistence, automatic outing');
 await fixture();await p.evaluate(()=>{S.trip={id:0,place:'超市',end:Date.now(),acts:[],showDetails:true,metUncle:false};render()});
 await p.clock.runFor(2000);assert(await p.locator('#mask.on.return-window').isVisible());
 console.log('PASS automatic return from status screen');
 await fixture();
 await p.emulateMedia({reducedMotion:'no-preference'});
-await openNotes();await p.locator('.outingNote').first().click();await p.locator('#dlg').click();
+await openNotes();await selectCard(0);await p.locator('#dlg').click();
 await p.clock.runFor(370);
 assert.equal(await p.evaluate(()=>$('gameUI').dataset.transition),'departure');
 assert(await p.locator('#tripInspect').isHidden());
@@ -153,8 +160,8 @@ assert.equal(await p.evaluate(()=>S.unease),35);
 assert(await p.locator('#roomUneaseGoal').isHidden());
 assert(await p.locator('#roomPeekCue').isHidden());
 console.log('PASS empty-room handoff, one-shot planned return accent, gated peek marker and real crossing feedback');
-await fixture(38);
-await p.evaluate(()=>{S.day=6;S.seen=[30,...NSTORY.map(x=>'n'+x[0])];S.cohabToday=true;S.memSeen=MEMORIES.map(x=>x[0]);S.outToday=false;Math.random=()=>.99;ensureDailyBase();save();sleepDay()});
+await fixture(40);
+await p.evaluate(()=>{S.day=6;S.morningCohab=[{id:40,day:7}];S.seen=[30,40,...NSTORY.map(x=>'n'+x[0])];S.cohabToday=true;S.memSeen=MEMORIES.map(x=>x[0]);S.outToday=false;Math.random=()=>.99;ensureDailyBase();save();sleepDay()});
 for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
 await p.clock.runFor(150);
 await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(automaticReviewOpen())continueAutomaticReview();else if(maskOpen())dismissMask()});
@@ -167,18 +174,18 @@ assert(await p.locator('#cohabOffer').isVisible());assert(await p.evaluate(()=>S
 await p.reload();assert(await p.evaluate(()=>S.activeMorningCohab===40&&!S.cohabToday));
 await p.locator('#cohabOfferSkip').click();await p.clock.runFor(300);assert(await p.evaluate(()=>!S.morningCohab.length&&!S.cohabToday));
 await p.reload();assert(await p.evaluate(()=>!S.morningCohab.length&&!maskOpen()));
-console.log('PASS sleep bonus unlock saved, delivered tomorrow, no quota consumption or duplicate replay');
+console.log('PASS legacy queued unlock saved, delivered tomorrow, no quota consumption or duplicate replay');
 await fixture(33);
 await p.evaluate(()=>{S.day=6;S.memSeen=[20];S.memPending=[];S.outToday=false;Math.random=()=>.99;ensureDailyBase();save();sleepDay()});
 for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
   await p.clock.runFor(150);
   await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();else if(automaticReviewOpen())continueAutomaticReview();else if(maskOpen())dismissMask()});
 }
-assert(await p.evaluate(()=>daySummaryOpen()&&S.aff===35&&!S.memPending.includes(35)&&!S.memSeen.includes(35)));
+assert(await p.evaluate(()=>daySummaryOpen()&&S.aff===33&&!S.memPending.includes(35)&&!S.memSeen.includes(35)));
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
 assert(await p.locator('#nightSealedReason').isVisible());await p.locator('#nightContinue').click();await p.clock.runFor(1600);
 assert(await p.evaluate(()=>S.day===7&&!S.memSeen.includes(35)&&!S.memoryReading&&!memoryUnlocked(memByAff(35))));
-console.log('PASS sleep bonus does not award interaction memories on the same or next day');
+console.log('PASS sleep does not award interaction memories on the same or next day');
 assert.deepEqual(errors,[]);console.log('PASS no browser errors');
 }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

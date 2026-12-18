@@ -138,7 +138,7 @@ const server=http.createServer((req,res)=>{
     await page.clock.runFor(350);
     await page.reload();
     assert(await page.evaluate(()=>S.day===7&&!daySummaryOpen()&&!nightReading()&&S.trips===1));
-    await page.setViewportSize({width:390,height:844});await openNight(60,true);
+    await page.setViewportSize({width:390,height:844});await openNight(60,true,0,true,{step:9});
     assert(await page.evaluate(()=>S.dEv[0].met&&!S.dEv[0].night.uncleEvent));
     assert(await page.locator('#nightOther').isHidden());
     // Older saves used the raw encounter to choose a pair even without a story event.

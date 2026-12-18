@@ -71,6 +71,7 @@ for (const width of [320,390]) {
       if(panel==='sq')openPendingSq();
       else if(panel==='qte'){setTab('home');document.querySelector('button.homeActMain').click()}
       else setTab(panel);
+      if(panel==='go'){const d=$('outingCards'),r=d.getBoundingClientRect(),b=d.firstChild.shadowRoot.querySelector('button');const ok=d.open&&r.left>=0&&r.right<=innerWidth&&b.offsetHeight>=44;d.close();return {fits,layout:ok}}
       const surface=document.querySelector(panel==='sq'?'#mask.on .box':panel==='qte'?'#homeQte[open]':'#pane.is-open');
       const targets={home:'button.homeActMain',go:'.outingNote',ask:'.row button',sq:'#sqopts button',qte:'.qte-key'};
       const buttons=[...surface.querySelectorAll(targets[panel])];

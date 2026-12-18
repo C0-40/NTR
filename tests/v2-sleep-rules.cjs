@@ -97,24 +97,16 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  await fixture(p,{day:1,aff:0,step:0,m:0});await p.evaluate(()=>{homeActNow(0);homeActNow(0)});check('Interaction is optional, once, +7',await p.evaluate(()=>S.aff===7&&S.homeActToday));await sleep(p);await drainNight(p,1,{stopSummary:true});check('Interaction plus daily life totals seven',await p.evaluate(()=>S.aff===7&&S.pendingDayEnd.aff===7));await continueSummary(p);
  await fixture(p,{day:1,aff:0,step:0,m:0});
  for(let day=1;day<=2;day++){
-  const outing=p.locator('.dock [data-t="go"]');
-  check('Day '+day+' shows the Day 3 lock',await outing.isDisabled()&&(await outing.innerText()).includes('5月22日開放'));
-  await p.evaluate(()=>{setTab('go');go(0);goNow(0)});
-  check('Day '+day+' blocks attempts to start an outing',await p.evaluate(()=>tab===''&&!S.trip&&!S.outingNotes));
+  check('Tutorial open '+day,await p.evaluate(()=>outingsOpen()&&!maskOpen()&&outingDeck.mode()==='lesson'));
   await sleep(p);await drainNight(p,day,{stopSummary:true});
-  check('Day '+day+' settles +0 with no outing or recap',await p.evaluate(d=>S.day===d&&S.aff===0&&!S.trips&&!S.sleepRun.autoTrip&&!hasNightPeek(),day));
+  check('Automatic safe outing '+day,await p.evaluate(d=>S.trips===d&&!S.uncleStep&&S.cards.hand.length===3-d&&!hasNightPeek(),day));
   await continueSummary(p);
  }
- check('Day 3 unlocks normal outing selection',await p.locator('.dock [data-t="go"]').isEnabled());
- check('Day 3 shows a focused unlock popup with Xiaohong’s line',await p.evaluate(()=>$('outingUnlockNotice').open&&$('outingUnlockTitle').textContent==='外出功能已解鎖'&&$('outingUnlockQuote').textContent.includes('出去走走')&&document.activeElement===$('outingUnlockContinue')));
  await p.reload();
- check('Unread unlock popup survives reload',await p.evaluate(()=>$('outingUnlockNotice').open&&!S.outingUnlockConfirmed));
- await p.locator('#outingUnlockContinue').click();
- await p.reload();
- check('Confirmed unlock popup stays closed after reload',await p.evaluate(()=>S.outingUnlockConfirmed&&!$('outingUnlockNotice').open));
+ check('No obsolete unlock notice',await p.evaluate(()=>S.day===3&&!$('outingUnlockNotice').open&&S.cards.hand.length===1));
  await p.evaluate(()=>{goNow(0);advanceOuting(S.trip,Infinity);back();render()});await p.clock.runFor(900);await dismiss(p);
  await sleep(p);await drainNight(p,3,{stopSummary:true});
- check('Day 3 settles a real trip without the preview',await p.evaluate(()=>S.trips===1&&!hasNightPeek()));
+ check('Day 3 settles a real trip without the preview',await p.evaluate(()=>S.trips===3&&!hasNightPeek()));
  await continueSummary(p);
  check('Day 3 summary advances directly to Day 4',await p.evaluate(()=>S.day===4&&!$('nightPeek').open));
 
@@ -147,7 +139,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
   }
   const got=await p.evaluate(()=>({aff:S.aff,day:S.day,ending:S.ending,checked:S.day20Check,trips:S.trips,last:S.lastDailyAffinityGrantedDay}));
   const expected=Math.min(100,activeDays.filter(day=>day<=played).length*7);
-  check(`20 days / ${activeDays.length} interactions: exact accounting and correct branch`,got.aff===expected&&got.last===0&&got.trips===played-2&&(expected>=60?got.day===21&&got.checked==='passed'&&!got.ending:got.day===21&&got.ending===4),got);
+  check(`20 days / ${activeDays.length} interactions: exact accounting and correct branch`,got.aff===expected&&got.last===0&&got.trips===played&&(expected>=60?got.day===21&&got.checked==='passed'&&!got.ending:got.day===21&&got.ending===4),got);
  }
  // Old saves preserve their earned total and their in-progress old-rule day.
  await fixture(p,{day:10,aff:35,step:0,m:0});await p.evaluate(()=>{delete S.affinityRulesVersion;delete S.affinityRulesStartDay;delete S.lastDailyAffinityGrantedDay;S.outToday=true;save()});await p.reload();
@@ -160,7 +152,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  // Persisted auto decision is reused across refresh before and after settlement.
  await fixture(p,{day:8,aff:100,step:1,m:4});await sleep(p);const decision=await p.evaluate(()=>JSON.stringify(S.sleepRun.autoTrip));check('Automatic settlement is saved before its return transition ends',await p.evaluate(()=>S.trips===1&&!S.trip&&!returnWindowOpen()));const afterAuto=await p.evaluate(()=>({trips:S.trips,m:S.m,step:S.uncleStep}));await p.reload();check('Reload preserves the automatic destination and encounter',await p.evaluate(x=>JSON.stringify(S.sleepRun.autoTrip)===x&&S.trips===1,decision));check('Reload during return preserves one settlement and original day',await p.evaluate(x=>S.day===8&&S.trips===x.trips&&S.m===x.m&&S.uncleStep===x.step,afterAuto));await drainNight(p,8);check('Finishing resumed auto outing still advances once',await p.evaluate(()=>S.day===9&&S.trips===1&&S.aff===100));
  // A b14cea2 save on the former pre-outing notice migrates without a false return report.
- await fixture(p,{day:6,aff:100,step:1,m:0});await p.evaluate(()=>{S.sleepRun={day:6,force:true,phase:'notice',active:{automaticOutingNotice:true},queued:[],autoTrip:{uid:'day-6-outing',day:6,id:0,place:PLACES[0][1],end:Date.now(),acts:[],auto:true,skipped:true,metUncle:true}};save()});await p.reload();await p.clock.runFor(50);check('Former pre-outing notice saves settle once before showing retrospective text',await p.evaluate(()=>S.trips===1&&!returnWindowOpen()));await drainNight(p,6,{stopReview:true});check('Migrated old notice reaches the new before-results review',await p.evaluate(()=>S.trips===1&&S.sleepRun.phase==='outing-review'&&!daySummaryOpen()));await drainNight(p,6);
+ await fixture(p,{day:6,aff:100,step:9,m:70});await p.evaluate(()=>{S.sleepRun={day:6,force:true,phase:'notice',active:{automaticOutingNotice:true},queued:[],autoTrip:{uid:'day-6-outing',day:6,id:0,place:PLACES[0][1],end:Date.now(),acts:[],auto:true,skipped:true,metUncle:true}};save()});await p.reload();await p.clock.runFor(50);check('Former pre-outing notice saves settle once before showing retrospective text',await p.evaluate(()=>S.trips===1&&!returnWindowOpen()));await drainNight(p,6,{stopReview:true});check('Migrated old notice reaches the new before-results review',await p.evaluate(()=>S.trips===1&&S.sleepRun.phase==='outing-review'&&!daySummaryOpen()));await drainNight(p,6);
  // Day20 storm: one night, no grant, then next-morning return or early-ending cancellation.
  await fixture(p,{day:36,aff:100,step:9,m:69});await sleep(p);await drainNight(p,36,{stopSummary:true});check('June 24 storm is still night before summary confirmation',await p.evaluate(()=>S.aff===100&&isStormNight()&&!automaticReviewOpen()&&S.day===36&&S.trips===1));await p.reload();await continueSummary(p);check('Storm returns next morning without another outing or bonus',await p.evaluate(()=>S.day===37&&S.aff===100&&S.trips===1&&!S.stormStay&&document.querySelector('#mt').textContent==='她回來了'));
  await fixture(p,{day:20,aff:59,step:9,m:69});await sleep(p);await drainNight(p,20);check('Day20 failure before storm cannot resurrect a return after ending four',await p.evaluate(()=>S.ending===4&&S.day===21&&S.aff===59&&S.trips===1&&!S.stormStay&&!S.pendingObs));
@@ -176,7 +168,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false,stopEndi
  await p.evaluate(()=>{S.lateOutingCompleted=true});
  check('Day30 completed stage11 and a late outing can provide existing ending',await p.evaluate(()=>canOfferFinalEnding()));
  // Explicit encounter boundaries are identical for manual and automatic trips.
- for(const [day,r,expected] of [[1,0,false],[3,0,false],[5,0,false],[6,.24,true],[15,.25,false],[16,.24,true],[16,.25,false],[16,.99,false]]){await fixture(p,{day,aff:100,step:6,m:0});check(`Encounter boundary day${day} random${r}`,await p.evaluate(o=>{Math.random=()=>o.r;return uncleAppearRoll()===o.expected},{r,expected}));}
+ for(const [day,r,expected] of [[1,0,false],[3,0,false],[4,.99,true],[23,.99,true]]){await fixture(p,{day,aff:100,step:day===23?5:0,m:0});check(`Fixed outing day${day}`,await p.evaluate(o=>{Math.random=()=>o.r;return uncleAppearRoll()===o.expected},{r,expected}));}
  // Four seed/schedule observations check day 30 and follow unfinished routes to the final prelude.
  const simulations=[];
  for(const scenario of [{seed:1,active:Array.from({length:20},(_,i)=>i+1)},{seed:77,active:Array.from({length:20},(_,i)=>i+1)},{seed:11,active:Array.from({length:20},(_,i)=>i+1)},{seed:27,active:Array.from({length:20},(_,i)=>i+1)}]){

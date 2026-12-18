@@ -99,21 +99,19 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  // Explore all reachable branches (miss / meet) with the same stage and scoring functions as back().
  const bound=await p.evaluate(()=>{
    const original=S,random=Math.random;
-   let states=[[0,0,0]],paths=0;
+   let states=[[0,0,null]],paths=0;
    try {
-     for(let day=6;day<=36;day++){
+     for(let day=1;day<=36;day++){
        const next=new Map();
-       for(const [step,m,outingMisses] of states)for(const r of [0,.999]){
-         S=def();Object.assign(S,{day,aff:100,uncleStep:step,m,outingMisses,seen:STORY.map(x=>x[0])});
+       for(const [step,m,cards] of states)for(const r of [0,.5,.999]){
+         S=def();Object.assign(S,{day,aff:100,uncleStep:step,m,cards:structuredClone(cards),seen:STORY.map(x=>x[0])});
          S.nstory.read={1:true,20:true,45:true,70:true};
          Math.random=()=>r;
-         const met=uncleAppearRoll(0);
-         if(encounterOpen())S.outingMisses=met?0:Math.min(4,outingMisses+1);
-         if(met)queueUncleStep(true);
-         const key=[S.uncleStep,S.m,S.outingMisses];
-         if((day===17&&S.uncleStep!==5)||(day===35&&S.uncleStep!==9)||(day<36&&S.uncleStep>=10)||
+         if(outingDeck.auto().met)queueUncleStep(true);
+         const key=[S.uncleStep,S.m,S.cards];
+         if((day===20&&S.uncleStep!==5)||(day===35&&S.uncleStep!==9)||(day<36&&S.uncleStep>=10)||
             (day===36&&S.uncleStep!==10)||(step===9&&day<36&&S.m!==m))throw Error(JSON.stringify({day,step,m,key}));
-         next.set(key.join(),key);paths++;
+         next.set(JSON.stringify(key),key);paths++;
        }
        states=[...next.values()];
      }

@@ -35,12 +35,6 @@ const server=http.createServer((request,response)=>{
         Math.random=()=>random;ensureDailyBase();render();save();
       },{day,step,random,extra});
     }
-    async function beginManual(slot){
-      await page.locator('.dock [data-t="go"]').click();
-      await page.locator('.outingNote').nth(slot).click();
-      await page.locator('#dlg').click();
-      await page.clock.runFor(850);
-    }
     async function returnHome(){
       await page.locator('#roomNap').click();await page.locator('#outingNapSkip').click();
       await page.clock.runFor(1100);
@@ -68,144 +62,70 @@ const server=http.createServer((request,response)=>{
       await page.clock.runFor(350);
     }
 
-    await fixture(23,6,.1);
-    await page.locator('.dock [data-t="go"]').click();
-    const notes=page.locator('.outingNote');
-    assert.equal(await page.locator('#pane h2').innerText(),'想提議去哪裡？');
-    assert.equal(await page.locator('.outingEncounterHint').innerText(),'小紅外出時，有機會遇見強叔。');
-    assert(!/約.*分鐘/.test(await page.locator('#pane').innerText()));
-    assert.equal(await notes.locator('.outingNoteName .uiIcon').count(),2);
-    assert.notEqual(await notes.nth(0).locator('.outingNoteName path').first().getAttribute('d'),
-      await notes.nth(1).locator('.outingNoteName path').first().getAttribute('d'));
-    assert(await page.locator('#outingChoiceShade').isVisible());
-    assert(await page.evaluate(()=>{
-      const pane=$('pane').getBoundingClientRect();
-      const notes=[...document.querySelectorAll('.outingNotes button')].map(el=>el.getBoundingClientRect());
-      return Math.abs(pane.top+pane.height/2-innerHeight/2)<3&&notes.length===2&&
-        notes[0].top===notes[1].top&&notes[0].right<notes[1].left&&notes[0].width===notes[1].width&&
-        document.activeElement?.dataset.noteSlot==='0';
-    }));
-    await page.keyboard.press('Escape');
-    assert(!await page.locator('#outingChoiceShade').isVisible());
-    await page.locator('.dock [data-t="go"]').click();
-    await notes.nth(0).click();
-    assert(await notes.nth(0).isDisabled());
-    assert(await notes.nth(1).isEnabled());
-    assert.equal(await page.locator('#pane [role="status"] strong').innerText(),'小紅婉拒了你的提議');
-    assert.equal(await page.locator('.outingNoteSpeech').innerText(),'小紅：唔……今天不太想去那邊。你再挑一個嘛。');
-    assert.equal(await notes.nth(0).locator('.outingRejectSeal').innerText(),'婉拒');
-    assert(await notes.nth(1).evaluate(el=>el.classList.contains('is-alternative')));
-    assert(await page.evaluate(()=>!S.trip&&!S.outToday&&!S.roomTransit));
-    await page.reload();
-    await page.locator('.dock [data-t="go"]').click();
-    assert(await notes.nth(0).isDisabled());
-    await page.locator('#pane .pane-x').click();
-    await sleep();
-    assert(await page.evaluate(()=>S.sleepRun.autoTrip.id===3&&S.outingNotes.chosen===1&&S.trips===1));
-    await nextDay();
-    await page.locator('.dock [data-t="go"]').click();
-    assert(await page.evaluate(()=>S.outingNotes.slots[0]===0&&S.outingNotes.carriedSlot===0&&S.outingNotes.risk[0]===1));
-    const retained=notes.nth(0);
-    const retainedLabel=retained.locator('.outingCarriedLabel');
-    const hunch=retained.locator(':scope > span + .outingHunch');
-    const hunchText='這個地方……總有點不好的預感。【遭遇強叔機率提升】';
-    assert.equal(await retainedLabel.innerText(),'上次留下');
-    assert(await retainedLabel.evaluate(el=>{
-      const chip=el.getBoundingClientRect(),note=el.closest('.outingNote').getBoundingClientRect();
-      const name=el.parentElement.querySelector('.outingNoteName').getBoundingClientRect();
-      return name.right<chip.left&&chip.top<name.bottom&&chip.bottom>name.top&&chip.top-note.top<22&&note.right-chip.right<12;
-    }));
-    assert.equal(await hunch.innerText(),hunchText);
-    assert.equal(await notes.nth(1).locator('.outingCarriedLabel,.outingHunch').count(),0);
-    assert(!(await notes.nth(0).innerText()).includes('%'));
-    assert(await notes.nth(0).isEnabled());
-    await page.evaluate(()=>{Math.random=()=>0});
-    await retained.click();
-    assert(await page.evaluate(()=>S.roomTransit?.place===0&&S.outingNotes.rejectedSlot==null));
-    assert.equal(await page.locator('.outingRejectSeal').count(),0);
-    console.log('PASS carried hint survives reload and an encounter-marked location cannot be refused');
-
-    await fixture(6,0,.99);
-    await page.evaluate(()=>{S.outingNotes={day:6,slots:[0,3],risk:[1,0],carriedSlot:0};render()});
-    await page.locator('.dock [data-t="go"]').click();
-    assert.equal(await notes.nth(0).locator('.outingHunch').innerText(),'這個地方……總有點不好的預感。');
-    assert(await page.locator('.outingEncounterHint').isHidden());
-    assert(!/約.*分鐘/.test(await page.locator('#pane').innerText()));
-    await notes.nth(0).click();
-    assert(await page.locator('#dlg').isVisible());
-    assert(await page.locator('#av').isVisible());
-    assert(await page.locator('.topHud').isHidden());
-    assert(await page.locator('.dock').isHidden());
-    await page.reload();
-    assert(await page.locator('.topHud').isHidden());
-    await page.locator('#dlg').click();
-    await page.clock.runFor(800);
-    assert(await page.locator('.topHud').isVisible());
-    console.log('PASS Day 6 has no uncle label and departure hides controls until the exit transition completes');
-
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    await fixture(15,4,.699);
-    await page.locator('.dock [data-t="go"]').click();
-    assert(await page.evaluate(()=>{
-      document.querySelector('[data-note-slot="1"]').click();
-      const rejected=document.querySelector('.outingNote.is-rejected');
-      const seal=rejected?.querySelector('.outingRejectSeal');
-      return rejected&&getComputedStyle(rejected).animationName==='outingNoteRefused'&&
-        getComputedStyle(seal).animationName==='outingRejectInk'&&document.activeElement?.dataset.noteSlot==='0';
-    }));
-    await page.evaluate(()=>{Math.random=()=>0});
-    await notes.nth(0).click();
-    assert(await page.evaluate(()=>scenePresentation.phase==='departure-dialogue'));
-    if(await page.evaluate(()=>isTyping($('say'))))await page.locator('#dlg').press('Enter');
-    await page.locator('#dlg').press('Enter');
-    await page.clock.runFor(850);
-    assert(await page.evaluate(()=>S.trip.id===0&&S.outingNotes.rejectedSlot===1));
-    await page.emulateMedia({reducedMotion:'reduce'});
-    await fixture(15,4,.7);await beginManual(0);
-    assert(await page.evaluate(()=>S.trip.id===0&&S.outingNotes.rejectedSlot==null));
-    console.log('PASS 70% boundary, one veto, paper animation, seal, and focus on the alternative');
-
-    for(const [day,risk,random,expected] of [
-      [3,2,0,false],[6,0,.25,false],[7,1,.44,true],[15,2,.44,true],
-      [16,0,.24,true],[16,1,.45,false],[16,2,.44,true],[16,2,.45,false]
-    ]){
-      assert.equal(await page.evaluate(({day,risk,random})=>{
-        S.day=day;S.uncleStep=6;S.outingMisses=0;S.outingNotes={day,slots:[0,3],risk:[risk,0]};
-        Math.random=()=>random;return uncleAppearRoll(0);
-      },{day,risk,random}),expected);
+    const screen=page.locator('#outingCards'),action=a=>screen.locator('[data-action="'+a+'"]');
+    const start=async()=>{
+      await page.locator('.dock [data-t="go"]').click();
+      assert(await screen.isVisible());
+    };
+    const notes=screen.locator('.card');
+    await fixture(1,0,0,{aff:0});
+    await start();await action('draw').click();await page.clock.runFor(50);
+    assert.equal(await notes.count(),3);
+    assert.equal(await screen.locator('.faces i').count(),6);
+    assert(!await screen.locator('main').innerText().then(t=>t.includes('%')));
+    assert(await page.evaluate(()=>validSaveState(S)&&S.cards.hand.every(c=>!outingDeck.info(c,S.cards).faces.includes(2))));
+    await action('offer').click();
+    const box=await screen.locator('.stage').boundingBox();
+    const session=await page.context().newCDPSession(page);
+    await session.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+    for(const [type,h] of [['touchStart',160],['touchMove',60],['touchEnd',0]]){
+      await session.send('Input.dispatchTouchEvent',{type,touchPoints:h?[{x:160,y:box.y+h}]:[]});
     }
-    assert.deepEqual(await page.evaluate(()=>{
-      S.day=17;S.outingNotes={day:16,slots:[0,3],risk:[2,0],chosen:1};
-      const {risk,slots}=todaysOutingNotes();
-      return [risk,slots[0],slots[1]!==3];
-    }),[[2,0],0,true]);
-    console.log('PASS day boundaries, per-note increments, and the two-increment cap');
-
-    await fixture(16,6,.99,{aff:90});
-    await beginManual(0);
-    assert(await page.evaluate(()=>!S.trip.metUncle));
+    await page.clock.runFor(200);
+    assert(await page.evaluate(()=>!!S.roomTransit?.trip.cardWhite&&S.cards.hand.length===2));
     await page.reload();
-    await page.evaluate(()=>{Math.random=()=>.99});
-    assert(await page.evaluate(()=>!S.trip.metUncle));
+    assert(await page.evaluate(()=>S.roomTransit?.trip.cardWhite&&S.cards.hand.length===2));
+    await page.evaluate(()=>{stopTyping($('say'),true);continueDepartureDialogue()});
+    await page.clock.runFor(1050);
     await returnHome();
-    assert.equal(await page.evaluate(()=>S.outingMisses),1);
-    await sleep();await nextDay();await sleep();
-    assert(await page.evaluate(()=>!S.sleepRun.autoTrip.metUncle&&S.outingMisses===2&&S.trips===2));
-    await page.reload();await page.evaluate(()=>{Math.random=()=>.99});
-    assert.equal(await page.evaluate(()=>S.outingMisses),2);
-    await nextDay();await beginManual(0);
-    assert(await page.evaluate(()=>S.day===18&&!S.trip.metUncle));
-    await returnHome();await sleep();await nextDay();await beginManual(0);
-    assert(await page.evaluate(()=>S.day===19&&!S.trip.metUncle));
-    await returnHome();await sleep();await nextDay();await beginManual(0);
-    assert(await page.evaluate(()=>S.day===20&&S.trip.metUncle));
+    await page.evaluate(()=>{if(returnWindowOpen())$('mb').click()});
+    await page.clock.runFor(500);
+    assert(await page.evaluate(()=>outingDeck.bonus(S)&&!outingDeck.used(S)));
+    assert(await page.evaluate(()=>{
+      S.homeActCounts.care=1;S.homeQteCounts.care=1;
+      homeActNow(0);return S.aff===7&&!outingDeck.used(S)&&S.homeActToday
+    }));
+    await page.reload();
+    assert(await page.evaluate(()=>!outingDeck.used(S)&&validSaveState(S)));
+    await page.evaluate(()=>{homeActNow(0);homeActNow(0)});
+    assert(await page.evaluate(()=>S.aff===14&&outingDeck.used(S)));
+    console.log('PASS tutorial, swipe, reload, two interactions only');
+    await fixture(12,3,0);
+    await start();await action('draw').click();await page.clock.runFor(50);
+    await action('offer').click();
+    assert(await page.evaluate(()=>S.cards.hand[0].bad));
+    await action('back').click();
+    await action('pick1').click();await action('offer').click();
+    await page.evaluate(()=>Math.random=()=>.99);
+    await screen.locator('.stage').press('Enter');
+    await page.clock.runFor(50);
+    assert(await page.evaluate(()=>S.roomTransit?.trip.metUncle&&S.cards.hand.length===0&&!S.cards.drawn));
+    console.log('PASS refusal, reselect and hidden encounter');
+    await page.reload();
+    await fixture(26,9,.999);
+    await start();await action('draw').click();await page.clock.runFor(50);
+    await action('offer').click();await action('bin1').click();
+    await screen.locator('.stage').press('Enter');await page.clock.runFor(50);
+    assert(await page.evaluate(()=>!S.roomTransit.trip.metUncle&&S.cards.hand.length===1));
+    await page.reload();
+    await fixture(27,9,.99,{m:70});
+    await start();await action('draw').click();await page.clock.runFor(50);
+    await action('free').click();await action('yes').click();
+    await page.evaluate(()=>{stopTyping($('say'),true);continueDepartureDialogue()});
+    await page.clock.runFor(1050);
     await returnHome();
-    assert(await page.evaluate(()=>S.outingMisses===0&&S.trips===5));
-    console.log('PASS four manual/automatic misses guarantee the fifth settled encounter, with no reroll after reload');
-
-    await fixture(25,9,.49);
-    await page.locator('.dock [data-t="go"]').click();
-    assert.equal(await notes.count(),2);
+    assert(await page.evaluate(()=>S.uncleStep===9&&S.m===70&&!S.cards.drawn));
+    console.log('PASS beach discard, freedom and pre-storm freeze');
     await fixture(25,10,.99);
     await page.evaluate(()=>{
       delete S.nstory.read[100];

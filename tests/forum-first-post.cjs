@@ -77,11 +77,11 @@ async function openDuringOuting(page, thread) {
   await fixture(page, 1);
   await page.evaluate(() => { S.outToday = false; render(); });
   check('Day 1 publishes the first thread before any encounter or affinity gain', await page.evaluate(() => S.day === 1 && S.aff === 0 && S.uncleStep === 0 && chatThreadUnlocked(CHAT_THREADS[0])));
-  check('Day 1 player has no outing or forum entrance',await page.locator('.dock [data-t="go"]').isDisabled()&&!await page.locator('#navChat').count());
+  check('Day 1 player has an outing entry and no separate forum entrance',await page.locator('.dock [data-t="go"]').isEnabled()&&!await page.locator('#navChat').count());
   await fixture(page,4);
   await page.evaluate(()=>{S.outToday=false;render()});
   await page.locator('.dock [data-t="go"]').click();
-  await page.locator('.outingNote').first().click();
+  await page.locator('#outingCards [data-action=fixed]').click();
   await page.locator('#dlg').click();
   await page.clock.runFor(700);
   await page.locator('#navChat').click();
