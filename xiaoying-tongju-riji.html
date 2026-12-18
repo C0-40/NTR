@@ -9217,58 +9217,52 @@ $("nightPeek").addEventListener("close",function(){
 $("nightPeek").addEventListener("cancel",function(event){event.preventDefault();finishNightPeek()});
 const DAILY_LINES={
   "morning-early": [
-    "喂，笨蛋！太陽都曬到屁股了，還不起床？",
     "早安……甚麼呀？我就不可以跟你說早安嗎？",
-    "你的腿今天還痛嗎？……只是隨口問問而已。",
-    "阿祿，起床啦！再不起來，早餐就要被我吃光了喔。",
-    "你這個人怎麼還是跟小時候一樣，睡相這麼難看……",
-    "早呀，今天有甚麼想吃的嗎？反正我也要煮自己的那份。"
+    "早呀，今天有甚麼想吃的嗎？反正我也要煮自己的那份。",
+    "終於醒了嗎？早餐我已經準備好了，快去梳洗，然後過來吃吧！",
+    "早安阿祿，昨晚睡得好嗎？",
+    "啊……！沒甚麼，只是每天早上都看到你的臉，才有種我們真的在同居的實感……"
   ],
   "morning-middle": [
-    "早安，阿祿！昨晚睡得好嗎？",
-    "喂……阿祿……再不起床的話，我就要掀你的被子了喔？",
+    "今天起得挺早，真少有呢",
+    "早呀……要是哪天不用叫你起床了，可能還會有點不習慣呢。",
     "不知不覺間，每天叫你起床也成了我的習慣呢。",
-    "早安！今天就讓你選早餐吧……只限我會煮的東西喔。",
-    "你醒了呀？……才沒有偷看你的睡臉！只是剛巧經過而已！",
-    "你的腿好像恢復得不錯呢……看來我也不是完全派不上用場嘛。"
+    "阿祿，起床啦！再不起來，早餐就要被我吃光了喔。",
+    "你醒了呀？……才沒有偷看你的睡臉！只是剛巧經過而已！"
   ],
   "morning-late": [
     "……啊，早安，阿祿。抱歉，剛才在想些事情。",
     "早安……哈啊……甚麼呀，偶爾睡不夠也很正常吧？",
     "阿祿，今天有甚麼想吃的嗎？難得我有空，甚麼都可以喔。",
-    "早安！……怎麼一直看著我？我臉上有甚麼東西嗎？",
-    "今天感覺怎麼樣？要是有甚麼需要我幫忙，記得跟我說呀。",
+    "早……怎麼一直看著我？我臉上有甚麼東西嗎？",
     "阿祿……嗯，沒甚麼。只是想跟你說聲早安而已。"
   ],
   "night-early": [
+    "時間也不早了。晚安，阿祿。",
     "早點睡吧，傷患就應該好好休息！",
-    "喂，說好了要睡覺，就不要躲在被窩裡玩手機呀！",
-    "晚安……還有，晚上要是腿痛得厲害，就叫醒我吧。",
-    "今天也總算結束了……照顧你這個笨蛋還真累呢。",
-    "甚麼？還要我哄你睡覺嗎？你今年幾歲了呀！",
-    "晚安，明天早上我會叫你起床的……大概吧。"
+    "晚安，半夜要是有甚麼事，記得叫醒我喔。",
+    "咦？已經這麼晚了？我去刷個牙，也差不多該睡了。",
+    "明天記得不要賴床，我可不想又叫你起床啊。"
   ],
   "night-middle": [
-    "晚安，阿祿。明天見……嘻嘻，明明就住在一起呢。",
-    "被子蓋好了嗎？……真是的，怎麼感覺我越來越像你媽媽了。",
-    "今天過得挺開心的……嗯，晚安啦！",
-    "阿祿，你說……每天都像現在這樣，好像也挺不錯的吧？",
-    "晚安！明天也要乖乖聽我的話喔，傷患先生。",
-    "做個好夢吧……要是夢見我的話，明天記得告訴我喔。"
+    "晚安，阿祿。今晚也好好休息吧。",
+    "嗯嗯，時間不早了，我們一起睡吧……啊！我是說各自回房間睡啦！",
+    "每天都能像現在這樣互道晚安，好像也挺不錯的……沒甚麼！",
+    "晚安，做個好夢。要是發惡夢的話……也、也可以來找我啊。",
+    "睡前記得不要再滑手機了，你的黑眼圈又加深了呀。"
   ],
   "night-late": [
     "……嗯，晚安。你先睡吧，我還有點事情要做。",
-    "今天也辛苦你了……好好休息吧，阿祿。",
+    "你有事找我嗎？……啊，原來已經這麼晚了。晚安。",
     "晚安……要是明天早上我不在的話，早餐記得自己吃呀。",
     "怎麼了？……我會睡的啦，回完訊息就睡了。",
-    "阿祿……最近好像沒怎麼陪你呢……對不起。",
-    "晚安，阿祿……希望你今晚能做個好夢。"
+    "阿祿……最近好像沒怎麼陪你呢……晚安……"
   ],
   "dream": [
-    "……感覺做了個惡夢。",
-    "……又做了那個奇怪的夢。",
-    "……明明只是個夢，為甚麼這麼在意……",
-    "……昨晚又沒睡好……"
+    "感覺做了個惡夢，卻想不起當中的細節……",
+    "又做了個奇怪的夢，莫名有種反胃的感覺……",
+    "……心跳得好快，明明只是個夢而已……",
+    "……怎麼流了這麼多汗，昨晚到底夢見了甚麼……"
   ]
 };
 // The active line belongs to the sleep/arrival transaction, including across reloads.
@@ -9277,7 +9271,7 @@ function showDailyLine(run,kind){
   const counts=S.dailyLineCounts??={},lines=DAILY_LINES[key];
   if(!run.line){
     const n=counts[key]||0;
-    run.line={kind,text:lines[kind==="dream"?Math.min(n,lines.length-1):n%lines.length]};
+    run.line={kind,text:lines[n%lines.length]};
     counts[key]=n+1;
     save();
   }
@@ -11098,7 +11092,7 @@ function beginEarlyOuting(trip){
   S.morningOutingCount=morningOutingCount()+1;
   addLog("🚪 小紅已經出門了。");
 }
-var MORNING_OUTING_LINES=["……小紅？","……小紅？已經出外了嗎？","……小紅，到底去了哪兒……","……"];
+var MORNING_OUTING_LINES=["……小紅？","……小紅？已經出門了嗎？","……小紅，到底去了哪兒……","……"];
 var MORNING_OUTING_STEPS={empty:{next:"call",ms:800},call:{next:"listen",ms:950},listen:{next:"notice",ms:320},notice:{next:"card",ms:1700},card:{next:null,ms:450}};
 function morningOutingCount(){
   if(S.morningOutingCount==null){
@@ -11115,7 +11109,7 @@ function resumeMorningOuting(){
   if(trip.morningIntro==="call"||trip.morningIntro==="notice"){
     var cue=$("morningCue"),narrating=trip.morningIntro==="notice";
     cue.querySelector("b").hidden=narrating;
-    cue.querySelector("span").textContent=narrating?"你在家找不到小紅，她已經先出外了":MORNING_OUTING_LINES[index];
+    cue.querySelector("span").textContent=narrating?"屋內靜悄悄的，四處都不見小紅的身影。她已經先出門了。":MORNING_OUTING_LINES[index];
     cue.style.setProperty("--morning-call-ms",duration+"ms");
   }
   scenePresentation.phase="morning-outing";

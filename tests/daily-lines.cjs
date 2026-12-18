@@ -31,7 +31,7 @@ const server=http.createServer((req,res)=>{
   assert(await page.evaluate(()=>isTyping($('say'))&&!daySummaryOpen()&&!$('gameUI').inert));
   await page.clock.runFor(2200);
   const night=await line();
-  assert.deepEqual(night,['night','小紅','早點睡吧，傷患就應該好好休息！']);
+  assert.deepEqual(night,['night','小紅','時間也不早了。晚安，阿祿。']);
   assert(await page.locator('.topHud').isHidden()&&await page.locator('.dock').isHidden());
   await page.emulateMedia({reducedMotion:'reduce'});await page.reload();
   assert.deepEqual(await line(),night);
@@ -53,7 +53,7 @@ const server=http.createServer((req,res)=>{
    if(peek){await page.evaluate(()=>enterNightPeek());await page.clock.runFor(3000)}
    await page.evaluate(()=>finishNightPeek());await page.clock.runFor(450);
    if(event&&peek){
-    assert.deepEqual(await line(),['dream','阿祿','……感覺做了個惡夢。']);
+    assert.deepEqual(await line(),['dream','阿祿','感覺做了個惡夢，卻想不起當中的細節……']);
     await page.reload();await tap();
    }
    if(storm)assert(await page.evaluate(()=>returnWindowOpen()&&!S.dailyLineCounts['night-middle']&&!S.dailyLineCounts['morning-middle']));
@@ -67,7 +67,7 @@ const server=http.createServer((req,res)=>{
     for(const step of [3,4,11]){
       S.uncleStep=step;
       for(const kind of ['night','morning']){
-        out[kind+'-'+outingPeriod()]=Array.from({length:7},()=>{
+        out[kind+'-'+outingPeriod()]=Array.from({length:6},()=>{
           const run={};showDailyLine(run,kind);return run.line.text;
         });
       }
@@ -79,10 +79,10 @@ const server=http.createServer((req,res)=>{
   for(const [key,lines] of Object.entries(groups)){
     const section=script.split('### '+key+'\n').pop().split('\n### ')[0];
     const expected=Array.from(section.matchAll(/^\d+\. (?:阿祿|小紅)：「(.+)」$/gm),m=>m[1]);
-    assert.equal(expected.length,key==='dream'?4:6);
-    assert.deepEqual(lines,[...expected,key==='dream'?expected.at(-1):expected[0]]);
+    assert.equal(expected.length,key==='dream'?4:5);
+    assert.deepEqual(lines,[...expected,expected[0]]);
   }
-  console.log('PASS 40 exact lines, six independent cycles and dream cap');
+  console.log('PASS 34 exact lines, six independent greeting cycles and looping dreams');
   for(const roll of [.69999,.70]){
     await start(11);
     await page.evaluate(roll=>{

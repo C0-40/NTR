@@ -142,4 +142,4 @@ node tests/forum-ui.cjs
 
 ### 早晚對白與惡夢
 
-`node tests/daily-lines.cjs` 直接測試輕觸、逐字播放、途中重載、日結、雨夜、惡夢後 2.7 秒清醒過場、窺探條件及 40 則台詞輪替。其他需跨日的既有測試透過 `open-with-greetings.cjs` 自動點擊早晚及惡夢對白，保留原本的流程斷言。
+`node tests/daily-lines.cjs` 直接測試輕觸、逐字播放、途中重載、日結、雨夜、惡夢後 2.7 秒清醒過場、窺探條件及 30 句問候及 4 句惡夢對白各自循環。其他需跨日的既有測試透過 `open-with-greetings.cjs` 自動點擊早晚及惡夢對白，保留原本的流程斷言。

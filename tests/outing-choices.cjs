@@ -216,7 +216,7 @@ const server=http.createServer((request,response)=>{
     assert.equal(await intro(),'notice');
     assert.deepEqual(await cue.boundingBox(),searchBox);
     assert(await cue.locator('b').isHidden());
-    assert.equal(await cue.innerText(),'你在家找不到小紅，她已經先出外了');
+    assert.equal(await cue.innerText(),'屋內靜悄悄的，四處都不見小紅的身影。她已經先出門了。');
     assert(!await card.isVisible()&&!await progress.isVisible());
     await page.reload();
     assert.equal(await intro(),'notice');
@@ -248,12 +248,12 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.locator('#morningShade').evaluate(el=>getComputedStyle(el).animationName),'morningShadeIn');
     await page.clock.runFor(850);
     assert.equal(await cue.evaluate(el=>getComputedStyle(el).animationName),'morningCueIn');
-    assert.equal(await cue.locator('span').innerText(),'……小紅？已經出外了嗎？');
+    assert.equal(await cue.locator('span').innerText(),'……小紅？已經出門了嗎？');
     await page.clock.runFor(1450);
     assert.equal(await intro(),'listen');
     assert(await cue.isHidden());
     await page.clock.runFor(360);
-    assert.equal(await cue.innerText(),'你在家找不到小紅，她已經先出外了');
+    assert.equal(await cue.innerText(),'屋內靜悄悄的，四處都不見小紅的身影。她已經先出門了。');
     await page.clock.runFor(1620);
     assert.equal(await card.evaluate(el=>getComputedStyle(el).animationName),'morningCardIn');
     await page.emulateMedia({reducedMotion:'reduce'});
