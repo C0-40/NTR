@@ -21,6 +21,19 @@ const server=http.createServer((req,res)=>{
     }
     const results=[];
     function check(name,test){if(!test)throw Error(name);results.push(name)}
+    for(const [day,step,mode] of [[1,0,'lesson'],[21,5,'quiet']]){
+      setup(day);S.uncleStep=step;
+      const hand=outingDeck.deck();
+      check(mode+' active',hand.mode===mode);
+      hand.drawn=true;hand.hand=[0,1,4].map(id=>({id,bad:false}));
+      for(const [id,expected] of [[0,'011111'],[1,'000111'],[3,'001111'],[4,'001111']])
+        check(mode+' faces '+id,outingDeck.info({id},hand).faces.join('')===expected);
+      outingDeck.commit(hand,hand.hand[2],hand.hand[0]);
+      check(mode+' discard and fallback',hand.hand.length===1&&outingDeck.info({id:3},hand).k===-1);
+      outingDeck.commit(hand,hand.hand[0]);
+      check(mode+' copy mall',outingDeck.info({id:3},hand).faces.join('')==='000111');
+      check(mode+' empty hand safe',!outingDeck.auto().met&&hand.hand.length>0);
+    }
     setup(3);check('lesson',!canAdvanceUncle());
     S.day=4;check('first encounter',canAdvanceUncle()&&outingDeck.auto().met);
     for(let i=1;i<=4;i++){S.day++;S.uncleStep=i;check('no date window '+i,canAdvanceUncle())}

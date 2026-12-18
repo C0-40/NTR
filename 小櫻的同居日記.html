@@ -8555,11 +8555,14 @@ function valid(s){
     ['normal','lesson','quiet','intro','storm','reconnect'].includes(s.mode)&&typeof s.drawn==='boolean'&&
     Number.isInteger(s.checked)&&Number.isInteger(s.bonus);
 }
+function safeDay(s){return s.mode==='lesson'||s.mode==='quiet'}
 function deck(){
   const m=mode();
   if(!valid(S.cards)||S.cards.mode!==m){
     S.cards={mode:m,hand:[],drawn:false,last:S.cards?.last??-1,checked:0,bonus:0};
   }
+  // 安全日可能因海邊額外棄牌提早用盡手牌，舊檔亦可從空手牌接續。
+  if(safeDay(S.cards)&&!S.cards.hand.length)S.cards.drawn=false;
   return S.cards;
 }
 function draw(s){
@@ -8569,15 +8572,19 @@ function draw(s){
   s.drawn=true;
 }
 function info(c,s){
-  const safe=s.mode!=='normal';
-  let k=safe?-1:c.id===3?s.last:c.id;
+  const safe=safeDay(s);
+  let k=c.id===3?s.last:c.id;
   const empty=k===4&&s.hand.length<2;
   if(empty)k=-1;
-  let [white,black]=safe?[2,0]:({0:[1,1],1:[3,3],4:[2,0]}[k]||[2,2]);
-  if(c.bad&&!safe){if(white+black===6)white--;black++}
+  let [white,black]=({0:[1,1],1:[3,3],4:[2,0]}[k]||[2,2]);
+  if(safe)black=0;
+  else if(c.bad){if(white+black===6)white--;black++}
   const faces=[...Array(white).fill(0),...Array(6-white-black).fill(1),...Array(black).fill(2)];
-  const desc=safe?placeMeta(c.id).tag:(c.id===3&&k>=0?'複製「'+skills[k]+'」 · ':'')+
-    ({0:'白、黑雛菊各一面換成晴天。',1:'兩面晴天分別換成白、黑雛菊。',4:'另棄一張手牌，黑色雛菊換成晴天。'}[k]||
+  const effects=safe?
+    {0:'一面白雛菊換成晴天。',1:'一面晴天換成白雛菊。',4:'另棄一張手牌，骰面不變。'}:
+    {0:'白、黑雛菊各一面換成晴天。',1:'兩面晴天分別換成白、黑雛菊。',4:'另棄一張手牌，黑色雛菊換成晴天。'};
+  const desc=(c.id===3&&k>=0?'複製「'+skills[k]+'」 · ':'')+
+    (effects[k]||
     (empty?'手牌不足，使用基礎骰子。':'尚無上次技能，使用基礎骰子。'));
   return {faces,desc,k};
 }
@@ -8739,7 +8746,7 @@ function cards(bin,deal){
     const j=ids.indexOf(c.id);
     return `<button class="card ${c.bad?'bad':''} ${deal?'deal':''}" style="--ink:${colors[j]};animation-delay:${deal?i*.07:0}s"
       aria-pressed="${chosen===i}" data-action="${bin?'bin':'pick'}${i}" ${bin&&chosen===i?'disabled':''}>
-      ${art[j]}<strong>${name(c.id)}</strong><small>${s.mode==='normal'?skills[c.id]:''}</small>
+      ${art[j]}<strong>${name(c.id)}</strong><small>${skills[c.id]}</small>
       <i class="pin" aria-hidden="true">${icon(0)}</i></button>`;
   }).join('');
 }
@@ -8772,10 +8779,10 @@ function menu(refused=false,bin=false,deal=false){
     if(tray.children[i])tray.children[i].replaceWith(tile);else tray.append(tile);
   });
   const desc=v.desc+(c.bad?' 不情願，增加一面黑色雛菊。':'');
-  app.querySelector('.info').innerHTML='<b>'+(refused?'小紅似乎不太情願……':normal?skills[c.id]:'今日行程')+'</b><span class="'+(desc.length>21?'long':'')+'">'+desc+'</span>';
+  app.querySelector('.info').innerHTML='<b>'+(refused?'小紅似乎不太情願……':skills[c.id])+'</b><span class="'+(desc.length>21?'long':'')+'">'+desc+'</span>';
   app.querySelector('.actions').innerHTML=bin?btn('返回','back','go'):
     btn(c.bad?'仍然提議':'提議前往','offer','go')+
-    (refused?'<div class="note">'+btn('重新選擇','back','alt')+'</div>':normal?free:'<div class="note">白色雛菊可增加一次當日互動</div>');
+    (refused?'<div class="note">'+btn('重新選擇','back','alt')+'</div>':normal?free:'<div class="note">今天黑色雛菊全數轉為晴天<br>白色雛菊可增加一次當日互動</div>');
 }
 function open(){
   if(maskOpen()||S.trip||S.roomTransit||S.taken||S.outToday||busy||sleepFlowHeld()||presentationHeld()||openingActive())return;

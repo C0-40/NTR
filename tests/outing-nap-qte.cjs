@@ -42,6 +42,7 @@ async function startOuting(page,{storm=false}={}){
   else{
     await page.locator("#outingCards [data-action=pick0]").click();await page.clock.runFor(950);
     await page.locator("#outingCards [data-action=offer]").click();
+    await page.locator("#outingCards [data-action=bin1]").click(); // 教學日的海邊也要額外棄牌
     await page.locator("#outingCards .stage").press("Enter");await page.clock.runFor(2100);
   }
   await page.locator('#dlg').click();

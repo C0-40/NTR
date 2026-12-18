@@ -71,6 +71,10 @@ const server=http.createServer((request,response)=>{
     await fixture(1,0,0,{aff:0});
     await start();
     assert.equal(await action('draw').count(),0);
+    assert.equal(await notes.first().locator('small').innerText(),'速去速回');
+    assert.equal(await screen.locator('.info b').innerText(),'意外收穫');
+    assert.equal(await screen.locator('.face').evaluateAll(ns=>ns.map(n=>n.dataset.face).join('')),'000111');
+    assert.equal(await action('free').count(),0);
     assert.equal(await notes.locator('svg.place').count(),3);
     assert((await screen.locator('.faces').boundingBox()).y < (await notes.first().boundingBox()).y);
     await action('pick0').click();await page.clock.runFor(50);
