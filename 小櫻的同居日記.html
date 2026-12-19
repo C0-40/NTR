@@ -6215,10 +6215,11 @@ body:has(#outingCleaning[open][data-phase=pick]) #gameUI .dock{opacity:.54}
 @keyframes afternoonLeave{from{transform:translateX(-50%)}to{transform:translateX(-45%);opacity:0}}
 @keyframes afternoonPass{from{filter:none;opacity:.96}to{filter:blur(2px);opacity:.54}}
 
-/* Month and day share the centre of the paper below the binding. */
+/* Only the room calendar uses day/month. Keep its full accessible date. */
+@layer afternoon {
 #gameUI.homeui #dayl.dayClock-day{gap:calc(.7 * var(--u))!important;white-space:nowrap}
-#gameUI.homeui #dayl.dayClock-day .dayMark-k{font-size:calc(3.1 * var(--u))!important}
 #gameUI.homeui #dayl.dayClock-day .dayMark-n{font-size:calc(6.7 * var(--u))!important;letter-spacing:-.03em!important}
+}
 #nightPeek #nightDate strong{margin:0}
 #nightPeek #nightPlace{white-space:nowrap}
 #nightPeek.viewing-fragment .nightHead{gap:2cqw}
@@ -6507,7 +6508,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
   <button id="outingUnlockContinue" class="outing-unlock__continue" type="button" autofocus>繼續</button>
 </dialog>
-<dialog id="surprisePanel" aria-labelledby="giftTitle" aria-describedby="giftHint">
+<dialog id="surprisePanel" aria-labelledby="giftTitle" aria-describedby="giftFlowers giftHint">
   <div class="giftHeading">同居手帳　·　6 月 23 日截止</div>
   <h2 id="giftTitle">製作驚喜</h2>
   <svg class="giftArt" viewBox="0 0 150 110" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
@@ -6524,6 +6525,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </svg>
   <div id="giftCount" aria-live="polite"></div>
   <div id="giftSteps" aria-hidden="true"></div>
+  <div id="giftFlowers"><span id="giftStock"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span id="giftStockLabel"></span></span><strong id="giftCost"></strong></div>
   <p id="giftHint"></p>
   <div class="giftActions">
     <button type="button" id="giftBack">返回</button>
@@ -6661,7 +6663,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <div class="sm" id="inc"></div>
           </div>
       <div class="dayClock" id="dayClock" aria-label="天數">
-      <div class="dayClock-day" id="dayl" data-day="1"><span class="dayMark-k">5月</span><span class="dayMark-n">20</span></div>
+      <div class="dayClock-day" id="dayl" data-day="1"><span class="dayMark-n">20/5</span></div>
       <span class="calendarDaisy" aria-hidden="true"><svg viewBox="0 0 42 44" width="26" height="30" fill="none" aria-hidden="true" focusable="false"><path d="M23 25c7 4 9 10 15 16" stroke="#9c9871" stroke-width="1.3"/><path d="M30 31c-1-6 4-9 10-9-1 6-5 10-10 9Z" fill="#96966d" stroke="#86865f" stroke-width=".7"/><path d="M34 36c-6 1-9-2-11-6 6-2 10 1 11 6Z" fill="#b0aa7e" stroke="#96916a" stroke-width=".7"/><g fill="#f7edcf" stroke="#c3ae88" stroke-width=".65"><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(0 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(30 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(60 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(90 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(120 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(150 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(180 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(210 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(240 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(270 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(300 18 18)"/><ellipse cx="18" cy="8" rx="3.3" ry="7.7" transform="rotate(330 18 18)"/></g><circle cx="18" cy="18" r="5.1" fill="#c5a056" stroke="#ae8d4e" stroke-width=".8"/><path d="m16 16 1 1m3-1-.5 1m-4 2 1-.3m3 1 1-1m-3 2 .5-1" stroke="#a48343" stroke-width=".65"/></svg></span>
     </div>
     <nav class="collectionNav" aria-label="日常、回憶與設定">
@@ -6978,7 +6980,23 @@ body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#q
 #giftSteps{display:flex;gap:5px;max-width:205px;margin:7px auto}
 #giftSteps i{height:6px;flex:1;background:#ddc4b7;border-radius:8px}
 #giftSteps .made{background:#9b505c}
-#giftHint{font-size:14px;line-height:1.6;margin:13px 0;white-space:pre-line}
+#giftFlowers{display:flex;align-items:center;justify-content:space-evenly;border-block:1px solid #cba89491;
+ background:#fff8ed87;padding:8px 0;margin-top:12px;font-size:14px;color:#66423b}
+#giftStock{display:flex;gap:4px;align-items:center}
+#giftStock svg{width:21px;height:21px}
+#giftCost{border-left:1px solid #ceb39f;padding-left:12px;color:#853747;font-weight:500}
+#giftHint{font-size:14px;line-height:1.55;margin:10px 0 14px;white-space:pre-line}
+#surprisePanel[data-light="dusk"]::backdrop{background:#26151ac7}
+#surprisePanel[data-light="late"]::backdrop{background:radial-gradient(ellipse,#3b2127c4,#130d10f5)}
+#surprisePanel #giftMake:disabled{background:#dfd2c9;color:#66504c;border-color:#bca69b;cursor:default}
+@media(max-height:480px){
+ #surprisePanel{padding:12px 18px}
+ #surprisePanel .giftArt{height:54px;margin:0 auto}
+ #giftTitle{font-size:18px;margin-top:2px}
+ #giftHint{margin:6px 0;line-height:1.4}
+ #giftSteps{margin:4px auto}
+ #giftFlowers{padding:4px 0;margin-top:5px}
+}
 #surprisePanel .giftActions{display:flex;gap:9px}
 #surprisePanel button{flex:1;min-height:45px;color:#613f3c;border:1px solid #c6a596;border-radius:12px;background:#fff4e9;font:inherit;touch-action:manipulation}
 #surprisePanel :is(#giftMake,.done){background:#854755;color:#fff7ed;border-color:#6f3945}
@@ -6986,6 +7004,12 @@ body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#q
 @keyframes giftTie{from{opacity:.2;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
  #surprisePanel[open] .justMade{animation:giftTie .48s ease-out both}
+ #surprisePanel[open][data-light="late"] .justMade{animation:giftHesitate 1.05s ease-out both}
+ @keyframes giftHesitate{
+   0%{opacity:.16;transform:translateY(-10px)}
+   26%,65%{opacity:.6;transform:translateY(-5px)}
+   100%{opacity:1;transform:none}
+ }
 }
 </style><script>
 
@@ -7116,8 +7140,9 @@ function syncOutingAudio(trip,storm){
   if(cue&&cue.ambient!==!!late)stopGameAudio(bigClock);
   const mood=overdueMood(trip);
   const tick=mood==="late"?(trip.clock.now>=1260?.36:.29):mood==="middle"?(trip.clock.now>=1170?.27:.21):.17;
+  const wrappingLate=running&&trip.surpriseElapsed&&trip.clock.now-trip.surpriseElapsed>=OUTING_TIME.expected;
   var levels={
-    clock:running&&!late?tick:audible&&automaticReview?.tick ? .21 : 0,
+    clock:running&&!late?tick+(wrappingLate ? .08 : 0):audible&&automaticReview?.tick ? .21 : 0,
     ...(late?{[bigClock]:tick}:{}),
     rain:audible&&storm&&!thunder?.35:0,
     rain_thunder:audible&&thunder?.32:0
@@ -8492,7 +8517,7 @@ function paintCalendar(){
   const [month,num]=calendarParts(S.day);
   el.dataset.day=String(S.day);
   el.setAttribute("aria-label",label);
-  el.innerHTML='<span class="dayMark-k">'+month+'月</span><span class="dayMark-n">'+num+'</span>';
+  el.querySelector(".dayMark-n").textContent=num+"/"+month;
 }
 var AFFINITY_RULES_VERSION=2,sleepSettlementInProgress=false;
 function migrateAffinityRules(){
@@ -11547,11 +11572,12 @@ function bookDate(key){
   const d=S.bookDays?.[key];
   return Number.isInteger(d)&&d>0&&d<=S.day?dateLabel(d):"";
 }
+const daisyPetals=Array.from({length:12},(_,i)=>'<ellipse cx="12" cy="5.6" rx="1.69" ry="4.9" transform="rotate('+i*30+' 12 12)" stroke="#cbac8f" stroke-width=".45" fill="#fff9e9"/>').join('')+'<circle cx="12" cy="12" r="3.4" fill="#e5af56" stroke="#bc8856" stroke-width=".6"/>';
 const notebook=(()=>{
  const book=$("notebook"),nav=book.querySelector("nav"),page=book.querySelector("article");
  let details=false,focusItem=null;
  const svg=(body,box='0 0 24 24',cl='')=>'<svg aria-hidden="true" class="'+cl+'" viewBox="'+box+'">'+body+'</svg>',path=d=>'<path d="'+d+'"/>'
-const flower=svg(Array.from({length:12},(_,i)=>'<ellipse cx="12" cy="5.6" rx="1.69" ry="4.9" transform="rotate('+i*30+' 12 12)" stroke="#cbac8f" stroke-width=".45" fill="#fff9e9"/>').join('')+'<circle cx="12" cy="12" r="3.4" fill="#e5af56" stroke="#bc8856" stroke-width=".6"/>')
+const flower=svg(daisyPetals);
 
 const icons=[path('M12 21 4 13C-3 6 7-1 12 7 17-1 27 6 20 13Z'),path('M2 11 12 2 22 11 M5 9V21H19V9M10 21V14H14V21'),flower,'<circle cx="10" cy="10" r="7"/>'+path('M15 15 22 22 M6 10Q6 7 10 6'),'<rect x="5" y="10" width="14" height="11" rx="2"/>'+path('M8 10V7A4 4 0 0 1 16 7V10 M12 14V17')].map((v,i)=>i===2?v:svg(v))
 const pic=d=>svg(d,'0 0 64 60','pic')
@@ -11590,8 +11616,9 @@ const wish=(art,n,t,l,r,p,reward)=>'<section class="card"><div class="flex">'+ar
    if(S.surpriseDays.length>=SURPRISE_GOAL)completed.push('✓ 製作驚喜　'+SURPRISE_GOAL+' / '+SURPRISE_GOAL);
    else if(surprisePeriod()){
      const n=S.surpriseDays.length;
-     cards.push(wish(giftIcon,'製作驚喜','6月23日結束前，在小紅外出時製作。',madeSurpriseToday()?'今天已製作':'每天一次 · 30 分鐘',
-       n+' / '+SURPRISE_GOAL,100*n/SURPRISE_GOAL,'準備好給小紅的驚喜'));
+     cards.push(wish(giftIcon,'製作驚喜','6月23日結束前，在小紅外出時製作。<br>首次免費，第 2～3 次各用 2 朵，第 4～5 次各用 3 朵。18:00 起每次只需 1 朵。',
+       madeSurpriseToday()?'今天已製作':'每天一次 · '+OUTING_TIME.costs.surprise+' 分鐘',
+       n+' / '+SURPRISE_GOAL,100*n/SURPRISE_GOAL,'未兌現的雛菊　'+(S.cards?.flowers||0)+' 朵'));
    }
    const k=MEMORIES.findIndex(m=>!memoryUnlocked(m));
    const count=MEMORIES.filter(memoryUnlocked).length;
@@ -12648,7 +12675,13 @@ function validOutingCleaningRecord(record){
     !["reading","done"].includes(record.phase))return false;
   return record.item===null||OUTING_CLEANING_ITEMS.some(item=>item.id===record.item&&item.location===record.location);
 }
-const SURPRISE_GOAL=5;
+// Only the unredeemed bouquet is available. Today's dice remain hidden until return.
+$("giftStock").querySelector("svg").innerHTML=daisyPetals;
+const SURPRISE_FLOWERS=[0,2,2,3,3], SURPRISE_GOAL=SURPRISE_FLOWERS.length;
+function surpriseCost(completed,at){
+  if(!completed)return 0;
+  return at>=OUTING_TIME.expected?1:SURPRISE_FLOWERS[completed];
+}
 const giftIcon='<svg class="giftIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v9h16v-9M2 8h20v4H2zM12 8v13M12 8C1 8 6-4 12 8C18-4 23 8 12 8Z"/></svg>';
 function surprisePeriod(){
   const day=calendarDay(S.day);
@@ -12662,19 +12695,32 @@ function surpriseButton(){
   return '<button type="button" id="roomSurprise" onclick="openSurprise()">'+giftIcon+
     '<span>製作驚喜<small>'+status+' · '+n+'/'+SURPRISE_GOAL+'</small></span></button>';
 }
-function paintSurprise(){
+function paintSurprise(fresh=false){
   const panel=$("surprisePanel"),n=S.surpriseDays.length,done=n===SURPRISE_GOAL,elapsed=S.trip.surpriseElapsed;
+  const at=tripClock(S.trip).now-(elapsed||0),evening=at>=OUTING_TIME.expected;
+  const stock=S.cards?.flowers||0;
+  // Legacy results already paid time and never charged flowers.
+  const cost=elapsed?S.trip.surpriseSpent:surpriseCost(n,at);
+  const short=!elapsed&&stock<cost;
+  panel.dataset.light=at>=1170?"late":evening?"dusk":"day";
   panel.classList.toggle("finished",done);
   $("giftTitle").textContent=done?"驚喜準備好了":elapsed?"今天的製作完成了":"製作驚喜";
   panel.querySelectorAll(".giftArt g path").forEach((part,i)=>{
     part.classList.toggle("made",i<n);
-    part.classList.toggle("justMade",!!elapsed&&i===n-1);
+    part.classList.toggle("justMade",fresh&&i===n-1);
   });
   $("giftSteps").innerHTML='<i class="made"></i>'.repeat(n)+'<i></i>'.repeat(SURPRISE_GOAL-n);
   $("giftCount").textContent="製作進度　"+n+" / "+SURPRISE_GOAL;
+  $("giftStockLabel").textContent=(elapsed?"剩餘":"持有")+" "+stock+" 朵";
+  $("giftCost").textContent=cost==null?"已製作":cost===0?"首次免費":(elapsed?"已用 ":"需要 ")+cost+" 朵";
+  const priceHint=!n?"首次準備禮盒，不消耗雛菊。":evening?
+    "已過預計返家時間，只需 1 朵。":"18:00 起只需 1 朵未兌現的雛菊。";
   $("giftHint").textContent=elapsed?"時間推進 "+elapsed+" 分鐘"+(done?"":"　·　還差 "+(SURPRISE_GOAL-n)+" 次"):
-    "趁小紅外出，悄悄為她準備一份驚喜。\n每天一次，每次 "+OUTING_TIME.costs.surprise+" 分鐘。";
+    priceHint+"\n"+(short?"還差 "+(cost-stock)+" 朵。本趟的花在返家時結算。":
+    "每天一次，每次 "+OUTING_TIME.costs.surprise+" 分鐘。");
   $("giftMake").hidden=!!elapsed;
+  $("giftMake").disabled=!!elapsed||short;
+  $("giftMake").textContent=short?"雛菊不足":"開始製作";
   $("giftBack").classList.toggle("done",!!elapsed);
   $("giftBack").textContent=elapsed?"繼續":"返回";
   if(!panel.open)panel.showModal();
@@ -12686,13 +12732,20 @@ function openSurprise(){
 }
 $("giftMake").onclick=()=>{
   if(!$("surprisePanel").open||!canUseRoomTask()||!surprisePeriod()||madeSurpriseToday()||S.surpriseDays.length>=SURPRISE_GOAL)return;
+  const cost=surpriseCost(S.surpriseDays.length,tripClock(S.trip).now);
+  if(cost>(S.cards?.flowers||0)){paintSurprise();return}
   const elapsed=advanceOuting(S.trip,OUTING_TIME.costs.surprise);
   if(!elapsed)return;
+  if(cost)S.cards.flowers-=cost;
+  S.trip.surpriseSpent=cost;
   S.surpriseDays.push(calendarDay(S.day));
   S.trip.surpriseElapsed=elapsed;
   save();
   paintDock();
-  paintSurprise();
+  paintSurprise(true);
+  playUiSound("paper");
+  syncSceneAudio();
+  if($("surprisePanel").dataset.light==="late")playUiSound("unease",.5);
 };
 function resumeSurprise(){
   if(!S.trip?.surpriseElapsed)return false;
@@ -12701,7 +12754,12 @@ function resumeSurprise(){
 }
 function closeSurprise(){
   if(!$("surprisePanel").open)return;
-  if(S.trip?.surpriseElapsed){delete S.trip.surpriseElapsed;save()}
+  if(S.trip?.surpriseElapsed){
+    delete S.trip.surpriseElapsed;
+    delete S.trip.surpriseSpent;
+    save();
+    syncSceneAudio();
+  }
   $("surprisePanel").close();
   maybeReturnHome();
 }
@@ -13413,6 +13471,9 @@ function validSaveState(state){
   const elapsed=state.trip?.surpriseElapsed;
   if(elapsed!=null&&(state.trip.auto||!Number.isInteger(elapsed)||elapsed<=0||elapsed>OUTING_TIME.costs.surprise||
     !state.surpriseDays?.includes(calendarDay(state.day,state))))return false;
+  const spent=state.trip?.surpriseSpent;
+  if(spent!=null&&(!elapsed||!state.trip.clock||
+    spent!==surpriseCost(state.surpriseDays.length-1,state.trip.clock.now-elapsed)))return false;
   if(state.cards!=null&&!outingDeck.valid(state.cards))return false;
   if(state.outingMisses!=null&&(!Number.isInteger(state.outingMisses)||state.outingMisses<0||state.outingMisses>4))return false;
   if(state.uncleScoreVersion!=null&&state.uncleScoreVersion!==UNCLE_SCORE_VERSION)return false;

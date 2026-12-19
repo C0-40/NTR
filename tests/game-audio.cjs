@@ -189,9 +189,27 @@ const server = http.createServer((request, response) => {
       setPresentationPref('sfx', .35);
       return suppressed;
     }));
-    await page.evaluate(() => { Math.random = () => .1; go(0); });
+    // The current dice rules retired proposal rejection. Check the sample directly.
+    await page.evaluate(() => playGameAudio('refusal'));
     await cue('refusal');
-    assert(await page.evaluate(() => !S.trip && S.outingNotes.rejectedSlot === 0));
+
+    await fixture(6);
+    await page.evaluate(()=>{
+      S.day=26;S.surpriseDays=[21];S.cards={version:2,flowers:1,black:2,bonus:0};
+      goNow(3);S.trip.clock={now:1170,arrival:1260};syncSceneAudio();
+    });
+    await page.waitForFunction(()=>soundRuntime.samples.get('clock')?.gain);
+    assert(await page.evaluate(()=>{
+      const clock=soundRuntime.samples.get('clock'),before=clock.target;
+      const play=playUiSound,played=[];
+      playUiSound=(kind,volume)=>{played.push(kind);return play(kind,volume)};
+      try{
+        openSurprise();$('giftMake').click();
+        const louder=clock.target>before;
+        closeSurprise();
+        return louder&&clock.target===before&&played.includes("paper")&&played.includes("unease");
+      }finally{playUiSound=play}
+    }));
 
     await fixture();
     await page.evaluate(() => { goNow(0); openOutingNap(); });

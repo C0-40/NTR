@@ -1,9 +1,10 @@
 ## 中期製作驚喜及暫停提問
 
-- `node tests/surprise.cjs` 檢查 6 月 9～23 日、提前換章、每日一次、五次完成、手帳、連點、舊檔零進度、18:00 停表、提前返家及手機觸控。
+- `node tests/surprise.cjs` 檢查 6 月 9～23 日、提前換章、每日一次、五次完成、分段花費、18:00 減免與 19:30 仍收一朵、材料不足、四地返家結算、手帳、連點、舊檔零進度、18:00 停表、提前返家及手機觸控。
 - `node tests/save-slots.cjs` 檢查匯出、匯入與讀檔後當日不可重做。
 - `node tests/deadline-return.cjs` 與 `node tests/endings.cjs` 核對兩項目標任一失敗優先進入〈離別〉、期限彩蛋與雨夜。
-- `node tests/home-b1.cjs` 與 `node tests/five-transitions.cjs` 核對兩個提問入口隱藏及問答紀錄保留。
+- `node tests/home-b1.cjs` 與 `node tests/five-transitions.cjs` 核對客廳日／月置中、兩個提問入口隱藏及問答紀錄保留。
+- `node tests/game-audio.cjs` 核對製作時的紙張聲、逾時時鐘與 19:30 起的震動聲。
 
 ## 外出地點、花束及暗骰
 

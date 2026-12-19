@@ -31,6 +31,14 @@ assert(!await p.locator('.b1-home .scene').evaluate(el=>getComputedStyle(el,'::b
 for(const [width,height] of [[320,568],[360,740],[390,776],[430,932],[1024,900]]){
   await p.setViewportSize({width,height});
   await p.evaluate(()=>document.fonts.ready);
+  for(const [day,expected] of [[1,"20/5"],[12,"31/5"],[21,"9/6"],[35,"23/6"]]){
+    assert(await p.evaluate(({day,expected})=>{
+      S.day=day;paintCalendar();
+      const el=$('dayl'),r=el.getBoundingClientRect(),t=el.firstElementChild.getBoundingClientRect();
+      return el.textContent===expected&&el.getAttribute('aria-label')===dateLabel(day)&&
+        t.left>=r.left&&t.right<=r.right&&Math.abs(t.left+t.right-r.left-r.right)<2;
+    },{day,expected}),width+' '+expected);
+  }
   for(const both of [false,true]){
     const checks=await p.evaluate(both=>{
       S.uncleStarted=both;S.m=55;

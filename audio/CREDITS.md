@@ -21,7 +21,7 @@
 
 音效為原檔，隨遊戲播放。來源為 [小森平音效](https://taira-komori.net/)，使用條款見 [官方規約](https://taira-komori.net/welcome.html)。
 
-- 外出時鐘聲：clock1.mp3
+- 外出時鐘聲：clock1.mp3（製作驚喜逾時後沿用並暫時提高音量）
 - 出門及返家：room_door_C.mp3、walking_in_a_house1.mp3
 - 電話：phone_sound.mp3、phone_calling.mp3、phone_interruption.mp3
 - 暴風雨：rain_loop.mp3、rain_thunder1.mp3
@@ -47,3 +47,7 @@
 ## 回憶短劇
 
 六篇回憶共用製作人提供的原檔 `maou_bgm_acoustic52.mp3`（約 1 分 56 秒）。檔名指向[魔王魂](https://maou.audio/) Acoustic 52。正式發售前仍須核對曲目頁、作者署名及使用條款。保留原檔，首次播放從 6.6 秒切入，循環時使用完整樂曲，回望時降低音量。
+
+## 製作驚喜
+
+包裝紙與輕微震動聲沿用遊戲內建 Web Audio 合成效果。
