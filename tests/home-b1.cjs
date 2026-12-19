@@ -49,31 +49,30 @@ for(const [width,height] of [[320,568],[360,740],[390,776],[430,932],[1024,900]]
         rows:Math.abs(meters.top+meters.height/2-calendar.top-calendar.height/2)<2,
         publicMeter:!!box('#mbox').height===both&&(!both||($('mnum').textContent==='55'&&
           $('mbarwrap').getAttribute('aria-valuenow')==='55'&&Math.abs(box('#mbar').width/box('#mbarwrap').width-.55)<.025)),
-        question:q.width>0&&Math.abs(mid(q)-mid(dlg))<1&&q.right<box('#navAsk').left,
+        question:q.width===0&&box('#navAsk').width===0,
         tools:meters.right<=calendar.left&&calendar.right<=box('#navStory').left,
-        dialogue:dlg.bottom<box('.dock button').top&&dlg.top>q.bottom,
-        name:box('#nm').right<q.left||box('#nm').top>=q.bottom,
+        dialogue:dlg.bottom<box('.dock button').top&&dlg.top>calendar.bottom,
+        name:box('#nm').width>0&&box('#nm').top>=calendar.bottom,
         actions:[...document.querySelectorAll('.dock button:not([data-t=herq])')].every(e=>e.clientHeight>=44&&e.scrollWidth<=e.clientWidth+1)
       };
     },both);
     for(const [key,value] of Object.entries(checks))assert.ok(value,width+' '+both+' '+key);
   }
 }
-// Check all five D1 surfaces at the narrowest phone width and a typical phone width.
+// Check the active D1 surfaces at the narrowest phone width and a typical phone width.
 for (const width of [320,390]) {
   await p.setViewportSize({width,height:width===320?568:776});
-  for (const panel of ['home','ask','go','sq','qte']) {
+  for (const panel of ['home','go','qte']) {
     await fixture(68);
     const result=await p.evaluate(panel=>{
       say('字'.repeat(35));
       const sayBox=$('say');
       const fits=sayBox.scrollHeight<=sayBox.clientHeight+1;
-      if(panel==='sq')openPendingSq();
-      else if(panel==='qte'){setTab('home');document.querySelector('button.homeActMain').click()}
+      if(panel==='qte'){setTab('home');document.querySelector('button.homeActMain').click()}
       else setTab(panel);
       if(panel==='go'){const d=$('outingCards'),r=d.getBoundingClientRect(),b=d.firstChild.shadowRoot.querySelector('button');const ok=d.open&&r.left>=0&&r.right<=innerWidth&&b.offsetHeight>=44;d.close();return {fits,layout:ok}}
-      const surface=document.querySelector(panel==='sq'?'#mask.on .box':panel==='qte'?'#homeQte[open]':'#pane.is-open');
-      const targets={home:'button.homeActMain',go:'.outingNote',ask:'.row button',sq:'#sqopts button',qte:'.qte-key'};
+      const surface=document.querySelector(panel==='qte'?'#homeQte[open]':'#pane.is-open');
+      const targets={home:'button.homeActMain',qte:'.qte-key'};
       const buttons=[...surface.querySelectorAll(targets[panel])];
       const rect=surface.getBoundingClientRect();
       return {fits, paper:getComputedStyle(surface).backgroundImage.includes('repeating-linear-gradient'),
@@ -93,5 +92,5 @@ assert.equal(await p.evaluate(()=>{S.homeActToday=true;S.outToday=true;render();
 await p.evaluate(()=>{scenePresentation.phase='cohab-entering';updatePresentationState()});
 assert.equal(await p.locator('.b1-home').count(),0);
 assert.deepEqual(errors,[]);
-console.log('PASS D1 layout, single/dual meters, public score, prompts, actions, five panels, motion and scene isolation');
+console.log('PASS D1 layout, single/dual meters, public score, prompts, actions, three panels, motion and scene isolation');
 } finally {await b.close();server.close()}})()

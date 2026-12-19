@@ -26,7 +26,7 @@ const server=http.createServer((request,response)=>{
       S.outingNotes={day:4,slots:[1,0],lastChosenSlot:1,chosen:null};
       ensureDailyBase();render();
       const old=JSON.parse(localStorage.getItem('sakura_v1'));
-      delete old.savedAt;delete old.desire;localStorage.setItem('sakura_v1',JSON.stringify(old));
+      delete old.surpriseDays;delete old.savedAt;delete old.desire;localStorage.setItem('sakura_v1',JSON.stringify(old));
     });
     const menu=page.locator('#saveMenu');
     const slot=index=>menu.locator('.saveSlot').nth(index);
@@ -106,17 +106,19 @@ const server=http.createServer((request,response)=>{
 
     // Export an in-progress outing and import it into a manual slot.
     const remaining=await page.evaluate(()=>{
+      S.day=23;S.surpriseDays=[21,23];
       S.trip={id:1,place:PLACES[1][1],end:Date.now()+78000,acts:[],metUncle:false};
       S.outToday=true;render();
       return tripMinutesLeft();
     });
     await openMenu();
     assert(await button(1,'store').isDisabled());
-    assert.equal(await slot(0).locator('.saveSlotScene').innerText(),'5月23日・外出');
+    assert.equal(await slot(0).locator('.saveSlotScene').innerText(),'6月11日・外出');
     const exportingTrip=page.waitForEvent('download');
     await button(0,'export').click();
     const tripBackup=JSON.parse(fs.readFileSync(await (await exportingTrip).path(),'utf8'));
     assert.equal(tripBackup.state.trip.id,1);
+    assert.deepEqual(tripBackup.state.surpriseDays,[21,23]);
 
     // A nested value with the wrong shape is rejected.
     const invalidTrip=structuredClone(tripBackup);
@@ -132,6 +134,7 @@ const server=http.createServer((request,response)=>{
     page.once('dialog',dialog=>dialog.accept());
     await Promise.all([page.waitForNavigation(),button(3,'load').click()]);
     assert.deepEqual(await page.evaluate(()=>[S.outToday,S.trip.id,S.trip.metUncle]),[true,1,false]);
+    assert(await page.evaluate(()=>S.surpriseDays.join()==='21,23'&&$('roomSurprise').disabled));
     const timeLeft=await page.evaluate(()=>tripMinutesLeft());
     assert(timeLeft===remaining);
     await openMenu();
@@ -141,7 +144,7 @@ const server=http.createServer((request,response)=>{
     await closeMenu();
     const recapBackup=await page.evaluate(()=>{
       const state=structuredClone(S);
-      state.trip=null;state.day=8;state.aff=60;state.outToday=true;
+      state.trip=null;state.surpriseDays=[];state.day=8;state.aff=60;state.outToday=true;
       state.uncleStep=1;state.nstory.read[1]=true;
       state.dEv=[{id:1,night:{day:8,aff:60,approach:-1,lines:["當天心聲"],beliefs:{}}}];
       state.sleepRun={day:8,phase:"ready",force:true,nightReading:true,queued:[]};

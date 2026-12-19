@@ -41,11 +41,13 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:740});
   await fixture({pendingSq:0});
-  assert(await page.locator('#qHomeBtn').isVisible());
+  assert(await page.locator('#qHomeBtn').isHidden());
+  assert(await page.locator('#navAsk').isHidden());
   assert(await page.evaluate(()=>{
-   const question=$('qHomeBtn').getBoundingClientRect(),plain=$('navAsk').getBoundingClientRect(),dialogue=$('dlg').getBoundingClientRect();
-   const centerGap=Math.abs((question.left+question.right)/2-(dialogue.left+dialogue.right)/2);
-   return centerGap<=1&&question.bottom<=dialogue.top&&dialogue.top-question.bottom<25&&question.right<plain.left;
+    S.qa=[1];S.sqAsked=[2];
+    openPendingSq();setTab('ask');setTab('herq');ask(0);
+    if(tab||maskOpen()||S.pendingSq!==0||S.qa.join()!=='1'||S.sqAsked.join()!=='2')return false;
+    S.pendingSq=null;queueSqAsk();return S.pendingSq==null;
   }));
  }
  await page.setViewportSize({width:390,height:844});
@@ -55,7 +57,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   if(await page.evaluate(()=>isTyping($('say'))))await page.locator('#dlg').press('Enter');
   await page.locator('#dlg').press('Enter');
  }
- await fixture();await page.evaluate(()=>go(todaysOutingNotes().slots[0]));
+ await fixture({day:3});await page.evaluate(()=>go(todaysOutingNotes().slots[0]));
  assert(await page.locator('#dlg').isVisible());
  assert(await page.evaluate(()=>scenePresentation.phase==='departure-dialogue'&&!S.trip&&isTyping($('say'))&&!$('gameUI').classList.contains('fx-leave')));
  const decision=await page.evaluate(()=>S.roomTransit.trip);
@@ -107,7 +109,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  assert(await page.locator('#mask.return-window.on').isHidden());
  const night=await page.evaluate(()=>S.pendingObs.nightTxt);await page.reload();assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>scenePresentation.phase),'returning');assert.equal(await page.locator('#roomTripClock').textContent(),'17:30');assert.equal(await page.locator('#dlg').isVisible(),false);await settle();assert(await page.locator('#mask.return-window.on').isVisible());assert.equal(await page.locator('#dlg').isVisible(),false);assert.equal(await page.locator('#mp').textContent(),night);
  await close();assert.equal(await page.locator('#dlg').isVisible(),true);await page.reload();assert.equal(await page.evaluate(()=>S.trips),1);assert.equal(await page.evaluate(()=>S.pendingObs),null);assert.equal(await page.locator('#mask.return-window.on').count(),0);
- await fixture();
+ await fixture({day:3});
  await page.evaluate(()=>{goNow(0);back();render(false)});
  await settle();
  const originalNarrative=await page.locator('.returnNarrative').textContent();
@@ -161,9 +163,9 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  assert(await page.evaluate(()=>S.trip.departureRead&&S.outToday&&!S.trips));
  console.log('PASS an old unread departure resumes in the dialogue box');
  await fixture({day:23,stormStay:{phase:'night',day:23,nightShown:true}});await page.evaluate(()=>{startReturnPresentation();render(false)});assert.equal(await page.locator('#presentationHint').textContent(),'暴風雨之夜…');assert.equal(await page.locator('#transitionContinue').count(),0);assert.equal(await page.locator('.return-home-arrival').count(),0);await page.evaluate(()=>cancelScenePresentation());
- await fixture({outToday:true});await page.evaluate(()=>sleepDay());assert(await page.locator('#daySummary').isVisible());assert.equal(await page.locator('#daySummary').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(35, 28, 29)');assert.equal(await page.locator('#daySummary').evaluate(e=>getComputedStyle(e).backgroundImage.includes('rgba')),false);assert.equal(await page.locator('#daySummaryUncle').isVisible(),false);assert.equal(await page.evaluate(()=>S.aff),62);await page.locator('#daySummaryContinue').click();await page.clock.runFor(180);assert.equal(await page.evaluate(()=>uiTransit.name),'day-advance');assert.equal(await page.locator('.dayCalendar').evaluate(e=>getComputedStyle(e,'::after').content),'none');assert.equal(await page.locator('.dayCalendar').evaluate(e=>getComputedStyle(e,'::before').borderTopRightRadius),'7px');await settle();await page.clock.runFor(2000);assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.lastDailyAffinityGrantedDay,S.pendingDayEnd]),[5,62,4,null]);
+ await fixture({outToday:true});await page.evaluate(()=>sleepDay());assert(await page.locator('#daySummary').isVisible());assert.equal(await page.locator('#daySummary').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(35, 28, 29)');assert.equal(await page.locator('#daySummary').evaluate(e=>getComputedStyle(e).backgroundImage.includes('rgba')),false);assert.equal(await page.locator('#daySummaryUncle').isVisible(),false);assert.equal(await page.evaluate(()=>S.aff),60);await page.locator('#daySummaryContinue').click();await page.clock.runFor(180);assert.equal(await page.evaluate(()=>uiTransit.name),'day-advance');assert.equal(await page.locator('.dayCalendar').evaluate(e=>getComputedStyle(e,'::after').content),'none');assert.equal(await page.locator('.dayCalendar').evaluate(e=>getComputedStyle(e,'::before').borderTopRightRadius),'7px');await settle();await page.clock.runFor(2000);assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.lastDailyAffinityGrantedDay,S.pendingDayEnd]),[5,60,0,null]);
  await fixture();await page.evaluate(()=>{window.__dark=0;window.__dayDone=0;playDayAdvance(9,()=>__dark++,()=>__dayDone++)});await settle();await page.clock.runFor(2500);assert.deepEqual(await page.evaluate(()=>[__dark,__dayDone]),[1,1]);
- await fixture({outToday:true});await page.evaluate(()=>sleepDay());await page.locator('#daySummaryContinue').click();await page.clock.runFor(180);await page.reload();assert.equal(await page.evaluate(()=>uiTransit.name),'day-advance');await settle();assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.lastDailyAffinityGrantedDay]),[5,62,4]);
+ await fixture({outToday:true});await page.evaluate(()=>sleepDay());await page.locator('#daySummaryContinue').click();await page.clock.runFor(180);await page.reload();assert.equal(await page.evaluate(()=>uiTransit.name),'day-advance');await settle();assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.lastDailyAffinityGrantedDay]),[5,60,0]);
  console.log('PASS opaque daily summary, clean calendar corners, automatic flip applies day/callback once and reload never grants a second bonus');
  await fixture({outToday:true,day:7,uncleStep:1});
  await page.evaluate(()=>{
@@ -204,7 +206,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await page.locator('#memoryStageNext').click();assert(await page.locator('#memoryStage[data-closing]').count());await page.reload();assert.equal(await page.evaluate(()=>S.memoryReading.phase),'play');assert.equal(await page.evaluate(()=>S.memSeen.filter(id=>id===95).length),1);assert.equal(await page.evaluate(()=>S.finalMemoryConfirmed),false);
  await page.evaluate(()=>stopTyping($('memoryStageText'),true));await page.locator('#memoryStageNext').click();await page.clock.runFor(1520);assert(await page.locator('#memoryStage').isVisible());await page.clock.runFor(510);assert.equal(await page.evaluate(()=>S.finalMemoryConfirmed),true);assert.equal(await page.locator('#mask.on').count(),0);assert.equal(await page.locator('#gameUI').evaluate(e=>e.classList.contains('memory-framing')),false);
  console.log('PASS memory atmosphere/original body, automatic transition does not confirm reading, exit reload preserves explicit final-memory confirmation');
- for(const [width,height] of [[320,568],[390,844],[844,390]]){await page.setViewportSize({width,height});await fixture();await page.evaluate(()=>go(todaysOutingNotes().slots[0]));assert.equal(await page.locator('#transitionContinue').count(),0);await readDeparture();await settle();}
- await page.emulateMedia({reducedMotion:'reduce'});await fixture();await page.evaluate(()=>go(todaysOutingNotes().slots[0]));await readDeparture();await page.clock.runFor(5);assert.equal(await page.evaluate(()=>!!S.trip),true);assert.equal(await page.locator('#transitionContinue').count(),0);await page.evaluate(()=>{back();render(false)});await page.clock.runFor(5);assert(await page.locator('#mask.return-window.on').isVisible());
+ for(const [width,height] of [[320,568],[390,844],[844,390]]){await page.setViewportSize({width,height});await fixture({day:3});await page.evaluate(()=>go(todaysOutingNotes().slots[0]));assert.equal(await page.locator('#transitionContinue').count(),0);await readDeparture();await settle();}
+ await page.emulateMedia({reducedMotion:'reduce'});await fixture({day:3});await page.evaluate(()=>go(todaysOutingNotes().slots[0]));await readDeparture();await page.clock.runFor(5);assert.equal(await page.evaluate(()=>!!S.trip),true);assert.equal(await page.locator('#transitionContinue').count(),0);await page.evaluate(()=>{back();render(false)});await page.clock.runFor(5);assert(await page.locator('#mask.return-window.on').isVisible());
  assert.deepEqual(errors,[]);console.log('PASS removed acceleration control, mobile portrait/landscape, reduced motion, matching HTML, unchanged game data and no browser errors');
 }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);process.exit(1)});

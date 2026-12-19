@@ -20,8 +20,8 @@ const server=http.createServer((req,res)=>{
     const tick=(ms=500)=>p.clock.runFor(ms);
     const tap=async selector=>{await p.locator(selector).tap();await tick()};
     const snapshot=()=>p.evaluate(()=>[S.aff,S.trips,S.cards,S.desire,S.homeActCounts,S.unease]);
-    async function night(day,{auto=false,failed=false,complete=false}={}){
-      await p.evaluate(({day,auto,failed,complete})=>{
+    async function night(day,{auto=false,failed=false,complete=false,unfinished=false}={}){
+      await p.evaluate(({day,auto,failed,complete,unfinished})=>{
         cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
         document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(el=>el.classList.remove('on'));
         mq=[];busy=dayLock=backLock=mbLock=0;tab='';$('gameUI').inert=false;
@@ -29,6 +29,7 @@ const server=http.createServer((req,res)=>{
         S=def();Object.assign(S,{day,uncleStep:step,uncleStarted:true,m:uncleArcByStep(step).affinity,
           aff:early?(failed?59:60):100,cohabToday:true,homeActToday:true,unease:50,uneaseMaxAffinitySeen:!early,
           cards:{version:2,black:2,bonus:1,flowers:2},momIntroSeen:true,heroIntroPending:false});
+        if(!early)S.surpriseDays=unfinished?[21,22,23,24]:[21,22,23,24,25];
         S.seen=STORY.filter(e=>!(failed&&!early&&e[0]===100)).map(e=>e[0]);
         S.memSeen=MEMORIES.map(e=>e[0]);
         S.nstory.read=Object.fromEntries(NSTORY.filter(e=>NSTORY_STEPS[e[0]]<=step).map(e=>[e[0],true]));
@@ -39,7 +40,7 @@ const server=http.createServer((req,res)=>{
           goNow(3,makeOutingTrip(3,false,r));
           advanceOuting(S.trip,Infinity);back();
         }
-      },{day,auto,failed,complete});
+      },{day,auto,failed,complete,unfinished});
       if(!auto){await tick(1800);await tap('#mb')}
       await tap('#sleepBtn');
       if(await p.locator('#automaticReview').isVisible()){
@@ -105,6 +106,11 @@ const server=http.createServer((req,res)=>{
       assert.equal(await p.evaluate(()=>S.day),day+1);
       assert(await p.evaluate(()=>!S.sleepRun&&!S.endingFlow));
     }
+    await night(35,{unfinished:true,auto:true});
+    assert(await p.evaluate(()=>S.endingFlow?.stage==='leave'&&storyComplete()&&!S.sleepRun));
+    await p.reload();
+    assert(await p.evaluate(()=>S.endingFlow?.stage==='leave'&&S.surpriseDays.length===4));
+    console.log('PASS missing fifth session takes priority over deadline scene');
     // Normal motion: duplicate taps on the last line cannot skip the scene or replay settlement.
     for(const day of [35,20]){
       const before=await night(day,{auto:day===20});
