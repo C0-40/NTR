@@ -1,6 +1,8 @@
 ## 外出地點、花束及暗骰
 
-執行 `node tests/outing-choices.cjs`、`node tests/outing-pause-return.cjs`，核對手機上滑、重載、額外互動、四地技能、跨日花束、五級兌現和雨夜前凍結。另執行 `node tests/calendar-progression.cjs` 核對每次可避開相遇時都擲出白面的日期保障、舊檔額外名額與固定日兌現。睡前自動外出另見日結測試。
+執行 `node tests/outing-choices.cjs`、`node tests/outing-pause-return.cjs`，核對手機上滑、重載、額外互動、四地技能、跨日花束、五級兌現和雨夜前凍結。另執行 `node tests/calendar-progression.cjs` 核對四白兩黑起步、第五趟全黑及兩個期限日仍可擲出白面、舊檔額外名額與固定日兌現。睡前自動外出另見日結測試。
+
+執行 `node tests/deadline-return.cjs` 核對兩個期限日的七句彩蛋、原有結局優先、讀檔續播、起疑、已結算獎勵、斷聯及雨夜接續。
 
 # v2 日結回歸測試
 

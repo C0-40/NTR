@@ -54,11 +54,11 @@ const server=http.createServer((req,res)=>{
     const last=outingDeck.commit(0);
     check('six black still protects cash-out',last.met&&S.aff===100&&S.cards.bonus===2);
     outingDeck.settle(makeOutingTrip(0,false,last));
-    check('reset preserves earned bonus',S.cards.bonus===2&&S.cards.black===1&&!S.cards.flowers);
+    check('reset preserves earned bonus',S.cards.bonus===2&&S.cards.black===2&&!S.cards.flowers);
     setup(4);Object.assign(outingDeck.deck(),{flowers:3,black:3});
     const fixed=outingDeck.auto();
     outingDeck.settle(makeOutingTrip(fixed.place,true,fixed));
-    check('fixed day protects flowers',fixed.met&&S.aff===51&&!S.cards.flowers&&S.cards.black===1);
+    check('fixed day protects flowers',fixed.met&&S.aff===51&&!S.cards.flowers&&S.cards.black===2);
     setup(5);S.uncleStep=1;
     S.cards={mode:'normal',hand:[{id:0,bad:false}],drawn:true,last:-1,checked:0,bonus:5};
     check('legacy bonus retained',outingDeck.valid(S.cards)&&outingDeck.deck().bonus===1);
@@ -72,11 +72,13 @@ const server=http.createServer((req,res)=>{
     const days=[];
     for(let d=1;d<=35;d++){
       S.day=d;
+      // Isolate the two windows and always pick the first face, even on the deadline.
+      if(d===21){S.uncleStep=5;S.nstory.read[45]=true}
       const r=outingDeck.auto();
       outingDeck.settle({...r,id:r.place,metUncle:r.met,auto:true});
       if(r.met&&queueUncleStep(true))days.push(d);
     }
-    check('all safe rolls still meet dates',days.join()==='4,10,16,19,20,23,29,34,35');
+    check('no forced meeting on either deadline',days.join()==='4,9,14,19,23,28,33');
     const scores=[0,5,12,20,10,30,42,55,70,90,100];
     setup(6,100);
     S.nstory.read={1:true,20:true,45:true,70:true,100:true};

@@ -4231,6 +4231,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
  #gameUI[data-daily-line="dream"] #dailyLight::after{animation:dreamBlink .94s ease-out both}
  #gameUI[data-daily-line="dream"] #dlg{animation:dailyLineIn .4s .36s ease-out both}
  #gameUI[data-daily-line="dream"] .scene{animation:dreamSight .94s ease-out both}
+ #gameUI[data-transition="night-rest"] #dailyLight{display:block}
  #gameUI[data-transition="night-rest"] #dailyLight::after{animation:dailyLineIn var(--rest-ms) ease-in-out both}
  #gameUI[data-transition="night-rest"] #dlg{animation:dailyLineOut .26s ease-in both}
  #gameUI[data-transition="night-rest"] #dlgNext{visibility:hidden}
@@ -8553,14 +8554,13 @@ function outingSlotForHer(notes){
 // returning home consumes the reward, never a second roll.
 const outingDeck=(()=>{
 const ids=[0,1,3,4], skills=['見好就收','貪心購物','','悠閒散步','最後一次'];
-const rewards=[0,1,3,6,4,10];
+const rewards=[0,1,3,6,4,10], initialBlack=2;
 const regular=()=>!endingMode()&&S.uncleStep<10;
 function mode(){
   const d=calendarDay(S.day),step=S.uncleStep;
   if(!step)return d<FIRST_MEETING?'lesson':'intro';
   if(step===5)return canAdvanceUncle()?'reconnect':'quiet';
   if(step===9&&d>=CALENDAR.storm)return canAdvanceUncle()?'storm':'quiet';
-  if((step<5&&CALENDAR.deadline-d+1<=5-step)||(step>=6&&step<9&&CALENDAR.storm-d<=9-step))return 'scheduled';
   return 'normal';
 }
 const safe=m=>m==='lesson'||m==='quiet';
@@ -8579,7 +8579,8 @@ function bonus(state){
 }
 function used(state){return !!state.homeActToday&&!bonus(state)}
 function deck(){
-  if(S.cards?.version!==2)S.cards={version:2,flowers:0,black:1,bonus:bonus(S)};
+  if(S.cards?.version!==2)S.cards={version:2,flowers:0,black:initialBlack,bonus:bonus(S)};
+  else if(S.cards.black<initialBlack)S.cards.black=initialBlack;
   return S.cards;
 }
 function prize(n){
@@ -8634,7 +8635,7 @@ function settle(trip){
   const s=deck(),lost=trip.metUncle?s.flowers:0;
   let earned=0,payout=r.payout;
   if(trip.metUncle){
-    s.flowers=0;s.black=1;
+    s.flowers=0;s.black=initialBlack;
   }else{
     const v=info(trip.id,s,r.mode);
     earned=v.total-s.flowers;
@@ -8809,7 +8810,7 @@ function cards(m){
   }).join('');
 }
 function rules(){
-  show('<h1>雛菊花束</h1><div class="rules">白雛菊代表平安。每次平安，下一趟多一面黑雛菊。安全日全白，不染黑。<br>黑雛菊代表相遇，未領的花束會凋落，骰子回到一面黑色。<br>超市先領獎，海邊平安才領。集滿五朵自動領取。領獎不會減少黑面。'+
+  show('<h1>雛菊花束</h1><div class="rules">白雛菊代表平安。每次平安，下一趟多一面黑雛菊。安全日全白，不染黑。<br>黑雛菊代表相遇，未領的花束會凋落，骰子回到四白兩黑。<br>超市先領獎，海邊平安才領。集滿五朵自動領取。領獎不會減少黑面。'+
     rewards.slice(1).map((_,i)=>'<li><span>'+(i+1)+' 朵</span>'+prize(i+1)+'</li>').join('')+
     '額外互動可跨日保留，最多兩次。<br>目前保留 '+s.bonus+' 次。</div>'+btn('返回','back','alt'));
 }
@@ -9003,7 +9004,7 @@ function continueAutomaticReview(){
 }
 function queueAutomaticReturnStory(){
   var run=S&&S.sleepRun,step=S&&S.pendingObs&&S.pendingObs.homeStep;
-  if(!run||!run.autoTrip||!step||isStormNight())return;
+  if(!run||(!run.autoTrip&&run.phase!=="deadline")||!step||isStormNight())return;
   if(S.pendingObs.nstoryId){
     var id=S.pendingObs.nstoryId;
     if(!mq.some(function(entry){return entry.nstory===id}))mq.unshift({nstory:id,kind:"automatic-home"});
@@ -9308,6 +9309,56 @@ const DAILY_LINES={
     "……怎麼流了這麼多汗，昨晚到底夢見了甚麼……"
   ]
 };
+const DEADLINE_LINES=[
+  "嘩，你真的天選之人！",
+  "0.1%的機率也被你遇到",
+  "獎勵？我可沒準備甚麼獎勵呀。",
+  "好吧……只能說一次而已……",
+  "……",
+  "我愛你……",
+  "好了，你快點回去上一天重來吧！"
+];
+// The outing has already settled. Replay only the missing return scene, never back() or the roll.
+function beginDeadlineScene(){
+  const run=S.sleepRun,day=calendarDay(S.day);
+  if(!run||run.phase!=="ready"||endingMode()||S.endingDone||!canAdvanceUncle())return false;
+  const early=day===CALENDAR.deadline&&S.uncleStep===4&&S.aff>=EARLY_TARGET&&nstorySatisfied(20)&&!nstorySatisfied(45);
+  const middle=day===CALENDAR.storm-1&&S.uncleStep===8&&storyComplete()&&nstorySatisfied(70);
+  if(!early&&!middle)return false;
+  S.pendingDayEnd=null;
+  run.phase="deadline";
+  run.deadlineIndex=0;
+  run.nightDone=true;
+  showDeadlineLine(run);
+  return true;
+}
+function showDeadlineLine(run){
+  if(!run.line)run.line={kind:"deadline",text:DEADLINE_LINES[run.deadlineIndex]};
+  save();
+  presentDailyLine(run,"deadline");
+}
+function continueDeadlineScene(run){
+  if(++run.deadlineIndex<DEADLINE_LINES.length){showDeadlineLine(run);return}
+  clearDailyLine();
+  scenePresentation.phase="returning";
+  const step=S.uncleStep+1;
+  if(queueUncleStep(true)){
+    const copy=uncleRouteReturn(step);
+    S.pendingObs={homeStep:step,met:true,nightTxt:copy?.home||"",trTxt:copy?.trace||""};
+    registerNstoryReturn(uncleArcByStep(step),true);
+    queueAutomaticReturnStory();
+  }
+  // Persist the new stage and its queued scene together, including during the fade.
+  rememberSleepQueue(null);
+  const root=$("gameUI");
+  root.inert=true;
+  root.style.setProperty("--rest-ms","560ms");
+  startUiTransition("night-rest",560,()=>{
+    root.style.removeProperty("--rest-ms");
+    playReturnAudio();
+    nextPop();
+  },"night-rest");
+}
 // The active line belongs to the sleep/arrival transaction, including across reloads.
 function showDailyLine(run,kind){
   const key=kind==="dream"?kind:kind+"-"+outingPeriod();
@@ -9318,6 +9369,9 @@ function showDailyLine(run,kind){
     counts[key]=n+1;
     save();
   }
+  presentDailyLine(run,kind);
+}
+function presentDailyLine(run,kind){
   const line=run.line,root=$("gameUI");
   scenePresentation.phase="daily-line";
   root.inert=false;
@@ -9352,6 +9406,7 @@ function continueDailyLine(){
   if(kind==="morning"&&run.plannedTrip?.afterGreeting)run.plannedTrip.depart=run.line.text;
   delete run.line;
   playUiCue("uiClick");
+  if(kind==="deadline"){continueDeadlineScene(run);return}
   if(kind==="night"){
     run.goodnightDone=true;
     save();
@@ -9402,6 +9457,11 @@ function resumeSleepRun(){
   syncSleepLock();if(maskOpen()||presentationHeld())return true;
   if(run.phase==="auto-settle"){settleAutomaticOuting();return true}
   if(mq.length){nextPop();return true}
+  if(run.phase==="deadline"){
+    if(run.deadlineIndex<DEADLINE_LINES.length)showDeadlineLine(run);
+    else advanceAfterSleep(run.force,true);
+    return true;
+  }
   if(run.phase==="notice"){settleAutomaticOuting();return true}
   if(run.phase==="night-peek"){finishSleepPreparation();return true}
   if(run.phase==="outing-review"){mq.unshift({automaticOutingReview:true});nextPop();return true}
@@ -9566,6 +9626,7 @@ if(!endingMode()&&!S.endingDone&&S.uncleStep<10&&calendarDay(S.day)===CALENDAR.s
   startDepartureEnding(true);
   return;
 }
+if(beginDeadlineScene())return;
 var stormReturn=isStormNight()?S.stormStay:null;if(!S.pendingDayEnd)S.pendingDayEnd={day:S.day|0,force:!!force,phase:"advancing",queued:mq.slice()};S.pendingDayEnd.phase="advancing";S._dayAdvancing=true;$("gameUI").inert=true;save();S.sleepAwaitClose=false;S.pendingYesterdayUnsaid=null;
 var chapterChange=chapterReady(),newDay=chapterChange?CALENDAR.middle-calendarOffset(S):(S.day|0)+1;
 function applyDay(){
@@ -11841,7 +11902,7 @@ if(returnWindowOpen()){
 }
 if(S.activeMorningCohab!=null){
 S.morningCohab=(S.morningCohab||[]).filter(function(item){return item.id!==S.activeMorningCohab});S.activeMorningCohab=null;save();
-}if(isEndingFour()&&$("mask").classList.contains("ending-four-window")){S.ending4Read=true;$("mask").classList.remove("ending-four-window");save()}if(isStormNight()&&$("mask").classList.contains("storm-window")){S.stormStay.nightShown=true;save()}if(returnWindowOpen()){S.pendingObs=null;setObsBtn(false);save();resetReturnReading();$("gameUI").inert=false;$("mask").classList.remove("return-window");clearMoodPeek();if(endingDays("confess"))endingHomeLine()}if(scenePresentation.departurePending&&$("mask").classList.contains("departure-window")){scenePresentation.departurePending=false;if(S.trip){S.trip.departureRead=true;save()}updatePresentationState()}finishMemoryReveal();mbLock=1;var mask=$("mask"),heroArrival=!!(mask&&mask.classList.contains("intro-arrival"));if(mask){mask.classList.remove("on");mask.classList.remove("obs-dark");var _box=mask.querySelector(".box");if(_box)_box.classList.remove("obs-win-appear");if(!mq.length&&!moodPeekOn)mask.classList.remove("mood-chrome")}paintReturnDialogue();syncSceneAudio();if(heroArrival)beginHeroArrival();if(memoryClosed&&homeHairFollowupReady()){mbLock=0;playHomeHairFollowup();paintStats();return}setTimeout(function(){if(acknowledgeSleepEntry()){mbLock=0;paintStats();return}try{if(memoryClosed)queueCohabUnlock();nextPop()}catch(e){}if(S&&S.sleepAwaitClose&&!maskOpen()&&!(mq&&mq.length)){advanceAfterSleep(!!S.sleepForce)}else{releaseDayLock()}mbLock=0;paintStats()},30)}
+}if(isEndingFour()&&$("mask").classList.contains("ending-four-window")){S.ending4Read=true;$("mask").classList.remove("ending-four-window");save()}if(isStormNight()&&$("mask").classList.contains("storm-window")){S.stormStay.nightShown=true;save()}if(returnWindowOpen()){if(S.sleepRun?.phase==="deadline")S.sleepRun.active=null;S.pendingObs=null;setObsBtn(false);save();resetReturnReading();$("gameUI").inert=false;$("mask").classList.remove("return-window");clearMoodPeek();if(endingDays("confess"))endingHomeLine()}if(scenePresentation.departurePending&&$("mask").classList.contains("departure-window")){scenePresentation.departurePending=false;if(S.trip){S.trip.departureRead=true;save()}updatePresentationState()}finishMemoryReveal();mbLock=1;var mask=$("mask"),heroArrival=!!(mask&&mask.classList.contains("intro-arrival"));if(mask){mask.classList.remove("on");mask.classList.remove("obs-dark");var _box=mask.querySelector(".box");if(_box)_box.classList.remove("obs-win-appear");if(!mq.length&&!moodPeekOn)mask.classList.remove("mood-chrome")}paintReturnDialogue();syncSceneAudio();if(heroArrival)beginHeroArrival();if(memoryClosed&&homeHairFollowupReady()){mbLock=0;playHomeHairFollowup();paintStats();return}setTimeout(function(){if(acknowledgeSleepEntry()){mbLock=0;paintStats();return}try{if(memoryClosed)queueCohabUnlock();nextPop()}catch(e){}if(S&&S.sleepAwaitClose&&!maskOpen()&&!(mq&&mq.length)){advanceAfterSleep(!!S.sleepForce)}else{releaseDayLock()}mbLock=0;paintStats()},30)}
 (function(){var mb=$("mb");if(!mb)return;mb.onpointerup=null;mb.onclick=null;mb.addEventListener("click",dismissMask,false);mb.addEventListener("pointerup",function(e){if(returnReading?.view==="trace")return;if(e.pointerType==="mouse"&&e.button!==0)return;dismissMask(e)},false);
 var mask=$("mask");if(mask&&!mask._outsideBound){mask._outsideBound=1;mask.addEventListener("click",function(e){if(e.target===mask)dismissMask(e)},false);var box=mask.querySelector(".box");if(box&&!mask._boxStop){mask._boxStop=1;box.addEventListener("click",function(e){e.stopPropagation()},false)}}})();
 function replay(k){if(maskOpen()||presentationHeld()||mbLock||dayLock)return;var s=STORY[k];if(!s)return;showReadingText(["📌 同居事件："+s[1],s[2]])}
@@ -13235,7 +13296,9 @@ function validSaveState(state){
       !Array.isArray(event.night.lines)||!event.night.lines.every(line=>typeof line==="string")||
       !saveRecordObject(event.night.beliefs))))return false;
   if(state.sleepRun&&(!saveRecordObject(state.sleepRun)||!validSaveDay(state.sleepRun.day)||
-    !["notice","events","auto-settle","outing-review","bonus-events","ready","ending-four","night-peek"].includes(state.sleepRun.phase)||
+    !["notice","events","auto-settle","outing-review","bonus-events","ready","ending-four","night-peek","deadline"].includes(state.sleepRun.phase)||
+    (state.sleepRun.phase==="deadline"&&(!Number.isInteger(state.sleepRun.deadlineIndex)||
+      state.sleepRun.deadlineIndex<0||state.sleepRun.deadlineIndex>DEADLINE_LINES.length))||
     !Array.isArray(state.sleepRun.queued)||state.sleepRun.autoTrip&&!validSaveTrip(state.sleepRun.autoTrip)))return false;
   if(state.pendingDayEnd&&(!saveRecordObject(state.pendingDayEnd)||!validSaveDay(state.pendingDayEnd.day)||
     !["summary","night-peek","advancing","arrived"].includes(state.pendingDayEnd.phase)))return false;

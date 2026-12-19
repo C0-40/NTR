@@ -36,7 +36,7 @@ async function selectCard(i){
 }
 await openNotes();
 const slots=await hand();
-assert.equal(slots.black,1);
+assert.equal(slots.black,2);
 await action('close').click();await openNotes();
 assert.deepEqual(await hand(),slots);
 await p.reload();await openNotes();
@@ -100,11 +100,11 @@ await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
 await p.locator('#nightContinue').click();await p.clock.runFor(1600);
 await p.reload();await openNotes();
 const secondPair=await hand();
-assert.deepEqual(secondPair,{...firstPair,flowers:1,black:2});
+assert.deepEqual(secondPair,{...firstPair,flowers:1,black:3});
 await action('close').click();await p.evaluate(()=>Math.random=()=>.45);await p.locator('#sleepBtn').click();
 const auto=await p.evaluate(()=>S.sleepRun.autoTrip.id);
 assert.equal(auto,3);
-await p.reload();assert.deepEqual(await hand(),{...secondPair,flowers:2,black:3});
+await p.reload();assert.deepEqual(await hand(),{...secondPair,flowers:2,black:4});
 console.log('PASS mobile selection, bouquet persistence, automatic outing');
 await fixture();await p.evaluate(()=>{S.trip={id:0,place:'超市',end:Date.now(),acts:[],showDetails:true,metUncle:false};render()});
 await p.clock.runFor(2000);assert(await p.locator('#mask.on.return-window').isVisible());

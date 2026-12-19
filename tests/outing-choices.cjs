@@ -98,7 +98,7 @@ const server=http.createServer((request,response)=>{
     await returnHome();
     await page.evaluate(()=>{if(returnWindowOpen())$('mb').click()});
     await page.clock.runFor(500);
-    assert(await page.evaluate(()=>S.aff===10&&S.cards.flowers===0&&S.cards.bonus===1&&S.cards.black===1));
+    assert(await page.evaluate(()=>S.aff===10&&S.cards.flowers===0&&S.cards.bonus===1&&S.cards.black===2));
     assert(await page.evaluate(()=>{
       S.homeActCounts.care=1;S.homeQteCounts.care=1;
       homeActNow(0);return S.aff===16&&!outingDeck.used(S)&&S.homeActToday
@@ -132,7 +132,7 @@ const server=http.createServer((request,response)=>{
     await screen.locator('.stage').press('Enter');await page.clock.runFor(50);
     await page.evaluate(()=>{stopTyping($('say'),true);continueDepartureDialogue()});
     await page.clock.runFor(1050);await returnHome();
-    assert(await page.evaluate(()=>S.uncleStep===9&&S.m===70&&S.cards.black===1&&!S.cards.flowers&&S.cards.bonus===1));
+    assert(await page.evaluate(()=>S.uncleStep===9&&S.m===70&&S.cards.black===2&&!S.cards.flowers&&S.cards.bonus===1));
     console.log('PASS black flower, loss, bonus preserved and pre-storm freeze');
     await fixture(25,10,.99);
     await page.evaluate(()=>{
