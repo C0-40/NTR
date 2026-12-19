@@ -32,7 +32,7 @@ async function beginTrip(page, step, found = [], {stormReturned = false, legacy 
     $('gameUI').inert=false;
     S=def();
     Object.assign(S,{
-      day:step>0?24:5,aff:60,m:90,uncleStep:step,uncleStarted:step>0,
+      day:step>0?24:2,aff:60,m:90,uncleStep:step,uncleStarted:step>0,
       cleaningFound:found,momIntroSeen:true,cohabToday:true,heroIntroPending:false
     });
     if(ending)S.endingFlow={version:1,route:'confess',stage:'days',index:0};
@@ -240,7 +240,7 @@ async function select(page, location, expected) {
     await page.locator('#sleepBtn').tap();
     await page.locator('#daySummaryContinue').tap();
     await page.clock.runFor(900);
-    assert.equal(await page.evaluate(()=>S.day),6);
+    assert.equal(await page.evaluate(()=>S.day),3);
     await page.evaluate(()=>goNow(0));
     await select(page,'table',null);
     assert.deepEqual((await status(page)).found,['lip-balm']);

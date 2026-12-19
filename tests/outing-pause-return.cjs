@@ -24,7 +24,7 @@ Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDai
 },aff)}
 await fixture();
 const action=a=>p.locator('#outingCards [data-action="'+a+'"]');
-const hand=()=>p.evaluate(()=>S.cards.hand.map(c=>c.id));
+const hand=()=>p.evaluate(()=>structuredClone(S.cards));
 async function openNotes(){
  await p.evaluate(()=>Math.random=()=>.25);
  await p.locator('.dock button[data-t="go"]').click();
@@ -36,13 +36,13 @@ async function selectCard(i){
 }
 await openNotes();
 const slots=await hand();
-assert.equal(new Set(slots).size,3);
+assert.equal(slots.black,1);
 await action('close').click();await openNotes();
 assert.deepEqual(await hand(),slots);
 await p.reload();await openNotes();
 assert.deepEqual(await hand(),slots);
 await selectCard(1);await p.locator('#dlg').click();await p.clock.runFor(600);
-assert.equal(await p.evaluate(()=>S.trip.id),slots[1]);
+assert.equal(await p.evaluate(()=>S.trip.id),1);
 assert(await p.locator('#roomTripLabel').isVisible());assert.equal(await p.evaluate(()=>$("gameUI").classList.contains("outing-shell")),false);
 assert(await p.locator('#roomTripProgress').isVisible());
 assert.deepEqual(await p.locator('#tripInspect').evaluate(card=>{
@@ -86,7 +86,7 @@ console.log('PASS room entry, mobile layout, forum cost/reload, deferred automat
 // Cross days using the selected slot saved before departure.
 await fixture(60);await openNotes();
 const firstPair=await hand();
-await selectCard(0);await p.locator('#dlg').click();await p.clock.runFor(600);
+await selectCard(2);await p.locator('#dlg').click();await p.clock.runFor(600);
 await p.locator('#roomNap').click();await p.locator('#outingNapSkip').click();await p.clock.runFor(1200);
 await p.locator('#mb').click();await p.clock.runFor(300);
 await p.reload();await p.clock.runFor(500);await p.locator('#sleepBtn').click();
@@ -100,18 +100,18 @@ await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
 await p.locator('#nightContinue').click();await p.clock.runFor(1600);
 await p.reload();await openNotes();
 const secondPair=await hand();
-assert.deepEqual(secondPair,firstPair.slice(1));
+assert.deepEqual(secondPair,{...firstPair,flowers:1,black:2});
 await action('close').click();await p.evaluate(()=>Math.random=()=>.45);await p.locator('#sleepBtn').click();
 const auto=await p.evaluate(()=>S.sleepRun.autoTrip.id);
-assert(secondPair.includes(auto));
-await p.reload();assert.deepEqual(await hand(),secondPair.filter(id=>id!==auto));
-console.log('PASS mobile selection, hand persistence, automatic outing');
+assert.equal(auto,3);
+await p.reload();assert.deepEqual(await hand(),{...secondPair,flowers:2,black:3});
+console.log('PASS mobile selection, bouquet persistence, automatic outing');
 await fixture();await p.evaluate(()=>{S.trip={id:0,place:'超市',end:Date.now(),acts:[],showDetails:true,metUncle:false};render()});
 await p.clock.runFor(2000);assert(await p.locator('#mask.on.return-window').isVisible());
 console.log('PASS automatic return from status screen');
 await fixture();
 await p.emulateMedia({reducedMotion:'no-preference'});
-await openNotes();await selectCard(0);await p.locator('#dlg').click();
+await openNotes();await selectCard(2);await p.locator('#dlg').click();
 await p.clock.runFor(370);
 assert.equal(await p.evaluate(()=>$('gameUI').dataset.transition),'departure');
 assert(await p.locator('#tripInspect').isHidden());

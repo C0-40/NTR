@@ -107,7 +107,9 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
          S=def();Object.assign(S,{day,aff:100,uncleStep:step,m,cards:structuredClone(cards),seen:STORY.map(x=>x[0])});
          S.nstory.read={1:true,20:true,45:true,70:true};
          Math.random=()=>r;
-         if(outingDeck.auto().met)queueUncleStep(true);
+         const res=outingDeck.auto();
+         outingDeck.settle({...res,id:res.place,metUncle:res.met,auto:true});
+         if(res.met)queueUncleStep(true);
          const key=[S.uncleStep,S.m,S.cards];
          if((day===20&&S.uncleStep!==5)||(day===35&&S.uncleStep!==9)||(day<36&&S.uncleStep>=10)||
             (day===36&&S.uncleStep!==10)||(step===9&&day<36&&S.m!==m))throw Error(JSON.stringify({day,step,m,key}));

@@ -58,16 +58,17 @@ await p.emulateMedia({reducedMotion:'reduce'});
 console.log('PASS diary card, title and controls at four sizes, protected entrance and short skip');
 await fixture(0);
 await p.evaluate(()=>{S.day=1;S.seen=S.seen.filter(id=>id!==30);S.memSeen=[];S.cohabToday=false;render()});
+await p.clock.runFor(500);if(await p.locator("#automaticReview").isVisible())await p.locator("#automaticReviewContinue").click();await p.clock.runFor(500);
 assert(await p.evaluate(()=>!S.cohabOffer&&!S.seen.includes(30)&&S.aff===0));
 await p.evaluate(()=>homeActNow(0));
-assert(await p.evaluate(()=>S.aff===7&&!S.cohabOffer&&S.homeActReaction==='care'));
+assert(await p.evaluate(()=>S.aff===6&&!S.cohabOffer&&S.homeActReaction==='care'));
 await p.evaluate(()=>continueReactionReading());
 assert(await p.evaluate(()=>S.memoryReading?.id===20&&S.memoryReading.phase==='notice'&&!S.cohabOffer));
 await p.locator('#mb').click();await p.clock.runFor(300);
 await p.locator('#memoryStageSkip').click();await p.clock.runFor(350);
 assert.equal(await p.locator('#cohabOfferTitle').innerText(),'倒水');
 await p.reload();
-assert(await p.evaluate(()=>S.aff===7&&S.cohabOffer===30&&!S.cohabScene));
+assert(await p.evaluate(()=>S.aff===6&&S.cohabOffer===30&&!S.cohabScene));
 for(const [width,height] of [[320,568],[568,320]]){
   await p.setViewportSize({width,height});
   assert(await p.locator('#cohabOffer').evaluate(dialog=>{
@@ -86,6 +87,7 @@ assert(await p.evaluate(()=>!S.cohabOffer&&!S.cohabScene&&S.seen.filter(id=>id==
 
 await fixture(0);
 await p.evaluate(()=>{S.day=1;S.seen=S.seen.filter(id=>id!==30);S.cohabToday=false;render();sleepDay()});
+await p.clock.runFor(500);if(await p.locator("#automaticReview").isVisible())await p.locator("#automaticReviewContinue").click();await p.clock.runFor(500);
 assert(await p.evaluate(()=>S.aff===0&&!S.cohabOffer&&!S.seen.includes(30)&&daySummaryOpen()));
 await p.locator('#daySummaryContinue').click();
 await p.clock.runFor(1000);

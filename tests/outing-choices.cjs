@@ -68,20 +68,16 @@ const server=http.createServer((request,response)=>{
       assert(await screen.isVisible());
     };
     const notes=screen.locator('.card');
-    await fixture(1,0,0,{aff:0});
+    const initial={version:2,flowers:0,black:1,bonus:0};
+    await fixture(1,0,0,{aff:0,cards:{...initial,flowers:3}});
     await start();
+    assert.equal(await notes.count(),4);
+    assert.equal(await notes.locator('svg.place').count(),4);
+    assert.equal(await screen.locator('.face.dark').count(),0);
     assert.equal(await action('draw').count(),0);
-    assert.equal(await notes.first().locator('small').innerText(),'速去速回');
-    assert.equal(await screen.locator('.info b').innerText(),'意外收穫');
-    assert.equal(await screen.locator('.face').evaluateAll(ns=>ns.map(n=>n.dataset.face).join('')),'000111');
-    assert.equal(await action('free').count(),0);
-    assert.equal(await notes.locator('svg.place').count(),3);
-    assert((await screen.locator('.faces').boundingBox()).y < (await notes.first().boundingBox()).y);
-    await action('pick0').click();await page.clock.runFor(50);
-    assert.equal(await notes.count(),3);
-    assert.equal(await screen.locator('.faces i').count(),6);
-    assert(!await screen.locator('main').innerText().then(t=>t.includes('%')));
-    assert(await page.evaluate(()=>validSaveState(S)&&S.cards.hand.every(c=>!outingDeck.info(c,S.cards).faces.includes(2))));
+    await action('rules').click();assert.match(await screen.locator('section').innerText(),/親密度＋10/);
+    await action('back').click();await action('pick1').click();
+    assert.match(await screen.locator('.preview').innerText(),/5 朵/);
     await action('offer').click();
     const diceWindow=await screen.boundingBox();
     assert(diceWindow.y>640*.44&&diceWindow.y+diceWindow.height<=640);
@@ -94,58 +90,50 @@ const server=http.createServer((request,response)=>{
       await session.send('Input.dispatchTouchEvent',{type,touchPoints:h?[{x:160,y:box.y+h}]:[]});
     }
     await page.clock.runFor(200);
-    assert(await page.evaluate(()=>!!S.roomTransit?.trip.cardWhite&&S.cards.hand.length===2));
+    assert(await page.evaluate(()=>S.roomTransit?.trip.roll.before===3&&S.cards.flowers===3));
     await page.reload();
-    assert(await page.evaluate(()=>S.roomTransit?.trip.cardWhite&&S.cards.hand.length===2));
+    assert(await page.evaluate(()=>S.roomTransit?.trip.roll.before===3&&S.cards.flowers===3));
     await page.evaluate(()=>{stopTyping($('say'),true);continueDepartureDialogue()});
     await page.clock.runFor(1050);
     await returnHome();
     await page.evaluate(()=>{if(returnWindowOpen())$('mb').click()});
     await page.clock.runFor(500);
-    assert(await page.evaluate(()=>outingDeck.bonus(S)&&!outingDeck.used(S)));
+    assert(await page.evaluate(()=>S.aff===10&&S.cards.flowers===0&&S.cards.bonus===1&&S.cards.black===1));
     assert(await page.evaluate(()=>{
       S.homeActCounts.care=1;S.homeQteCounts.care=1;
-      homeActNow(0);return S.aff===7&&!outingDeck.used(S)&&S.homeActToday
+      homeActNow(0);return S.aff===16&&!outingDeck.used(S)&&S.homeActToday
     }));
     await page.reload();
     assert(await page.evaluate(()=>!outingDeck.used(S)&&validSaveState(S)));
     await page.evaluate(()=>{homeActNow(0);homeActNow(0)});
-    assert(await page.evaluate(()=>S.aff===14&&outingDeck.used(S)));
-    console.log('PASS tutorial, swipe, reload, two interactions only');
-    await fixture(12,3,0);
+    assert(await page.evaluate(()=>S.aff===22&&outingDeck.used(S)));
+    console.log('PASS safe mall, swipe, reload, cash-out and extra interaction');
+    await fixture(12,3,0,{aff:40,cards:{...initial,flowers:3,black:3}});
     await start();
     const picker=await screen.boundingBox();
     assert(picker.width<320&&picker.height<640);
-    for(const [index,skill,faces] of [[1,'意外收穫','000222'],[2,'故地重遊','001122'],[0,'速去速回','011112']]){
+    for(const [index,skill,black] of [[1,'貪心購物',4],[2,'悠閒散步',3],[3,'最後一次',3],[0,'見好就收',3]]){
       await action('pick'+index).click();
       assert.equal(await screen.locator('.info b').innerText(),skill);
-      assert.equal(await screen.locator('.face').evaluateAll(nodes=>nodes.map(n=>n.dataset.face).join('')),faces);
+      assert.equal(await screen.locator('.face.dark').count(),black);
     }
-    await action('pick0').click();await page.clock.runFor(50);
     await action('offer').click();
-    assert(await page.evaluate(()=>S.cards.hand[0].bad));
-    await action('back').click();
-    await action('pick1').click();await action('offer').click();
+    await action('close').click();
+    assert(await page.evaluate(()=>S.aff===40&&S.cards.flowers===3));
+    await start();await action('pick0').click();await action('offer').click();
     await page.evaluate(()=>Math.random=()=>.99);
-    await screen.locator('.stage').press('Enter');
-    await page.clock.runFor(50);
-    assert(await page.evaluate(()=>S.roomTransit?.trip.metUncle&&S.cards.hand.length===0&&!S.cards.drawn));
-    console.log('PASS refusal, reselect and hidden encounter');
-    await page.reload();
-    await fixture(26,9,.999);
-    await start();await action('pick0').click();await page.clock.runFor(50);
-    await action('offer').click();await action('bin1').click();
     await screen.locator('.stage').press('Enter');await page.clock.runFor(50);
-    assert(await page.evaluate(()=>!S.roomTransit.trip.metUncle&&S.cards.hand.length===1));
     await page.reload();
-    await fixture(27,9,.99,{m:70});
-    await start();await action('pick0').click();await page.clock.runFor(50);
-    await action('free').click();await action('yes').click();
+    assert(await page.evaluate(()=>S.roomTransit?.trip.metUncle&&S.cards.flowers===0&&S.aff===46));
+    console.log('PASS supermarket pays only on throw, survives reload');
+    await fixture(27,9,.99,{m:70,cards:{...initial,flowers:4,black:5,bonus:1}});
+    await start();assert(await action('pick1').isDisabled());
+    await action('pick3').click();await action('offer').click();
+    await screen.locator('.stage').press('Enter');await page.clock.runFor(50);
     await page.evaluate(()=>{stopTyping($('say'),true);continueDepartureDialogue()});
-    await page.clock.runFor(1050);
-    await returnHome();
-    assert(await page.evaluate(()=>S.uncleStep===9&&S.m===70&&!S.cards.drawn));
-    console.log('PASS beach discard, freedom and pre-storm freeze');
+    await page.clock.runFor(1050);await returnHome();
+    assert(await page.evaluate(()=>S.uncleStep===9&&S.m===70&&S.cards.black===1&&!S.cards.flowers&&S.cards.bonus===1));
+    console.log('PASS black flower, loss, bonus preserved and pre-storm freeze');
     await fixture(25,10,.99);
     await page.evaluate(()=>{
       delete S.nstory.read[100];

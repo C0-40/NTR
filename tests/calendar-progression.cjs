@@ -23,39 +23,60 @@ const server=http.createServer((req,res)=>{
     function check(name,test){if(!test)throw Error(name);results.push(name)}
     for(const [day,step,mode] of [[1,0,'lesson'],[21,5,'quiet']]){
       setup(day);S.uncleStep=step;
-      const hand=outingDeck.deck();
-      check(mode+' active',hand.mode===mode);
-      hand.drawn=true;hand.hand=[0,1,4].map(id=>({id,bad:false}));
-      for(const [id,expected] of [[0,'011111'],[1,'000111'],[3,'001111'],[4,'001111']])
-        check(mode+' faces '+id,outingDeck.info({id},hand).faces.join('')===expected);
-      outingDeck.commit(hand,hand.hand[2],hand.hand[0]);
-      check(mode+' discard and fallback',hand.hand.length===1&&outingDeck.info({id:3},hand).k===-1);
-      outingDeck.commit(hand,hand.hand[0]);
-      check(mode+' copy mall',outingDeck.info({id:3},hand).faces.join('')==='000111');
-      check(mode+' empty hand safe',!outingDeck.auto().met&&hand.hand.length>0);
+      const s=outingDeck.deck();
+      check(mode+' active',outingDeck.mode()===mode);
+      for(const id of [0,1,3,4])
+        check(mode+' faces '+id,outingDeck.info(id,s).faces.join('')==='000000');
     }
-    setup(3);check('lesson',!canAdvanceUncle());
-    S.day=4;check('first encounter',canAdvanceUncle()&&outingDeck.auto().met);
-    for(let i=1;i<=4;i++){S.day++;S.uncleStep=i;check('no date window '+i,canAdvanceUncle())}
     setup(5);S.uncleStep=1;
     const deck=outingDeck.deck();
-    outingDeck.draw(deck);
-    for(const [id,normal,bad] of [[0,'011112','011122'],[1,'000222','002222'],[3,'001122','001222'],[4,'001111','001112']]){
-      for(const penalty of [false,true])
-        check('faces '+id+' '+penalty,outingDeck.info({id,bad:penalty},deck).faces.join('')===(penalty?bad:normal));
+    for(let b=1;b<=6;b++){
+      deck.black=b;
+      for(const id of [0,1,3,4]){
+        const v=outingDeck.info(id,deck);
+        check('faces '+id+'/'+b,v.blocked===(id===1&&b>=5)&&v.faces.length===6&&
+          v.faces.filter(n=>n===2).length===b+Number(id===1&&b<5));
+      }
     }
-    deck.last=4;
-    check('park copies beach',outingDeck.info({id:3},deck).k===4);
-    deck.hand=[{id:3,bad:false}];
-    check('last card fallback',outingDeck.info(deck.hand[0],deck).k===-1);
+    for(const [n,gain] of [[1,1],[2,3],[3,6],[4,4],[5,10]]){
+      setup(6);S.uncleStep=1;
+      Math.random=()=>0;
+      Object.assign(outingDeck.deck(),{flowers:n-1,bonus:1});
+      const roll=outingDeck.commit(4);
+      const trip=makeOutingTrip(4,false,roll);
+      check('beach waits for return '+n,S.aff===45);
+      outingDeck.settle(trip);
+      outingDeck.settle(structuredClone(trip));
+      check('beach reward once '+n,S.aff===45+gain&&!S.cards.flowers&&S.cards.bonus===(n>=4?2:1));
+    }
+    setup(6,99);S.uncleStep=1;
+    Object.assign(outingDeck.deck(),{flowers:4,bonus:2,black:6});
+    const last=outingDeck.commit(0);
+    check('six black still protects cash-out',last.met&&S.aff===100&&S.cards.bonus===2);
+    outingDeck.settle(makeOutingTrip(0,false,last));
+    check('reset preserves earned bonus',S.cards.bonus===2&&S.cards.black===1&&!S.cards.flowers);
+    setup(4);Object.assign(outingDeck.deck(),{flowers:3,black:3});
+    const fixed=outingDeck.auto();
+    outingDeck.settle(makeOutingTrip(fixed.place,true,fixed));
+    check('fixed day protects flowers',fixed.met&&S.aff===51&&!S.cards.flowers&&S.cards.black===1);
+    setup(5);S.uncleStep=1;
+    S.cards={mode:'normal',hand:[{id:0,bad:false}],drawn:true,last:-1,checked:0,bonus:5};
+    check('legacy bonus retained',outingDeck.valid(S.cards)&&outingDeck.deck().bonus===1);
+    S.day++;
+    check('legacy bonus survives overnight without new flowers',outingDeck.bonus(S)===1&&S.cards.flowers===0);
+    const legacyTrip={id:3,metUncle:false,cardWhite:true};
+    outingDeck.settle(legacyTrip);outingDeck.settle(legacyTrip);
+    check('legacy in-flight reward only once',S.cards.bonus===2&&!S.cards.flowers&&!legacyTrip.cardWhite);
     setup(1);Math.random=()=>0;
     S.nstory.read={1:true,20:true,45:true,70:true};
     const days=[];
     for(let d=1;d<=35;d++){
       S.day=d;
-      if(outingDeck.auto().met&&queueUncleStep(true))days.push(d);
+      const r=outingDeck.auto();
+      outingDeck.settle({...r,id:r.place,metUncle:r.met,auto:true});
+      if(r.met&&queueUncleStep(true))days.push(d);
     }
-    check('all safe rolls still meet dates',days.join()==='4,8,12,16,20,23,27,31,35');
+    check('all safe rolls still meet dates',days.join()==='4,10,16,19,20,23,29,34,35');
     const scores=[0,5,12,20,10,30,42,55,70,90,100];
     setup(6,100);
     S.nstory.read={1:true,20:true,45:true,70:true,100:true};

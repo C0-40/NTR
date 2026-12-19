@@ -71,8 +71,16 @@ const server=http.createServer((request,response)=>{
     await fixture({aff:0,notes:{day:7,slots:[0,3],chosen:0,lastChosenSlot:null}});
     assert.deepEqual(await page.evaluate(()=>todaysOutingNotes().slots),[4,3]);
 
-    await page.evaluate(()=>setTab("go"));
-    await page.getByRole("button",{name:/^海邊/}).click();
+    async function safeRoll(place){
+      await page.evaluate(()=>{Math.random=()=>0;setTab('go')});
+      const cards=page.locator('#outingCards');
+      await cards.locator('.card').filter({hasText:place}).click();
+      await cards.locator('[data-action="offer"]').click();
+      await cards.locator('.stage').press('Enter');
+      await page.clock.runFor(850);
+    }
+    await fixture({day:2,aff:0});
+    await safeRoll('海邊');
     await page.locator('#dlg').click();
     await page.clock.runFor(100);
     assert.equal(await page.evaluate(()=>S.trip.id),4);
@@ -82,9 +90,7 @@ const server=http.createServer((request,response)=>{
     for(const index of [0,1,0]){
       const copy=expected[0].middle[index];
       await fixture({day:8,step:4,cycles,notes:{day:8,slots:[0,3],lastChosenSlot:null,chosen:null}});
-      await page.evaluate(()=>setTab('go'));
-      await page.getByRole('button',{name:/^超市/}).click();
-      await page.clock.runFor(850);
+      await safeRoll('超市');
       assert.equal(await page.locator('#say').innerText(),copy.departure);
       assert.deepEqual(await page.evaluate(()=>S.roomTransit.trip.outingText),{period:'middle',index});
       await page.reload();
@@ -114,11 +120,11 @@ const server=http.createServer((request,response)=>{
       await page.locator('#mb').click();await page.clock.runFor(450);
       await page.locator('#sleepBtn').click();
       await page.locator('#daySummaryContinue').click();await page.clock.runFor(200);
-      await page.locator('#nightEnter').click();
+      await page.locator('#nightEnter').click();await page.clock.runFor(1800);
       assert.equal(await page.locator('#nightLine').innerText(),copy.thought);
       await page.reload();
       assert.equal(await page.locator('#nightLine').innerText(),copy.thought);
-      cycles=await page.evaluate(()=>S.outingTextCycles);
+      cycles=await page.evaluate(()=>{ $('nightPeek').close(); return S.outingTextCycles });
       assert.equal(cycles['0:middle'],1-index);
     }
 

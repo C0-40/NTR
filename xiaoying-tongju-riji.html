@@ -6603,7 +6603,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <span class="daySummaryGlow warmth" aria-hidden="true"></span><span class="daySummaryGlow secret" aria-hidden="true"></span>
   <div class="daySummary-card">
     <svg class="daySummaryDaisy" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="memoryDaisy" stroke-width="1.25"><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(0 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(30 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(60 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(120 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(150 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(210 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(240 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(300 12 12)"/><ellipse cx="12" cy="5.65" rx="1.45" ry="3.45" transform="rotate(330 12 12)"/><circle cx="12" cy="12" r="2.8"/></g></svg>
-    <p class="daySummary-kicker" id="daySummaryKicker">今日合計</p><h2 id="daySummaryTitle"></h2>
+    <p class="daySummary-kicker" id="daySummaryKicker">今日合計</p><h2 id="daySummaryTitle"></h2><p id="flowerReport" hidden></p>
     <div id="bookGoalDone" hidden>❀ 目標達成　再次走進她的心</div>
     <div id="daySummaryAff" class="daySummary-aff"><span>小紅與阿祿的親密度</span><strong id="daySummaryAffValue"></strong></div>
     <p id="daySummaryUncle" class="daySummary-uncle"><em>小紅與強叔</em>的親密度 <strong id="daySummaryUncleValue"></strong></p>
@@ -6899,6 +6899,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="mp"><div class="box"><div class="modalReading" id="modalReading"><div class="face"></div><h3 id="mt"></h3><button type="button" class="btn returnObsButton" id="obsBtn" aria-label="起疑，觀察本次回家的痕跡" hidden onclick="observeTraces()">起疑</button><p id="memoryEventTitle" hidden></p><p id="mp"></p></div><div class="readingHint" id="readingHint" aria-hidden="true">向下捲動閱讀 ↓</div><div class="sqopts" id="sqopts"></div><div class="tl"><button type="button" class="btn" id="mb">繼續</button></div></div></div>
 <div id="endingPhone" class="momPhone" aria-hidden="true"><div class="chromeWin phone" role="dialog" aria-modal="true" aria-labelledby="endingPhoneTitle"><div class="msgHead"><strong id="endingPhoneTitle">小紅</strong><button type="button" id="endingPhoneSkip" onclick="skipEndingScene()" hidden aria-label="跳過" title="跳過"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></svg></button></div><div id="endingMessages" class="msgThread"></div><button id="endingPhoneNext" type="button" class="btn" onclick="continueEndingScene()">輕觸繼續</button></div></div>
 <style>
+#flowerReport{font-size:clamp(14px,4vw,17px);color:#fbe4c9;margin:0 auto 12px;line-height:1.45}
+#bloomArrival{position:fixed;z-index:9900;top:15%;left:50%;transform:translateX(-50%);text-align:center;color:#fff2e1;pointer-events:none;width:max-content;max-width:90vw;border:1px solid #b2917d;border-radius:16px;box-shadow:0 6px 20px #270f1844;background:linear-gradient(125deg,#5d4141,#342123);padding:10px 18px;font:clamp(15px,4.3vw,19px) Xiaolai,sans-serif;animation:bloomReport 1.55s both}
+.bloomIcons{display:flex;justify-content:center;align-items:center;gap:5px;margin:3px auto 6px}
+.bloomIcons svg{width:26px;height:26px;animation:bloomLift .45s ease-out backwards}
+.bloomIcons.lost svg{animation:bloomWilt .9s ease-in both}
+.bloomIcons .dye{margin-left:10px;padding-left:10px;border-left:1px solid #d8b49e70}
+.bloomIcons .dye svg{animation:bloomDye 1s both}
+@keyframes bloomReport{0%,100%{opacity:0;translate:0 8px}14%,82%{opacity:1;translate:0}}
+@keyframes bloomLift{from{opacity:0;transform:scale(.35) rotate(-45deg)}}
+@keyframes bloomWilt{40%{filter:grayscale(1)}to{filter:grayscale(1);opacity:.1;transform:translateY(9px) rotate(40deg)}}
+@keyframes bloomDye{0%,45%{filter:brightness(5)}100%{filter:none}}
+@media(prefers-reduced-motion:reduce){.bloomIcons svg,.bloomIcons .dye svg{animation:none!important}}
 #outingCards{margin:auto;width:min(94vw,60dvh,450px);height:min(85dvh,760px);max-width:96vw;max-height:96dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:1px solid #c49d85;border-radius:22px;background:#382326;box-shadow:0 14px 42px #23131780}
 #outingCards>div{height:100%}
 #outingCards::backdrop{background:#22131880;backdrop-filter:blur(2px)}
@@ -7306,7 +7318,7 @@ function homeUiIcon(name){var paths={"call-missed":"<path d=\"m5 19 14-14M10.5 4
 var TIERS=[[0,"重逢的青梅竹馬"],[30,"漸漸熟稔"],[100,"無話不談的夥伴"],[250,"值得信賴的人"],[500,"特別的人"],[1000,"一輩子的家人"]];
 var HOME_TIME=12;
 /* [id, label, icon, unlockAff, affGain, memoryId, firstReaction, qteLength] */
-const HOME_AFFINITY=7;
+const HOME_AFFINITY=6;
 var HOME_ACTS=[
 ["care","關心對方","💗",0,HOME_AFFINITY,20,"我又沒事……你還是關心你自己吧！",3],
 ["tv","看電視","📺",35,HOME_AFFINITY,35,"甚麼呀？我就不可以喜歡看特攝節目嗎？",4],
@@ -8537,132 +8549,145 @@ function outingSlotForHer(notes){
   if(notes.rejectedSlot===0||notes.rejectedSlot===1)return 1-notes.rejectedSlot;
   return pick([0,1]);
 }
-// The hand is saved by place ID. The selected roll travels with the trip;
+// The bouquet persists across days. The selected roll travels with the trip;
 // returning home consumes the reward, never a second roll.
 const outingDeck=(()=>{
-const ids=[0,1,3,4], skills=['速去速回','意外收穫','','故地重遊','遠離喧囂'];
+const ids=[0,1,3,4], skills=['見好就收','貪心購物','','悠閒散步','最後一次'];
+const rewards=[0,1,3,6,4,10];
 const regular=()=>!endingMode()&&S.uncleStep<10;
 function mode(){
   const d=calendarDay(S.day),step=S.uncleStep;
   if(!step)return d<FIRST_MEETING?'lesson':'intro';
   if(step===5)return canAdvanceUncle()?'reconnect':'quiet';
   if(step===9&&d>=CALENDAR.storm)return canAdvanceUncle()?'storm':'quiet';
+  if((step<5&&CALENDAR.deadline-d+1<=5-step)||(step>=6&&step<9&&CALENDAR.storm-d<=9-step))return 'scheduled';
   return 'normal';
 }
+const safe=m=>m==='lesson'||m==='quiet';
+const fixed=m=>!safe(m)&&m!=='normal';
+const between=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
 function valid(s){
+  if(s?.version===2)return between(s.black,1,6)&&between(s.flowers,0,4)&&between(s.bonus,0,2);
+  // Legacy saves carried the unused daily interaction in the old hand.
   return !!s&&Array.isArray(s.hand)&&s.hand.length<=3&&(s.drawn||!s.hand.length)&&new Set(s.hand.map(c=>c?.id)).size===s.hand.length&&
     s.hand.every(c=>c&&ids.includes(c.id)&&typeof c.bad==='boolean')&&[-1,0,1,4].includes(s.last)&&
     ['normal','lesson','quiet','intro','storm','reconnect'].includes(s.mode)&&typeof s.drawn==='boolean'&&
     Number.isInteger(s.checked)&&Number.isInteger(s.bonus);
 }
-function safeDay(s){return s.mode==='lesson'||s.mode==='quiet'}
+function bonus(state){
+  return state.cards?.version===2?state.cards.bonus:Number(state.cards?.bonus===state.day);
+}
+function used(state){return !!state.homeActToday&&!bonus(state)}
 function deck(){
-  const m=mode();
-  if(!valid(S.cards)||S.cards.mode!==m){
-    S.cards={mode:m,hand:[],drawn:false,last:S.cards?.last??-1,checked:0,bonus:0};
-  }
-  // 安全日可能因海邊額外棄牌提早用盡手牌，舊檔亦可從空手牌接續。
-  if(safeDay(S.cards)&&!S.cards.hand.length)S.cards.drawn=false;
+  if(S.cards?.version!==2)S.cards={version:2,flowers:0,black:1,bonus:bonus(S)};
   return S.cards;
 }
-function draw(s){
-  if(s.drawn)return;
-  const pool=ids.slice();
-  for(let i=0;i<3;i++)s.hand.push({id:pool.splice(Math.floor(Math.random()*pool.length),1)[0],bad:false});
-  s.drawn=true;
+function prize(n){
+  return n?'親密度＋'+rewards[n]+(n>=4?'・額外互動１次':''):'尚未累積雛菊';
 }
-function info(c,s){
-  const safe=safeDay(s);
-  let k=c.id===3?s.last:c.id;
-  const empty=k===4&&s.hand.length<2;
-  if(empty)k=-1;
-  let [white,black]=({0:[1,1],1:[3,3],4:[2,0]}[k]||[2,2]);
-  if(safe)black=0;
-  else if(c.bad){if(white+black===6)white--;black++}
-  const faces=[...Array(white).fill(0),...Array(6-white-black).fill(1),...Array(black).fill(2)];
-  const effects=safe?
-    {0:'一面白雛菊換成晴天。',1:'一面晴天換成白雛菊。',4:'另棄一張手牌，骰面不變。'}:
-    {0:'白、黑雛菊各一面換成晴天。',1:'兩面晴天分別換成白、黑雛菊。',4:'另棄一張手牌，黑色雛菊換成晴天。'};
-  const desc=(c.id===3&&k>=0?'複製「'+skills[k]+'」 · ':'')+
-    (effects[k]||
-    (empty?'手牌不足，使用基礎骰子。':'尚無上次技能，使用基礎骰子。'));
-  return {faces,desc,k};
+function info(id,s,m=mode()){
+  const black=safe(m)?0:s.black;
+  const blocked=id===1&&black>=5;
+  const dark=black+Number(id===1&&!blocked&&!safe(m));
+  const faces=Array.from({length:6},(_,i)=>i<6-dark?0:2);
+  const gain=id===0?0:id===1?2:1;
+  const total=Math.min(5,s.flowers+gain);
+  let desc;
+  if(blocked)desc='白雛菊不足兩面，今天無法加碼。';
+  else if(id===0)desc=s.flowers?'出門前領獎，今天不再累積。':'沒有花束可領，今天不累積。';
+  else if(id===1)desc=(safe(m)?'安全日不加黑面':'本次多一面黑雛菊')+'，平安得兩朵。';
+  else desc=id===4?'平安多一朵，立即領取全部獎勵。':'平安多一朵，保留花束。';
+  return {faces,blocked,gain,total,desc};
 }
-function commit(s,c,discard){
-  const free=!c;
-  const v=free?null:info(c,s);
-  const out=free?2:pick(v.faces);
-  const place=free?pick(ids):c.id;
-  if(!free)s.last=v.k;
-  s.hand=out===2?[]:s.hand.filter(item=>item!==c&&item!==discard);
-  if(out===2)s.drawn=false;
-  return {place,met:out===2,white:out===0};
+function redeem(s,n){
+  const aff=S.aff,extra=s.bonus;
+  ensureDailyBase();
+  S.aff+=rewards[n];clampAff();
+  if(n>=4)s.bonus=Math.min(2,s.bonus+1);
+  s.flowers=0;
+  return {count:n,aff:S.aff-aff,extra:s.bonus-extra};
+}
+// Lock the decision with the trip before the throw animation. Do not expose the result until return.
+function commit(id){
+  const s=deck(),m=mode(),story=fixed(m);
+  const v=info(id,s,m);
+  if(!story&&v.blocked)throw Error('Unavailable outing');
+  const before=s.flowers;
+  const payout=(story||id===0)&&before?redeem(s,before):null;
+  const met=story||pick(v.faces)===2;
+  return {place:id,met,roll:{mode:m,before,payout}};
 }
 function auto(){
-  const s=deck();
-  if(!['normal','lesson','quiet'].includes(s.mode))return commit(s,null);
-  draw(s);
-  const c=s.hand.length?pick(s.hand):null;
-  return commit(s,c,c&&info(c,s).k===4?pick(s.hand.filter(x=>x!==c)):null);
+  return commit(fixed(mode())?pick(ids):3);
+}
+function validRoll(r){
+  return r==null||(['normal','lesson','quiet','intro','storm','reconnect','scheduled'].includes(r.mode)&&
+    between(r.before,0,4)&&(r.payout==null||between(r.payout.count,1,4)&&between(r.payout.aff,0,6)&&between(r.payout.extra,0,1)));
 }
 function settle(trip){
-  if(trip.cardWhite&&!trip.auto&&S.cards)S.cards.bonus=S.day;
+  const r=trip.roll;
+  if(!r){
+    if(trip.cardWhite&&!trip.auto){const s=deck();s.bonus=Math.min(2,s.bonus+1);delete trip.cardWhite}
+    return null;
+  }
+  if(r.done)return r.done;
+  const s=deck(),lost=trip.metUncle?s.flowers:0;
+  let earned=0,payout=r.payout;
+  if(trip.metUncle){
+    s.flowers=0;s.black=1;
+  }else{
+    const v=info(trip.id,s,r.mode);
+    earned=v.total-s.flowers;
+    s.flowers=v.total;
+    if(!safe(r.mode))s.black=Math.min(6,s.black+1);
+    if(s.flowers===5||trip.id===4)payout=redeem(s,s.flowers);
+  }
+  return r.done={lost,earned,payout,held:s.flowers,black:s.black,met:trip.metUncle,safe:safe(r.mode)};
 }
-function bonus(state){return !!state?.cards&&state.cards.bonus===state.day}
-function used(state){return !!state.homeActToday&&!bonus(state)}
-function chance(){
-  const n=S.uncleStep;
-  return n<=2 ? .1 : n<=4 ? .2 : n<=7 ? .3 : .4;
+function recap(r){
+  if(!r)return '';
+  if(r.lost)return '未領取的雛菊凋落了　－'+r.lost+' 朵';
+  const p=r.payout;
+  if(p)return '兌現 '+p.count+' 朵・'+(p.aff?'親密度＋'+p.aff:'親密度已滿')+(p.count>=4?(p.extra?'・互動＋1':'・互動已滿'):'');
+  if(r.met)return '雛菊骰子已重置';
+  return r.earned?'雛菊＋'+r.earned+'　已累積 '+r.held+'／5 朵':'今天沒有新增雛菊';
 }
 const css=`main{position:relative;isolation:isolate;overflow:hidden;container-type:size;width:100%;height:100%;min-height:min(460px,84dvh);font:17px Xiaolai,sans-serif;color:#fff0da;background:radial-gradient(ellipse at 48% 40%,#805953 0%,transparent 66%),linear-gradient(155deg,#584040,#412a2c 65%,#291d20);text-align:center;text-shadow:0 2px 4px #230d07}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation;transition:.24s;-webkit-tap-highlight-color:transparent}
 button:active{scale:.96}button:focus-visible{outline:2px solid #ffe695}svg{display:block;width:100%;height:100%;overflow:visible}
-header,.title,.tray,.info,.hand,.go,.free{position:absolute;left:50%;translate:-50% -50%;display:flex;align-items:center;justify-content:center}
-header{top:5%;width:90%;justify-content:space-between;font-size:4.35cqw;letter-spacing:.12em}
+header,.tray,.info,.hand,.go{position:absolute;left:50%;translate:-50% -50%;display:flex;align-items:center;justify-content:center}
+header{top:max(5%,25px);width:90%;justify-content:space-between;font-size:4.35cqw;letter-spacing:.12em}
 header button{width:44px;height:44px;padding:11px;border-radius:50%;background:#2c181671;border:1px solid #eccda358}
-.title{top:14%;font-size:min(8.2cqw,4.5cqh);letter-spacing:.05em;white-space:nowrap}
-.title:before,.title:after,.info b:before,.info b:after{content:'';width:12cqw;height:1px;background:linear-gradient(90deg,transparent,#e9c598);margin:0 3cqw}
-.title:after,.info b:after{rotate:180deg}
-.tray{top:24%;width:89%;height:min(16.5cqw,9cqh);gap:2cqw;background:linear-gradient(#1d100ebd,#3c1c14ac);border:1px solid #37190f;border-radius:3cqw;box-shadow:inset 0 3px 7px #190907,0 1px 1px #fbd8af77,0 -1px 2px #1c0a07}
+.info b:before,.info b:after{content:'';width:12cqw;height:1px;background:linear-gradient(90deg,transparent,#e9c598);margin:0 3cqw}
+.info b:after{rotate:180deg}
+.tray{top:25%;width:89%;height:min(16.5cqw,9cqh);gap:2cqw;background:linear-gradient(#1d100ebd,#3c1c14ac);border:1px solid #37190f;border-radius:3cqw;box-shadow:inset 0 3px 7px #190907,0 1px 1px #fbd8af77,0 -1px 2px #1c0a07}
 .face{width:min(11.5cqw,6.4cqh);aspect-ratio:1;padding:1.36cqw;background:linear-gradient(135deg,#fff9e9,#e7d2b4);border-radius:21%;box-shadow:inset 0 0 0 1px #fff4d9,0 2px #b49075,0 4px 5px #160909;transform:translateY(-1px)}
 .face svg{filter:drop-shadow(0 1px 1px #5d2e2038)}
 .flip{animation:flip .36s ease-out}@keyframes flip{from{transform:rotateX(-94deg)}}
 .face.dark svg{animation:pulse 2.5s infinite}@keyframes pulse{50%{scale:.91}}
-.info{top:33.5%;flex-direction:column;width:99%;font-size:min(3.85cqw,2.3cqh);line-height:1.6}
+.info{top:35%;flex-direction:column;width:99%;font-size:min(4cqw,2.42cqh);line-height:1.6}
 .info b{display:flex;align-items:center;font-size:min(5cqw,3cqh);letter-spacing:.1em;color:#ffddb0;font-weight:400}
-.hand{top:54.5%;width:100%;height:28%;gap:1cqw;perspective:900px}
-.card{--a:0deg;position:relative;flex:none;width:min(28.5cqw,18cqh);height:min(46cqw,26cqh);background:linear-gradient(140deg,#fff9ed,#ecdfca);border-radius:1.8cqw;padding:1.5cqw;box-shadow:0 1px #cfb89e,0 2px #816352,0 7px 10px #15070699;transform:rotate(var(--a));transform-origin:50% 85%;filter:brightness(.94);color:#492e24;transition:transform .32s,filter .3s}
-.card:first-child:not(:only-child){--a:-6deg}.card:last-child:not(:only-child){--a:6deg}
-.card .place{display:block;width:100%;height:66%;border-radius:1.2cqw;border:1px solid #91695370}
-.card strong{display:block;font-size:min(5.5cqw,3.1cqh);font-weight:400;letter-spacing:.1em;line-height:1.48}
-.card small{display:block;font-size:min(3.6cqw,2cqh);color:var(--ink);letter-spacing:.05em}
-.card[aria-pressed=true]{transform:translateY(-3cqh) scale(1.055);filter:none;z-index:2;box-shadow:0 0 0 2px #e5ba77,0 0 0 4px #fff2c544,0 12px 12px #240e0acf}
-.pin{pointer-events:none;display:none;position:absolute;right:0;top:-2cqw;width:8cqw;height:8cqw;filter:drop-shadow(1px 2px 2px #45160677)}
+.hand{top:55%;width:97%;height:26%;gap:1.2cqw;perspective:900px}
+.card{position:relative;flex:none;width:23%;height:min(40cqw,24cqh);background:linear-gradient(140deg,#fff9ed,#ecdfca);border-radius:1.8cqw;padding:1cqw;box-shadow:0 1px #cfb89e,0 2px #816352,0 7px 10px #15070699;transform-origin:50% 85%;filter:brightness(.94);color:#492e24;transition:transform .32s,filter .3s}
+.card .place{display:block;width:100%;height:60%;border-radius:1.2cqw;border:1px solid #91695370}
+.card strong{display:block;font-size:min(4.9cqw,3.1cqh);font-weight:400;letter-spacing:.1em;line-height:1.48}
+.card small{display:block;font-size:min(3.55cqw,2.25cqh);color:var(--ink);letter-spacing:.05em}
+.card[aria-pressed=true]{transform:translateY(-1.25cqh) scale(1.04);filter:none;z-index:2;box-shadow:0 0 0 2px #e5ba77,0 0 0 4px #fff2c544,0 12px 12px #240e0acf}
+.pin{pointer-events:none;display:none;position:absolute;right:0;top:-2cqw;width:6cqw;height:6cqw;filter:drop-shadow(1px 2px 2px #45160677)}
 [aria-pressed=true] .pin{display:block}
 .deal{animation:deal .48s backwards}@keyframes deal{from{opacity:0;translate:0 12cqh;rotate:-10deg}}
-.go{top:75%;width:73%;height:8%;background:linear-gradient(#a74e55,#81313d);border:1px solid #e5a68b;border-radius:5cqw;box-shadow:inset 0 0 0 3px #8c3a44,inset 0 0 0 4px #f6c49888,0 3px #56232b,0 6px 9px #16060588;color:#fff7e6;font-size:min(5.8cqw,3.2cqh);letter-spacing:.1em;text-shadow:0 2px #67242e}
+.go{top:81.5%;width:73%;height:max(44px,8.5cqh);background:linear-gradient(#a74e55,#81313d);border:1px solid #e5a68b;border-radius:5cqw;box-shadow:inset 0 0 0 3px #8c3a44,inset 0 0 0 4px #f6c49888,0 3px #56232b,0 6px 9px #16060588;color:#fff7e6;font-size:min(5.8cqw,3.2cqh);letter-spacing:.1em;text-shadow:0 2px #67242e}
 .go:after{content:'›';position:absolute;right:10%;font:1.2em serif}
-.free{top:89%;width:83%;height:11%;background:linear-gradient(110deg,#392327,#26191b);border:1px solid #b89175;border-radius:2cqw;box-shadow:inset 0 0 0 4px #302024,inset 0 0 0 5px #956c6166,0 5px 10px #17060485;font-size:min(5cqw,2.9cqh);gap:4cqw;letter-spacing:.05em}
-.free small{display:block;color:#edb7ac;font-size:min(3.7cqw,2.15cqh);margin-top:.45cqh}
-.free i{width:min(13cqw,7cqh);aspect-ratio:1;background:#c49a83;border:2px solid #57393b;box-shadow:0 0 0 1px #c79c83;border-radius:50%;padding:1cqw}
-.free:after{content:'›';font:6cqw serif;color:#cfab91;margin-left:4cqw}
-.petal{position:absolute;background:linear-gradient(45deg,#d5a987,#fff4d7 70%);border-radius:90% 20% 70% 30%;width:2.1cqw;height:4.6cqw;box-shadow:1px 2px 4px #1a080875;opacity:.9;z-index:-1}
+.petal{position:absolute;background:linear-gradient(45deg,#d5a987,#fff4d7 70%);border-radius:90% 20% 70% 30%;width:2.1cqw;height:4.6cqw;box-shadow:1px 2px 4px #1a080875;opacity:.55;z-index:-1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 main:before{content:"";position:absolute;inset:1.5cqw;border:1px solid #f2d2af38;border-radius:4cqw;pointer-events:none}
-.petal{opacity:.55}
-
 *{box-sizing:border-box;touch-action:manipulation}
 header:after{content:"";width:44px}
-header{top:max(5%,25px)}
-.bad:after{content:'不情願';position:absolute;top:6%;left:4%;background:#753847;color:#fff3eb;font-size:3.5cqw;padding:2px 5px;rotate:-6deg;box-shadow:0 2px 4px #29151166}
-.shake{animation:shake .45s}@keyframes shake{25%,75%{translate:5px}50%{translate:-5px}}
-.note{position:absolute;top:89%;left:50%;translate:-50% -50%;width:94%;font-size:4cqw}
+.note{position:absolute;top:93%;left:50%;translate:-50% -50%;width:94%;font-size:min(3.65cqw,2.12cqh);line-height:1.3}
 .alt,.btn{border:1px solid #dfb99a;border-radius:14px;padding:12px 18px;min-height:44px;min-width:58%;font-size:4.7cqw}
 .btn{background:#8b3844;box-shadow:0 3px #431e26}
-.note .alt{width:76%}
 .info span{max-width:94%;line-height:1.3}
-.info span.long{font-size:min(3.5cqw,2.1cqh);text-wrap:balance}
-.card:disabled{opacity:.55;cursor:default}
+.card:disabled{opacity:.55;cursor:default;filter:grayscale(.85)}
 section{display:flex;position:absolute;inset:12% 4% 4%;flex-direction:column;justify-content:center;align-items:center;gap:3cqh}
 section h1,section p{margin:0}section h1{font-size:7cqw}
 section p{font-size:4.5cqw}
@@ -8686,6 +8711,18 @@ main.dark{min-height:0}
 @container (max-height:270px){.dark .toss{scale:.55}.dark small{display:none}}
 .stage{position:relative;perspective:690px;height:clamp(260px,45svh,430px);touch-action:none;user-select:none;cursor:grab;outline-offset:-5px}.stage *{touch-action:none;pointer-events:none}.cube,.toss{position:absolute;width:96px;height:96px;transform-style:preserve-3d}.toss{top:55%;left:calc(50% - 48px)}.cube{transform:rotateX(-24deg) rotateY(31deg)}.side{position:absolute;inset:0;box-shadow:inset 0 0 15px #805b3a56;background:#eedacd;border-radius:7px;backface-visibility:hidden}.side:nth-child(2){background:#cab1a0}.side:nth-child(5){background:#fff6e8}.shadow{position:absolute;top:calc(55% + 89px);height:24px;width:40%;left:30%;background:#11090899;border-radius:50%;filter:blur(9px)}
 .arrow{font-size:35px;position:absolute;top:20%;left:45%;animation:up 1.5s infinite}@keyframes up{to{translate:0 -36px;opacity:0}}#veil{position:fixed;inset:0;background:#100c0e;opacity:0;pointer-events:none;transition:opacity .38s}#veil.on{opacity:1;pointer-events:auto}main.lock{pointer-events:none}
+.bouquet{position:absolute;top:12%;width:92%;left:4%;display:flex;align-items:center;justify-content:center;gap:3cqw;font-size:min(4.5cqw,2.7cqh);color:#ffdfb9}
+.flowers{display:inline-flex;gap:.8cqw}
+.flowers svg{width:min(7cqw,4.3cqh);height:auto}
+.flowers .empty{opacity:.24;filter:grayscale(1)}
+.tray.risky{box-shadow:inset 0 2px 6px #180b09,0 0 14px #bc3947aa}
+.tray.risky .face.dark svg{animation-duration:1.2s}
+.preview{position:absolute;top:71.5%;translate:0 -50%;width:100%;color:#ffdfb9;font-size:min(4cqw,2.5cqh)}
+header .guide{font-size:19px;line-height:1;color:#ffe1b6}
+header:has(.guide):after{display:none}
+section .rules{font-size:clamp(14px,4cqw,19px);text-align:left;line-height:1.5;overflow:auto;padding:0 4cqw}
+.rules li{display:flex;justify-content:space-between;color:#ffdfb9;border-bottom:1px solid #f3c49544;padding:.5cqh 0}
+section:has(.rules){gap:1.6cqh;inset:10% 4% 4%}
 `;
 const colors=["#884934","#93465b","#366452","#27647b"];
 const art=[
@@ -8720,6 +8757,24 @@ const art=[
 <path fill="#467e93" d="m50 93 3 4-3 4-3-4Z"/></svg>`
 ];
 const icon=k=>'<svg viewBox="0 0 40 40" aria-label="'+['白雛菊','晴天','黑雛菊'][k]+'">'+Array.from({length:12},(_,j)=>'<ellipse cx="20" cy="'+(k==1?5:9)+'" rx="'+(k==1?1.55:3.3)+'" ry="'+(k==1?3.1:7.6)+'" transform="rotate('+j*30+' 20 20)" fill="'+['#fffef7','#e49025','#3c202b'][k]+'" stroke="'+['#ae8562','#c07521','#200f17'][k]+'" stroke-width=".7" />').join('')+'<circle cx="20" cy="20" r="'+(k==1?10:6.4)+'" fill="'+['#edb747','#ffb22b','#a65056'][k]+'" stroke="'+(k==2?'#361320':'#ba721f')+'"/></svg>';
+function displayResult(host,r){
+  host.replaceChildren();host.hidden=!r;
+  if(!r)return;
+  const band=document.createElement('span');
+  band.className='bloomIcons'+(r.lost?' lost':'');
+  const n=Math.min(5,Math.max(0,(r.lost||r.payout?.count||r.held)|0));
+  band.innerHTML=icon(0).repeat(n)+(r.met&&!n?icon(2):'');
+  if(!r.safe&&!r.met)band.innerHTML+='<span class="dye">'+icon(2)+'</span>';
+  Array.from(band.children).forEach((node,i)=>node.style.animationDelay=i*65+'ms');
+  host.append(band,document.createTextNode(recap(r)));
+}
+function arrival(r){
+  if(!r||prefersReducedMotion())return;
+  const el=document.createElement('div');
+  el.id='bloomArrival';el.setAttribute('role','status');
+  displayResult(el,r);document.body.append(el);
+  el.onanimationend=e=>{if(e.target===el)el.remove()};
+}
 const dialog=document.createElement("dialog");
 dialog.id="outingCards";
 dialog.setAttribute("aria-label","外出安排");
@@ -8730,7 +8785,7 @@ const shadow=root.attachShadow({mode:"open"});
 shadow.innerHTML='<style>'+css+'</style><main></main><aside id="veil"></aside>';
 const app=shadow.querySelector('main'),veil=shadow.querySelector('#veil');
 const wait=t=>new Promise(r=>setTimeout(r,t)),btn=(t,a,c='btn')=>'<button type="button" class="'+c+'" data-action="'+a+'">'+t+'</button>';
-let s,chosen,discard,locked=false;
+let s,chosen,locked=false;
 const name=id=>PLACES[id][1];
 const header=()=>'<header><button data-action="close" aria-label="返回客廳"><svg viewBox="0 0 24 24"><path d="M15 4 7 12 15 20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><span>'+dateLabel(S.day)+'</span></header>';
 const petals=[[18,7,48],[84,15,67],[4,32,34],[87,70,57],[93,73,101],[4,81,-40],[70,96,60]].map(([x,y,r])=>
@@ -8741,35 +8796,40 @@ function show(body,dark=false){
   app.innerHTML=header()+petals+'<section>'+body+'</section>';
   dialog.scrollTop=0;
 }
-function cards(bin,deal){
-  return s.hand.map((c,i)=>{
-    const j=ids.indexOf(c.id);
-    return `<button class="card ${c.bad?'bad':''} ${deal?'deal':''}" style="--ink:${colors[j]};animation-delay:${deal?i*.07:0}s"
-      aria-pressed="${chosen===i}" data-action="${bin?'bin':'pick'}${i}" ${bin&&chosen===i?'disabled':''}>
-      ${art[j]}<strong>${name(c.id)}</strong><small>${skills[c.id]}</small>
+function flowers(n){
+  return '<span class="flowers" aria-label="已累積 '+n+' 朵">'+Array.from({length:5},(_,i)=>i<n?icon(0):icon(0).replace('<svg ','<svg class="empty" ')).join('')+'</span>';
+}
+function cards(m){
+  return ids.map((id,i)=>{
+    const disabled=info(id,s,m).blocked;
+    return `<button class="card deal" style="--ink:${colors[i]};animation-delay:${i*.06}s"
+      aria-pressed="${chosen===i}" data-action="pick${i}" ${disabled?'disabled aria-label="商場，白雛菊不足兩面"':''}>
+      ${art[i]}<strong>${name(id)}</strong><small>${skills[id]}</small>
       <i class="pin" aria-hidden="true">${icon(0)}</i></button>`;
   }).join('');
 }
-function menu(refused=false,bin=false,deal=false){
-  if(!['lesson','quiet','normal'].includes(s.mode)){
-    show('<h1>今天由小紅安排</h1><div class="deck">'+icon(0)+'</div>'+btn('外出','fixed'));return;
+function rules(){
+  show('<h1>雛菊花束</h1><div class="rules">白雛菊代表平安。每次平安，下一趟多一面黑雛菊。安全日全白，不染黑。<br>黑雛菊代表相遇，未領的花束會凋落，骰子回到一面黑色。<br>超市先領獎，海邊平安才領。集滿五朵自動領取。領獎不會減少黑面。'+
+    rewards.slice(1).map((_,i)=>'<li><span>'+(i+1)+' 朵</span>'+prize(i+1)+'</li>').join('')+
+    '額外互動可跨日保留，最多兩次。<br>目前保留 '+s.bonus+' 次。</div>'+btn('返回','back','alt'));
+}
+function menu(){
+  const m=mode();
+  if(fixed(m)){
+    show('<h1>今天由小紅安排</h1><div class="deck">'+icon(0)+'</div><p>今天不投骰，花束自動兌現。</p><p>'+prize(s.flowers)+'</p>'+btn('外出','fixed'));return;
   }
-  const c=s.hand[chosen],normal=s.mode==='normal';
-  const free=btn('<i>'+icon(2)+'</i><span>讓小紅自由安排<small>必定相遇・重新抽牌</small></span>','free','free');
-  if(!c){show('<h1>手牌已用完</h1>'+free);return}
-  const v=info(c,s);
-  if(!app.querySelector('.hand')||bin||!app.querySelector('[data-action=pick0]')){
+  const id=ids[chosen],v=info(id,s,m);
+  if(!app.querySelector('.hand')){
     app.className='';
-    app.innerHTML=header()+petals+'<div class="title"></div><div class="tray faces" aria-label="骰子六面"></div>'+
-      '<div class="info" aria-live="polite"></div><div class="hand">'+cards(bin,deal)+'</div><div class="actions"></div>';
+    app.innerHTML=header().replace('</header>',btn('?','rules','guide')+'</header>')+petals+
+      '<div class="bouquet">雛菊花束'+flowers(s.flowers)+'</div><div class="tray faces" aria-label="骰子六面"></div>'+
+      '<div class="info" aria-live="polite"></div><div class="hand">'+cards(m)+'</div><div class="preview"></div>'+
+      btn('提議前往','offer','go')+'<div class="note"></div>';
+    app.querySelector('.guide').setAttribute('aria-label','查看花束獎勵');
   }
-  app.querySelector('.title').textContent=bin?'額外棄置哪一張？':'今天想去哪裡？';
-  app.querySelectorAll('.card').forEach((el,i)=>{
-    el.setAttribute('aria-pressed',i===chosen);
-    el.classList.toggle('bad',s.hand[i].bad);
-    el.classList.toggle('shake',refused&&chosen===i);
-  });
+  app.querySelectorAll('.card').forEach((el,i)=>el.setAttribute('aria-pressed',i===chosen));
   const tray=app.querySelector('.tray');
+  tray.classList.toggle('risky',v.faces.filter(n=>n===2).length>=3);
   v.faces.forEach((n,i)=>{
     if(tray.children[i]?.dataset.face===String(n))return;
     const tile=document.createElement('i');
@@ -8778,30 +8838,22 @@ function menu(refused=false,bin=false,deal=false){
     tile.innerHTML=icon(n);
     if(tray.children[i])tray.children[i].replaceWith(tile);else tray.append(tile);
   });
-  const desc=v.desc+(c.bad?' 不情願，增加一面黑色雛菊。':'');
-  app.querySelector('.info').innerHTML='<b>'+(refused?'小紅似乎不太情願……':skills[c.id])+'</b><span class="'+(desc.length>21?'long':'')+'">'+desc+'</span>';
-  app.querySelector('.actions').innerHTML=bin?btn('返回','back','go'):
-    btn(c.bad?'仍然提議':'提議前往','offer','go')+
-    (refused?'<div class="note">'+btn('重新選擇','back','alt')+'</div>':normal?free:'<div class="note">今天黑色雛菊全數轉為晴天<br>白色雛菊可增加一次當日互動</div>');
+  app.querySelector('.info').innerHTML='<b>'+skills[id]+'</b><span>'+v.desc+'</span>';
+  const preview=id===0?'出門前':id===4||v.total===5?'平安即領':'平安後累積';
+  app.querySelector('.preview').textContent=s.black===6&&!safe(m)&&id!==0?'全黑・無法累積雛菊':v.total?preview+' '+v.total+' 朵・'+prize(v.total):prize(0);
+  app.querySelector('.note').textContent=safe(m)?'安全日・今天不增加黑色雛菊':s.black===6?'全黑・只有超市可先保住花束':
+    s.black>=5?'白雛菊不足兩面，商場暫停加碼':'遇見強叔，未領取的花束會凋落';
 }
 function open(){
   if(maskOpen()||S.trip||S.roomTransit||S.taken||S.outToday||busy||sleepFlowHeld()||presentationHeld()||openingActive())return;
-  closePane();s=deck();locked=false;discard=null;
+  closePane();s=deck();locked=false;chosen=2;
   dialog.classList.remove('throwing','obscured');
-  const deal=!s.drawn&&['lesson','quiet','normal'].includes(s.mode);
-  if(deal)draw(s);
-  chosen=s.hand.length===3?1:0;
   app.replaceChildren();
-  menu(false,false,deal);dialog.showModal();save();
-}
-function prepare(){
-  discard=null;
-  if(info(s.hand[chosen],s).k===4)menu(false,true);
-  else stage();
+  menu();dialog.showModal();save();
 }
 function stage(){
-let c=s.hand[chosen],v=info(c,s);
-show('<h1>'+name(c.id)+'</h1><div class="stage" role="button" tabindex="0" aria-label="向上滑動投骰，鍵盤按 Enter"><div class="arrow">↑</div><div class="shadow"></div><div class="toss"><div class="cube">'+v.faces.map((n,i)=>'<div class="side" style="transform:'+['rotateY(0deg)','rotateY(-90deg)','rotateY(90deg)','rotateY(180deg)','rotateX(90deg)','rotateX(-90deg)'][i]+' translateZ(48px)">'+icon(n)+'</div>').join('')+'</div></div></div><p>向上滑動投骰</p><small>滑動力度不影響機率</small>',true);
+const id=ids[chosen],v=info(id,s);
+show('<h1>'+name(id)+'</h1><div class="stage" role="button" tabindex="0" aria-label="向上滑動投骰，鍵盤按 Enter"><div class="arrow">↑</div><div class="shadow"></div><div class="toss"><div class="cube">'+v.faces.map((n,i)=>'<div class="side" style="transform:'+['rotateY(0deg)','rotateY(-90deg)','rotateY(90deg)','rotateY(180deg)','rotateX(90deg)','rotateX(-90deg)'][i]+' translateZ(48px)">'+icon(n)+'</div>').join('')+'</div></div></div><p>向上滑動投骰</p><small>滑動力度不影響機率</small>',true);
 let el=app.querySelector('.stage'),start;
 el.focus({preventScroll:true});
 el.onpointerdown=e=>{if(e.isPrimary&&e.button===0){el.setPointerCapture(e.pointerId);start=e.clientY}};
@@ -8812,7 +8864,7 @@ el.onkeydown=e=>{if(!e.repeat&&e.key==='Enter')roll()}
 async function roll(free=false){
   if(locked||!dialog.open)return;
   locked=true;
-  const result=commit(s,free?null:s.hand[chosen],discard);
+  const result=commit(free?pick(ids):ids[chosen]);
   const trip=makeOutingTrip(result.place,false,result);
   trip.depart=outingDeparture(trip);
   const pending=S.roomTransit={kind:'departure',place:trip.id,trip};
@@ -8842,22 +8894,13 @@ app.onclick=e=>{
   const i=+a.slice(-1);
   playUiCue(a==='close'||a==='back'?'uiCancel':'uiSelect');
   if(a==='close'){dismissHand();return}
+  if(a==='rules'){rules();return}
   if(a.startsWith('pick'))chosen=i;
-  if(a==='offer'){
-    const c=s.hand[chosen];
-    if(s.mode==='normal'&&s.checked!==S.day&&!c.bad){
-      s.checked=S.day;
-      c.bad=Math.random()<chance();save();
-      if(c.bad){playGameAudio('refusal',{fallback:'refusal'});menu(true);return}
-    }
-    prepare();return;
-  }
-  if(a.startsWith('bin')){discard=s.hand[i];stage();return}
-  if(a==='free'){show('<h1>讓小紅自由安排？</h1><p>必定遇見強叔，剩餘手牌全部棄置。</p>'+btn('確定','yes')+btn('返回','back','alt'));return}
-  if(a==='yes'||a==='fixed'){roll(true);return}
+  if(a==='offer'){stage();return}
+  if(a==='fixed'){roll(true);return}
   menu();
 };
-return {regular,open,auto,valid,used,bonus,settle,deck,draw,info,commit,mode};
+return {regular,open,auto,valid,used,bonus,settle,deck,info,commit,mode,displayResult,arrival,validRoll};
 })();
 
 var OUTING_OPEN_DAY=1;
@@ -9415,6 +9458,7 @@ function showDaySummary(force,totals){
   if(endingMode()&&!totals.aff&&!totals.uncle&&!available&&!nightPeekSealed())return false;
   if(!S.pendingDayEnd||S.pendingDayEnd.day!==(S.day|0))S.pendingDayEnd={day:S.day|0,force:!!force,phase:"summary",aff:totals.aff,uncle:totals.uncle,queued:mq.slice()};
   var el=$("daySummary"),run=S.pendingDayEnd;dayLock=1;
+  outingDeck.displayResult($("flowerReport"),S.dEv?.find(e=>e.bloom)?.bloom);
   $("daySummaryTitle").textContent=dateLabel(run.day)+"結束";
   $("daySummaryKicker").hidden=!(run.aff>0||run.uncle);
   $("daySummaryUnease").hidden=!locked;
@@ -9561,6 +9605,7 @@ if(S.uncleScoreVersion!==UNCLE_SCORE_VERSION){
   S.uncleScoreVersion=UNCLE_SCORE_VERSION;
 }
 if(S.cards&&!outingDeck.valid(S.cards))delete S.cards;
+if(S.cards)outingDeck.deck();
 if(S.outingMisses==null)S.outingMisses=0;
 S.unease=uneaseValue(S.unease);
 if(typeof S.uneaseMaxAffinitySeen!=="boolean")S.uneaseMaxAffinitySeen=(+S.aff||0)>=100;
@@ -10736,7 +10781,7 @@ function homeActNow(i,skip,playedQte,legacy=false){
   if(!S.homeActCounts)S.homeActCounts={};
   var count=homeActCount(act),before=S.aff,previousTier=tier();
   ensureDailyBase();
-  if(S.homeActToday&&outingDeck.bonus(S))S.cards.bonus=0;
+  if(S.homeActToday&&outingDeck.bonus(S))outingDeck.deck().bonus--;
   S.homeActToday=true;S.homeActCounts[act[0]]=Math.min(Number.MAX_SAFE_INTEGER,count+1);
   if(playedQte)S.homeQteCounts[act[0]]=Math.min(Number.MAX_SAFE_INTEGER,homeQteCount(act)+1);
   S.aff+=act[4];clampAff();
@@ -10879,6 +10924,7 @@ function openJournal(i){return}
 function closeJournal(){S.journalOpen=null;render();syncMoodDim()}
 var uiTransit={name:"",done:null,timer:0,midTimer:0,phase:"",ghostAnimation:null};
 function cancelUiTransition(){
+  $("bloomArrival")?.remove();clearTimeout(uiTransit.bloomTimer);
   if(uiTransit.name==="day-advance"){clearInterval(playDayAdvance._flip);clearTimeout(playDayAdvance._t1);clearTimeout(playDayAdvance._t2);clearTimeout(playDayAdvance._t3);var fade=$("dayFade");if(fade){fade.classList.remove("on","hold","out","reduced");fade.setAttribute("aria-hidden","true")}}
   clearTimeout(uiTransit.timer);clearTimeout(uiTransit.midTimer);clearTimeout(uiTransit.stepTimer);if(uiTransit.ghostAnimation)uiTransit.ghostAnimation.forEach(function(animation){animation.cancel()});
   uiTransit.name="";uiTransit.done=null;uiTransit.phase="";
@@ -10979,11 +11025,16 @@ function startReturnPresentation(){
   const transit=S.roomTransit,arrival=transit?.arrival;
   const mood=transit?.returnMood;
   const late=!!(mood&&arrival>OUTING_TIME.expected&&!isStormNight()&&!S.sleepRun?.autoTrip&&!prefersReducedMotion());
-  const duration=late?HOME_ENTRY_MS[mood]+(arrival>=1260?300:0):regularArrival?900:760;
+  const baseTime=late?HOME_ENTRY_MS[mood]+(arrival>=1260?300:0):regularArrival?900:760;
+  const duration=!S.sleepRun?.autoTrip&&S.dEv?.some(e=>e.bloom)?Math.max(1550,baseTime):baseTime;
   startUiTransition("returning",duration,function(){
     if(S.roomTransit&&S.roomTransit.kind==="return"){S.roomTransit=null;save()}
     clearTimeout(runSceneFx._t);root.classList.remove("fx-return");finishReturnPresentation();
   },"returning");
+  if(!S.sleepRun?.autoTrip&&!prefersReducedMotion()){
+    const receipt=S.dEv?.find(e=>e.bloom)?.bloom;
+    if(receipt)uiTransit.bloomTimer=setTimeout(()=>outingDeck.arrival(receipt),Math.max(0,duration-1550));
+  }
   var audibleArrival=!isStormNight()&&!S.sleepRun?.autoTrip;
   if(audibleArrival){
     if(late){
@@ -11063,7 +11114,7 @@ function makeOutingTrip(i,auto,result){
   var notes=S.outingNotes,plan=notes&&notes.day===S.day&&notes.ownPlan;
   var trip={uid:"day-"+(S.day|0)+"-outing",day:S.day|0,departureRead:!!auto,id:i,place:PLACES[i][1],
     end:0,departureStage:S.uncleStep|0,period:outingPeriod(),routeTextVersion:UNCLE_ROUTE_TEXT_VERSION,acts:[],auto:!!auto,skipped:!!auto,
-    cardWhite:!!result?.white,metUncle:result?result.met:plan&&notes.slots[plan.slot]===i?plan.metUncle:uncleAppearRoll(i)};
+    ...(result?.roll?{roll:result.roll}:{}),metUncle:result?result.met:plan&&notes.slots[plan.slot]===i?plan.metUncle:uncleAppearRoll(i)};
   assignOutingText(trip);
   startTripClock(trip);
   if(!auto&&!endingMode())trip.cleaningContext=captureOutingCleaningContext();
@@ -11292,7 +11343,7 @@ function back(){if(!S.trip||backLock)return;backLock=1;scenePresentation.phase="
 if(!acts.length)acts=[];
 /* outing: +0 親密度 */clampAff();S.trips++;
 var met=!!(trip&&trip.metUncle),g=0,st,dNow=S.day|0;
-outingDeck.settle(trip);
+const bloom=outingDeck.settle(trip);
 if(!endingMode()&&S.uncleStep>=10&&encounterOpen())S.outingMisses=met?0:Math.min(4,(S.outingMisses|0)+1);
 if(met){S.metOut=true;ev=(dNow>=FIRST_MEETING&&dNow<=15)?pickPlaceEv(pid,false):pickPlaceEv(pid,true)}
 st=stage();
@@ -11329,7 +11380,7 @@ if(S.pendingObs){
   if(locationText)S.pendingObs.trTxt=locationText.trace;
 }
 registerNstoryReturn(freshHomeArc,latestCopy);
-S.dEv.push({night:makeNightFragment(trip,locationText,freshHomeArc),id:pid,tripId:trip.uid||("day-"+(S.day|0)+"-outing"),
+S.dEv.push({bloom,night:makeNightFragment(trip,locationText,freshHomeArc),id:pid,tripId:trip.uid||("day-"+(S.day|0)+"-outing"),
   outingText:trip.outingText||null,auto:!!trip.auto,pt:part(),met:met,
   fr:met?"（尚未起疑）":locationText?locationText.home:("她去了"+p[1]+"，"+ev+"，"+pick(SOFT))});
 queueCohabUnlock();
@@ -12985,7 +13036,7 @@ document.addEventListener("keydown",function(event){
 document.querySelectorAll(".bubble[data-t],.footnav [data-t],.chip[data-t]").forEach(function(a){a.onclick=function(e){e.preventDefault();if(a.disabled||a.classList.contains("is-off"))return;setTab(a.dataset.t)}});
 function homeActMenu(){
   const used=outingDeck.used(S);
-  const summary=used?"今日互動已完成":outingDeck.bonus(S)?"今日尚可互動 "+(S.homeActToday?1:2)+" 次":"每日一次";
+  const summary=used?"今日互動已完成":outingDeck.bonus(S)?"今日尚可互動 "+(outingDeck.bonus(S)+(S.homeActToday?0:1))+" 次":"每日一次";
 
   const cards=HOME_ACTS.map(function(act,index){
     const id=act[0],locked=S.aff<act[3],state=locked?"locked":used?"used":"ready";
@@ -13043,7 +13094,7 @@ function maybeUncleUneaseCue(){
   S.uncleCuePending=false;save();pulsePresentation($("mbox"),"uncle-unease",900);
 }
 function paintStats(){clampAff();
-$("inc").textContent="室內互動 +"+HOME_AFFINITY+"・每天一次";
+$("inc").textContent="室內互動 +"+HOME_AFFINITY+(outingDeck.bonus(S)?"・額外 "+outingDeck.bonus(S)+" 次":"・每天一次");
 $("affn").textContent=fmt(S.aff);
 paintMeterValue($("affbar"),Math.min(100,Math.max(0,S.aff))+"%");
 /* 強叔卡片：路線開始（首次遇見、uncleStarted）才顯示，不改數值 */
@@ -13103,7 +13154,7 @@ function validSaveTree(value,depth=0){
     !["__proto__","constructor","prototype"].includes(key)&&validSaveTree(item,depth+1));
 }
 function validSaveTrip(trip){
-  return saveRecordObject(trip)&&validSavePlace(trip.id)&&validSaveTime(trip.end)&&
+  return saveRecordObject(trip)&&outingDeck.validRoll(trip.roll)&&validSavePlace(trip.id)&&validSaveTime(trip.end)&&
     (trip.departureStage==null||Number.isInteger(trip.departureStage)&&trip.departureStage>=0&&trip.departureStage<=11)&&
     (trip.overduePending==null||trip.overduePending===true&&trip.clock?.now>=OUTING_TIME.expected&&trip.clock.arrival>OUTING_TIME.expected)&&
     (trip.delayLine==null||OUTING_TIME.delays.some(([,,line])=>line===trip.delayLine))&&

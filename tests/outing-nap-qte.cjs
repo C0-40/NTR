@@ -40,9 +40,8 @@ async function startOuting(page,{storm=false}={}){
   await page.locator('.dock [data-t=go]').click();
   if(storm)await page.locator("#outingCards [data-action=fixed]").click();
   else{
-    await page.locator("#outingCards [data-action=pick0]").click();await page.clock.runFor(950);
+    await page.locator("#outingCards [data-action=pick3]").click();await page.clock.runFor(950);
     await page.locator("#outingCards [data-action=offer]").click();
-    await page.locator("#outingCards [data-action=bin1]").click(); // 教學日的海邊也要額外棄牌
     await page.locator("#outingCards .stage").press("Enter");await page.clock.runFor(2100);
   }
   await page.locator('#dlg').click();
@@ -166,7 +165,7 @@ async function measureRail(page){
     await page.locator('#outingNapConfirm').click();
     assert.equal(await page.locator('#roomTripClock').textContent(),'17:00');
     assert.equal(await page.locator('#outingNapResult span').textContent(),'＋30 分鐘');
-    await page.clock.runFor(1800);
+    await page.clock.runFor(2500);
     assert(await page.locator('#outingNapQte').isHidden());
     assert(await page.locator('#mask.return-window').isVisible());
     assert.deepEqual(await page.evaluate(()=>[S.trip,S.trips,S.dEv.length]),[null,1,1]);
@@ -185,7 +184,7 @@ async function measureRail(page){
     await measureRail(mobile);
     assert((await mobile.locator('#outingNapConfirm').boundingBox()).height>=44);
     await mobile.locator('#outingNapSkip').tap();
-    await mobile.clock.runFor(1100);
+    await mobile.clock.runFor(1800);
     assert(await mobile.locator('#mask.return-window').isVisible());
     assert.equal(await mobile.evaluate(()=>S.trips),1);
 
@@ -204,7 +203,7 @@ async function measureRail(page){
       const timer=$('roomTripClock').getBoundingClientRect(),bounds=tag.getBoundingClientRect();
       return bounds.left>timer.right&&bounds.right<$('tripInspect').getBoundingClientRect().right;
     }));
-    await mobile.clock.runFor(1700);
+    await mobile.clock.runFor(2500);
     assert(await mobile.locator('#outingNapQte').isHidden());
     assert.deepEqual(await mobile.evaluate(()=>[S.day,S.uncleStep,S.stormStay?.phase,S.trips]),[36,10,'night',1]);
     assert(await mobile.locator('#nstorySkip').isVisible());

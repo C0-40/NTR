@@ -49,12 +49,13 @@ const server=http.createServer((request,response)=>{
     assert(await button(1,'load').isDisabled());
     assert(await button(0,'store').isHidden());
     assert(!await button(0,'load').isDisabled());
-    await page.evaluate(()=>grantDesire('uncle-3'));
+    const bouquet={version:2,black:4,flowers:3,bonus:2};
+    await page.evaluate(cards=>{grantDesire('uncle-3');S.cards=cards},bouquet);
     await button(1,'store').click();
     assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'5月23日・客廳');
     assert(await slot(1).locator('time').getAttribute('datetime'));
     await closeMenu();
-    await page.evaluate(()=>{S.day=5;S.aff=50;S.outingNotes={day:5,slots:[2,1],lastChosenSlot:1,chosen:null};render()});
+    await page.evaluate(()=>{S.day=5;S.aff=50;S.cards.flowers=0;S.outingNotes={day:5,slots:[2,1],lastChosenSlot:1,chosen:null};render()});
     await openMenu();
     page.once('dialog',dialog=>dialog.dismiss());
     await button(1,'store').click();
@@ -74,6 +75,7 @@ const server=http.createServer((request,response)=>{
     const backup=fs.readFileSync(await download.path());
     assert.equal(download.suggestedFilename(),'fading-daisy-day-4.json');
     assert.deepEqual(JSON.parse(backup).state.desire,{value:5,awarded:['uncle-3']});
+    assert.deepEqual(JSON.parse(backup).state.cards,bouquet);
     const importFile=buffer=>page.locator('#saveFile').setInputFiles({name:'backup.json',mimeType:'application/json',buffer});
     await importFile(Buffer.from('{"format":false}'));
     await page.getByRole('status').filter({hasText:'無法讀取備份'}).waitFor();
@@ -95,6 +97,7 @@ const server=http.createServer((request,response)=>{
     page.once('dialog',dialog=>dialog.accept());
     await Promise.all([page.waitForNavigation(),button(3,'load').click()]);
     assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.m,S.outingNotes.slots]),[4,48,0,[1,0]]);
+    assert.deepEqual(await page.evaluate(()=>S.cards),bouquet);
     await page.evaluate(()=>grantDesire('uncle-3'));
     assert.deepEqual(await page.evaluate(()=>S.desire),{value:5,awarded:['uncle-3']});
     await openMenu();

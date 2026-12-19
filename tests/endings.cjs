@@ -171,7 +171,7 @@ try{
  console.log('PASS June 23 requires eight unlocks, full departure after reload, existing gift to ending 2 and successful June 24 entry');
  await fixture({day:20,aff:95});await page.evaluate(()=>{homeActNow(0);continueReactionReading();sleepDay()});await drainDay(20);assert.equal((await state()).day,21);assert.equal((await state()).aff,100);assert.equal((await state()).ending,0);
  await fixture({day:20,aff:59});await page.evaluate(()=>sleepDay());await drainDay();assert.equal((await state()).stage,'early-proposal');assert.equal((await state()).day,20);assert.equal((await state()).done,false);await page.reload();await scene('early-proposal');assert.equal((await state()).day,21);await scene('early-farewell');assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day]),[4,true,21]);assert.equal(await page.evaluate(()=>canOfferFinalEnding()),false);
- console.log('PASS Day20 after interaction +7, 60 or more passes, failed day proposes leaving and next day farewells without later branches');
+ console.log('PASS Day20 after interaction +6, 60 or more passes, failed day proposes leaving and next day farewells without later branches');
  for(const ending of [1,2,3,4]){await fixture({endingDone:true,ending,day:38});await page.evaluate(()=>{delete S.endingFlow;save()});await page.reload();assert.deepEqual(await page.evaluate(()=>[S.endingFlow.stage,S.ending,S.day]),['complete',ending,38]);
    assert.equal(await page.locator('#gameUI[data-finale-complete]').getAttribute('data-finale'),[null,'confess','gift','truth','early'][ending]);
  }
