@@ -734,7 +734,7 @@ html,body{color:var(--tx)}
 /* ===== 外出空屋：角色剪影呈現（僅顯示、不可互動；進度／放大） ===== */
 :root{
   --sil-hero:url(sil-hero.png?v=d3f54f2d);
-  --sil-uncle:url(sil-uncle.png?v=adb81abe);
+  --sil-uncle:url(sil-uncle.png?v=c04dcade);
   --sil-hero-av:url(sil-hero-av.png);
   --sil-uncle-av:url(sil-uncle-av.png);
   --sil-hero-ico:url(sil-hero-ico.png);
@@ -4449,7 +4449,8 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightWindow{isolation:isolate;background:radial-gradient(ellipse at 50% 56%,#e7c7bd,#916f74 29%,#725052 51%,#30252a 82%);box-shadow:inset 0 0 15cqw #150d15a6}
 #nightWindow img{position:absolute;left:30%;top:21%;height:116%;width:auto;max-width:none;transform:translateX(-50%);filter:brightness(.16) blur(.6px);opacity:.83;mix-blend-mode:multiply;z-index:1}
 #nightWindow:has(#nightOther[hidden]) img:first-child{left:50%}
-#nightWindow #nightOther{left:var(--other-position);top:16%;filter:brightness(.24) blur(1.4px);opacity:.7;z-index:0}
+/* Offset the extra transparent margin above the B2 silhouette. */
+#nightWindow #nightOther{left:var(--other-position);top:16%;transform:translate(-50%,-2%);filter:brightness(.24) blur(1.4px);opacity:.7;z-index:0}
 #nightHeart{align-self:end;display:flex;align-items:center;text-align:left;gap:4%;height:clamp(132px,21dvh,216px);padding:1dvh 4.7%;background:linear-gradient(transparent,#281f24de 28%,#281f24);overflow:visible}
 
 #nightPortrait{flex:none;width:22%;aspect-ratio:1;border:1.5px solid #d19b96;border-radius:50%;background:linear-gradient(#281f2414,#281f2444),url("xiaohong-normal.png") center 4.8% /248% auto no-repeat,#35262a;box-shadow:inset 0 -5px 13px #170d1acc,0 3px 12px #12091166}
@@ -6598,7 +6599,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
     </div>
     <div id="nightDetails" hidden>
-      <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png?v=adb81abe"></div>
+      <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png?v=c04dcade"></div>
       <section class="nightHeart" id="nightHeart" aria-labelledby="nightVoiceTitle">
         <div id="nightPortrait" aria-hidden="true"></div>
         <div class="nightVoice" id="nightVoice" role="button" tabindex="-1" aria-describedby="nightLine">
@@ -6739,7 +6740,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="silStage" id="silStage">
         <div class="silGap"></div>
         <div class="silPair" id="silPair">
-          <img class="silFig silUncle" id="silUncle" src="sil-uncle.png?v=adb81abe" alt="" decoding="async" draggable="false">
+          <img class="silFig silUncle" id="silUncle" src="sil-uncle.png?v=c04dcade" alt="" decoding="async" draggable="false">
           <img class="silFig silHero" id="silHero" src="sil-hero.png?v=d3f54f2d" width="1911" height="3920" alt="" decoding="async" draggable="false">
         </div>
       </div>
@@ -11223,7 +11224,7 @@ function syncMoodDim(){
 
 function hasMetOut(){return uncleOpen()&&(!!S.metOut||(S.uncleStep|0)>0)}
 /* 3E 動作剪影擴充點：未來可依 blankAct／poseId 換 src（如 sil-hero-act-*.png）；本輪只用站姿圖 */
-function silPoseSrc(who){return who==="uncle"?"sil-uncle.png?v=adb81abe":"sil-hero.png?v=d3f54f2d"}
+function silPoseSrc(who){return who==="uncle"?"sil-uncle.png?v=c04dcade":"sil-hero.png?v=d3f54f2d"}
 function applySilPose(){var h=$("silHero"),u=$("silUncle");if(h&&h.getAttribute("src")!==silPoseSrc("hero"))h.src=silPoseSrc("hero");if(u&&u.getAttribute("src")!==silPoseSrc("uncle"))u.src=silPoseSrc("uncle")}
 function silApproach(){if(!hasMetOut()||!(effM()>0||(S.uncleStep|0)>0))return -1;var a=uncleArcByStep(S.uncleStep|0);if(a&&a.sil!=null)return Math.max(0,Math.min(3,(a.sil|0)));var st=stage();if(st<=0)return 0;if(st===1)return 1;if(st===2)return 2;return 3}
 function silDist(){return silApproach()}
