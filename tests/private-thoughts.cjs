@@ -170,6 +170,10 @@ const server=http.createServer((req,res)=>{
     }
     await page.setViewportSize({width:390,height:844});
     assert(await page.evaluate(()=>{
+      window.peekCues=[];
+      const fx=sceneCue,play=playGameAudio;
+      sceneCue=(key,...args)=>{peekCues.push(key);fx(key,...args)};
+      playGameAudio=(key,...args)=>{if(['door','peek'].includes(key))peekCues.push(key);play(key,...args)};
       $('nightEnter').click();
       const loading=$('nightLoading');
       const lead=document.querySelector('.nightLead');
@@ -185,7 +189,9 @@ const server=http.createServer((req,res)=>{
     assert(await page.evaluate(()=>S.day===6&&S.pendingDayEnd.phase==='night-peek'&&!$('nightLoading').hidden));
     await page.clock.runFor(950);
     assert.equal(await page.locator('#nightLine').textContent(),await page.evaluate(()=>nightFragment().lines[0]));
+    assert.deepEqual(await page.evaluate(()=>peekCues),['peek','handle']);
     await page.clock.runFor(1250);
+    assert.deepEqual(await page.evaluate(()=>peekCues),['peek','handle','thought']);
     assert(await page.locator('#nightLine').textContent());
     assert(!await page.locator('#nightLoading').isVisible());
     assert(await page.locator('#nightWindow').isVisible());

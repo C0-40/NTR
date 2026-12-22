@@ -1,3 +1,10 @@
+## 過場與音訊 P1～P5
+
+- `node tests/five-transitions.cjs`、`node tests/nstory-integration.cjs` 驗證出門、返家、短劇收尾、落瓣、讀檔與結算。
+- `node tests/outing-choices.cjs` 比對兩種暗骰結果的三次碰撞時點和音量，並驗證手勢及重載。
+- `node tests/private-thoughts.cjs` 核對窺探提示、開門、剪影留白、氣泡和關閉流程。
+- `node tests/game-audio.cjs` 驗證音樂切換、循環、靜音、音效和頁面重載。
+
 ## 中期製作驚喜及暫停提問
 
 - `node tests/surprise.cjs` 檢查 6 月 9～23 日、提前換章、每日一次、五次完成、分段花費、18:00 減免與 19:30 仍收一朵、材料不足、四地返家結算、手帳、連點、舊檔零進度、18:00 停表、提前返家及手機觸控。

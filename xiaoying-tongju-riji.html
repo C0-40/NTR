@@ -4101,7 +4101,7 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 /* Five presentation flows share short, interruptible transitions and the existing warm palette. */
 
 #gameUI.homeui.fx-leave .scene,#gameUI.homeui.fx-return .scene{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
-#gameUI.homeui.fx-leave #av:not(.away){animation:roomDeparture .36s ease-in forwards!important}
+#gameUI.homeui.fx-leave #av:not(.away){animation:roomDeparture .85s ease-in forwards!important}
 #gameUI.homeui.fx-return #av:not(.away){animation:roomArrival .76s ease-out both!important}
 #gameUI[data-transition='departure'] .dock,#gameUI[data-transition='returning'] .dock{opacity:0!important;translate:0 5px;transition:opacity .15s,translate .2s}
 #gameUI[data-transition='returning'] .topHud{opacity:.75;transition:opacity .3s}
@@ -4146,8 +4146,8 @@ body:has(#gameUI.homeui.outing-shell){background:#2c221d!important;background-im
 #gameUI.memory-framing[data-transition='memory-exit'] .scene{filter:blur(0) saturate(1) brightness(1);transition:filter .24s ease}
 body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPaperAway .24s ease-in both!important;pointer-events:none!important}
 @keyframes memoryPaperAway{to{opacity:0;transform:translateY(8px) rotate(-1deg) scale(.985)}}
-@keyframes roomDeparture{0%,20%{opacity:1;translate:0 0}100%{opacity:0;translate:16px 0}}
-@keyframes roomArrival{0%,25%{opacity:0;translate:10px 0}100%{opacity:1;translate:0 0}}
+@keyframes roomDeparture{0%,18%{opacity:1;translate:0 0}70%{opacity:1;translate:17px 0}100%{opacity:0;translate:30px 0}}
+@keyframes roomArrival{0%,48%{opacity:0;translate:10px 0}100%{opacity:1;translate:0 0}}
 @keyframes roomPlaqueHang{
   from{opacity:0;translate:0 -14px;rotate:-2deg}
   58%{opacity:1;translate:0 2px;rotate:1deg}
@@ -4199,7 +4199,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
   45%{opacity:.9;clip-path:inset(0 0 0 10%)}
   to{opacity:0;clip-path:inset(0)}
 }
-@keyframes roomHomeArrival{0%,24%{opacity:0;translate:14px 0}76%,100%{opacity:1;translate:0 0}}
+@keyframes roomHomeArrival{0%,43%{opacity:0;translate:14px 0}80%,100%{opacity:1;translate:0 0}}
 @keyframes returnLetterOpen{from{opacity:0;translate:0 5px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
 @keyframes summaryWarm{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 @keyframes summarySecret{0%{opacity:0;filter:blur(2px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;filter:none}}
@@ -5133,7 +5133,17 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
   #gameUI[data-transition="nstory-exit"] #cohabSceneCurtain{
     display:grid;background:radial-gradient(ellipse,#503937,#211a1b 75%);animation:cohabTimeCut .5s both
   }
-  #gameUI[data-transition="nstory-exit"] #cohabSceneCurtain svg{color:#d77480;filter:drop-shadow(0 0 12px #9d253f)}
+  #gameUI[data-transition="cohab-exit"] #cohabSceneCurtain svg{color:#fff2dc;overflow:visible}
+  #gameUI[data-transition="cohab-exit"] #cohabSceneCurtain ellipse{animation:diaryPetal .48s .32s both}
+  #gameUI.nstory-playing #cohabPlay::before{animation:chapterShade .75s both}
+  #gameUI[data-transition="nstory-exit"]:not([data-diary-skip]) #cohabSceneCurtain{animation:chapterCurtain 1.8s both}
+  #gameUI[data-transition="nstory-exit"] #cohabSceneCurtain svg{color:#bb5964;overflow:visible;filter:drop-shadow(0 0 12px #9d253f);animation-duration:1.8s}
+  #gameUI[data-transition="nstory-exit"] #cohabSceneCurtain g:nth-child(7) ellipse{animation:chapterPetal .83s .81s both}
+  #gameUI[data-transition="nstory-exit"]:not([data-diary-skip]) #cohabPlay{animation-delay:.19s}
+  @keyframes diaryPetal{from{transform:scale(.25)}to{transform:scale(1)}}
+  @keyframes chapterShade{from{opacity:0}to{opacity:1}}
+  @keyframes chapterPetal{to{transform:translate(-9px,-35px) rotate(-54deg);opacity:0}}
+  @keyframes chapterCurtain{0%,10%{opacity:0}38%,83%{opacity:1}100%{opacity:0}}
   #gameUI[data-transition="nstory-exit"] #cohabPlay{pointer-events:none;animation:sceneReadingOut .22s both}
   #gameUI[data-transition="nstory-exit"][data-diary-skip] #cohabSceneCurtain{animation-duration:.3s}
   #gameUI[data-transition="cohab-exit"][data-diary-skip] #cohabSceneCurtain{animation:cohabTimeCut .2s both}
@@ -7187,6 +7197,66 @@ function playUiTexture(ctx,now,kind){
   return true;
 }
 function playUiSound(kind,volumeScale=1){var ctx=soundRuntime.context;if(!ctx||ctx.state!=="running"||document.hidden||presentationPrefs.sfx<=0||soundRuntime.voices>=6)return false;var now=ctx.currentTime;if(now-(soundRuntime.last[kind]||-10)<(kind==="letter"?.075:.12))return false;soundRuntime.last[kind]=now;if(kind==="paper"||kind==="door-latch")return playUiTexture(ctx,now,kind);var frequencies={hangup:[495,370],click:[620],success:[520,690],"qte-step":[620],"qte-complete":[690,850],unlock:[690,850],question:[560],suspicion:[230],refusal:[340,205],unease:[112],message:[760,1140],doorbell:[660,523],leave:[400],return:[530],letter:[920]},notes=frequencies[kind]||frequencies.click;notes.forEach(function(f,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*(kind==="doorbell"?.18:.055),duration=kind==="doorbell"?.25:kind==="unease"?.24:kind==="letter"?.025:kind==="click"?.045:kind==="message"?.085:.13;osc.type="sine";osc.frequency.setValueAtTime(f,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(presentationPrefs.sfx*NON_MUSIC_GAIN*(kind==="letter"?.012:.05)*volumeScale,start+.006);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);soundRuntime.voices++;osc.onended=function(){osc.disconnect();gain.disconnect();soundRuntime.voices=Math.max(0,soundRuntime.voices-1)};osc.start(start);osc.stop(start+duration+.02)});return true}
+// Short, local Foley. Keep sound design independent of the outing RNG.
+function sceneCue(kind,scale=1){
+  const ctx=soundRuntime.context,bus=soundRuntime.sampleGain;
+  if(!bus||ctx.state!=="running"||document.hidden||!presentationPrefs.sfx)return;
+  const now=ctx.currentTime;
+  function note(delay,hz,end,length,level,type="sine",attack=.004){
+    const at=now+delay,source=ctx.createOscillator(),amp=ctx.createGain();
+    source.type=type;
+    source.frequency.setValueAtTime(hz,at);
+    source.frequency.exponentialRampToValueAtTime(end,at+length);
+    amp.gain.setValueAtTime(0,at);
+    amp.gain.linearRampToValueAtTime(level*scale,at+attack);
+    amp.gain.exponentialRampToValueAtTime(.0001,at+length);
+    source.connect(amp).connect(bus);
+    source.start(at);source.stop(at+length);
+  }
+  function friction(delay,hz,end,length,level){
+    const size=Math.floor(length*ctx.sampleRate),buf=ctx.createBuffer(1,size,ctx.sampleRate);
+    const data=buf.getChannelData(0);
+    for(let i=0,seed=17;i<size;i++){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      data[i]=(seed/2147483648-1)*Math.sin(Math.PI*i/size);
+    }
+    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),amp=ctx.createGain();
+    source.buffer=buf;filter.type="bandpass";filter.Q.value=1.6;
+    filter.frequency.setValueAtTime(hz,now+delay);
+    filter.frequency.exponentialRampToValueAtTime(end,now+delay+length);
+    amp.gain.value=level*scale;
+    source.connect(filter).connect(amp).connect(bus);source.start(now+delay);
+  }
+  switch(kind){
+    case "throw": friction(0,500,2400,.23,.24);break;
+    case "impact":
+      note(0,930,570,.052,.13,"triangle");
+      note(.004,280,140,.094,.15);
+      friction(0,3100,900,.026,.38);break;
+    case "handle":
+      note(0,1350,460,.065,.065,"triangle");
+      note(.09,430,180,.125,.1);
+      friction(.16,710,260,.53,.19);
+      note(.19,205,163,.52,.045,"triangle",.1);break;
+    case "shut":
+      friction(0,360,990,.14,.16);
+      note(.12,162,66,.18,.16);
+      note(.155,1050,420,.066,.075,"triangle");break;
+    case "tick":
+      if(presentationPrefs.ambient)note(0,1260,780,.085,.1*presentationPrefs.ambient,"triangle");break;
+    case "diary":
+      playUiSound("paper");
+      note(0,392,392,.68,.085);note(.1,587,587,.62,.055);break;
+    case "memory":
+      for(const delay of [0,.115,.23,.345]){
+        const gain=.074*Math.pow(.48,delay/.115);
+        note(delay,659,659,1.1,gain,"sine",.045);
+        note(delay+.12,988,988,.9,gain*.62,"sine",.04);
+      }break;
+    case "thought":
+      note(0,523,522,.64,.075,"sine",.022);note(.03,1045,1040,.39,.028);break;
+  }
+}
 function nightPeekAudioStageOpen(){
   var dialog=$("nightPeek");
   return dialog.open&&!dialog.classList.contains("sealed-unavailable");
@@ -7194,7 +7264,8 @@ function nightPeekAudioStageOpen(){
 function chooseMusicScene(trip){
   if(S.roomTransit?.returnMood&&scenePresentation.phase==="returning")return null;
   if($("memoryStage").open)return "memoryMusic";
-  if(nightPeekAudioStageOpen())return null;
+  if(nightPeekAudioStageOpen()||S.pendingDayEnd?.phase==="night-peek"||
+     S.sleepRun?.nightReading&&S.pendingDayEnd?.phase==="advancing")return null;
   var reading=$("mask").classList.contains("on")?$("mt").textContent:"";
   var story=S.nstory?.active;
   if((story&&!["tail","skip"].includes(story.view))||
@@ -7204,18 +7275,67 @@ function chooseMusicScene(trip){
   if(trip)return !trip.auto&&!trip.morningIntro?"outing":null;
   return "living";
 }
-function syncStoryMusic(scene,target){
+// Each player owns an envelope. Changing scene mid-fade starts from its audible level.
+function musicEnvelope(bus,target,seconds,delay=0){
+  if(!bus||(bus.target===target&&seconds>0))return;
+  const at=soundRuntime.context.currentTime,gain=bus.gain;
+  const current=gain.value;
+  gain.cancelScheduledValues(at);
+  gain.setValueAtTime(seconds?current:target,at);
+  if(delay)gain.setValueAtTime(current,at+delay);
+  if(seconds)gain.linearRampToValueAtTime(target,at+delay+seconds);
+  bus.target=target;
+}
+function duckDiceMusic(){
+  const {context:ctx,musicGain}=soundRuntime;
+  if(!musicGain||!presentationPrefs.sfx||document.hidden)return;
+  const at=ctx.currentTime,gain=musicGain.gain;
+  gain.cancelScheduledValues(at);
+  gain.setValueAtTime(gain.value,at);
+  gain.linearRampToValueAtTime(.54,at+.025);
+  gain.linearRampToValueAtTime(1,at+.29);
+}
+function mixPlayer(player,target,fade,keepRunning){
+  const bus=player.mix;
+  if(bus)musicEnvelope(bus,target,fade);
+  else player.volume=target;
+  if(target||keepRunning){
+    clearTimeout(player.fadeTimer);player.fadeTimer=0;
+    if(soundRuntime.unlocked&&target&&player.paused&&!player._playPending){
+      player._playPending=true;
+      player.play().catch(()=>{}).finally(()=>{player._playPending=false});
+    }
+  }else if(!fade||!bus){
+    clearTimeout(player.fadeTimer);player.fadeTimer=0;
+    player.pause();
+  }else if(!player.paused&&!player.fadeTimer){
+    player.fadeTimer=setTimeout(()=>{
+      player.fadeTimer=0;
+      if(!bus.target)player.pause();
+    },fade*1000+20);
+  }
+}
+function syncStoryMusic(scene,target,fade){
   var ctx=soundRuntime.context,active=soundRuntime.musicSample;
-  if(active&&active.scene!==scene){
-    if(active.source){active.source.stop();active.source.disconnect();}
+  if(active&&(active.scene!==scene||!mOn||!presentationPrefs.music)){
+    if(active.source){
+      musicEnvelope(active.bus,0,fade);
+      active.source.stop(ctx.currentTime+fade);
+    }
     soundRuntime.musicSample=null;
     active=null;
   }
-  if(active||(scene!=="memoryMusic"&&!Object.hasOwn(MUSMUS_AUDIO,scene))||!target||!soundRuntime.unlocked||!soundRuntime.musicGain)return;
-  var entry={scene,source:null};
+  if(active){
+    active.target=target;
+    musicEnvelope(active.bus,target,fade);
+    return;
+  }
+  if((scene!=="memoryMusic"&&!Object.hasOwn(MUSMUS_AUDIO,scene))||!target||!soundRuntime.unlocked||!soundRuntime.musicGain)return;
+  var entry={scene,source:null,target,readyAt:ctx.currentTime+(scene==="nstoryMusic"?.68:0)};
   soundRuntime.musicSample=entry;
   loadGameAudio(scene).then(buffer=>{
-    if(!buffer||soundRuntime.musicSample!==entry)return;
+    if(soundRuntime.musicSample!==entry)return;
+    if(!buffer){soundRuntime.musicSample=null;return}
     var source=ctx.createBufferSource();
     source.buffer=buffer;
     source.loop=true;
@@ -7223,10 +7343,15 @@ function syncStoryMusic(scene,target){
       source.loopStart=412340/44100;
       source.loopEnd=2901152/44100;
     }
-    source.connect(soundRuntime.musicGain);
+    const bus=entry.bus=ctx.createGain();
+    bus.gain.value=0;
+    source.connect(bus).connect(soundRuntime.musicGain);
+    source.onended=()=>{source.disconnect();bus.disconnect()};
+    const delay=Math.max(0,entry.readyAt-ctx.currentTime);
+    musicEnvelope(bus,entry.target,fade,delay);
     // Start at the third acoustic phrase. Keep the source and its full loop intact.
     entry.source=source;
-    source.start(0,scene==="memoryMusic"&&buffer.duration>6.6?6.6:0);
+    source.start(ctx.currentTime+delay,scene==="memoryMusic"&&buffer.duration>6.6?6.6:0);
   });
 }
 function syncMusic(trip,intro,duck){
@@ -7242,33 +7367,31 @@ function syncMusic(trip,intro,duck){
   if(memory){
     const reflection=stage.dataset.era==="now"||stage.dataset.beat==="reflect";
     level=stage.hasAttribute("data-closing") ? 0 : reflection ? .19 : .30;
-    if(soundRuntime.musicScene!==scene&&soundRuntime.musicGain){
-      const gain=soundRuntime.musicGain.gain;
-      gain.cancelScheduledValues(ctx.currentTime);
-      gain.setValueAtTime(0,ctx.currentTime);
-      soundRuntime.lastMusic=-1;
-    }
   }
-  var target=mOn&&!document.hidden?presentationPrefs.music*intro*level*(duck?.33:1):0;
+  const previous=soundRuntime.musicScene;
+  const enabled=mOn&&!document.hidden&&presentationPrefs.music>0;
+  const target=enabled?presentationPrefs.music*intro*level*(duck?.33:1):0;
+  const changed=previous!==scene;
+  const waking=scene==="living"&&intro>0&&soundRuntime.wasDream;
+  soundRuntime.wasDream=scenePresentation.phase==="dream-wake";
   soundRuntime.musicScene=scene;
+  soundRuntime.lastMusic=target;
   if(trip!==soundRuntime.musicTrip){
     soundRuntime.musicTrip=trip;
     if(trip&&outingBgm.readyState)outingBgm.currentTime=0;
   }
-  if(target!==soundRuntime.lastMusic){
-    soundRuntime.lastMusic=target;
-    if(soundRuntime.musicGain)soundRuntime.musicGain.gain.setTargetAtTime(target,ctx.currentTime,scene==="outing"&&trip?.clock?.now>=1080 ? .35 : memory&&stage.dataset.closing!=="skip" ? .28 : .08);
-  }
-  var track=scene==="living"?bgm:scene==="outing"?outingBgm:null;
-  for(const player of [bgm,outingBgm]){
-    if(player!==track||(!target&&!(player===outingBgm&&soundRuntime.musicGain&&mOn&&!document.hidden&&presentationPrefs.music>0&&trip?.clock?.now>=1260)))player.pause();
-  }
-  syncStoryMusic(scene,target);
-  if(track&&target&&soundRuntime.unlocked&&track.paused&&!track.ended&&!track._playPending){
-    if(!soundRuntime.musicGain)track.volume=target;
-    track._playPending=true;
-    track.play().catch(()=>{}).finally(()=>{track._playPending=false});
-  }else if(track&&!soundRuntime.musicGain)track.volume=target;
+  let fade=.17;
+  if(!enabled||nightPeekAudioStageOpen())fade=0;
+  else if(waking)fade=.95;
+  else if(!scene)fade=.14;
+  else if(scene==="nstoryMusic"&&changed)fade=.4;
+  else if(memory&&stage.dataset.closing!=="skip")fade=.68;
+  else if(changed)fade=scene==="cohabMusic"||previous==="cohabMusic" ? .5 : .6;
+  else if(scene==="outing"&&mood)fade=.55;
+  mixPlayer(bgm,scene==="living"?target:0,fade,false);
+  const returning=scenePresentation.phase==="returning"&&scene!=="outing";
+  mixPlayer(outingBgm,scene==="outing"?target:0,returning?Math.min(.11,fade):fade,enabled&&scene==="outing"&&trip.clock?.now>=1260);
+  syncStoryMusic(scene,target,fade);
 }
 function syncSceneAudio(){
   if(!bgm)return;
@@ -7285,7 +7408,7 @@ function syncSceneAudio(){
     intro=prologuePhase(phase)||phase==="notice"||phase==="messages"?0:phase==="doorbell"||phase==="chapter"||phase==="narration"?.25:.65;
   }
   var duck=presentationPrefs.sfx>0&&Array.from(soundRuntime.samples.values()).some(request=>request.duck&&request.source);
-  syncMusic(trip,scenePresentation.phase==="dream-wake" ? 0.001 : intro,duck);
+  syncMusic(trip,scenePresentation.phase==="dream-wake" ? 0 : intro,duck);
   if(!ctx)return;
   if(nightPeekAudioStageOpen()&&!S.sleepRun?.nightReading&&!$("nightPeek").dataset.transition&&soundRuntime.unlocked&&
      !document.hidden&&soundRuntime.nightOfferRun!==S.sleepRun){
@@ -7304,10 +7427,12 @@ function unlockPresentationAudio(){
     soundRuntime.sampleGain.connect(ctx.destination);
     try{
       var musicGain=ctx.createGain();
-      ctx.createMediaElementSource(bgm).connect(musicGain);
-      ctx.createMediaElementSource(outingBgm).connect(musicGain);
+      for(const player of [bgm,outingBgm]){
+        player.mix=ctx.createGain();
+        player.mix.gain.value=0;
+        ctx.createMediaElementSource(player).connect(player.mix).connect(musicGain);
+      }
       musicGain.connect(ctx.destination);
-      musicGain.gain.value=Math.max(0,soundRuntime.lastMusic);
       soundRuntime.musicGain=musicGain;
       bgm.volume=outingBgm.volume=1;
     }catch(e){}
@@ -8805,6 +8930,8 @@ main.dark{min-height:0}
 .dark section{inset:2% 5% 5%;gap:1cqh}
 .dark h1{font-size:clamp(19px,6cqw,25px);line-height:44px}
 .dark .stage{flex:1;max-height:none;min-height:0}
+.stage.pressed .toss{translate:0 5px;filter:brightness(.91)}
+.stage .toss{transition:translate .1s,filter .1s}
 .dark .toss{top:40%;scale:.86;transform-origin:50% 0}
 .dark .shadow{top:80%}
 .dark .arrow{top:15%;font-size:24px}
@@ -8959,9 +9086,10 @@ const id=ids[chosen],v=info(id,s);
 show('<h1>'+name(id)+'</h1><div class="stage" role="button" tabindex="0" aria-label="向上滑動投骰，鍵盤按 Enter"><div class="arrow">↑</div><div class="shadow"></div><div class="toss"><div class="cube">'+v.faces.map((n,i)=>'<div class="side" style="transform:'+['rotateY(0deg)','rotateY(-90deg)','rotateY(90deg)','rotateY(180deg)','rotateX(90deg)','rotateX(-90deg)'][i]+' translateZ(48px)">'+icon(n)+'</div>').join('')+'</div></div></div><p>向上滑動投骰</p><small>滑動力度不影響機率</small>',true);
 let el=app.querySelector('.stage'),start;
 el.focus({preventScroll:true});
-el.onpointerdown=e=>{if(e.isPrimary&&e.button===0){el.setPointerCapture(e.pointerId);start=e.clientY}};
-el.onpointerup=e=>{if(e.isPrimary&&start-e.clientY>=32)roll();if(e.isPrimary)start=null};
-el.onpointercancel=()=>start=null;
+el.onpointerdown=e=>{if(e.isPrimary&&e.button===0){el.setPointerCapture(e.pointerId);el.classList.add("pressed");start=e.clientY}};
+function release(){el.classList.remove("pressed");start=null}
+el.onpointerup=e=>{if(!e.isPrimary)return;const cast=start!=null&&start-e.clientY>=32;release();if(cast)roll()};
+el.onpointercancel=el.onlostpointercapture=release;
 el.onkeydown=e=>{if(!e.repeat&&e.key==='Enter')roll()}
 }
 async function roll(free=false){
@@ -8980,8 +9108,18 @@ async function roll(free=false){
     const lift=q('.stage').clientHeight*.32;
     q('.toss').animate([0,-lift,0,-lift*.32,0,-lift*.09,0].map((y,i)=>({transform:'translateY('+y+'px)',offset:[0,.26,.52,.68,.84,.91,1][i],easing:i%2?'ease-in':'ease-out'})),{duration:1600,fill:'forwards'});
     q('.shadow').animate([{opacity:1},{opacity:.15},{opacity:1}],830);
-    await wait(830);playUiCue('uiSelect');await wait(215);
-    dialog.classList.add('obscured');veil.className='on';await wait(410);playUiCue('uiClick');await wait(310);
+    sceneCue("throw");
+    // Use absolute beats so timer drift does not accumulate across bounces.
+    const started=performance.now();
+    for(const [ms,volume] of [[832,1],[1045,0],[1344,.64],[1600,.4],[1765,0]]){
+      await wait(Math.max(0,ms-(performance.now()-started)));
+      if(S.roomTransit!==pending||!dialog.open)return;
+      if(ms===1045){dialog.classList.add('obscured');veil.className='on'}
+      if(volume&&performance.now()-started<ms+140){
+        sceneCue("impact",volume);
+        if(ms===1600)duckDiceMusic();
+      }
+    }
   }
   dialog.close();app.inert=false;app.replaceChildren();veil.className='';locked=false;
   if(S.roomTransit===pending)showDepartureDialogue(pending);
@@ -9287,11 +9425,16 @@ function enterNightPeek(){
   stopGameAudio("nightOffer");
   save();
   playGameAudio("peek",{fallback:"paper"});
-  if(prefersReducedMotion()){showNightPeek();return;}
+  if(prefersReducedMotion()){showNightPeek();sceneCue("thought");return;}
   $("nightLoading").hidden=false;
-  nightHandleTimer=setTimeout(()=>playGameAudio("door",{fallback:"door-latch"}),300);
+  nightHandleTimer=setTimeout(()=>sceneCue("handle"),300);
   startNightTransition("opening",NIGHT_LOAD_MS,function(){
-    if(dialog.open&&S.sleepRun===run)showNightPeek();
+    if(dialog.open&&S.sleepRun===run){
+      showNightPeek();
+      nightHandleTimer=setTimeout(()=>{
+        if(nightReading()&&S.sleepRun===run&&!run.nightTopic)sceneCue("thought");
+      },1000);
+    }
     else clearNightTransition();
   });
   $("nightLoading").focus({preventScroll:true});
@@ -9342,7 +9485,9 @@ function finishNightPeek(){
     advanceAfterSleep(run.force,true);
   }
   if(S.sleepRun.nightReading){
-    playGameAudio("door",{fallback:"door-latch"});
+    clearTimeout(nightHandleTimer);
+    stopGameAudio("peek");
+    sceneCue("shut");
     if(!prefersReducedMotion()){
       save();
       startNightTransition("closing",300,advance);
@@ -9646,6 +9791,7 @@ function continueDaySummary(){
   var nextPhase=hasNightPeek()||nightPeekSealed()?"night-peek":"advancing";
   if(run.uncle>0)S.uncleCuePending=true;
   run.phase=nextPhase;save();clearTimeout(daySummaryToneTimer);
+  if(nextPhase==="night-peek")syncSceneAudio();
   function finish(){
     if(S.pendingDayEnd!==run||run.phase!==nextPhase)return;
     if(nextPhase==="night-peek")showNightPeek();
@@ -9956,6 +10102,7 @@ function paintMemoryStage(enter=false){
   }
   if(enter&&!prefersReducedMotion()){
     text.textContent="";
+    sceneCue("memory");
     memoryBeat("enter",1550,()=>paintMemoryStage());
   }else{
     typeDialogue(text,turn.text);
@@ -11053,7 +11200,7 @@ function selectThoughtTopic(id){
   var previous=S.sleepRun.nightTopic;
   S.sleepRun.nightTopic=id;
   paintThoughtTopics();save();
-  if(id)$("privateThoughtView").focus({preventScroll:true});
+  if(id){quietHeart();$("privateThoughtView").focus({preventScroll:true});}
   else{var button=$("privateThoughts").querySelector('[data-thought-topic="'+previous+'"]');if(button)button.focus({preventScroll:true});}
 }
 function journalBand(){var st=stage();return st<=0?0:st<=2?1:2}
@@ -11091,7 +11238,7 @@ var uiTransit={name:"",done:null,timer:0,midTimer:0,phase:"",ghostAnimation:null
 function cancelUiTransition(){
   $("bloomArrival")?.remove();clearTimeout(uiTransit.bloomTimer);
   if(uiTransit.name==="day-advance"){clearInterval(playDayAdvance._flip);clearTimeout(playDayAdvance._t1);clearTimeout(playDayAdvance._t2);clearTimeout(playDayAdvance._t3);var fade=$("dayFade");if(fade){fade.classList.remove("on","hold","out","reduced");fade.setAttribute("aria-hidden","true")}}
-  clearTimeout(uiTransit.timer);clearTimeout(uiTransit.midTimer);clearTimeout(uiTransit.stepTimer);if(uiTransit.ghostAnimation)uiTransit.ghostAnimation.forEach(function(animation){animation.cancel()});
+  clearTimeout(uiTransit.timer);clearTimeout(uiTransit.midTimer);clearTimeout(uiTransit.stepTimer);clearTimeout(uiTransit.cueTimer);if(uiTransit.ghostAnimation)uiTransit.ghostAnimation.forEach(function(animation){animation.cancel()});
   uiTransit.name="";uiTransit.done=null;uiTransit.phase="";
   var root=$("gameUI");
   if(root){
@@ -11118,7 +11265,9 @@ function startUiTransition(name,duration,done,phase){
   if(phase){scenePresentation.phase=phase;updatePresentationState()}
   if(duration!=null)uiTransit.timer=setTimeout(finishUiTransition,prefersReducedMotion()?0:duration);
 }
-$("cohabSceneCurtain").innerHTML=homeUiIcon("memory");
+$("cohabSceneCurtain").innerHTML='<svg viewBox="-32 -32 64 64" fill="currentColor" aria-hidden="true">'+
+  Array.from({length:12},(_,i)=>'<g transform="rotate('+i*30+')"><ellipse cx="0" cy="-16" rx="3.65" ry="10.5"/></g>').join("")+
+  '<circle r="7.5" fill="#dfb481"/></svg>';
 function closeDiaryCard(){
   const offer=$("cohabOffer");
   offer.close();offer.classList.remove("leaving");
@@ -11136,6 +11285,7 @@ function startCohabExit(skip){
   const half=skip?200:750;
   startUiTransition("cohab-exit",null,function(){$("cohabPlay").hidden=true;render(false);nextPop();showOpeningGuide()},"cohab-exiting");
   $("gameUI").toggleAttribute("data-diary-skip",skip);
+  if(!skip)uiTransit.cueTimer=setTimeout(()=>sceneCue("diary"),360);
   uiTransit.midTimer=setTimeout(function(){
     if(uiTransit.name!=="cohab-exit")return;
     $("cohabPlay").hidden=true;uiTransit.phase="cohab-returning";scenePresentation.phase="cohab-returning";updatePresentationState();render(false);uiTransit.timer=setTimeout(finishUiTransition,half);
@@ -11161,25 +11311,34 @@ function continueDepartureDialogue(){
 }
 function startDeparturePresentation(pending){
   var root=$("gameUI");
-  startUiTransition("departure",800,function(){
+  startUiTransition("departure",1690,function(){
     clearTimeout(runSceneFx._t);root.classList.remove("fx-leave");
     if(S.roomTransit!==pending)return;
     S.roomTransit=null;goNow(pending.place,pending.trip);
   },"leaving");
-  playGameAudio("door",{fallback:"leave"});
-  runSceneFx("fx-leave",800);
-  if(!prefersReducedMotion())uiTransit.midTimer=setTimeout(function(){
+  runSceneFx("fx-leave",1690);
+  if(prefersReducedMotion()){roomDoor("leave");return}
+  uiTransit.stepTimer=setTimeout(()=>playGameAudio("footsteps",{clip:{offset:.06,duration:.42},volumeScale:.55}),350);
+  uiTransit.cueTimer=setTimeout(()=>roomDoor("leave"),850);
+  uiTransit.midTimer=setTimeout(function(){
     paintRoomTripLabel("小紅外出中",true);
     paintRoomTripClock(OUTING_TIME.start);
     $("roomReturnHint").textContent="預計返家 "+outingTimeLabel(OUTING_TIME.expected);
     paintTimeline(OUTING_TIME.start,$("roomReturnHint").textContent);
     $("tripInspect").classList.remove("is-due","return-soon","return-cue");
     root.classList.add("hanging-plaque");
-  },440);
+  },1350);
 }
+// Automatic recaps and next-morning story returns have no timed room entrance.
 function playReturnAudio(){
   playGameAudio("door",{fallback:"door-latch"});
   playGameAudio("footsteps");
+}
+function roomDoor(fallback="door-latch"){
+  playGameAudio("door",{fallback,clip:{offset:.30,duration:1.08}});
+}
+function returnSteps(){
+  playGameAudio("footsteps",{clip:{offset:.06,duration:.91},volumeScale:.85});
 }
 // A late arrival inherits the departure mood, even if settlement just advanced the story.
 const HOME_ENTRY_MS={early:1150,middle:1650,late:2200};
@@ -11190,7 +11349,7 @@ function startReturnPresentation(){
   const transit=S.roomTransit,arrival=transit?.arrival;
   const mood=transit?.returnMood;
   const late=!!(mood&&arrival>OUTING_TIME.expected&&!isStormNight()&&!S.sleepRun?.autoTrip&&!prefersReducedMotion());
-  const baseTime=late?HOME_ENTRY_MS[mood]+(arrival>=1260?300:0):regularArrival?900:760;
+  const baseTime=late?Math.max(arrival>=1260?1700:0,HOME_ENTRY_MS[mood]+(arrival>=1260?300:0)):regularArrival?900:760;
   const duration=!S.sleepRun?.autoTrip&&S.dEv?.some(e=>e.bloom)?Math.max(1550,baseTime):baseTime;
   startUiTransition("returning",duration,function(){
     if(S.roomTransit&&S.roomTransit.kind==="return"){S.roomTransit=null;save()}
@@ -11208,11 +11367,15 @@ function startReturnPresentation(){
       paintOutingLight(root,arrival,mood);
       uiTransit.midTimer=setTimeout(()=>{
         $("roomReturnHint").textContent="小紅回來了";
-        playGameAudio("door",{fallback:"door-latch"});
+        roomDoor();
       },duration*.30);
-      uiTransit.stepTimer=setTimeout(()=>playGameAudio("footsteps"),duration*.48);
+      if(arrival<1260)sceneCue("tick");
+      uiTransit.stepTimer=setTimeout(returnSteps,duration*(arrival>=1260?.54:.48));
     }else if(prefersReducedMotion())playReturnAudio();
-    else uiTransit.midTimer=setTimeout(playReturnAudio,115);
+    else{
+      uiTransit.midTimer=setTimeout(()=>roomDoor(),115);
+      uiTransit.stepTimer=setTimeout(returnSteps,350);
+    }
   }
   if(regularArrival||late){
     if(!prefersReducedMotion()){
@@ -11843,6 +12006,7 @@ function showNstoryScene(event,active){
   var turns=nstoryTurns(event);
   active.index=Math.max(0,Math.min(turns.length-1,active.index|0));
   var root=$("gameUI");
+  if(!root.classList.contains("nstory-playing")&&!active.index)quietHeart();
   root.classList.add("nstory-playing");root.dataset.chapter=event[0]===100?"rain":"return";
   scenePresentation.phase="cohab-reading";
   $("cohabPlay").hidden=false;$("cohabPlay").setAttribute("aria-label","主線篇章");
@@ -11888,7 +12052,7 @@ function finishNstoryScene(skip=false){
   }
   if(!animate){complete();return}
   stopTyping($("cohabText"),false);
-  startUiTransition("nstory-exit",skip?400:1500,complete,"nstory-exiting");
+  startUiTransition("nstory-exit",skip?400:1800,complete,"nstory-exiting");
   $("gameUI").toggleAttribute("data-diary-skip",skip);
 }
 function showCohabScene(id){
@@ -13383,7 +13547,8 @@ var bgm=new Audio();
 bgm.preload="none";bgm.loop=true;
 bgm.src=bgm.canPlayType('audio/ogg; codecs="vorbis"')?"audio/bgm-living-loop-approved.ogg":"audio/bgm-living-full.mp3";
 var outingBgm=new Audio();
-outingBgm.preload="none";outingBgm.src="audio/bgm-outing-B-full.mp3";
+outingBgm.preload="none";outingBgm.loop=true;
+outingBgm.src=outingBgm.canPlayType('audio/ogg; codecs="vorbis"')?"audio/bgm-outing-loop.ogg":"audio/bgm-outing-loop.mp3";
 var mOn=false;try{var _bm=localStorage.getItem("sakura_bgm");mOn=_bm==="1"}catch(e){mOn=false}
 function openSettings(){
   var el=$("gameSettings");

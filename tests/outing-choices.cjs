@@ -69,6 +69,28 @@ const server=http.createServer((request,response)=>{
     };
     const notes=screen.locator('.card');
     const initial={version:2,flowers:0,black:1,bonus:0};
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    for(const roll of [0,.99]){
+      await fixture(27,9,roll,{m:70,cards:{...initial,black:3}});
+      await start();await action('pick2').click();await action('offer').click();
+      await page.evaluate(()=>{
+        window.beats=[];
+        if(window.beatsHook)return;
+        window.beatsHook=true;
+        const cue=sceneCue,duck=duckDiceMusic;
+        sceneCue=(name,level)=>{beats.push([name,level||1,performance.now()]);cue(name,level)};
+        duckDiceMusic=()=>{beats.push(['duck',1,performance.now()]);duck()};
+      });
+      await screen.locator('.stage').press('Enter');
+      await page.clock.runFor(1800);
+      assert.equal(await page.evaluate(()=>S.roomTransit.trip.metUncle),roll>0);
+      assert.deepEqual(await page.evaluate(()=>beats.map(([name,level,time])=>[name,level,time-beats[0][2]])),[
+        ['throw',1,0],['impact',1,832],['impact',.64,1344],['impact',.4,1600],['duck',1,1600]
+      ]);
+      assert(await screen.isHidden());
+    }
+    console.log('PASS both dice outcomes share identical contact times, volume decay and final music dip');
+    await page.emulateMedia({reducedMotion:'reduce'});
     await fixture(1,0,0,{aff:0,cards:{...initial,flowers:3}});
     await start();
     assert.equal(await notes.count(),4);

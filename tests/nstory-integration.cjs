@@ -165,7 +165,10 @@ const server = http.createServer((request, response) => {
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.evaluate(()=>{finishNstoryScene();finishNstoryScene()});
     assert.equal(await page.locator('#cohabSceneCurtain svg').evaluate(el=>getComputedStyle(el).animationName),'memorySeal');
-    await page.clock.runFor(1550);
+    assert.equal(await page.locator('#cohabSceneCurtain g:nth-child(7) ellipse').evaluate(el=>getComputedStyle(el).animationName),'chapterPetal');
+    assert.equal(await page.locator("#cohabSceneCurtain").evaluate(el=>getComputedStyle(el).animationDuration),"1.8s");
+    assert(await page.evaluate(()=>S.nstory.active&&uiTransit.name==='nstory-exit'));
+    await page.clock.runFor(1850);
     assert(await page.evaluate(()=>!S.nstory.active&&S.nstory.read[1]&&!returnWindowOpen()&&!presentationHeld()));
     await page.emulateMedia({reducedMotion:'reduce'});
     const uncleDesire={value:0,awarded:[]};

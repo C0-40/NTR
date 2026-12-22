@@ -90,10 +90,15 @@ const server = http.createServer((request, response) => {
     await cue('uiClick', 3);
     await page.locator('#gameSettings .settingsClose').tap();
     await cue('uiCancel');
-    await page.evaluate(() => goNow(0));
+    await page.waitForFunction(()=>bgm.mix?.gain.value>0);
+    assert(await page.evaluate(() => {
+      const initial=bgm.mix.gain.value;
+      goNow(0);
+      return initial>0&&!bgm.paused&&bgm.mix.target===0&&outingBgm.mix.target>0;
+    }));
     await cue('clock');
     await page.waitForFunction(() => !outingBgm.paused && outingBgm.currentTime>0);
-    assert(await page.evaluate(() => outingBgm.currentSrc.endsWith('/audio/bgm-outing-B-full.mp3')&&!outingBgm.loop));
+    assert(await page.evaluate(() => outingBgm.currentSrc.endsWith('/audio/bgm-outing-loop.ogg')&&outingBgm.loop));
     await page.evaluate(()=>{S.uncleStep=10;syncSceneAudio()});
     await page.waitForFunction(()=>soundRuntime.samples.get('unannounced_outing_discovered')?.source?.loop);
     assert(await page.evaluate(()=>{
@@ -103,6 +108,8 @@ const server = http.createServer((request, response) => {
     }));
     await page.evaluate(()=>{S.uncleStep=9;syncSceneAudio()});
     assert(await page.evaluate(()=>!soundRuntime.samples.has('unannounced_outing_discovered')));
+    await page.waitForFunction(()=>bgm.paused);
+    assert(await page.evaluate(()=>bgm.mix.gain.value===0&&outingBgm.mix.gain.value>0));
     const pausedAt = await page.evaluate(() => bgm.currentTime);
     await page.evaluate(() => { render(); render(); });
     assert(await page.evaluate(pausedAt => bgm.paused && bgm.currentTime === pausedAt && !outingBgm.paused, pausedAt));
@@ -146,6 +153,7 @@ const server = http.createServer((request, response) => {
     assert(await page.evaluate(() => S.cohabOffer===30 && soundRuntime.musicScene==='living'));
     await page.locator('#cohabOfferPlay').click();
     await page.waitForFunction(() => soundRuntime.musicSample?.scene==='cohabMusic'&&soundRuntime.musicSample.source);
+    await page.waitForFunction(()=>bgm.paused&&outingBgm.paused);
     assert(await page.evaluate(() => bgm.paused&&outingBgm.paused&&soundRuntime.musicSample.source.loop));
     await page.locator('#cohabSkip').click();
     await page.waitForFunction(() => !soundRuntime.musicSample && !bgm.paused);
@@ -156,6 +164,7 @@ const server = http.createServer((request, response) => {
     await fixture();
     await page.evaluate(() => replayN(0));
     await page.waitForFunction(() => soundRuntime.musicSample?.scene==='nstoryMusic'&&soundRuntime.musicSample.source);
+    await page.waitForFunction(()=>bgm.paused&&outingBgm.paused);
     assert.deepEqual(await page.evaluate(() => {
       const source=soundRuntime.musicSample.source;
       return [source.loop,source.loopStart,source.loopEnd,bgm.paused,outingBgm.paused];
@@ -167,6 +176,7 @@ const server = http.createServer((request, response) => {
     await page.evaluate(() => replayMem(0));
     await cue('memory');
     await page.waitForFunction(()=>soundRuntime.musicSample?.scene==='memoryMusic' && soundRuntime.musicSample.source);
+    await page.waitForFunction(()=>bgm.paused&&outingBgm.paused);
     assert(await page.evaluate(()=>{
       const source=soundRuntime.musicSample.source;
       window.memorySource=source;
@@ -215,6 +225,7 @@ const server = http.createServer((request, response) => {
     await page.evaluate(() => { goNow(0); openOutingNap(); });
     await page.evaluate(() => resolveOutingNap(S.trip, 'good', OUTING_NAP.results.good));
     await cue('nap');
+    await page.waitForFunction(()=>bgm.paused);
     assert(await page.evaluate(() => S.trip.clock.now>=900 && bgm.paused));
 
     await fixture();
@@ -255,6 +266,7 @@ const server = http.createServer((request, response) => {
     await fixture();
     await page.evaluate(() => { S.stormStay={phase:'night'}; playGameAudio('rain_thunder',{ambient:true}); syncSceneAudio(); });
     await cue('rain_thunder');
+    await page.waitForFunction(()=>bgm.paused&&outingBgm.paused);
     assert(await page.evaluate(() => !soundRuntime.samples.has('rain') && bgm.paused));
     await page.evaluate(() => { stopGameAudio('rain_thunder'); syncSceneAudio(); });
     await cue('rain');
@@ -272,17 +284,32 @@ const server = http.createServer((request, response) => {
     assert(await page.evaluate(() => bgm.paused && outingBgm.paused && soundRuntime.lastMusic===0));
     await page.evaluate(() => { showNightPeek(); syncSceneAudio(); });
     assert.equal(await page.evaluate(() => startedCues.filter(name=>name==='nightOffer').length),1);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.evaluate(()=>{
+      S.unease=50;
+      window.peekSound=[];
+      const cue=sceneCue,heart=quietHeart;
+      sceneCue=(key,...args)=>{peekSound.push(key);cue(key,...args)};
+      quietHeart=()=>{peekSound.push('heart');heart()};
+    });
     await page.locator('#nightEnter').click();
     await cue('peek');
+    await page.waitForFunction(()=>peekSound.includes('thought'));
+    await page.locator('[data-thought-topic="intimacy"]').click();
     assert(await page.evaluate(() => S.sleepRun.nightReading && !$('nightDetails').hidden && !soundRuntime.samples.has('nightOffer')));
     assert(await page.evaluate(() => bgm.paused && outingBgm.paused && soundRuntime.lastMusic===0));
 
+    assert(await page.evaluate(() => !startedCues.includes('nextDay')));
+    await page.locator('#nightContinue').click();
+    assert.deepEqual(await page.evaluate(()=>peekSound),['handle','thought','heart','shut']);
+    await page.waitForFunction(()=>!$('nightPeek').open&&!S._dayAdvancing&&!presentationHeld());
+    await page.emulateMedia({reducedMotion:'reduce'});
     await fixture();
     await page.evaluate(() => { S.outToday = true; sleepDay(); });
     await cue('settlement');
-    assert(await page.evaluate(() => !startedCues.includes('nextDay')));
+    assert.equal(await page.evaluate(()=>startedCues.filter(key=>key==='nextDay').length),1);
     await page.locator('#daySummaryContinue').click();
-    await cue('nextDay');
+    await cue('nextDay',2);
     await page.waitForFunction(() => S.day === 9 && !S._dayAdvancing);
     assert.equal(await page.evaluate(() => untrackedLoops), 0);
     await page.reload();
