@@ -5556,16 +5556,6 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
  #daySummary :is(.daySummary-uncle,.daySummaryContinue){margin-top:12px}
 }
 
-/* The two decisions share one neutral palette, including keyboard focus. */
-#gameUI.ending-choosing #endingActions{
- background:linear-gradient(120deg,#4e3735,#291e1f);border-color:#a88276;
- box-shadow:inset 0 0 0 4px #392726,inset 0 0 0 5px #dab69755,0 12px 28px #211414aa
-}
-#gameUI.ending-choosing #endingActions .btn{
- background:linear-gradient(115deg,#f7efeb,#dfccc2);color:#492c2c;border-color:#bf9a8c;
- box-shadow:inset 0 0 0 3px #fff7f45c,0 2px #29191b;letter-spacing:.035em
-}
-#gameUI.ending-choosing #endingActions .btn:is(:active,.is-chosen){background:#8e434c;color:#fff8f4}
 #gameUI[data-finale=early]{--final-ink:#54454d;--final-paper:#e4dedf;--final-edge:#988690}
 #gameUI[data-finale=truth]{--final-ink:#74423d;--final-paper:#f3e6dc;--final-edge:#b98470}
 #gameUI[data-finale=gift]{--final-ink:#48322c;--final-paper:#decabd;--final-edge:#966a57}
@@ -7086,6 +7076,114 @@ body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#q
 }
 #nightPeek .privateThoughtChoices button.long-player{font-size:12px;padding-inline:2px;overflow-wrap:anywhere}
 #gameUI #nm,#gameUI #cohabSpeaker,#memoryStage #memoryStageSpeaker{white-space:nowrap;width:max-content;max-width:90%}
+/* Final chapter: carry the room's stationery through decisions, messages and replays. */
+@layer afternoon {
+ #gameUI.ending-scene .cohabHeading{
+  border-radius:12px!important;border-left:4px solid var(--final-edge,var(--daisy-gold))!important;
+  background:linear-gradient(115deg,var(--final-ink,#543d3b),#302325)!important;
+ }
+ #gameUI.ending-scene .cohabHeadingDaisy{background:transparent!important;border:none!important;box-shadow:none!important;color:#f1dcd4!important}
+ #gameUI.ending-scene #cohabTitle{font-size:clamp(17px,5.25vw,22px);line-height:1.25;letter-spacing:.05em}
+ #gameUI.ending-scene #cohabTitle::after{content:none}
+ #gameUI.ending-scene #cohabDialogue{
+  border-width:1px!important;border-radius:11px!important;opacity:1!important;
+  box-shadow:inset 0 0 0 3px #ffffff30,0 3px 10px #30222440!important
+ }
+ #gameUI.ending-scene #cohabDialogue:not(.is-narration),#gameUI[data-finale] #dlg{
+  background:var(--surface,linear-gradient(120deg,#f8f2ef,var(--daisy-paper)))!important;
+  border-color:var(--final-edge,var(--daisy-gold))!important
+ }
+ #gameUI.ending-scene #cohabSpeaker{
+  background:var(--final-ink,var(--daisy-rose))!important;color:#fffafa!important;border:1px solid #decac1!important;border-radius:6px!important
+ }
+ #gameUI.ending-scene #cohabNext{color:inherit!important}
+ #gameUI.ending-choosing #endingActions{
+  padding:19px;gap:14px;background:linear-gradient(125deg,#533c39,#2c2021);
+  border:1px solid #c09e90;box-shadow:inset 0 0 0 4px #382829,inset 0 0 0 5px #aa86796b,0 12px 26px #2415197a
+ }
+ #gameUI.ending-choosing #endingActions button.btn{
+  background:linear-gradient(118deg,#faf5f2,#e4d7ce)!important;color:var(--daisy-umber)!important;
+  border:1px solid #bf9f90!important;border-radius:8px!important;text-shadow:none!important;
+  box-shadow:inset 0 0 0 3px #fffaf750,0 2px 3px #29191b77!important;
+  font:600 clamp(15px,4.3vw,18px)/1.45 var(--game-font)!important;padding-inline:24px
+ }
+ #gameUI.ending-choosing #endingActions button.btn::before,#gameUI.ending-choosing #endingActions button.btn::after{
+  content:"";position:absolute;width:5px;height:5px;background:var(--daisy-rose);transform:rotate(45deg);left:12px
+ }
+ #gameUI.ending-choosing #endingActions button.btn::after{left:auto;right:12px}
+ #gameUI.ending-choosing #endingActions button.btn:is(:active,.is-chosen){
+  background:var(--daisy-rose)!important;color:#fffafa!important
+ }
+ #gameUI.ending-choosing #endingActions button.btn:focus{outline:none}
+ #gameUI.ending-choosing #endingActions button.btn:focus-visible{outline:2px solid #f5ded6;outline-offset:3px}
+ #endingPhone .chromeWin.phone{
+  height:min(72dvh,520px)!important;border:4px solid #4b3635!important;
+  background:#e8dfda!important;border-radius:23px!important;box-shadow:0 14px 40px #23181988!important
+ }
+ #endingPhone .chromeWin.phone::before{display:none!important}
+ #endingPhone .phone .msgHead{
+  flex:none;padding:9px 14px!important;background:#463234!important;color:#fff7f4!important;
+  border:0!important;min-height:44px!important;justify-content:flex-start;gap:10px
+ }
+ #endingPhone .msgHead::before{content:"";width:34px;height:34px;background:var(--home-daisy) center/68% no-repeat #88514f;border:1px solid #c59a8f;border-radius:50%}
+ #endingPhoneTitle{font-size:18px;color:inherit!important}
+ #endingPhoneSkip{margin-left:auto}
+ #endingPhone .phone .msgThread{background:transparent!important;padding:16px 12px!important;gap:12px}
+ #endingPhone .phone .msgBubble{align-self:flex-start!important;border-radius:4px 14px 14px!important;box-shadow:0 2px 4px #54313012!important}
+ #endingPhone .phone .msgBubble.ending-own-message{align-self:flex-end!important;border-radius:14px 4px 14px 14px!important;background:#e5c6c7!important}
+ #endingPhoneNext{margin:10px 14px 14px!important;box-shadow:none!important;flex:none;min-height:44px;background:var(--daisy-rose)!important;border:1px solid #744345!important}
+ #gameUI[data-finale-complete] #note.on{
+  box-sizing:border-box;top:47%!important;left:50%!important;translate:none;transform:translate(-50%,-50%)!important;
+  width:min(84%,330px);padding:24px 20px;border:1px solid var(--final-edge);border-radius:12px;
+  background:var(--surface)!important;box-shadow:var(--rim),0 10px 36px #291b1e50!important;
+  animation:none
+ }
+ #gameUI[data-finale-complete] #note.on::before{
+  content:"";display:block;position:static;margin:0 auto 10px;width:36px;height:36px;
+  background:var(--home-daisy) center/contain no-repeat;box-shadow:none;border:none;transform:none
+ }
+ #gameUI[data-finale-complete] #ne{font-size:clamp(16px,4.9vw,21px)!important;font-weight:600;letter-spacing:.045em}
+ #gameUI[data-finale-complete] #note.on :is(#nt,#nh){
+  margin:12px auto 0;padding-top:12px;border-top:1px solid #ac8d8070;
+  font:normal 15px/1.65 var(--game-font)!important;text-wrap:balance
+ }
+ #gameUI[data-finale-complete] #nt:empty,#gameUI[data-finale-complete]:not([data-finale="truth"]) #nh{display:none!important}
+ #gameUI[data-finale-complete] .dock.tabs[aria-label="結局行動"] button{
+  display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+  font-size:clamp(13px,3.7vw,16px)!important;border-radius:10px!important;border-width:1px!important
+ }
+ #gameUI[data-finale-complete] .dock.tabs[aria-label="結局行動"] button svg{width:22px;height:22px;color:inherit!important}
+ #mask.ending-review .box{background:linear-gradient(125deg,#faf5f2,var(--daisy-paper))!important;border:1px solid var(--daisy-gold)!important;
+  border-radius:14px!important;box-shadow:0 14px 40px #20161777,inset 0 0 0 4px #fffcfa66!important}
+ #mask.ending-review .face,#mask.ending-review #mt svg{display:none!important}
+ #mask.ending-review #mt{color:var(--daisy-umber)!important;justify-content:center;text-align:center;font-size:19px!important;border-color:#b99d91!important}
+ #mask.ending-review #mt.uiIconLabel::after{content:none!important}
+ #mask.ending-review #mt.uiIconLabel::before{content:"";display:block;width:29px!important;height:29px!important;mask:none!important;background:var(--home-daisy) center/contain no-repeat!important}
+ #mask.ending-review #mp{font:normal 15px/1.85 var(--game-font)!important;color:#483332!important}
+ #mask.ending-review #mb{background:var(--daisy-rose)!important;color:white!important;border:0!important;box-shadow:none!important}
+ @media(min-height:561px) and (max-height:660px){
+  #gameUI.homeui.ending-choosing .dialogueZone{bottom:44px!important}
+ }
+ @media(max-height:560px){
+  #gameUI.homeui[data-finale]:not(.room-trip){min-height:0!important}
+  #gameUI.homeui[data-finale]:not(.room-trip) #scene{
+   height:calc(100dvh - 34px)!important;min-height:0!important;max-height:none!important
+  }
+  #gameUI.homeui.ending-choosing .dialogueZone{bottom:6px!important}
+  #gameUI.homeui.ending-choosing #cohabDialogue{height:clamp(56px,19dvh,88px)!important;padding-block:6px!important}
+  #gameUI.homeui.ending-choosing #endingActions{padding:11px;gap:8px}
+  #gameUI.homeui.ending-choosing #endingActions button.btn{min-height:44px}
+  #gameUI.homeui.ending-scene .cohabHeading{top:6px;padding-block:4px}
+  #endingPhone .chromeWin.phone .msgThread{min-height:0!important;flex:1 1 0!important}
+  #gameUI[data-finale-complete] #note.on{padding:12px!important;top:50%!important}
+  #gameUI[data-finale-complete] #note.on::before{display:none!important}
+  #endingPhone .phone .msgHead{padding-block:3px!important}
+  #endingPhoneNext{margin-block:4px!important}
+ }
+ @media(prefers-reduced-motion:no-preference){
+  #gameUI[data-finale-complete] #note.on{animation:folioEnter .38s ease-out}
+ }
+}
 </style><script>
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
@@ -11993,7 +12091,7 @@ function isSecretCopy(tt){tt=String(tt||"");return /強叔|大叔|夜景|晚點�
 function isSecretSq(qi){var q=SQ[qi];if(!q)return false;if((q[3]|0)>0||!!q[4])return true;return isSecretCopy(q[1])}
 function isMoodChromeTitle(tt){tt=String(tt||"");if(/^🌙\s*當晚/.test(tt)||tt.indexOf("🚪 她出門了")===0)return false;if(moodPeekOn)return true;return /起疑|仔細觀察|發訊息|打電話|翻找|尻槍|去廁所|沒說出口|沒有說的|心聲|空白|已讀|輸入中|來電|震動|貼圖|定位|背景聲|靜音|收回|窺|痕跡|強叔|大叔|夜景|晚點回家|更懂我|一個人住|⏳|🔍|💔/.test(tt)||/^⏳|^🔍|^💔/.test(tt)}
 function isObsMaskTitle(tt){tt=String(tt||"");return /^🔍/.test(tt)||/起疑/.test(tt)}
-function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;$("mb").textContent="繼續";$("mb").disabled=false;$("modalReading").removeAttribute("tabindex");mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.removeAttribute("aria-busy");delete mask.dataset.memoryId;mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));$("gameUI").classList.toggle("memory-framing",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
+function paintMaskChrome(tt){var mask=$("mask");if(!mask)return;mask.classList.toggle("ending-review",Object.values(ENDING_TITLES).includes(tt));$("mb").textContent="繼續";$("mb").disabled=false;$("modalReading").removeAttribute("tabindex");mask.classList.remove("memory-notice","memory-opening","memory-arrived");mask.removeAttribute("aria-busy");delete mask.dataset.memoryId;mask.setAttribute("aria-describedby","mp");mask.classList.toggle("storm-window",tt==="暴風雨之夜");mask.classList.toggle("intro-arrival",tt==="🚪 不請自來的同居");var returned=tt==="她回來了";mask.classList.toggle("return-window",returned);if(!returned){resetReturnReading();if($("gameUI"))$("gameUI").inert=false;}mask.classList.toggle("presentation-ending",/^結局|^💬 討論區・最後一則/.test($("mt").textContent));var memoryTitle=MEMORIES.some(function(m){return m[1]===tt});mask.classList.toggle("memory-window",memoryTitle||/浮現一段塵封的回憶/.test(tt));$("gameUI").classList.toggle("memory-framing",memoryTitle||/浮現一段塵封的回憶/.test(tt));var departing=tt==="🚪 她出門了"||tt==="她出門了",evening=/^(?:🌙\s*)?當晚$/.test(tt);mask.classList.toggle("departure-window",departing);mask.classList.toggle("evening-window",evening);var eventTitle=$("memoryEventTitle");if(eventTitle){eventTitle.hidden=!memoryTitle;eventTitle.textContent=memoryTitle?tt:""}if(memoryTitle)$("mt").textContent="浮現一段塵封的回憶";var obs=isObsMaskTitle(tt);var soft=!obs&&(memoryTitle||tt==="小紅"||tt==="🌸 小紅"||tt==="浮現一段塵封的回憶"||tt==="🌸 浮現一段塵封的回憶"||tt==="📱 發訊息"||tt==="📞 打電話"||tt==="💦 去廁所"||tt==="🚽 去廁所"||tt==="💦 尻槍");
 /* 起疑: older dark square window (mood-chrome), never thin strip / never light paper box */
 mask.classList.toggle("obs-dark",!!obs);mask.classList.toggle("mood-chrome",!returned&&(obs||(!soft&&isMoodChromeTitle(tt))));mask.classList.toggle("mem-soft",!obs&&!!soft);mask.classList.remove("obs-strip");
 var face=mask.querySelector(".face");if(face)face.style.display="";
@@ -12846,8 +12944,8 @@ function paintEndingDock(dock){
   if(flow.stage==="complete"){
     dock.classList.remove("is-places","is-blank-acts");dock.setAttribute("aria-label","結局行動");
     var forum=forumDockButton();
-    var review='<button type="button" id="reviewEndingFour" onclick="openEndingReview()">重看結局</button>';
-    var restart='<button type="button" id="restartEndingFour" onclick="doReset()">重新開始</button>';
+    var review='<button type="button" id="reviewEndingFour" onclick="openEndingReview()">'+homeUiIcon("memory")+'<span>重看結局</span></button>';
+    var restart='<button type="button" id="restartEndingFour" onclick="doReset()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>重新開始</span></button>';
     dock.innerHTML=flow.route==="truth"?review+restart+forum:forum+review+restart;
     return true;
   }

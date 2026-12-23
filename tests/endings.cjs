@@ -173,6 +173,16 @@ try{
  await fixture({day:20,aff:59});await page.evaluate(()=>sleepDay());await drainDay();assert.equal((await state()).stage,'early-proposal');assert.equal((await state()).day,20);assert.equal((await state()).done,false);await page.reload();await scene('early-proposal');assert.equal((await state()).day,21);await scene('early-farewell');assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day]),[4,true,21]);assert.equal(await page.evaluate(()=>canOfferFinalEnding()),false);
  console.log('PASS Day20 after interaction +6, 60 or more passes, failed day proposes leaving and next day farewells without later branches');
  for(const ending of [1,2,3,4]){await fixture({endingDone:true,ending,day:38});await page.evaluate(()=>{delete S.endingFlow;save()});await page.reload();assert.deepEqual(await page.evaluate(()=>[S.endingFlow.stage,S.ending,S.day]),['complete',ending,38]);
+   if(ending!==1){
+     assert(await page.locator('#note').evaluate(note=>{
+       const r=note.getBoundingClientRect(),frame=$('scene').getBoundingClientRect();
+       return r.width>0&&Math.abs(r.left+r.right-frame.left-frame.right)<3&&r.top>0&&r.bottom<innerHeight;
+     }),'Completed ending card is centered');
+   }
+   await page.locator('#reviewEndingFour').click();
+   assert(await page.locator('#mask.ending-review #mt').evaluate(title=>
+     title.textContent===ENDING_TITLES[S.ending]&&getComputedStyle(title,'::after').content==='none'));
+   await page.locator('#mb').click();
    assert.equal(await page.locator('#gameUI[data-finale-complete]').getAttribute('data-finale'),[null,'confess','gift','truth','early'][ending]);
  }
  await fixture({endingFlow:{version:1,route:'truth',stage:'reveal',index:0,advance:{day:60,stage:'truth-month',dayIndex:0,applied:false}}});await page.reload();assert.equal((await state()).day,60);await page.reload();assert.equal((await state()).day,60);
@@ -181,7 +191,8 @@ try{
  console.log('PASS all four old completed-save IDs, old pending choices and interrupted month transitions remain stable across reloads');
  for(const [width,height] of [[320,568],[390,844],[844,390]]){await page.setViewportSize({width,height});await fixture({endingFlow:{version:1,route:null,stage:'prelude',index:4}});await page.evaluate(()=>showEndingScene());assert(await page.locator('#endingActions').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=44}),JSON.stringify(await page.locator('#endingActions').evaluate(e=>({action:e.getBoundingClientRect().toJSON(),dialogue:document.querySelector('#cohabDialogue').getBoundingClientRect().toJSON(),vw:innerWidth,vh:innerHeight}))));assert(await page.locator('#endingActions').evaluate(e=>{
   const frame=$('scene').getBoundingClientRect(),card=e.getBoundingClientRect(),buttons=[...e.children].map(button=>button.getBoundingClientRect());
-  return Math.abs((card.top+card.bottom-frame.top-frame.bottom)/2)<16 && buttons.length===2&&buttons[0].bottom<buttons[1].top;
+  const dialogue=$('cohabDialogue').getBoundingClientRect();
+  return card.bottom<dialogue.top&&dialogue.bottom<=innerHeight&&Math.abs((card.top+card.bottom-frame.top-frame.bottom)/2)<16 && buttons.length===2&&buttons[0].bottom<buttons[1].top;
  }));}
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:'no-preference'});
@@ -209,6 +220,7 @@ try{
    }));
    assert.equal(surfaces.length,2);
    assert.deepEqual(surfaces[0],surfaces[1]);
+   assert.equal(surfaces[0][1],'rgb(80, 58, 53)');
  }
  await neutralDecision();
  assert.deepEqual(await page.evaluate(()=>[S.endingFlow.stage,S.endingFlow.route,document.activeElement.parentElement.id]),['prelude',null,'endingActions']);
