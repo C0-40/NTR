@@ -8,7 +8,7 @@
 ## 中期製作驚喜及暫停提問
 
 - `node tests/surprise.cjs` 檢查 6 月 9～23 日、提前換章、每日一次、五次完成、分段花費、18:00 減免與 19:30 仍收一朵、材料不足、四地返家結算、手帳、連點、舊檔零進度、18:00 停表、提前返家及手機觸控。
-- `node tests/save-slots.cjs` 檢查匯出、匯入與讀檔後當日不可重做。
+- `node tests/save-slots.cjs` 檢查各存檔的名字、匯出、匯入、日結心聲與重置進度，並驗證讀檔後當日不可重做。
 - `node tests/deadline-return.cjs` 與 `node tests/endings.cjs` 核對兩項目標任一失敗優先進入〈離別〉、期限彩蛋與雨夜。
 - `node tests/home-b1.cjs` 與 `node tests/five-transitions.cjs` 核對客廳日／月置中、兩個提問入口隱藏及問答紀錄保留。
 - `node tests/game-audio.cjs` 核對製作時的紙張聲、逾時時鐘與 19:30 起的震動聲。
@@ -29,7 +29,7 @@
 
 `node tests/cohab-water-scene.cjs` 驗證同居日記提示卡、四種螢幕尺寸、入場防連點、跳過、八篇正文、讀檔與同居名額。
 `node tests/prologue-memories.cjs` 核對事故開場及六篇回憶的 13 個定稿區塊、黑幕與通知銜接、單一「打開」入口、六篇剪影短劇、跳過、重播、讀檔及梳髮接續。
-`node tests/title-screen.cjs` 驗證手機與桌面的標題頁、語言和設定、開始確認、最新及指定存檔、舊自動存檔與返回標題。
+`node tests/title-screen.cjs` 驗證手機與桌面的標題頁、命名及返回、長名字排版、角色稱呼與演出識別、語言和設定、開始確認、最新及指定存檔、舊自動存檔與返回標題。
 
 本測試使用 Playwright 與 Chromium，沒有錄影、截圖或實錄功能。只在本機 HTTP 伺服器運行，不存取正式遊戲或玩家存檔。
 

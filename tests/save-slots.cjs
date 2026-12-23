@@ -26,7 +26,7 @@ const server=http.createServer((request,response)=>{
       S.outingNotes={day:4,slots:[1,0],lastChosenSlot:1,chosen:null};
       ensureDailyBase();render();
       const old=JSON.parse(localStorage.getItem('sakura_v1'));
-      delete old.surpriseDays;delete old.savedAt;delete old.desire;localStorage.setItem('sakura_v1',JSON.stringify(old));
+      delete old.playerName;delete old.surpriseDays;delete old.savedAt;delete old.desire;localStorage.setItem('sakura_v1',JSON.stringify(old));
     });
     const menu=page.locator('#saveMenu');
     const slot=index=>menu.locator('.saveSlot').nth(index);
@@ -50,16 +50,16 @@ const server=http.createServer((request,response)=>{
     assert(await button(0,'store').isHidden());
     assert(!await button(0,'load').isDisabled());
     const bouquet={version:2,black:4,flowers:3,bonus:2};
-    await page.evaluate(cards=>{grantDesire('uncle-3');S.cards=cards},bouquet);
+    await page.evaluate(cards=>{grantDesire('uncle-3');S.cards=cards;S.playerName='志明'},bouquet);
     await button(1,'store').click();
-    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'5月23日・客廳');
+    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'5月23日・客廳・志明');
     assert(await slot(1).locator('time').getAttribute('datetime'));
     await closeMenu();
-    await page.evaluate(()=>{S.day=5;S.aff=50;S.cards.flowers=0;S.outingNotes={day:5,slots:[2,1],lastChosenSlot:1,chosen:null};render()});
+    await page.evaluate(()=>{S.playerName='阿祿';S.day=5;S.aff=50;S.cards.flowers=0;S.outingNotes={day:5,slots:[2,1],lastChosenSlot:1,chosen:null};render()});
     await openMenu();
     page.once('dialog',dialog=>dialog.dismiss());
     await button(1,'store').click();
-    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'5月23日・客廳');
+    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'5月23日・客廳・志明');
     await button(2,'store').click();
     for(const index of [4,5,6]){
       await button(index,'store').click();
@@ -76,6 +76,7 @@ const server=http.createServer((request,response)=>{
     assert.equal(download.suggestedFilename(),'fading-daisy-day-4.json');
     assert.deepEqual(JSON.parse(backup).state.desire,{value:5,awarded:['uncle-3']});
     assert.deepEqual(JSON.parse(backup).state.cards,bouquet);
+    assert.equal(JSON.parse(backup).state.playerName,'志明');
     const importFile=buffer=>page.locator('#saveFile').setInputFiles({name:'backup.json',mimeType:'application/json',buffer});
     await importFile(Buffer.from('{"format":false}'));
     await page.getByRole('status').filter({hasText:'無法讀取備份'}).waitFor();
@@ -89,7 +90,7 @@ const server=http.createServer((request,response)=>{
     assert.equal(await page.locator('#saveImportTarget').inputValue(),'3');
     assert.deepEqual(await page.locator('#saveImportTarget option').evaluateAll(options=>options.map(option=>option.value)),['1','2','3','4','5','6']);
     await page.getByRole('button',{name:'存入指定位置'}).click();
-    assert.equal(await slot(3).locator('.saveSlotScene').innerText(),'5月23日・客廳');
+    assert.equal(await slot(3).locator('.saveSlotScene').innerText(),'5月23日・客廳・志明');
     assert.equal(await page.evaluate(()=>S.day),5);
     page.once('dialog',dialog=>dialog.dismiss());
     await button(3,'load').click();
@@ -98,6 +99,7 @@ const server=http.createServer((request,response)=>{
     await Promise.all([page.waitForNavigation(),button(3,'load').click()]);
     assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.m,S.outingNotes.slots]),[4,48,0,[1,0]]);
     assert.deepEqual(await page.evaluate(()=>S.cards),bouquet);
+    assert.deepEqual(await page.evaluate(()=>[S.playerName,document.querySelector('.meterAlu .meterName').textContent]),['志明','志明']);
     await page.evaluate(()=>grantDesire('uncle-3'));
     assert.deepEqual(await page.evaluate(()=>S.desire),{value:5,awarded:['uncle-3']});
     await openMenu();
@@ -113,7 +115,7 @@ const server=http.createServer((request,response)=>{
     });
     await openMenu();
     assert(await button(1,'store').isDisabled());
-    assert.equal(await slot(0).locator('.saveSlotScene').innerText(),'6月11日・外出');
+    assert.equal(await slot(0).locator('.saveSlotScene').innerText(),'6月11日・外出・志明');
     const exportingTrip=page.waitForEvent('download');
     await button(0,'export').click();
     const tripBackup=JSON.parse(fs.readFileSync(await (await exportingTrip).path(),'utf8'));
@@ -145,8 +147,8 @@ const server=http.createServer((request,response)=>{
     const recapBackup=await page.evaluate(()=>{
       const state=structuredClone(S);
       state.trip=null;state.surpriseDays=[];state.day=8;state.aff=60;state.outToday=true;
-      state.uncleStep=1;state.nstory.read[1]=true;
-      state.dEv=[{id:1,night:{day:8,aff:60,approach:-1,lines:["當天心聲"],beliefs:{}}}];
+      state.unease=50;state.uncleStep=1;state.nstory.read[1]=true;
+      state.dEv=[{id:1,night:{day:8,aff:60,approach:-1,lines:["阿祿，當天心聲"],beliefs:{}}}];
       state.sleepRun={day:8,phase:"ready",force:true,nightReading:true,queued:[]};
       state.pendingDayEnd={day:8,force:true,phase:"night-peek",aff:2,uncle:0,queued:[]};
       return JSON.stringify(createSaveRecord(state,Date.now()));
@@ -157,12 +159,16 @@ const server=http.createServer((request,response)=>{
     await page.locator('#saveImportTarget').selectOption('6');
     page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'存入指定位置'}).click();
-    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'5月23日・客廳');
-    assert.equal(await slot(6).locator('.saveSlotScene').innerText(),'5月27日・日結');
+    assert.equal(await slot(1).locator('.saveSlotScene').innerText(),'5月23日・客廳・志明');
+    assert.equal(await slot(6).locator('.saveSlotScene').innerText(),'5月27日・日結・志明');
     page.once('dialog',dialog=>dialog.accept());
     await Promise.all([page.waitForNavigation(),button(6,'load').click()]);
     assert(await page.locator('#nightPeek').isVisible());
-    assert.equal(await page.locator('#nightLine').innerText(),'當天心聲');
+    assert.equal(await page.locator('#nightLine').innerText(),'志明，當天心聲');
+    await page.locator('[data-thought-topic="alu"]').click();
+    assert.equal(await page.locator('#privateThoughtTitle').textContent(),'關於志明');
+    assert.match(await page.locator('#privateThoughtView').textContent(),/^志明/);
+    assert.equal(await page.evaluate(()=>nightFragment().lines[0]),'阿祿，當天心聲');
     assert(await page.evaluate(()=>S.day===8&&S.aff===60&&!daySummaryOpen()));
     await page.getByRole('button',{name:'進入下一天',exact:true}).click();
     await page.clock.runFor(350);
@@ -173,6 +179,7 @@ const server=http.createServer((request,response)=>{
     await page.locator('#rs').click();
     await page.locator('#rs').click();
     assert(await page.evaluate(()=>S.day===1&&[1,2,3,4,5,6].every(index=>readSaveSlot(index).record)));
+    assert.equal(await page.evaluate(()=>S.playerName),'志明');
     assert.deepEqual(errors,[]);
     console.log('PASS legacy autosave, six independent slots, confirmations, export and import, preserved trip clock and narrow viewport');
   }finally{await browser.close();server.close()}

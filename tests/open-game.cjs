@@ -5,7 +5,8 @@ module.exports = async function openGame(page, url) {
   await page.locator('#titleScreen').evaluate(title => {
     if (title.hidden) return;
     const resume = title.querySelector('#titleContinue');
-    (resume.hidden ? title.querySelector('#titleStart') : resume).click();
+    if(resume.hidden)enterTitleGame(false,DEFAULT_PLAYER_NAME);
+    else resume.click();
     // The prologue-specific test exercises the black-screen sequence.
     if (S.opening?.phase === 'prologue') setOpeningPhase('notice');
   });

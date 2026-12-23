@@ -6483,6 +6483,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <a class="title-credits" href="audio/CREDITS.md" target="_blank" rel="noopener">音訊來源</a>
   </nav>
+  <form class="title-menu" id="titleNaming" hidden aria-labelledby="namePrompt" novalidate>
+    <div class="nameEmblem" aria-hidden="true"></div>
+    <label id="namePrompt" for="playerName">你的名字</label>
+    <input id="playerName" type="text" value="阿祿" autocomplete="off" autocapitalize="off"
+      spellcheck="false" enterkeyhint="done" maxlength="48" aria-describedby="nameHint">
+    <p id="nameHint" aria-live="polite"></p>
+    <button type="submit" id="nameStart" class="title-primary">開始遊戲</button>
+    <button type="button" id="nameBack" class="title-cancel">返回</button>
+  </form>
 </main>
 <dialog class="gameSettings" id="titleNewGame" aria-labelledby="titleNewGameHeading" aria-describedby="titleNewGameCopy">
   <div class="settingsHead"><h2 id="titleNewGameHeading">開始新遊戲</h2><button type="button" class="settingsClose" aria-label="返回標題" onclick="this.closest('dialog').close()">×</button></div>
@@ -7022,6 +7031,61 @@ body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#q
    100%{opacity:1;transform:none}
  }
 }
+/* Keep the title artwork behind the new-game nameplate. */
+#titleNaming[hidden]{display:none!important}
+#titleScreen .title-art,#titleScreen .title-heading,#titleScreen nav{transition:filter .32s,opacity .2s}
+#titleScreen.naming .title-art{filter:blur(4px) brightness(.69)}
+#titleScreen.naming .title-heading{opacity:.35}
+#titleScreen.naming nav{opacity:0;pointer-events:none}
+#titleNaming{
+  position:absolute;inset:0;margin:auto;align-self:center;height:fit-content;
+  box-sizing:border-box;width:min(90%,346px);gap:0;padding:27px 28px 12px;
+  background:linear-gradient(145deg,#f7f2ef,#e4d8d0);
+  color:#593c3d;border:1px solid #fcf6ef;border-radius:20px;
+  box-shadow:0 16px 45px #29182359;animation:nameRise .37s ease-out both
+}
+#titleNaming::before{content:"";position:absolute;inset:6px;border:1px solid #ac897e70;border-radius:15px;pointer-events:none}
+.nameEmblem{display:flex;align-items:center;justify-content:center;gap:12px;color:#915563}
+.nameEmblem svg{width:33px;height:33px}
+.nameEmblem:before,.nameEmblem:after{content:"";width:24%;height:1px;background:linear-gradient(90deg,transparent,#b99885)}
+.nameEmblem:after{transform:rotate(180deg)}
+#namePrompt{font-size:23px;letter-spacing:.14em;padding:8px 0 12px}
+#playerName{font:inherit;font-size:23px;line-height:1.45;width:100%;min-width:0;box-sizing:border-box;
+  border:0;border-bottom:2px solid #b2978a;border-radius:7px 7px 0 0;outline:none;
+  color:#4c3233;background:#fffaf68c;text-align:center;padding:9px 2px;transition:box-shadow .2s,border-color .2s}
+#playerName:focus{border-color:#954558;box-shadow:0 5px 9px -5px #a34b60a8;background:#fffaf6}
+#playerName::selection{background:#d9a9af;color:#361d26}
+#nameHint{white-space:pre-line;font-size:13px;color:#735857;line-height:1.45;min-height:2.9em;margin:9px 0}
+#titleNaming #nameStart{color:#fffaf6;background:linear-gradient(#935262,#76394a);border-color:#a86971;
+  min-height:48px;box-shadow:0 3px 0 #5c3139,0 5px 10px #5c313928;font-size:19px}
+#titleNaming #nameStart::before,#titleNaming #nameStart::after{background:#e8c8bb}
+#titleNaming #nameBack{background:transparent;border:0;color:#65474b;margin:6px auto 0;padding-inline:32px}
+#titleNaming button:focus-visible{outline-color:#783d4d}
+#titleNaming [aria-invalid="true"]{border-bottom-color:#9a303f}
+#titleNaming [aria-invalid="true"]+p{color:#932a3c}
+#titleScreen.name-confirmed::after{content:"";position:absolute;inset:0;background:#000;animation:nameBlack .5s both}
+#titleScreen.name-confirmed #playerName{background:transparent;border-color:transparent}
+@keyframes nameBlack{0%,24%{opacity:0}100%{opacity:1}}
+@keyframes nameRise{0%,18%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@media(max-height:440px){
+  #titleNaming{padding:12px 24px 7px}
+  .nameEmblem svg{width:22px;height:22px}
+  #namePrompt{font-size:18px;padding:3px 0}
+  #nameHint{margin:5px 0}
+  #playerName{padding:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  #titleNaming,#titleScreen .title-art,#titleScreen .title-heading,#titleScreen nav,#playerName{animation:none;transition:none}
+}
+/* Reserve at least a third of the HUD for the affection value. */
+#gameUI .meterAlu.long-player{--indent:min(69%,calc(var(--name-indent) * var(--u)))}
+@layer afternoon {
+#gameUI.homeui .topHud .meterAlu.long-player .meterName{
+  font-size:calc(2.95 * var(--u))!important;min-width:0;max-width:calc(var(--indent) - 4.75 * var(--u));
+  overflow:hidden;text-overflow:ellipsis}
+}
+#nightPeek .privateThoughtChoices button.long-player{font-size:12px;padding-inline:2px;overflow-wrap:anywhere}
+#gameUI #nm,#gameUI #cohabSpeaker,#memoryStage #memoryStageSpeaker{white-space:nowrap;width:max-content;max-width:90%}
 </style><script>
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
@@ -7457,7 +7521,7 @@ document.addEventListener("click",function(event){
   if(button.closest("#prologueContinue,#momPhone,#homeQte,#nightEnter,#mask.memory-notice #mb,#obsBtn,#navChat,#nstorySkip,#endingSkip,#endingPhoneSkip"))return;
   if(button.matches("#giftBack:not(.done),.pane-x,.settingsClose,.title-cancel,#memoryStageSkip,#settingsTitleMenu,#forumBack,#tripRoomBack,#cleaningBack,#privateThoughtBack,#openingSkip,#cohabOfferSkip,#cohabSkip,#outingNapSkip")){
     playUiCue("uiCancel");
-  }else if(button.matches("#giftMake,[data-note-slot],[data-home-act],[data-cleaning-location],[data-thought-topic],[data-choice],[data-thread-index],[data-save-action='load'],#sqopts button,#cohabOfferPlay,#titleContinue,#titleConfirmStart")){
+  }else if(button.matches("#giftMake,[data-note-slot],[data-home-act],[data-cleaning-location],[data-thought-topic],[data-choice],[data-thread-index],[data-save-action='load'],#sqopts button,#cohabOfferPlay,#titleContinue,#titleConfirmStart,#nameStart")){
     playUiCue("uiSelect");
   }else playUiCue("uiClick");
 },true);
@@ -9451,7 +9515,7 @@ function setNightVoiceAction(action){
 function paintNightLine(){
   var lines=nightFragment().lines,index=S.sleepRun.nightLine||0;
   var last=index>=lines.length-1;
-  $("nightLine").textContent=lines[index];
+  $("nightLine").textContent=playerText(lines[index]);
   $("nightLine").scrollTop=0;
   thT=Date.now();
   setNightVoiceAction(last?"":"下一句");
@@ -9624,12 +9688,12 @@ function presentDailyLine(run,kind){
   scenePresentation.phase="daily-line";
   root.inert=false;
   root.dataset.dailyLine=kind;
-  $("nm").textContent=kind==="dream"?"阿祿":"小紅";
+  $("nm").textContent=kind==="dream"?currentPlayerName():"小紅";
   if(kind==="dream"&&!line.ready)quietHeart();
   $("say").scrollTop=0;
   if(line.ready){
     stopTyping($("say"),false);
-    $("say").textContent=line.text;
+    $("say").textContent=playerText(line.text);
   }else say(line.text,kind==="dream"?"sad":"calm",()=>{
     if(run.line===line){line.ready=true;save()}
   });
@@ -9675,7 +9739,7 @@ function continueDailyLine(){
   save();
   if(kind==="dream"&&!prefersReducedMotion()){
     const root=$("gameUI");
-    $("nm").textContent="阿祿";
+    $("nm").textContent=currentPlayerName();
     root.inert=true;
     startUiTransition("dream-wake",2700,()=>{
       $("nm").textContent="小紅";
@@ -9903,8 +9967,44 @@ advanceAfterSleep(!!force)}
 function sleepDay(){if(sleepFlowHeld()||presentationHeld()||busy||S.taken||S.endingDone||dayLock||maskOpen())return;if(S.trip){say("（她還在外面。等她回來，或先點「打瞌睡」再睡。）","pout");return}if(endingMode()&&endingSleep())return;withBusy(function(){startSleepRun(true);render(false)})}
 function releaseDayLock(){if(!maskOpen()&&!mq.length){dayLock=0;try{flushCohabQueue()}catch(e){}}}
 var S,tab="",mq=[],thT=0,busy=0,backLock=0,mbLock=0,dayLock=0;
-function def(){return {calendarOffset:0,surpriseDays:[],uncleScoreVersion:UNCLE_SCORE_VERSION,outingMisses:0,cleaningFound:[],desire:{value:0,awarded:[]},unease:0,uneaseIntroduced:false,uneaseMaxAffinitySeen:false,roomTransit:null,opening:null,endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,homeActCounts:{},homeQteCounts:{},homeQte:null,homeActReaction:null,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
+const DEFAULT_PLAYER_NAME="阿祿";
+function nameUnits(name){
+  return Array.from(name).reduce((sum,ch)=>sum+(/\p{M}/u.test(ch)?0:ch.codePointAt(0)<128?1:2),0);
+}
+function validPlayerName(name){
+  return typeof name==="string"&&name.length<=48&&name.trim()===name&&
+    /^[\p{L}\p{N}][\p{L}\p{M}\p{N} ·・'’-]*$/u.test(name)&&
+    !/\p{Default_Ignorable_Code_Point}/u.test(name)&&nameUnits(name)<=12;
+}
+function currentPlayerName(){
+  return S?.playerName||DEFAULT_PLAYER_NAME;
+}
+// Keep speaker IDs, stored script, message queues and conditions in their original form.
+function playerText(text){
+  const value=String(text??""),name=currentPlayerName();
+  return name===DEFAULT_PLAYER_NAME?value:value.replaceAll(DEFAULT_PLAYER_NAME,name);
+}
+function paintPlayerName(){
+  const name=currentPlayerName();
+  const meter=document.querySelector(".meterAlu .meterName");
+  meter.textContent=name;
+  meter.title=name;
+  const card=meter.closest(".meterAlu"),length=Array.from(name).length;
+  card.classList.toggle("long-player",length>2);
+  card.style.setProperty("--name-indent",String(5+3*length));
+  $("morningCue").querySelector("b").textContent=name;
+  $("daySummaryAff").querySelector("span").textContent=playerText("小紅與阿祿的親密度");
+  const topic=document.querySelector('[data-thought-topic="alu"]');
+  topic.textContent="♡ "+name;
+  topic.setAttribute("aria-label",name+"的想法");
+  topic.classList.toggle("long-player",nameUnits(name)>8);
+  for(const message of OPENING_MESSAGES){
+    message.bubble.querySelector(".momText").textContent=playerText(message.text);
+  }
+}
+function def(){return {playerName:DEFAULT_PLAYER_NAME,calendarOffset:0,surpriseDays:[],uncleScoreVersion:UNCLE_SCORE_VERSION,outingMisses:0,cleaningFound:[],desire:{value:0,awarded:[]},unease:0,uneaseIntroduced:false,uneaseMaxAffinitySeen:false,roomTransit:null,opening:null,endingFlow:null,endingPreludePending:false,memoryReading:null,nstory:{version:1,read:{},milestones:{},legacyBefore:0,active:null},affinityRulesVersion:2,affinityRulesStartDay:1,lastDailyAffinityGrantedDay:0,day20Check:null,sleepRun:null,ending4Read:false,finalMemoryConfirmed:false,homeActToday:false,homeActCounts:{},homeQteCounts:{},homeQte:null,homeActReaction:null,aff:0,exp:0,trip:null,log:[],seen:[],t:Date.now(),m:0,trips:0,taken:false,day:1,dsec:0,dEv:[],qa:[],viewM:0,sq:[],sqAsked:[],sqToday:[],sqDone:false,outToday:false,pendingObs:null,stormStay:null,uncleCuePending:false,focusHintSeen:false,thoughtFocusHintSeen:false,dailyBase:null,pendingDayEnd:null,forumPublishDays:{},forumRead:{},forumLiked:{},optSeen:{blank:{},sq:{},ask:{}},journals:[],journalOpen:null,motif:null,journalGlow:0,metOut:false,momIntroSeen:false,heroIntroPending:false,memSeen:[],memPending:[],memVersion:3,uncleStarted:false,uncleStep:0,uncleTh:[],endingDone:false,ending:0,castOff:false,cohabSeen:[],cohabPending:[],cohabToday:false,chatSeen:false,chatNotice:false,pendingYesterdayUnsaid:null,pendingSq:null,sqVer:2,chatOpenStep:null,chatUnlocked:[],_chatThreadCount:null}}
 function load(){try{var r=localStorage.getItem(GAME_PROGRESS_KEY);S=r?JSON.parse(r):def()}catch(e){S=def()}if(!S)S=def();
+if(!validPlayerName(S.playerName))S.playerName=DEFAULT_PLAYER_NAME;
 S.calendarOffset=calendarOffset(S);
 S.surpriseDays??=[];
 // Rebase both ends of the daily delta. Never replay an event to migrate its score.
@@ -9935,9 +10035,9 @@ function save(){
   if(sleepSettlementInProgress||loadingSaveSlot)return;
   try{S.savedAt=Date.now();localStorage.setItem(GAME_PROGRESS_KEY,JSON.stringify(S))}catch(e){}
 }
-function doReset(){cancelScenePresentation();S=def();mq=[];busy=0;backLock=0;mbLock=0;dayLock=0;$("mask").classList.remove("on");try{localStorage.removeItem(GAME_PROGRESS_KEY)}catch(e){}startPrologue();say("「哼！才不要多想，只是當初口快答應了而已！」","pout");render();maybeMomIntro()}
+function doReset(){const name=currentPlayerName();cancelScenePresentation();S=def();S.playerName=name;paintPlayerName();mq=[];busy=0;backLock=0;mbLock=0;dayLock=0;$("mask").classList.remove("on");try{localStorage.removeItem(GAME_PROGRESS_KEY)}catch(e){}startPrologue();say("「哼！才不要多想，只是當初口快答應了而已！」","pout");render();maybeMomIntro()}
 var rc=0,rt;
-function debugJumpEnding(){if(!S)return;if(!confirm("跳到第29天、阿祿親密度100，解鎖全部日常／回憶，返回首頁供測試？"))return;closeSettings();
+function debugJumpEnding(){if(!S)return;if(!confirm(playerText("跳到第29天、阿祿親密度100，解鎖全部日常／回憶，返回首頁供測試？")))return;closeSettings();
 S.endingFlow=null;S.endingPreludePending=false;S.day=29;S.aff=100;S.m=100;clampAff();S.taken=false;S.endingDone=false;S.ending=0;S.trip=null;S.homeActToday=false;S.outToday=false;
 S.uncleStep=11;S.uncleStarted=true;S.castOff=true;S.chatNotice=true;S.stormStay=null;S.pendingDayEnd=null;S.dailyBase={day:S.day|0,aff:S.aff,m:S.m};S.forumPublishDays={};
 if(!S.seen)S.seen=[];STORY.forEach(function(s){if(S.seen.indexOf(s[0])<0)S.seen.push(s[0])});
@@ -10090,7 +10190,7 @@ function paintMemoryStage(enter=false){
   dialog.dataset.speaker=turn.speaker==="阿祿"?"alu":turn.speaker==="小紅"?"red":"offstage";
   dialog.toggleAttribute("data-alu-present",turns.slice(0,reading.index+1).some(line=>line.speaker==="阿祿"));
   $("memoryStageTitle").textContent=memByAff(reading.id)[1];
-  $("memoryStageSpeaker").textContent=turn.speaker;
+  $("memoryStageSpeaker").textContent=playerText(turn.speaker);
   $("memoryNextLabel").textContent=reading.index===turns.length-1?"繼續":"輕觸繼續";
   const text=$("memoryStageText");
   text.scrollTop=0;
@@ -10283,7 +10383,7 @@ function showNstoryText(id,kind){
   if(active.view==="tail"||active.view==="skip"){finishNstoryScene();return true;}
   if(active.view==="full"){
     clearNstoryStage();
-    $("mt").textContent=event[1];$("mp").textContent=event[2].split("\n\n").slice(active.index|0).join("\n\n");paintMaskChrome(event[1]);
+    $("mt").textContent=event[1];$("mp").textContent=playerText(event[2].split("\n\n").slice(active.index|0).join("\n\n"));paintMaskChrome(event[1]);
     $("mask").classList.add("on");$("modalReading").scrollTop=0;
     save();syncSleepLock();syncSceneAudio();$("mb").focus({preventScroll:true});return true;
   }
@@ -10340,7 +10440,7 @@ function $(i){return document.getElementById(i)}
 function fmt(n){return Math.floor(n).toLocaleString()}
 function isTyping(el){return !!(el&&el._typeRun)}
 function stopTyping(el,complete){if(!el||!el._typeRun)return false;var run=el._typeRun;clearTimeout(run.timer);el._typeRun=null;el.classList.remove("is-typing");el.textContent=run.text;if(complete&&run.done)run.done();return true}
-function typeDialogue(el,text,done,silent=false){if(!el)return;stopTyping(el,false);text=String(text||"");if(prefersReducedMotion()||presentationPrefs.textSpeed===0||!text){el.textContent=text;if(done)done();return}var parts=typeof Intl.Segmenter==="function"?Array.from(new Intl.Segmenter("zh-Hant",{granularity:"grapheme"}).segment(text),function(p){return p.segment}):Array.from(text);var reserve=document.createElement("span"),ink=document.createElement("span");reserve.className="typeReserve";reserve.setAttribute("aria-hidden","true");reserve.textContent=text;ink.className="typeInk";const stable=el.id==="roomActionText"&&$("roomActionDialogue").classList.contains("is-phone-call");if(stable)el.replaceChildren(ink,reserve);else el.replaceChildren(reserve,ink);el.classList.add("typeTarget","is-typing");var run={text:text,done:done,index:0,timer:0};el._typeRun=run;function tick(){if(el._typeRun!==run)return;run.index++;ink.textContent=parts.slice(0,run.index).join("");if(stable)reserve.textContent=parts.slice(run.index).join("");if(run.index>=parts.length){stopTyping(el,true);return}var c=parts[run.index-1];if(!silent&&presentationPrefs.letterSound&&run.index%3===0&&!/[\s，。！？……、]/.test(c))playUiSound("letter");run.timer=setTimeout(tick,/[，。！？……、\n]/.test(c)?Math.max(60,presentationPrefs.textSpeed*3.5):presentationPrefs.textSpeed)}tick()}
+function typeDialogue(el,text,done,silent=false){if(!el)return;stopTyping(el,false);text=playerText(text);if(prefersReducedMotion()||presentationPrefs.textSpeed===0||!text){el.textContent=text;if(done)done();return}var parts=typeof Intl.Segmenter==="function"?Array.from(new Intl.Segmenter("zh-Hant",{granularity:"grapheme"}).segment(text),function(p){return p.segment}):Array.from(text);var reserve=document.createElement("span"),ink=document.createElement("span");reserve.className="typeReserve";reserve.setAttribute("aria-hidden","true");reserve.textContent=text;ink.className="typeInk";const stable=el.id==="roomActionText"&&$("roomActionDialogue").classList.contains("is-phone-call");if(stable)el.replaceChildren(ink,reserve);else el.replaceChildren(reserve,ink);el.classList.add("typeTarget","is-typing");var run={text:text,done:done,index:0,timer:0};el._typeRun=run;function tick(){if(el._typeRun!==run)return;run.index++;ink.textContent=parts.slice(0,run.index).join("");if(stable)reserve.textContent=parts.slice(run.index).join("");if(run.index>=parts.length){stopTyping(el,true);return}var c=parts[run.index-1];if(!silent&&presentationPrefs.letterSound&&run.index%3===0&&!/[\s，。！？……、]/.test(c))playUiSound("letter");run.timer=setTimeout(tick,/[，。！？……、\n]/.test(c)?Math.max(60,presentationPrefs.textSpeed*3.5):presentationPrefs.textSpeed)}tick()}
 function say(t,k,done){if(S.trip){typeDialogue($("thb"),t,done);var tb=$("thbox")&&$("thbox").querySelector("b");if(tb)tb.textContent="💭 心聲";faceTf(k||"shy")}else{var line=String(t==null?"":t).replace(/^「([\s\S]*)」$/,"$1").replace(/^“([\s\S]*)”$/,"$1").replace(/^"([\s\S]*)"$/,"$1");typeDialogue($("say"),line,function(){livingRoomDialogueDue=Date.now()+5000;if(done)done()});syncDlgAv(t)}setEx(k||detect(t))}
 function addLog(t){S.log.unshift(t);if(S.log.length>40)S.log.pop()}
 function hearts(n){var sc=$("scene");if(!sc)return;for(var i=0;i<n;i++){var h=document.createElement("span");h.className="heart";h.innerHTML=homeUiIcon("care");h.style.color="#ca8177";h.style.cssText="position:absolute;left:"+(35+Math.random()*30)+"%;top:"+(35+Math.random()*20)+"%;margin:0;pointer-events:none";sc.appendChild(h);setTimeout(function(x){if(x&&x.parentNode)x.parentNode.removeChild(x)}.bind(null,h),1100)}}
@@ -10492,7 +10592,7 @@ function paintRoomActionHeader(id,callState){
   panel.classList.toggle("is-phone-call",phone);
   panel.classList.toggle("is-inquiry",phone&&!!(S.trip.pendingCall?.inquiry||S.trip.roomActionReader?.inquiry));
   panel.classList.toggle("is-bathroom",!phone);
-  panel.querySelector("b").textContent=phone?"小紅":"阿祿";
+  panel.querySelector("b").textContent=phone?"小紅":currentPlayerName();
   $("roomActionIcon").innerHTML=homeUiIcon(phone?(callState==="missed"?"call-missed":"call"):"jack");
   if(phone)panel.dataset.callState=callState;
   status.textContent=callState==="connected"?"已接通":callState==="missed"?"未接聽":"";
@@ -10530,9 +10630,9 @@ function paintRoomActionParagraph(){
   $("roomActionBody").scrollTop=0;
   const line=paragraphs[index],speaker=id==="call"&&line.match(/^(小紅|阿祿)[：:]/);
   $("callSpeaker").hidden=!speaker;
-  $("callSpeaker").textContent=speaker?speaker[1]:"";
+  $("callSpeaker").textContent=speaker?playerText(speaker[1]):"";
   const text=speaker?line.slice(speaker[0].length):line;
-  if(replay){body.textContent=text;showHint(true);return;}
+  if(replay){body.textContent=playerText(text);showHint(true);return;}
   showHint(false);
   typeDialogue(body,text,()=>showHint(true));
 }
@@ -11185,10 +11285,10 @@ function paintThoughtTopics(){
   $("privateThoughtBack").hidden=!selected;
   panel.classList.toggle("turn-back",!selected&&!$("privateThoughtView").hidden);
   panel.querySelector(".privateThoughtChoices").hidden=!!selected;
-  $("privateThoughtTitle").textContent=selected?selected.title:"她埋藏心底的想法";
+  $("privateThoughtTitle").textContent=selected?playerText(selected.title):"她埋藏心底的想法";
   var view=$("privateThoughtView"),entry=selected&&fragment.beliefs[selected.id];
   view.hidden=!selected;
-  var text=selected?(entry||"此項想法內容待補。"):"";
+  var text=selected?playerText(entry||"此項想法內容待補。"):"";
   if(view.textContent!==text){view.textContent=text;view.scrollTop=0;}
 }
 $("nightDetails").addEventListener("click",event=>{
@@ -11553,10 +11653,10 @@ function renderReturnContent(){
   if(trace){
     var section=document.createElement("span"),text=document.createElement("span");
     section.className="returnObservation";section.setAttribute("role","group");section.setAttribute("aria-label","起疑");
-    text.className="returnObservationText";text.textContent=run.trTxt||"";
+    text.className="returnObservationText";text.textContent=playerText(run.trTxt);
     section.appendChild(text);body.appendChild(section);
   }else if(run.nightTxt){
-    var narrative=document.createElement("span");narrative.className="returnNarrative";narrative.textContent=run.nightTxt;body.appendChild(narrative);
+    var narrative=document.createElement("span");narrative.className="returnNarrative";narrative.textContent=playerText(run.nightTxt);body.appendChild(narrative);
   }else{body.textContent="選擇「起疑」查看本次觀察。";}
   body.scrollTop=0;
   $("mask").classList.toggle("return-observing",trace);
@@ -11635,7 +11735,7 @@ function openStormNight(review){
   if(!review||!nstorySatisfied(100))return false;
   var event=nstoryById(100);if(!event)return false;
   closePane();finishMemoryReveal();hideSqOpts();
-  $("mt").textContent=event[1];$("mp").textContent=event[2];paintMaskChrome(event[1]);
+  $("mt").textContent=event[1];$("mp").textContent=playerText(event[2]);paintMaskChrome(event[1]);
   $("mask").classList.add("on");$("modalReading").scrollTop=0;
   save();syncSceneAudio();$("mb").focus({preventScroll:true});return true;
 }
@@ -11772,7 +11872,7 @@ const wish=(art,n,t,l,r,p,reward)=>'<section class="card"><div class="flex">'+ar
    if(event[0]===30)return "首次增加親密度";
    if(event[0]===100&&!S.finalMemoryConfirmed)return "親密度 100，並完成最後一段回憶";
    if(S.aff>=cohabRequiredAff(event)&&S.cohabToday)return "已達門檻，翌日再查看";
-   return "阿祿親密度達 "+cohabRequiredAff(event);
+   return escapedPlayerText("阿祿親密度達 ")+cohabRequiredAff(event);
  }
  const stamp=(k,n)=>'<span class="'+(k<n?'picked':'')+'">'+flower+'</span>';
  function goals(done,next){
@@ -11791,7 +11891,7 @@ const wish=(art,n,t,l,r,p,reward)=>'<section class="card"><div class="flex">'+ar
    });
    if(k>=0){
      const a=HOME_ACTS[k],target=a[3],ready=S.aff>=target;
-     const hint=ready?(outingDeck.used(S)||S.trip?'下次互動時選擇「'+a[1]+'」':'互動 → '+a[1]):'阿祿親密度';
+     const hint=ready?(outingDeck.used(S)||S.trip?'下次互動時選擇「'+a[1]+'」':'互動 → '+a[1]):escapedPlayerText('阿祿親密度');
      cards.push(wish('<div class="art" style="background-position:'+(k%3*50)+'% '+(k>2?100:0)+'%"></div>',
        goalTitles[k],'首次完成「'+a[1]+'」',hint,ready?'已開放':S.aff+' / '+target,ready?100:100*S.aff/target,'首次完成後，打開一段童年回憶'));
    }
@@ -11800,7 +11900,7 @@ const wish=(art,n,t,l,r,p,reward)=>'<section class="card"><div class="flex">'+ar
    }else completed.push('✓ 兩個人的日常　8 / 8');
    if(S.aff>=EARLY_TARGET&&S.day20Check!=="failed")completed.push('✓ 再次走進她的心　60 / 60');
    else if(calendarDay(S.day)<=CALENDAR.deadline&&!S.endingDone&&S.day20Check!=="failed"){
-     cards.push('<section class="card goal"><div class="flex"><div class="copy"><h3>再次走進她的心</h3>6月8日結束前，親密度達 60</div><div class="cal">'+calendarParts(S.day)[0]+'月<b>'+calendarParts(S.day)[1]+'</b></div></div><div class="goalRow"><span>♡ 阿祿親密度</span><b>'+S.aff+' / 60</b></div><div class="bar"><i style="width:'+(S.aff*100/EARLY_TARGET)+'%"></i></div><div class="reward">'+(calendarDay(S.day)===CALENDAR.deadline?'今天是最後一天':'連今天在內，還有 '+(CALENDAR.middle-calendarDay(S.day))+' 天')+'</div></section>');
+     cards.push('<section class="card goal"><div class="flex"><div class="copy"><h3>再次走進她的心</h3>6月8日結束前，親密度達 60</div><div class="cal">'+calendarParts(S.day)[0]+'月<b>'+calendarParts(S.day)[1]+'</b></div></div><div class="goalRow"><span>♡ '+escapedPlayerText('阿祿親密度')+'</span><b>'+S.aff+' / 60</b></div><div class="bar"><i style="width:'+(S.aff*100/EARLY_TARGET)+'%"></i></div><div class="reward">'+(calendarDay(S.day)===CALENDAR.deadline?'今天是最後一天':'連今天在內，還有 '+(CALENDAR.middle-calendarDay(S.day))+' 天')+'</div></section>');
    }
    const all=count===MEMORIES.length&&!next;
    return '<h2>現在的目標<small>'+cards.length+' 項</small></h2>'+cards.join('')+
@@ -11873,7 +11973,7 @@ function memNavUnlocked(){return !!S&&MEMORIES.some(memoryUnlocked)}
 function chatNavUnlocked(){return !!(S&&((endingMode()&&S.endingFlow.stage==="post")||S.endingDone||(S.trip&&!S.taken)))}
 function setNavLock(el,open,lockHint){if(!el)return;el.classList.toggle("is-off",!open);el.disabled=!open;el.setAttribute("aria-disabled",open?"false":"true");if(lockHint){if(open){if(el.getAttribute("data-lock-title")){el.setAttribute("title","");el.removeAttribute("data-lock-title")}}else{el.setAttribute("data-lock-title","1");el.setAttribute("title",lockHint)}}}
 function paintSideStoryMem(){paintMemoryNotice();var outing=!!(S&&S.trip&&!S.taken);
-var ask=$("navAsk");if(ask){var hideAsk=!QUESTIONS_ENABLED||outing||endingMode()||!!(S&&S.endingDone);ask.style.display=hideAsk?"none":"";ask.setAttribute("aria-hidden",hideAsk?"true":"false");if(!hideAsk)setNavLock(ask,askNavUnlocked(),"阿祿親密度 15 後解鎖提問")}
+var ask=$("navAsk");if(ask){var hideAsk=!QUESTIONS_ENABLED||outing||endingMode()||!!(S&&S.endingDone);ask.style.display=hideAsk?"none":"";ask.setAttribute("aria-hidden",hideAsk?"true":"false");if(!hideAsk)setNavLock(ask,askNavUnlocked(),playerText("阿祿親密度 15 後解鎖提問"))}
 ["navStory","navMem"].forEach(function(id){var el=$(id);if(!el)return;el.style.display="";el.setAttribute("aria-hidden","false");if(id==="navStory")setNavLock(el,storyNavUnlocked(),"同居手帳");else setNavLock(el,memNavUnlocked(),"第一則回憶可解鎖時開放")});
 var ch=$("navChat");if(ch){var can=chatNavUnlocked()&&!dayLock;ch.style.display="";ch.setAttribute("aria-hidden","false");setNavLock(ch,can,(S&&S.trip)?"外出中無法開啟":"討論區尚未開放");if(typeof paintChatNotice==="function"&&can)paintChatNotice()}}
 function paintAskHome(){paintSideStoryMem();var ob=$("obsBtn");if(ob){ob.style.visibility="";ob.style.pointerEvents=ob.disabled?"none":""}}
@@ -11882,10 +11982,10 @@ function openPendingSq(){if(!QUESTIONS_ENABLED||busy||S.pendingSq==null||S.taken
 
 function hideSqOpts(){var el=$("sqopts");if(el){el.style.display="none";el.innerHTML=""}var mb=$("mb");if(mb)mb.style.display=""}
 function sqOptsOn(){var el=$("sqopts");return !!(el&&el.style.display==="block")}
-function showSqMask(qi){migrateSq();var q=SQ[qi];if(!q||!sqOpen(qi)||sqWasAsked(qi)){nextPop();return}S.sqAsked.push(qi);save();finishMemoryReveal();paintMaskChrome("❓ 小紅問你");sqReply=null;hideSqOpts();$("mt").textContent="❓ 小紅問你";$("mp").textContent=q[1];
+function showSqMask(qi){migrateSq();var q=SQ[qi];if(!q||!sqOpen(qi)||sqWasAsked(qi)){nextPop();return}S.sqAsked.push(qi);save();finishMemoryReveal();paintMaskChrome("❓ 小紅問你");sqReply=null;hideSqOpts();$("mt").textContent="❓ 小紅問你";$("mp").textContent=playerText(q[1]);
 var box=$("sqopts");if(!box){nextPop();return}box.innerHTML="";
 q[5].forEach(function(o,oi){var b=document.createElement("button");b.type="button";b.className="btn";b.style.width="100%";b.style.whiteSpace="normal";b.style.textAlign="left";b.style.margin="6px 0";
-b.textContent=o[0];
+b.textContent=playerText(o[0]);
 b.onclick=function(){ansFromMask(qi,oi)};box.appendChild(b)});
 box.style.display="block";var mb=$("mb");if(mb)mb.style.display="none";var mask=$("mask");if(mask){mask.classList.toggle("mood-chrome",isSecretSq(qi));mask.classList.add("on")}}
 function popup(t,p){mq.push([t,p]);nextPop()}
@@ -11994,7 +12094,7 @@ function paintSceneDialogueHint(hint){
   $("cohabNextArrow").hidden=!hint.endsWith(" ▾");
 }
 function paintRoomSceneTurn(turn,hint){
-  $("cohabSpeaker").textContent=turn.speaker==="旁述"?"":turn.speaker;
+  $("cohabSpeaker").textContent=turn.speaker==="旁述"?"":playerText(turn.speaker);
   $("gameUI").dataset.cohabSpeaker=turn.speaker;$("cohabDialogue").dataset.speaker=turn.speaker;
   $("cohabDialogue").classList.toggle("is-narration",turn.speaker==="旁述");
   $("cohabDialogue").classList.toggle("is-message-turn",!!turn.message);
@@ -12155,7 +12255,7 @@ if(m.endingPrep){showEndingPrep();if(!endingMode())nextPop();return}
 if(m.memoryId!=null){ensureMemoryState();if(!showMemoryReading(m.memoryId,S.memSeen.indexOf(m.memoryId)>=0?"body":"notice"))nextPop();return;}
 showReadingText(m)}
 function showReadingText(m){
-finishMemoryReveal();hideSqOpts();sqReply=null;$("mt").textContent=m[0];$("mp").textContent=m[1];paintMaskChrome(m[0]);var reading=$("mask").querySelector(".modalReading");if(reading)reading.scrollTop=0;$("mask").classList.add("on");revealMemoryText();syncSleepLock();syncSceneAudio()}
+finishMemoryReveal();hideSqOpts();sqReply=null;$("mt").textContent=m[0];$("mp").textContent=playerText(m[1]);paintMaskChrome(m[0]);var reading=$("mask").querySelector(".modalReading");if(reading)reading.scrollTop=0;$("mask").classList.add("on");revealMemoryText();syncSleepLock();syncSceneAudio()}
 function dismissMaskNow(ev){if(automaticReviewOpen()||stopTyping(returnReading?.trace,true))return;if(ev){try{ev.preventDefault();ev.stopPropagation()}catch(e){}}if(mbLock||(returnWindowOpen()&&returnReading&&returnReading.switching))return;if(S.nstory.active&&(!S.nstory.active.view||(ev&&ev.currentTarget!==$("mb"))))return;if(S.memoryReading?.phase==="notice"){
   const buttonPressed=ev&&(ev.currentTarget===$("mb")||$("mb").contains(ev.target));
   if(buttonPressed)openMemoryBody();
@@ -12221,7 +12321,7 @@ function forumAvatar(who){
   return '<span class="forumAvatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8">'+mark+'</svg></span>';
 }
 
-function forumText(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function escapedPlayerText(value){return playerText(value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function forumMetrics(thread,index,jumpToReplies=false){
   var views=(FORUM_VIEW_COUNTS[index]||0).toLocaleString("en-US");
   var replies=Math.max(0,(thread.posts||[]).length-1);
@@ -12243,10 +12343,10 @@ function forumThreadRow(thread,index){
   var author=thread.posts&&thread.posts[0]?thread.posts[0].who:"";
   var unread=!S.forumRead?.['CHAT-T'+index];
   return '<button type="button" class="cThread" data-thread-index="'+index+'" onclick="chatOpenThread('+index+')">'+
-    '<span class="threadCopy"><span class="threadTitle"><b>'+forumText(thread.title)+'</b>'+
+    '<span class="threadCopy"><span class="threadTitle"><b>'+escapedPlayerText(thread.title)+'</b>'+
     (unread?'<span class="forumNew" aria-label="未讀">NEW</span>':'')+'</span>'+
-    (thread.sub?'<span class="sm">'+forumText(thread.sub)+'</span>':'')+
-    '<span class="threadStats"><span class="threadAuthor"'+forumColors(author)+'>'+forumAvatar(author)+'<span>'+forumText(author)+'</span></span>'+
+    (thread.sub?'<span class="sm">'+escapedPlayerText(thread.sub)+'</span>':'')+
+    '<span class="threadStats"><span class="threadAuthor"'+forumColors(author)+'>'+forumAvatar(author)+'<span>'+escapedPlayerText(author)+'</span></span>'+
     forumMetrics(thread,index)+'</span></span></button>';
 }
 function forumPost(post,floor,threadIndex){
@@ -12255,11 +12355,11 @@ function forumPost(post,floor,threadIndex){
   var liked=!!(S.forumLiked&&S.forumLiked['CHAT-T'+threadIndex]);
   var html='<article class="cPost'+(main?' is-main':'')+'">';
 
-  html+='<div class="forumByline"'+forumColors(post.who)+'>'+forumAvatar(post.who)+'<span class="who is-anon">'+forumText(post.who)+'</span>'+
+  html+='<div class="forumByline"'+forumColors(post.who)+'>'+forumAvatar(post.who)+'<span class="who is-anon">'+escapedPlayerText(post.who)+'</span>'+
     (author?'<span class="forumAuthor">樓主</span>':'')+
     '<span class="forumFloor">'+(main?'主帖':'B'+floor)+'</span></div>';
   if(main)html+='<div class="forumMetrics">'+forumMetrics(thread,threadIndex,true)+'</div>';
-  html+='<div class="body">'+forumText(post.body)+'</div>';
+  html+='<div class="body">'+escapedPlayerText(post.body)+'</div>';
   if(main)html+='<div class="forumPostFoot"><button type="button" class="forumLike'+(liked?' is-liked':'')+'" aria-pressed="'+liked+'" aria-label="'+(liked?'取消喜歡此帖文':'喜歡此帖文')+'" onclick="toggleForumLike('+threadIndex+',this)">'+forumLikeContents(liked)+'</button></div>';
   return html+'</article>';
 }
@@ -12276,7 +12376,7 @@ function paintChatFeed(returnTo){
   $("forumIdentity").hidden=!isList;
   $("forumBack").hidden=isList;
   $("forumTitle").hidden=isList;
-  $("forumTitle").textContent=isList?"":thread.title;
+  $("forumTitle").textContent=isList?"":playerText(thread.title);
   feed.classList.toggle('is-list',isList);
   feed.classList.remove('forum-enter');
   if(isList){
@@ -12534,8 +12634,8 @@ function showEndingPhone(turns,index){
     if(!turn.message)return;
     var own=S.endingFlow.stage==="gift-arrive"||count>0;
     var bubble=document.createElement("div");bubble.className="msgBubble"+(own?" ending-own-message":"");
-    var who=document.createElement("span");who.className="who";who.textContent=own?"阿祿":"小紅";
-    var body=document.createElement("span");body.textContent=turn.text;bubble.append(who,body);thread.appendChild(bubble);count++;
+    var who=document.createElement("span");who.className="who";who.textContent=own?currentPlayerName():"小紅";
+    var body=document.createElement("span");body.textContent=playerText(turn.text);bubble.append(who,body);thread.appendChild(bubble);count++;
   });
   $("endingPhone").classList.add("on");$("endingPhone").setAttribute("aria-hidden","false");
   $("gameUI").classList.add("ending-phone-active");$("endingPhoneNext").focus({preventScroll:true});
@@ -12547,14 +12647,14 @@ function showEndingScene(){
   closePane();hideSqOpts();$("mask").classList.remove("on");$("gameUI").inert=false;
   scenePresentation.phase="cohab-reading";$("gameUI").classList.add("ending-scene");
   $("cohabPlay").hidden=false;$("cohabSkip").hidden=true;$("cohabKicker").textContent="結局";
-  $("cohabTitle").textContent=ENDING_SCENES[flow.stage];$("cohabSpeaker").textContent=turn.speaker==="旁述"?"":turn.speaker;
+  $("cohabTitle").textContent=ENDING_SCENES[flow.stage];$("cohabSpeaker").textContent=turn.speaker==="旁述"?"":playerText(turn.speaker);
   $("gameUI").dataset.cohabSpeaker=turn.speaker;$("cohabDialogue").dataset.speaker=turn.speaker;
   $("cohabDialogue").classList.toggle("is-narration",turn.speaker==="旁述");
   var choices=flow.index===turns.length-1?endingChoices():[],decision=choices.length>1;
   var actions=$("endingActions");actions.replaceChildren();actions.hidden=true;actions.classList.remove("is-decided");
   $("gameUI").classList.remove("ending-choosing");
   choices.forEach(function(choice){
-    var button=document.createElement("button");button.type="button";button.className="btn";button.textContent=choice.text;
+    var button=document.createElement("button");button.type="button";button.className="btn";button.textContent=playerText(choice.text);
     button.dataset.choice=choice.value;button.onclick=function(){chooseEndingAction(choice.value)};actions.appendChild(button);
   });
   function revealChoices(){
@@ -12567,7 +12667,7 @@ function showEndingScene(){
   $("endingSkip").hidden=!!choices.length||!!turn.message;$("endingPhoneSkip").hidden=!!choices.length||!turn.message;
   paintSceneDialogueHint("輕觸繼續 ▾");
   $("cohabText").scrollTop=0;
-  if(turn.message){stopTyping($("cohabText"),false);$("cohabText").textContent=turn.text;revealChoices();}
+  if(turn.message){stopTyping($("cohabText"),false);$("cohabText").textContent=playerText(turn.text);revealChoices();}
   else typeDialogue($("cohabText"),turn.text,revealChoices);
   $("endingPhone").classList.remove("on");$("endingPhone").setAttribute("aria-hidden","true");$("gameUI").classList.remove("ending-phone-active");
   if(turn.message)showEndingPhone(turns,flow.index);
@@ -12735,7 +12835,7 @@ function finishEnding(number){
 function openEndingReview(){
   if(!S.endingDone)return;
   var text=({1:ENDING_SCRIPT.accept,2:ENDING_SCRIPT.giftDoor,3:ENDING_SCRIPT.truthFinal,4:ENDING_SCRIPT.early})[S.ending];
-  hideSqOpts();$("mt").textContent=ENDING_TITLES[S.ending];$("mp").textContent=text;
+  hideSqOpts();$("mt").textContent=ENDING_TITLES[S.ending];$("mp").textContent=playerText(text);
   paintMaskChrome(ENDING_TITLES[S.ending]);$("mask").classList.add("on");$("mb").style.display="";
 }
 function openEndingFour(){if(isEndingFour())openEndingReview()}
@@ -13489,7 +13589,7 @@ if(S.trip&&!S.taken){var tripCaption=S.trip.leftEarly?"小紅已經出門了":"�
 else if(S.outToday){h+='<div class="sm" style="margin-bottom:8px">今天已經外出過一次。只有睡覺日結後，明天才能再外出。</div>'}
 else if(!S.trip)h+=outingNoteMenu();
 }
-else if(tab=="ask"){QA.forEach(function(q,i){var lk=S.aff<q[2]||!qaGateOk(q),dn=S.qa.indexOf(i)>=0,isNew=!lk&&askOptNew(i);if(lk)return;var why=S.aff<q[2]?("需要阿祿親密度 "+q[2]):(!qaGateOk(q)?(q[4]==="uncle"?"巷口事件後解鎖":q[4]==="trip"?"外出一次後解鎖":"未解鎖"):(isNew?"答案好像出現變化":""));h+='<div class="row '+(lk?"lock":"")+'"><span class="i">'+q[0]+'</span><div class="m"><b>'+(lk?"？？？":q[1])+(isNew?optNewBadge():"")+'</b>'+(why?'<div class="sm">'+why+'</div>':'')+'</div><button class="btn" '+(lk||S.trip||S.endingDone?"disabled":"")+' onclick="ask('+i+')">提問</button></div>'});if(S.trip)h+='<div class="sm" style="margin-top:6px">小紅外出中，回來後再問她吧。</div>'}
+else if(tab=="ask"){QA.forEach(function(q,i){var lk=S.aff<q[2]||!qaGateOk(q),dn=S.qa.indexOf(i)>=0,isNew=!lk&&askOptNew(i);if(lk)return;var why=S.aff<q[2]?("需要"+escapedPlayerText("阿祿親密度 ")+q[2]):(!qaGateOk(q)?(q[4]==="uncle"?"巷口事件後解鎖":q[4]==="trip"?"外出一次後解鎖":"未解鎖"):(isNew?"答案好像出現變化":""));h+='<div class="row '+(lk?"lock":"")+'"><span class="i">'+q[0]+'</span><div class="m"><b>'+(lk?"？？？":q[1])+(isNew?optNewBadge():"")+'</b>'+(why?'<div class="sm">'+why+'</div>':'')+'</div><button class="btn" '+(lk||S.trip||S.endingDone?"disabled":"")+' onclick="ask('+i+')">提問</button></div>'});if(S.trip)h+='<div class="sm" style="margin-top:6px">小紅外出中，回來後再問她吧。</div>'}
 else if(tab=="herq"){h='<div class="sm">她有問題時，主畫面會出現「問題」按鈕；點了才打開提問窗。</div>'}
 else if(tab=="journal"){h=""}
 else{h=""}
@@ -13612,6 +13712,7 @@ function validDesireState(desire){
 }
 function validSaveState(state){
   if(!saveRecordObject(state)||!validSaveDay(state.day)||
+    (Object.hasOwn(state,"playerName")&&!validPlayerName(state.playerName))||
     !Number.isFinite(state.aff)||state.aff<0||state.aff>100||
     !Number.isFinite(state.m)||state.m<0||state.m>100||
     !Number.isFinite(state.dsec)||state.dsec<0||!validSaveTree(state))return false;
@@ -13731,7 +13832,11 @@ function saveSceneLabel(state){
     state.endingFlow&&state.endingFlow.stage!=="days")return "劇情";
   return "客廳";
 }
-function savePreview(state){return dateLabel(state.day,state)+"・"+saveSceneLabel(state)}
+function savePreview(state){
+  const name=state.playerName;
+  const suffix=validPlayerName(name)&&name!==DEFAULT_PLAYER_NAME?"・"+name:"";
+  return dateLabel(state.day,state)+"・"+saveSceneLabel(state)+suffix;
+}
 function canStoreManualSave(){
   return !!(S&&!S.trip&&!S.stormStay&&!S.roomTransit&&!S.taken&&!S.endingDone&&
     !S.sleepRun&&!S.pendingDayEnd&&!S._dayAdvancing&&!openingActive()&&!presentationHeld()&&
@@ -14156,7 +14261,7 @@ function resumeOpening(){
     var line=HERO_OPENING_LINES[openingLineIndex()];
     $("nm").textContent="小紅";say(line.text,line.expression);$("dlg").focus({preventScroll:true});
   }else if(phase==="handoff"){
-    $("nm").textContent="小紅";stopTyping($("say"),false);$("say").textContent=HERO_OPENING_LINES[HERO_OPENING_LINES.length-1].text;openingDelay(completeOpening,prefersReducedMotion()?1:650);
+    $("nm").textContent="小紅";stopTyping($("say"),false);$("say").textContent=playerText(HERO_OPENING_LINES[HERO_OPENING_LINES.length-1].text);openingDelay(completeOpening,prefersReducedMotion()?1:650);
   }
   save();return true;
 }
@@ -14197,7 +14302,7 @@ function completeOpening(skipped){
   S.opening.phase="done";S.momIntroSeen=true;S.heroIntroPending=false;
   rememberOpening();scenePresentation.phase="";$("gameUI").inert=false;$("nm").textContent="小紅";
   var line=HERO_OPENING_LINES[HERO_OPENING_LINES.length-1];
-  stopTyping($("say"),false);$("say").textContent=line.text;syncDlgAv(line.text);setEx(line.expression);
+  stopTyping($("say"),false);$("say").textContent=playerText(line.text);syncDlgAv(line.text);setEx(line.expression);
   save();updatePresentationState();render(false);nextPop();if(!S.cohabScene)$("dlg").focus({preventScroll:true});
   openingRuntime.guidePending=guide;showOpeningGuide();
 }
@@ -14251,9 +14356,11 @@ $("mp").addEventListener("scroll",updateReadingHint,{passive:true});new ResizeOb
 var windowSkinObserver=new MutationObserver(skinWindowUi);["mt","thbox","outingActLine","pane"].forEach(function(id){var el=$(id);if(el)windowSkinObserver.observe(el,{childList:true,subtree:true,characterData:true})});skinWindowUi();
 
 function syncUpdatedEarlyThoughts(){var a=uncleArcByStep(S.uncleStep|0);if(a&&a.step>=1&&a.step<=11)S.uncleTh=(a.th||[]).slice()}
-function initializeGame(fresh){
+function initializeGame(newPlayerName){
   load();
-  if(fresh)startPrologue();
+  if(newPlayerName)S.playerName=newPlayerName;
+  paintPlayerName();
+  if(newPlayerName)startPrologue();
   migrateDesire();
   ensureOpeningState();
   migrateEndingFlow();
@@ -14297,7 +14404,7 @@ function paintTitleScreen(){
   $("titleStart").classList.toggle("title-primary",!latest);
   $("titleStart").textContent=latest?"開始新遊戲":"開始遊戲";
 }
-function enterTitleGame(animate,fresh=false){
+function enterTitleGame(animate,newPlayerName=null){
   if(S)return;
   if(!history.state?.daisyInGame)history.replaceState({...history.state,daisyInGame:true},"");
   if(animate&&!prefersReducedMotion()){
@@ -14310,22 +14417,79 @@ function enterTitleGame(animate,fresh=false){
   $("titleScreen").hidden=true;
   $("gameUI").hidden=false;
   last=Date.now();
-  initializeGame(fresh);
+  initializeGame(newPlayerName);
   if(!document.activeElement||document.activeElement===document.body){
     if(!maskOpen()&&!presentationHeld())$("dlg").focus({preventScroll:true});
   }
 }
-function startTitleGame(){
-  // A blocked autosave write must not discard the current game or dismiss the confirmation.
-  try{
-    if(readSaveSlot(0).occupied)localStorage.setItem(GAME_PROGRESS_KEY,JSON.stringify(def()));
-  }catch(e){
-    $("titleNewGameCopy").textContent="無法更新自動存檔。請確認瀏覽器容許儲存。";
-    if(!$("titleNewGame").open)$("titleNewGame").showModal();
-    return;
-  }
+function openNaming(){
+  if(S)return;
   if($("titleNewGame").open)$("titleNewGame").close();
-  enterTitleGame(true,true);
+  const title=$("titleScreen"),form=$("titleNaming"),field=$("playerName");
+  title.querySelector("nav").inert=true;
+  title.classList.add("naming");
+  form.hidden=false;
+  field.value=DEFAULT_PLAYER_NAME;
+  updateNameHint();
+  field.focus({preventScroll:true});
+  field.select();
+}
+function closeNaming(){
+  const title=$("titleScreen");
+  if(title.inert)return;
+  title.classList.remove("naming");
+  $("titleNaming").hidden=true;
+  title.querySelector("nav").inert=false;
+  $("titleStart").focus({preventScroll:true});
+}
+function updateNameHint(){
+  const field=$("playerName"),name=field.value.trim().normalize("NFC")||DEFAULT_PLAYER_NAME;
+  const hint=$("nameHint");
+  const invalid=!validPlayerName(name);
+  field.setAttribute("aria-invalid",String(invalid));
+  if(invalid)hint.textContent=nameUnits(name)>12?"名字太長了，請縮短至 6 個中文字或 12 個英文字母。":"請以文字或數字開頭，避免使用特殊符號。";
+  else if(["小紅","強叔"].includes(name))hint.textContent="這個名字與遊戲角色相同，閱讀對話時可能會混淆。";
+  else hint.textContent="請輸入男主角的名字，留空使用「阿祿」。\n最多 6 個中文字或 12 個英文字母。";
+  return invalid?null:name;
+}
+function startTitleGame(event){
+  event.preventDefault();
+  const title=$("titleScreen"),field=$("playerName");
+  if(S||title.inert||$("titleNaming").hidden)return;
+  const name=updateNameHint();
+  if(!name){field.focus();return}
+  field.value=name;
+  field.blur();
+  title.inert=true;
+  function begin(){
+    if(S)return;
+    try{
+      // Only the final confirmation can replace an existing autosave.
+      if(readSaveSlot(0).occupied)localStorage.setItem(GAME_PROGRESS_KEY,JSON.stringify({...def(),playerName:name}));
+    }catch(e){
+      title.classList.remove("name-confirmed");
+      title.inert=false;
+      $("nameHint").textContent="無法更新自動存檔。請確認瀏覽器容許儲存。";
+      return;
+    }
+    enterTitleGame(false,name);
+  }
+  if(prefersReducedMotion()){begin();return}
+  title.classList.add("name-confirmed");
+  setTimeout(begin,500);
+}
+function bindNaming(){
+  const field=$("playerName"),form=$("titleNaming");
+  form.querySelector(".nameEmblem").innerHTML=homeUiIcon("memory");
+  field.addEventListener("input",updateNameHint);
+  field.addEventListener("focus",()=>field.select());
+  field.addEventListener("click",()=>{if(field.value===DEFAULT_PLAYER_NAME)field.select()});
+  form.addEventListener("submit",startTitleGame);
+  form.addEventListener("keydown",event=>{
+    if(event.isComposing)return;
+    if(event.key==="Escape"){event.preventDefault();closeNaming()}
+  });
+  $("nameBack").addEventListener("click",closeNaming);
 }
 function returnToTitle(){
   save();
@@ -14335,11 +14499,11 @@ function returnToTitle(){
 }
 function bindTitleScreen(){
   $("titleStart").addEventListener("click",()=>{
-    if(!readSaveSlot(0).occupied){startTitleGame();return;}
+    if(!readSaveSlot(0).occupied){openNaming();return;}
     $("titleNewGameCopy").textContent="開始新遊戲會覆蓋目前的自動存檔。手動存檔會保留。";
     $("titleNewGame").showModal();
   });
-  $("titleConfirmStart").addEventListener("click",startTitleGame);
+  $("titleConfirmStart").addEventListener("click",openNaming);
   $("titleContinue").addEventListener("click",()=>{
     var latest=latestTitleSave();
     if(latest)loadSaveSlot(latest.index);
@@ -14355,6 +14519,7 @@ function bindTitleScreen(){
   });
 }
 $("titleFlower").innerHTML=homeUiIcon("memory");
+bindNaming();
 bindTitleScreen();
 if(history.state?.daisyInGame)enterTitleGame(false);
 else paintTitleScreen();

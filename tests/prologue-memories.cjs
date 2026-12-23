@@ -41,6 +41,8 @@ const server = http.createServer((request, response) => {
     await page.goto('http://127.0.0.1:' + server.address().port);
     await page.evaluate(() => setPresentationPref('textSpeed', 30));
     await page.locator('#titleStart').tap();
+    await page.locator('#nameStart').tap();
+    await page.clock.runFor(500);
     const surface = page.locator('#prologueScreen');
     const control = page.locator('#prologueContinue');
     const line = page.locator('#prologueText');
