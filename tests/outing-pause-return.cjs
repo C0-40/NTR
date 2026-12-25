@@ -117,11 +117,11 @@ assert.equal(await p.evaluate(()=>$('gameUI').dataset.transition),'departure');
 assert(await p.locator('#tripInspect').isHidden());
 assert.equal(await p.locator('#av').evaluate(e=>{
   const animation=e.getAnimations().find(item=>item.animationName==='roomDeparture');
-  if(animation?.effect.getTiming().duration!==360)return null;
+  if(animation?.effect.getTiming().duration!==850)return null;
   animation.finish();
   return Number(getComputedStyle(e).opacity);
 }),0);
-await p.clock.runFor(140);
+await p.clock.runFor(1000);
 assert(await p.locator('#gameUI.hanging-plaque #tripInspect').isVisible());
 assert(await p.locator('#roomTripProgress').isHidden());
 assert(await p.evaluate(()=>!S.trip));
@@ -169,7 +169,7 @@ await p.evaluate(()=>{busy=mbLock=0;if($("nightPeek").open)finishNightPeek();els
 assert(await p.evaluate(()=>daySummaryOpen()));assert(await p.evaluate(()=>S.aff===40&&S.morningCohab.some(x=>x.id===40&&x.day===7)));
 await p.reload();assert(await p.evaluate(()=>daySummaryOpen()&&S.morningCohab.length===1));
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
-assert(await p.locator('#nightSealedReason').isVisible());await p.locator('#nightContinue').click();await p.clock.runFor(1600);
+assert(await p.locator('#nightEnter').isVisible());await p.locator('#nightContinue').click();await p.clock.runFor(1600);
 assert(await p.locator('#cohabOffer').isVisible());assert(await p.evaluate(()=>S.day===7&&S.activeMorningCohab===40&&!S.cohabToday));
 await p.reload();assert(await p.evaluate(()=>S.activeMorningCohab===40&&!S.cohabToday));
 await p.locator('#cohabOfferSkip').click();await p.clock.runFor(300);assert(await p.evaluate(()=>!S.morningCohab.length&&!S.cohabToday));
@@ -183,7 +183,7 @@ for(let i=0;i<65&&!await p.evaluate(()=>daySummaryOpen());i++){
 }
 assert(await p.evaluate(()=>daySummaryOpen()&&S.aff===33&&!S.memPending.includes(35)&&!S.memSeen.includes(35)));
 await p.locator('#daySummaryContinue').click();await p.clock.runFor(200);
-assert(await p.locator('#nightSealedReason').isVisible());await p.locator('#nightContinue').click();await p.clock.runFor(1600);
+assert(await p.locator('#nightEnter').isVisible());await p.locator('#nightContinue').click();await p.clock.runFor(1600);
 assert(await p.evaluate(()=>S.day===7&&!S.memSeen.includes(35)&&!S.memoryReading&&!memoryUnlocked(memByAff(35))));
 console.log('PASS sleep does not award interaction memories on the same or next day');
 assert.deepEqual(errors,[]);console.log('PASS no browser errors');

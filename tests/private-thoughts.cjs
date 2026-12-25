@@ -333,7 +333,7 @@ const server=http.createServer((req,res)=>{
 
     await reachUneaseSummary(60,15,{auto:true});
     assert(await page.evaluate(()=>S.unease===15&&!hasNightPeek()));
-    assert(await page.locator('#daySummaryUnease').isHidden());
+    assert(await page.locator('#daySummaryUnease').isVisible());
     console.log('PASS unease threshold, first opportunity, daily cap snapshot, fresh accumulation at affinity 100, reload and sleep-settled outing');
 
     for(const [step,unread,expected] of [[5,[45],4],[6,[45],4],[6,[],6],[10,[100],9],[11,[],11]]){

@@ -78,27 +78,23 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  await p.locator('#automaticReviewContinue').click();check('First early tap reveals all text without dismissing',await p.evaluate(()=>automaticReviewOpen()&&automaticReview.ready&&document.querySelector('#automaticReview').classList.contains('is-revealed')&&!S.sleepRun.outingReviewSeen));
  await p.locator('#automaticReviewContinue').click();check('The day summary follows the automatic outing notice',await p.evaluate(()=>!automaticReviewOpen()&&daySummaryOpen()&&!$('nightPeek').open&&S.sleepRun.outingReviewSeen&&S.day===6&&S.aff===0&&S.trips===1));
  await p.reload();check('Acknowledged transition does not replay on summary reload',await p.evaluate(()=>daySummaryOpen()&&!automaticReviewOpen()&&S.trips===1&&S.aff===0));await p.locator('#daySummaryContinue').click();await p.reload();
- check('Sleep-settled outing restores the sealed offer after summary exit and reload',await p.evaluate(()=>
-   S.day===6&&$('nightPeek').open&&$('nightPeek').classList.contains('sealed-unavailable')&&
-   $('nightEnter').hidden&&$('nightDetails').hidden&&$('nightPlace').hidden&&S.trips===1&&S.aff===0));
- check('The unavailable offer uses the exact updated title and explanation',await p.evaluate(()=>
-   $('nightSealedReason').querySelector('strong').textContent==='無法窺探'&&
-   [...$('nightSealedReason').querySelectorAll('p')].map(p=>p.textContent).join('\n')==='今天你直接選擇息\n錯過了窺探小紅外出狀態的機會'));
- await p.evaluate(()=>enterNightPeek());
- check('Direct opening cannot reveal a sealed fragment',await p.evaluate(()=>$('nightDetails').hidden&&!S.sleepRun.nightReading));
+ check('Automatic outing restores its offer after summary and reload',await p.evaluate(()=>
+   S.day===6&&$('nightPeek').open&&!$('nightEnter').hidden&&$('nightDetails').hidden&&S.trips===1&&S.aff===0));
+ await p.locator('#nightEnter').click();await p.clock.runFor(2100);
+ check('Reading uses the same outing',await p.evaluate(()=>nightReading()&&$('nightLine').textContent===nightFragment().lines[0]&&S.trips===1));
  await p.locator('#nightContinue').click();await p.clock.runFor(1800);
- check('Continuing the sealed offer advances exactly one day',await p.evaluate(()=>S.day===7&&!$('nightPeek').open&&S.trips===1));
+ check('Continuing the automatic outing advances exactly one day',await p.evaluate(()=>S.day===7&&!$('nightPeek').open&&S.trips===1));
  await fixture(p,{day:6,aff:0,step:1,m:0});
  await p.evaluate(()=>{
-   S.dEv=[{id:0,night:{day:6,aff:2,lines:['舊晚間片段'],beliefs:{}}}];
+   S.unease=30;S.dEv=[{id:0,night:{day:6,aff:2,lines:['舊晚間片段'],beliefs:{}}}];
    S.outToday=true;S.trips=1;
    S.sleepRun={day:6,phase:'ready',force:true,queued:[],autoTrip:{day:6,id:0,end:Date.now(),auto:true}};
    S.pendingDayEnd={day:6,phase:'night-peek',force:true,aff:2,uncle:0,queued:[]};save();
  });
  await p.reload();
- check('An old auto-outing save can show only the sealed offer',await p.evaluate(()=>S.day===6&&$('nightPeek').open&&$('nightDetails').hidden&&$('nightEnter').hidden&&S.trips===1));
+ check('An old auto-outing save can open its saved fragment',await p.evaluate(()=>S.day===6&&$('nightPeek').open&&$('nightDetails').hidden&&!$('nightEnter').hidden&&S.trips===1));
  await p.locator('#nightContinue').click();await p.clock.runFor(1600);
- check('Legacy sealed offer continues to the next day',await p.evaluate(()=>S.day===7&&!$('nightPeek').open&&S.trips===1));
+ check('Legacy automatic offer continues to the next day',await p.evaluate(()=>S.day===7&&!$('nightPeek').open&&S.trips===1));
  // Unread transitions survive reload; animations do not drive the clock or save progress.
  await fixture(p,{day:6,aff:0,step:1,m:0});await sleep(p);await drainNight(p,6,{stopReview:true});await p.reload();check('Unread scene restores the same day and one settled trip',await p.evaluate(()=>automaticReviewOpen()&&!daySummaryOpen()&&S.day===6&&S.aff===0&&S.trips===1));
  await p.keyboard.press('Tab');check('Keyboard focus stays on the transition control',await p.evaluate(()=>document.activeElement.id==='automaticReviewContinue'));await p.keyboard.press('Space');check('Keyboard can reveal the scene immediately',await p.evaluate(()=>automaticReviewOpen()&&automaticReview.ready));await p.keyboard.press('Enter');check('Keyboard can then open the day summary',await p.evaluate(()=>!automaticReviewOpen()&&daySummaryOpen()&&!$('nightPeek').open));await continueSummary(p);

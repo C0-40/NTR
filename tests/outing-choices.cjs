@@ -38,6 +38,8 @@ const server=http.createServer((request,response)=>{
     async function returnHome(){
       await page.locator('#roomNap').click();await page.locator('#outingNapSkip').click();
       await page.clock.runFor(1100);
+      assert.equal(await page.locator('#bloomArrival').count(),0);
+      assert(await page.locator('#flowerReport').isHidden());
       const chapter=page.locator('#nstorySkip');
       if(await chapter.isVisible())await chapter.click();
       else if(await page.locator('#mask.return-window').isVisible())await page.locator('#mb').click();
@@ -91,6 +93,24 @@ const server=http.createServer((request,response)=>{
     }
     console.log('PASS both dice outcomes share identical contact times, volume decay and final music dip');
     await page.emulateMedia({reducedMotion:'reduce'});
+    await fixture(12,3);
+    const reports=await page.evaluate(()=>{
+      const host=$('flowerReport');
+      return [['normal',false],['normal',true],['lesson',false],['quiet',false],['intro',true],['storm',true],['reconnect',true],['scheduled',true]].map(([mode,metUncle])=>{
+        S.cards={version:2,flowers:2,black:2,bonus:0};
+        const trip={id:3,metUncle,roll:{mode,before:2,payout:null}};
+        const result=outingDeck.settle(trip);
+        outingDeck.settle(JSON.parse(JSON.stringify(trip)));
+        outingDeck.displayResult(host,result);
+        if(S.cards.flowers!==(metUncle?0:3))throw Error('double settlement');
+        return host.hidden?'':host.textContent;
+      });
+    });
+    assert.match(reports[0],/平安外出.*雛菊＋1.*下一趟一般外出/);
+    assert.match(reports[1],/遇見強叔.*失去 2 朵.*重置/);
+    for(const report of reports.slice(2,4))assert.match(report,/安全日・黑面不增加/);
+    assert.deepEqual(reports.slice(4),['','','','']);
+    console.log('PASS day-end receipts, saved settlement and fixed days');
     await fixture(1,0,0,{aff:0,cards:{...initial,flowers:3}});
     await start();
     assert.equal(await notes.count(),4);
@@ -134,7 +154,7 @@ const server=http.createServer((request,response)=>{
     await start();
     const picker=await screen.boundingBox();
     assert(picker.width<320&&picker.height<640);
-    for(const [index,skill,black] of [[1,'貪心購物',4],[2,'悠閒散步',3],[3,'最後一次',3],[0,'見好就收',3]]){
+    for(const [index,skill,black] of [[1,'冒險加碼',4],[2,'穩步累積',3],[3,'滿載而歸',3],[0,'見好就收',3]]){
       await action('pick'+index).click();
       assert.equal(await screen.locator('.info b').innerText(),skill);
       assert.equal(await screen.locator('.face.dark').count(),black);
@@ -155,6 +175,10 @@ const server=http.createServer((request,response)=>{
     await page.evaluate(()=>{stopTyping($('say'),true);continueDepartureDialogue()});
     await page.clock.runFor(1050);await returnHome();
     assert(await page.evaluate(()=>S.uncleStep===9&&S.m===70&&S.cards.black===2&&!S.cards.flowers&&S.cards.bonus===1));
+    await page.evaluate(()=>showDaySummary(false,{aff:0,uncle:0}));
+    assert(await page.locator('#flowerReport').isVisible());
+    assert.match(await page.locator('#flowerReport').textContent(),/遇見強叔.*失去 4 朵/);
+    await page.evaluate(()=>{$('daySummary').hidden=true});
     console.log('PASS black flower, loss, bonus preserved and pre-storm freeze');
     await fixture(25,10,.99);
     await page.evaluate(()=>{

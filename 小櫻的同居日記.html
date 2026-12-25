@@ -4426,11 +4426,8 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightPeek #nightDate:after{transform:rotate(180deg)}
 #nightTitle{font-size:min(8.4cqw,4.5dvh);font-weight:400;letter-spacing:.12em;line-height:1.25;margin:1.2dvh auto;text-shadow:0 0 20px #daa79b70}
 #nightPeek:not(.viewing-fragment) #nightPlace{display:none}
-#nightQuestion,#nightSealedReason p{margin:0;font-size:clamp(13px,4.1cqw,20px);color:#e9d2cb;line-height:1.5}
-#nightSealedReason strong{display:block;font-size:18px;margin:1dvh auto}
+#nightQuestion{margin:0;font-size:clamp(13px,4.1cqw,20px);color:#e9d2cb;line-height:1.5}
 .peekDoor{position:absolute;width:100%;height:55%;top:21%;left:0;fill:none;stroke:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;transform-origin:69% 50%;pointer-events:none}
-.sealed-unavailable .peekDoor{filter:brightness(.7);top:20%}
-.sealed-unavailable #nightSealedReason{position:absolute;inset:auto 0 11%}
 #nightEnter,#nightContinue{display:flex;align-items:center;justify-content:center;gap:.45em;position:absolute;left:50%;transform:translateX(-50%);min-height:44px}
 #nightPeek #nightEnter{bottom:14%;font-size:clamp(17px,5.5cqw,24px);letter-spacing:.16em;width:58%;height:7.5%;border-radius:40px;background:linear-gradient(#975861,#713841);border:1px solid #ebc7bd;outline:1px solid #d19b9677;outline-offset:4px;box-shadow:0 0 38px #ae555645,inset 0 1px 1px #ffdddd62}
 #nightEnter svg{width:1.35em;height:1.35em}
@@ -4500,11 +4497,10 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
  #nightSheet{width:min(100%,520px)}
  #nightPeek:not(.viewing-fragment) .nightLead{padding-top:5dvh;padding-left:42%}
  #nightPeek:not(.viewing-fragment) #nightTitle{font-size:22px}
- .peekDoor,.sealed-unavailable .peekDoor{left:0;width:45%;height:88%;top:7%}
+ .peekDoor{left:0;width:45%;height:88%;top:7%}
  #nightPeek #nightEnter{left:71%;width:42%;bottom:22%;font-size:17px}
  #nightPeek:not(.viewing-fragment) #nightContinue{left:71%;width:46%;font-size:14px}
- #nightQuestion,#nightSealedReason p{font-size:13px}
- .sealed-unavailable #nightSealedReason{left:42%;inset-block:38% auto}
+ #nightQuestion{font-size:13px}
  #nightDetails{grid-template-rows:minmax(0,1fr) 46px 80px}
  #nightHeart{height:95px;padding-inline:4%;gap:3%}
  #nightPortrait{width:64px}
@@ -6140,9 +6136,6 @@ body:has(#outingCleaning[open][data-phase=pick]) #gameUI .dock{opacity:.54}
 .homeDoor:after{content:"";position:absolute;right:10%;top:52%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 70% 33%,#f2cfac,#9a705f 54%,#543a37);box-shadow:-2px 3px 5px #201419}
 .peekDoor i{top:2%;height:79%;left:68%;width:2px;background:linear-gradient(transparent,#fff1da 12%,#ffd19f);box-shadow:0 0 9px #ffcfab,0 0 32px 8px #ffc3a070;transform-origin:right}
 .peekDoor i:before{content:"";position:absolute;left:0;top:52%;width:2px;height:2px;border-radius:50%;box-shadow:-19px 37px #ffe1c2,27px -16px #ffdbbb99,-8px -32px #fff0dc,10px 54px #fff0dc77,-42px 6px #ffd3b666,31px 44px #ffd3b688,16px -65px #fff1d699}
-#nightPeek.sealed-unavailable .peekDoor{filter:none}
-.sealed-unavailable .peekDoor .homeDoor{transform:none}
-.sealed-unavailable .peekDoor :is(i),.sealed-unavailable .peekDoor:after{opacity:0}
 #nightPeek #nightHeart{height:auto;align-items:flex-end;gap:13px;padding:0 4% 16px;background:none}
 #nightPeek #nightPortrait{width:clamp(60px,16cqw,64px);margin-bottom:3px}
 #nightPeek #nightVoice{height:auto;flex:0 1 auto;width:fit-content;min-width:64px;min-height:46px;border-radius:19px 19px 19px 8px;padding:10px 13px 15px;background:linear-gradient(125deg,#56393ce6,#301f27ec);box-shadow:0 4px 16px #1b091733,inset 0 1px #ffd6bf24;border-color:#c9948e}
@@ -6165,14 +6158,12 @@ body:has(#outingCleaning[open][data-phase=pick]) #gameUI .dock{opacity:.54}
  #nightPeek #privateThoughtView:not([hidden]){padding:1px 8px}
 }
 @media(prefers-reduced-motion:no-preference){
- #nightPeek:not(.sealed-unavailable):not([data-transition]) .peekDoor i{animation:slitGlow 3s ease-in-out infinite alternate}
+ #nightPeek:not([data-transition]) .peekDoor i{animation:slitGlow 3s ease-in-out infinite alternate}
  .peekDoor i:before{animation:slitDust 6s ease-in-out infinite alternate}
  #nightPeek:not([data-transition]) #nightEnter{animation:slitGlow 3s ease-in-out infinite alternate}
  #nightPeek[data-transition=opening] .peekDoor i{animation:slitSpread 1s .3s ease-in forwards}
  #nightPeek[data-transition=opening] #nightSheet{animation:doorFade .4s 1.3s both}
  #nightPeek[data-transition=opening] .homeDoor{animation:homeDoorOpen 1s .3s ease-in forwards}
- #nightPeek.sealed-unavailable .peekDoor i,#nightPeek.sealed-unavailable .peekDoor:after{animation:slitDim .9s both}
- .sealed-unavailable #nightSealedReason{animation:fragmentIn .32s .85s backwards}
  #nightPeek.viewing-fragment #nightHeart{animation:none}
  .viewing-fragment #nightPortrait{animation:bubbleRise .32s .8s backwards}
  .viewing-fragment #nightVoice{animation:bubbleRise .34s 1s backwards;transform-origin:0 78%}
@@ -6593,11 +6584,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </header>
       <div id="nightOffer">
         <p id="nightQuestion">要窺探小紅今天外出狀態嗎？</p>
-        <div id="nightSealedReason" hidden><strong>無法窺探</strong><p>今天你直接選擇息</p><p>錯過了窺探小紅外出狀態的機會</p></div>
         <button type="button" id="nightEnter" onclick="enterNightPeek()">窺探</button>
       </div>
     </div>
     <div id="nightDetails" hidden>
+      <!-- B2: map plum GIF palette endpoints (60 and 71 red) to #21191d and #843548. -->
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+        <filter id="plumB2" color-interpolation-filters="sRGB">
+          <feColorMatrix values="9 0 0 0 -1.9882353   2.545455 0 0 0 -.5008913   3.909091 0 0 0 -.80606   0 0 0 .95 0"/>
+        </filter>
+      </defs></svg>
       <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png?v=c04dcade"><div id="nightPair" hidden></div></div>
       <section class="nightHeart" id="nightHeart" aria-labelledby="nightVoiceTitle">
         <div id="nightPortrait" aria-hidden="true"></div>
@@ -6936,17 +6932,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="endingPhone" class="momPhone" aria-hidden="true"><div class="chromeWin phone" role="dialog" aria-modal="true" aria-labelledby="endingPhoneTitle"><div class="msgHead"><strong id="endingPhoneTitle">小紅</strong><button type="button" id="endingPhoneSkip" onclick="skipEndingScene()" hidden aria-label="跳過" title="跳過"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></svg></button></div><div id="endingMessages" class="msgThread"></div><button id="endingPhoneNext" type="button" class="btn" onclick="continueEndingScene()">輕觸繼續</button></div></div>
 <style>
 #flowerReport{font-size:clamp(14px,4vw,17px);color:#fbe4c9;margin:0 auto 12px;line-height:1.45}
-#bloomArrival{position:fixed;z-index:9900;top:15%;left:50%;transform:translateX(-50%);text-align:center;color:#fff2e1;pointer-events:none;width:max-content;max-width:90vw;border:1px solid #b2917d;border-radius:16px;box-shadow:0 6px 20px #270f1844;background:linear-gradient(125deg,#5d4141,#342123);padding:10px 18px;font:clamp(15px,4.3vw,19px) Xiaolai,sans-serif;animation:bloomReport 1.55s both}
-.bloomIcons{display:flex;justify-content:center;align-items:center;gap:5px;margin:3px auto 6px}
-.bloomIcons svg{width:26px;height:26px;animation:bloomLift .45s ease-out backwards}
-.bloomIcons.lost svg{animation:bloomWilt .9s ease-in both}
-.bloomIcons .dye{margin-left:10px;padding-left:10px;border-left:1px solid #d8b49e70}
-.bloomIcons .dye svg{animation:bloomDye 1s both}
-@keyframes bloomReport{0%,100%{opacity:0;translate:0 8px}14%,82%{opacity:1;translate:0}}
-@keyframes bloomLift{from{opacity:0;transform:scale(.35) rotate(-45deg)}}
-@keyframes bloomWilt{40%{filter:grayscale(1)}to{filter:grayscale(1);opacity:.1;transform:translateY(9px) rotate(40deg)}}
-@keyframes bloomDye{0%,45%{filter:brightness(5)}100%{filter:none}}
-@media(prefers-reduced-motion:reduce){.bloomIcons svg,.bloomIcons .dye svg{animation:none!important}}
+#flowerReport strong{display:flex;align-items:center;justify-content:center;gap:7px;font-size:1.12em}
+#flowerReport svg{width:25px;height:25px}
+#flowerReport small{display:block;color:#e6c6c5;font-size:.88em}
+@media(prefers-reduced-motion:no-preference){#flowerReport strong{animation:folioEnter .4s ease-out}}
 #outingCards{margin:auto;width:min(94vw,60dvh,450px);height:min(85dvh,760px);max-width:96vw;max-height:96dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:1px solid #c49d85;border-radius:22px;background:#382326;box-shadow:0 14px 42px #23131780}
 #outingCards>div{height:100%}
 #outingCards::backdrop{background:#22131880;backdrop-filter:blur(2px)}
@@ -7191,14 +7180,14 @@ body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#q
 #nightWindow.paired{background:radial-gradient(ellipse at 50% 40%,#deb7ac,#ac7c7f 40%,#55383e 72%,#281f24)}
 #nightWindow #nightPair img{
   width:min(115cqw,184cqh);height:auto;left:50%;top:54%;transform:translate(-55.3%,-73%);
-  opacity:1;filter:none;mix-blend-mode:normal;animation:none
+  opacity:1;filter:url(#plumB2) blur(.3px);mix-blend-mode:normal;animation:none
 }
 @media(prefers-reduced-motion:no-preference){
  #nightWindow.paired #nightPair img{animation:pairReveal .8s .4s backwards}
  #nightPeek .paired + #nightHeart :is(#nightPortrait,#nightVoice),
  #nightDetails:has(.paired) :is(#nightDesire,#privateThoughts){animation-delay:1.8s}
 }
-@keyframes pairReveal{from{filter:blur(10px);opacity:0}to{filter:blur(0);opacity:1}}
+@keyframes pairReveal{from{filter:url(#plumB2) blur(10px);opacity:0}}
 </style><script>
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
@@ -7437,7 +7426,7 @@ function sceneCue(kind,scale=1){
 }
 function nightPeekAudioStageOpen(){
   var dialog=$("nightPeek");
-  return dialog.open&&!dialog.classList.contains("sealed-unavailable");
+  return dialog.open;
 }
 function chooseMusicScene(trip){
   if(S.roomTransit?.returnMood&&scenePresentation.phase==="returning")return null;
@@ -8958,7 +8947,7 @@ function outingSlotForHer(notes){
 // The bouquet persists across days. The selected roll travels with the trip;
 // returning home consumes the reward, never a second roll.
 const outingDeck=(()=>{
-const ids=[0,1,3,4], skills=['見好就收','貪心購物','','悠閒散步','最後一次'];
+const ids=[0,1,3,4], skills=['見好就收','冒險加碼','','穩步累積','滿載而歸'];
 const rewards=[0,1,3,6,4,10], initialBlack=2;
 const regular=()=>!endingMode()&&S.uncleStep<10;
 function mode(){
@@ -8999,10 +8988,12 @@ function info(id,s,m=mode()){
   const gain=id===0?0:id===1?2:1;
   const total=Math.min(5,s.flowers+gain);
   let desc;
-  if(blocked)desc='白雛菊不足兩面，今天無法加碼。';
-  else if(id===0)desc=s.flowers?'出門前領獎，今天不再累積。':'沒有花束可領，今天不累積。';
-  else if(id===1)desc=(safe(m)?'安全日不加黑面':'本次多一面黑雛菊')+'，平安得兩朵。';
-  else desc=id===4?'平安多一朵，立即領取全部獎勵。':'平安多一朵，保留花束。';
+  if(blocked)desc='白面不足 2 面，今天不能選商場。';
+  else if(id===0)desc=s.flowers?'投骰前先兌換全部雛菊，遇見強叔也能保住獎勵。這趟不添花。':'目前沒有雛菊可兌換。這趟無論結果如何都不添花。';
+  else if(black===6)desc='今天六面全黑，必遇強叔。只有超市能先兌換雛菊。';
+  else if(id===1)desc=(safe(m)?'安全日不加黑面。':'這趟多 1 面黑雛菊，更易遇見強叔。')+'平安得 2 朵，最多累積 5 朵。';
+  else if(id===4)desc='平安得 1 朵，連同之前累積的雛菊立即兌換。';
+  else desc='平安得 1 朵，留到下次外出。集滿 5 朵自動兌換。';
   return {faces,blocked,gain,total,desc};
 }
 function redeem(s,n){
@@ -9013,7 +9004,7 @@ function redeem(s,n){
   s.flowers=0;
   return {count:n,aff:S.aff-aff,extra:s.bonus-extra};
 }
-// Lock the decision with the trip before the throw animation. Do not expose the result until return.
+// Lock the decision with the trip before the throw animation. Only reveal the roll at day end.
 function commit(id){
   const s=deck(),m=mode(),story=fixed(m);
   const v=info(id,s,m);
@@ -9048,14 +9039,13 @@ function settle(trip){
     if(!safe(r.mode))s.black=Math.min(6,s.black+1);
     if(s.flowers===5||trip.id===4)payout=redeem(s,s.flowers);
   }
-  return r.done={lost,earned,payout,held:s.flowers,black:s.black,met:trip.metUncle,safe:safe(r.mode)};
+  return r.done={fixed:fixed(r.mode),lost,earned,payout,held:s.flowers,black:s.black,met:trip.metUncle,safe:safe(r.mode)};
 }
 function recap(r){
-  if(!r)return '';
-  if(r.lost)return '未領取的雛菊凋落了　－'+r.lost+' 朵';
   const p=r.payout;
-  if(p)return '兌現 '+p.count+' 朵・'+(p.aff?'親密度＋'+p.aff:'親密度已滿')+(p.count>=4?(p.extra?'・互動＋1':'・互動已滿'):'');
-  if(r.met)return '雛菊骰子已重置';
+  if(p)return '兌換 '+p.count+' 朵・'+(p.aff?'親密度＋'+p.aff:'親密度已滿')+(p.count>=4?(p.extra?'・互動＋1':'・互動已滿'):'');
+  if(r.lost)return '失去 '+r.lost+' 朵未兌換的雛菊';
+  if(r.met)return '';
   return r.earned?'雛菊＋'+r.earned+'　已累積 '+r.held+'／5 朵':'今天沒有新增雛菊';
 }
 const css=`main{position:relative;isolation:isolate;overflow:hidden;container-type:size;width:100%;height:100%;min-height:min(460px,84dvh);font:17px Xiaolai,sans-serif;color:#fff0da;background:radial-gradient(ellipse at 48% 40%,#805953 0%,transparent 66%),linear-gradient(155deg,#584040,#412a2c 65%,#291d20);text-align:center;text-shadow:0 2px 4px #230d07}
@@ -9092,7 +9082,7 @@ header:after{content:"";width:44px}
 .note{position:absolute;top:93%;left:50%;translate:-50% -50%;width:94%;font-size:min(3.65cqw,2.12cqh);line-height:1.3}
 .alt,.btn{border:1px solid #dfb99a;border-radius:14px;padding:12px 18px;min-height:44px;min-width:58%;font-size:4.7cqw}
 .btn{background:#8b3844;box-shadow:0 3px #431e26}
-.info span{max-width:94%;line-height:1.3}
+.info span{max-width:94%;line-height:1.3;text-wrap:balance}
 .card:disabled{opacity:.55;cursor:default;filter:grayscale(.85)}
 section{display:flex;position:absolute;inset:12% 4% 4%;flex-direction:column;justify-content:center;align-items:center;gap:3cqh}
 section h1,section p{margin:0}section h1{font-size:7cqw}
@@ -9166,22 +9156,15 @@ const art=[
 ];
 const icon=k=>'<svg viewBox="0 0 40 40" aria-label="'+['白雛菊','晴天','黑雛菊'][k]+'">'+Array.from({length:12},(_,j)=>'<ellipse cx="20" cy="'+(k==1?5:9)+'" rx="'+(k==1?1.55:3.3)+'" ry="'+(k==1?3.1:7.6)+'" transform="rotate('+j*30+' 20 20)" fill="'+['#fffef7','#e49025','#3c202b'][k]+'" stroke="'+['#ae8562','#c07521','#200f17'][k]+'" stroke-width=".7" />').join('')+'<circle cx="20" cy="20" r="'+(k==1?10:6.4)+'" fill="'+['#edb747','#ffb22b','#a65056'][k]+'" stroke="'+(k==2?'#361320':'#ba721f')+'"/></svg>';
 function displayResult(host,r){
-  host.replaceChildren();host.hidden=!r;
-  if(!r)return;
-  const band=document.createElement('span');
-  band.className='bloomIcons'+(r.lost?' lost':'');
-  const n=Math.min(5,Math.max(0,(r.lost||r.payout?.count||r.held)|0));
-  band.innerHTML=icon(0).repeat(n)+(r.met&&!n?icon(2):'');
-  if(!r.safe&&!r.met)band.innerHTML+='<span class="dye">'+icon(2)+'</span>';
-  Array.from(band.children).forEach((node,i)=>node.style.animationDelay=i*65+'ms');
-  host.append(band,document.createTextNode(recap(r)));
-}
-function arrival(r){
-  if(!r||prefersReducedMotion())return;
-  const el=document.createElement('div');
-  el.id='bloomArrival';el.setAttribute('role','status');
-  displayResult(el,r);document.body.append(el);
-  el.onanimationend=e=>{if(e.target===el)el.remove()};
+  host.replaceChildren();
+  host.hidden=!r||!!r.fixed;
+  if(host.hidden)return;
+  const title=document.createElement('strong'),detail=document.createElement('span'),note=document.createElement('small');
+  title.innerHTML=icon(r.met?2:0);
+  title.append(r.met?'遇見強叔':'平安外出');
+  detail.textContent=recap(r);
+  note.textContent=r.met?'骰子已重置為 4 白 2 黑':r.safe?'安全日・黑面不增加':'下一趟一般外出，黑雛菊增加 1 面';
+  host.append(title,detail,note);
 }
 const dialog=document.createElement("dialog");
 dialog.id="outingCards";
@@ -9247,10 +9230,10 @@ function menu(){
     if(tray.children[i])tray.children[i].replaceWith(tile);else tray.append(tile);
   });
   app.querySelector('.info').innerHTML='<b>'+skills[id]+'</b><span>'+v.desc+'</span>';
-  const preview=id===0?'出門前':id===4||v.total===5?'平安即領':'平安後累積';
+  const preview=id===0?'投骰前兌換':id===4||v.total===5?'平安即兌換':'平安後累積';
   app.querySelector('.preview').textContent=s.black===6&&!safe(m)&&id!==0?'全黑・無法累積雛菊':v.total?preview+' '+v.total+' 朵・'+prize(v.total):prize(0);
-  app.querySelector('.note').textContent=safe(m)?'安全日・今天不增加黑色雛菊':s.black===6?'全黑・只有超市可先保住花束':
-    s.black>=5?'白雛菊不足兩面，商場暫停加碼':'遇見強叔，未領取的花束會凋落';
+  const hint=safe(m)?'安全日・今天不會遇見強叔':s.black>=5?'白面不足 2 面，商場暫停開放':'遇見強叔會失去未兌換的雛菊';
+  app.querySelector('.note').innerHTML=hint+'<br>累積滿 5 朵自動兌換';
 }
 function open(){
   if(maskOpen()||S.trip||S.roomTransit||S.taken||S.outToday||busy||sleepFlowHeld()||presentationHeld()||openingActive())return;
@@ -9319,7 +9302,7 @@ app.onclick=e=>{
   if(a==='fixed'){roll(true);return}
   menu();
 };
-return {regular,open,auto,valid,used,bonus,settle,deck,info,commit,mode,displayResult,arrival,validRoll};
+return {regular,open,auto,valid,used,bonus,settle,deck,info,commit,mode,displayResult,validRoll};
 })();
 
 var OUTING_OPEN_DAY=1;
@@ -9533,16 +9516,13 @@ function nightPeekStoryUnlocked(){
   return outingsOpen()&&(endingMode()||((S.uncleStep|0)>=1&&nstorySatisfied(1)));
 }
 function nightPeekAvailable(){
-  return nightPeekStoryUnlocked()&&sleepFlowHeld()&&!S.sleepRun.autoTrip&&!S.sleepRun.nightDone&&!!nightFragment();
-}
-function nightPeekSealed(){
-  return nightPeekStoryUnlocked()&&sleepFlowHeld()&&!!S.sleepRun.autoTrip&&!S.sleepRun.nightDone;
+  return nightPeekStoryUnlocked()&&sleepFlowHeld()&&!S.sleepRun.nightDone&&!!nightFragment();
 }
 function nightPeekUnease(){
   return uneaseValue(S.sleepRun.uneaseBeforeAffinityReset??S.unease);
 }
 function hasNightPeek(){
-  return nightPeekAvailable()&&(S.pendingDayEnd?.phase==="night-peek"||nightPeekUnease()>=UNEASE.peek);
+  return nightPeekAvailable()&&((S.pendingDayEnd?.phase==="night-peek"&&!S.sleepRun.autoTrip)||nightPeekUnease()>=UNEASE.peek);
 }
 function nightReading(){
   return !!(hasNightPeek()&&S.pendingDayEnd&&S.pendingDayEnd.phase==="night-peek"&&
@@ -9566,31 +9546,25 @@ function showNightPair(){
   };
   image.addEventListener("animationend",event=>{
     if(event.animationName!=="pairReveal"||!slot.contains(image)||!nightReading())return;
-    image.src="sil-stage4.gif";
+    image.src="sil-stage4.gif?v=plumB2";
   });
-  image.src="sil-stage4.png";
+  image.src="sil-stage4.png?v=plumB2";
 }
 function showNightPeek(){
   clearNightTransition();
   var fragment=nightFragment(),run=S.sleepRun,el=$("nightPeek");
-  var sealed=nightPeekSealed();
-  if(!run||(!fragment&&!sealed))return;
-  var reading=!sealed&&!!run.nightReading;
+  if(!run||!fragment)return;
+  var reading=!!run.nightReading;
   var outing=fragment&&S.dEv.find(function(event){return event.night===fragment});
   $("nightDayNumber").textContent=dateLabel(fragment?.day??S.day);
-  $("nightPlace").hidden=sealed;
-  $("nightPlace").textContent=sealed?"":"原定地點・"+PLACES[outing.id][1];
-  $("nightQuestion").hidden=sealed;
-  $("nightSealedReason").hidden=!sealed;
-  $("nightEnter").hidden=sealed;
-  el.classList.toggle("sealed-unavailable",sealed);
+  $("nightPlace").textContent="原定地點・"+PLACES[outing.id][1];
   el.classList.toggle("viewing-fragment",reading);
   $("nightOffer").hidden=reading;$("nightDetails").hidden=!reading;
   $("nightWindow").style.setProperty("--other-position",([76,67,58,50][fragment?.approach]||76)+"%");
   // Older saves saved a silhouette distance for every encounter. Check the same-day event record.
   var sameDayStory=S.livingRoomEvent?.day===fragment?.day&&S.livingRoomEvent?.step!==10;
   var uncleEvent=fragment&&(fragment.uncleEvent??(sameDayStory||S.stormStay?.day===fragment.day));
-  $("nightOther").hidden=sealed||!uncleEvent||!(fragment?.approach>=0);
+  $("nightOther").hidden=!uncleEvent||!(fragment?.approach>=0);
   clearNightPair();
   // Pre-feature saves may still have the event from this exact date.
   const storyStep=fragment?.storyStep??(sameDayStory?S.livingRoomEvent?.step:0);
@@ -9605,7 +9579,7 @@ function showNightPeek(){
     paintNightLine();
   }
   paintThoughtTopics();
-  (sealed?$("nightContinue"):reading?$("nightTitle"):$("nightEnter")).focus({preventScroll:true});
+  (reading?$("nightTitle"):$("nightEnter")).focus({preventScroll:true});
 }
 var NIGHT_LOAD_MS=1700,NIGHT_SKIP_MS=240,nightTransitionTimer=0,nightHandleTimer=0;
 function clearNightTransition(){
@@ -9970,7 +9944,7 @@ function hideDaySummary(){
 function showDaySummary(force,totals){
   initializeNightUnease();
   var available=nightPeekAvailable(),locked=available&&!hasNightPeek();
-  if(endingMode()&&!totals.aff&&!totals.uncle&&!available&&!nightPeekSealed())return false;
+  if(endingMode()&&!totals.aff&&!totals.uncle&&!available)return false;
   if(!S.pendingDayEnd||S.pendingDayEnd.day!==(S.day|0))S.pendingDayEnd={day:S.day|0,force:!!force,phase:"summary",aff:totals.aff,uncle:totals.uncle,queued:mq.slice()};
   var el=$("daySummary"),run=S.pendingDayEnd;dayLock=1;
   outingDeck.displayResult($("flowerReport"),S.dEv?.find(e=>e.bloom)?.bloom);
@@ -9996,7 +9970,7 @@ function showDaySummary(force,totals){
 function continueDaySummary(){
   var run=S&&S.pendingDayEnd;if(!daySummaryOpen()||!run||run.phase!=="summary")return;
   stopGameAudio("settlement");
-  var nextPhase=hasNightPeek()||nightPeekSealed()?"night-peek":"advancing";
+  var nextPhase=hasNightPeek()?"night-peek":"advancing";
   if(run.uncle>0)S.uncleCuePending=true;
   run.phase=nextPhase;save();clearTimeout(daySummaryToneTimer);
   if(nextPhase==="night-peek")syncSceneAudio();
@@ -10021,7 +9995,7 @@ function resumeDayEnd(){
   if(run.day!==(S.day|0)){S.pendingDayEnd=null;S._dayAdvancing=false;save();return false}
   S._dayAdvancing=false;dayLock=1;
   if(run.phase==="summary")return showDaySummary(run.force,{aff:run.aff,uncle:run.uncle});
-  if(run.phase==="night-peek"&&(hasNightPeek()||nightPeekSealed())){showNightPeek();return true}
+  if(run.phase==="night-peek"&&hasNightPeek()){showNightPeek();return true}
   advanceAfterSleep(run.force,true);return true;
 }
 function publishDueForumThreads(){
@@ -11480,7 +11454,7 @@ function openJournal(i){return}
 function closeJournal(){S.journalOpen=null;render();syncMoodDim()}
 var uiTransit={name:"",done:null,timer:0,midTimer:0,phase:"",ghostAnimation:null};
 function cancelUiTransition(){
-  $("bloomArrival")?.remove();clearTimeout(uiTransit.bloomTimer);
+
   if(uiTransit.name==="day-advance"){clearInterval(playDayAdvance._flip);clearTimeout(playDayAdvance._t1);clearTimeout(playDayAdvance._t2);clearTimeout(playDayAdvance._t3);var fade=$("dayFade");if(fade){fade.classList.remove("on","hold","out","reduced");fade.setAttribute("aria-hidden","true")}}
   clearTimeout(uiTransit.timer);clearTimeout(uiTransit.midTimer);clearTimeout(uiTransit.stepTimer);clearTimeout(uiTransit.cueTimer);if(uiTransit.ghostAnimation)uiTransit.ghostAnimation.forEach(function(animation){animation.cancel()});
   uiTransit.name="";uiTransit.done=null;uiTransit.phase="";
@@ -11593,16 +11567,11 @@ function startReturnPresentation(){
   const transit=S.roomTransit,arrival=transit?.arrival;
   const mood=transit?.returnMood;
   const late=!!(mood&&arrival>OUTING_TIME.expected&&!isStormNight()&&!S.sleepRun?.autoTrip&&!prefersReducedMotion());
-  const baseTime=late?Math.max(arrival>=1260?1700:0,HOME_ENTRY_MS[mood]+(arrival>=1260?300:0)):regularArrival?900:760;
-  const duration=!S.sleepRun?.autoTrip&&S.dEv?.some(e=>e.bloom)?Math.max(1550,baseTime):baseTime;
+  const duration=late?Math.max(arrival>=1260?1700:0,HOME_ENTRY_MS[mood]+(arrival>=1260?300:0)):regularArrival?900:760;
   startUiTransition("returning",duration,function(){
     if(S.roomTransit&&S.roomTransit.kind==="return"){S.roomTransit=null;save()}
     clearTimeout(runSceneFx._t);root.classList.remove("fx-return");finishReturnPresentation();
   },"returning");
-  if(!S.sleepRun?.autoTrip&&!prefersReducedMotion()){
-    const receipt=S.dEv?.find(e=>e.bloom)?.bloom;
-    if(receipt)uiTransit.bloomTimer=setTimeout(()=>outingDeck.arrival(receipt),Math.max(0,duration-1550));
-  }
   var audibleArrival=!isStormNight()&&!S.sleepRun?.autoTrip;
   if(audibleArrival){
     if(late){

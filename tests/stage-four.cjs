@@ -30,7 +30,7 @@ const server=http.createServer((req,res)=>{
     const pair=page.locator('#nightPair img');
     await open(4);
     await pair.waitFor({timeout:3000});
-    assert.equal(await pair.getAttribute('src'),'sil-stage4.png');
+    assert.equal(await pair.getAttribute('src'),'sil-stage4.png?v=plumB2');
     assert(await page.locator('#nightOther').isHidden());
     assert(await page.evaluate(()=>S.sleepRun.sawUncle&&nightFragment().storyStep===4));
     await page.reload();
@@ -42,7 +42,7 @@ const server=http.createServer((req,res)=>{
     }
     await page.emulateMedia({reducedMotion:'no-preference'});
     await open(4,true);
-    await page.waitForFunction(()=>document.querySelector('#nightPair img')?.src.endsWith('.gif')&&document.querySelector('#nightPair img').naturalWidth===1600,null,{timeout:5000});
+    await page.waitForFunction(()=>document.querySelector('#nightPair img')?.src.endsWith('sil-stage4.gif?v=plumB2')&&document.querySelector('#nightPair img').naturalWidth===1600,null,{timeout:5000});
     await page.waitForTimeout(1100);
     for(const [width,height] of [[390,844],[320,568],[844,390]]){
       await page.setViewportSize({width,height});
