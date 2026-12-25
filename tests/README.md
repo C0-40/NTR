@@ -3,7 +3,7 @@
 - `node tests/five-transitions.cjs`、`node tests/nstory-integration.cjs` 驗證出門、返家、短劇收尾、落瓣、讀檔與結算。
 - `node tests/outing-choices.cjs` 比對兩種暗骰結果的三次碰撞時點和音量，並驗證手勢、重載、日結花束報告及固定日隱藏結果。
 - `node tests/private-thoughts.cjs` 核對窺探提示、開門、剪影留白、氣泡和關閉流程。
-- `node tests/stage-four.cjs` 核對第四階段 B 暗幕柔焦專屬動態剪影、減少動態效果、舊檔、讀檔及三句心聲在手機橫直向的顯示範圍。
+- `node tests/stage-four.cjs` 核對第一至五階段原色柔焦剪影、減少動態效果、舊檔、讀檔及三句心聲在手機橫直向的顯示範圍。
 - `node tests/game-audio.cjs` 驗證音樂切換、循環、靜音、音效和頁面重載。
 
 ## 中期製作驚喜及暫停提問

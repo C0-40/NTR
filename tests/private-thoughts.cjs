@@ -147,10 +147,10 @@ const server=http.createServer((req,res)=>{
     assert(await page.locator('#nightOther').isHidden());
     await openNight(60,true,0,true,{event:true});
     assert(await page.evaluate(()=>S.dEv[0].night.uncleEvent&&S.uncleStep===2));
-    assert(await page.locator('#nightOther').isVisible());
+    assert(await page.locator('#nightPair img').isVisible());
     await page.evaluate(()=>{delete nightFragment().uncleEvent;save()});
     await page.reload();
-    assert(await page.locator('#nightOther').isVisible());
+    assert(await page.locator('#nightPair img').isVisible());
     await page.emulateMedia({reducedMotion:'no-preference'});
     await openNight(60,false,0,false);
     assert.equal(await page.locator('#nightOffer #nightQuestion:visible').textContent(),'要窺探小紅今天外出狀態嗎？');

@@ -6588,12 +6588,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
     </div>
     <div id="nightDetails" hidden>
-      <!-- B: map plum GIF palette endpoints (60 and 71 red) to #19171a and #4e2935. -->
-      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
-        <filter id="plumB" color-interpolation-filters="sRGB">
-          <feColorMatrix values="4.8181818 0 0 0 -1.0356506   1.6363636 0 0 0 -0.2948307   2.4545455 0 0 0 -0.4755793   0 0 0 .9 0"/>
-        </filter>
-      </defs></svg>
       <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png?v=c04dcade"><div id="nightPair" hidden></div></div>
       <section class="nightHeart" id="nightHeart" aria-labelledby="nightVoiceTitle">
         <div id="nightPortrait" aria-hidden="true"></div>
@@ -7180,14 +7174,22 @@ body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#q
 #nightWindow.paired{background:radial-gradient(ellipse at 50% 40%,#deb7ac,#ac7c7f 40%,#55383e 72%,#281f24)}
 #nightWindow #nightPair img{
   width:min(115cqw,184cqh);height:auto;left:50%;top:54%;transform:translate(-55.3%,-73%);
-  opacity:1;filter:url(#plumB) blur(1.2px);mix-blend-mode:normal;animation:none
+  opacity:.8;filter:blur(1.2px);mix-blend-mode:normal;animation:none
 }
 @media(prefers-reduced-motion:no-preference){
  #nightWindow.paired #nightPair img{animation:pairReveal .8s .4s backwards}
  #nightPeek .paired + #nightHeart :is(#nightPortrait,#nightVoice),
  #nightDetails:has(.paired) :is(#nightDesire,#privateThoughts){animation-delay:1.8s}
 }
-@keyframes pairReveal{from{filter:url(#plumB) blur(10px);opacity:0}}
+@keyframes pairReveal{from{filter:blur(10px);opacity:0}}
+/* Align the visible figures, accounting for transparent margins across all frames. */
+#nightWindow #nightPair[data-art="12"] img{width:min(158cqw,90cqh);top:56%;transform:translate(-51.8%,-49.5%)}
+#nightWindow #nightPair[data-art="3"] img{width:min(102cqw,155cqh);top:52%;transform:translate(-50.5%,-69%)}
+#nightWindow #nightPair[data-art="5"] img{width:min(156cqw,99cqh);top:56%;transform:translate(-49%,-54.3%)}
+@media(prefers-reduced-motion:no-preference){
+ #nightWindow.paired #nightPair[data-art="12"]{transform-origin:50% 96%;animation:pairBreath 4.8s ease-in-out 1.2s infinite}
+}
+@keyframes pairBreath{50%{transform:scale(1.002,1.007)}}
 </style><script>
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
@@ -9533,9 +9535,11 @@ function clearNightPair(){
   $("nightPair").hidden=true;
   $("nightPair").replaceChildren();
 }
-function showNightPair(){
+function showNightPair(step){
   const slot=$("nightPair"),image=new Image();
   image.alt="";
+  const art=step<=2?12:step;
+  slot.dataset.art=art;
   slot.append(image);
   image.onerror=()=>{if(slot.contains(image))clearNightPair()};
   image.onload=()=>{
@@ -9544,11 +9548,11 @@ function showNightPair(){
     slot.hidden=false;
     $("nightWindow").classList.add("paired");
   };
-  image.addEventListener("animationend",event=>{
+  if(art!==12)image.addEventListener("animationend",event=>{
     if(event.animationName!=="pairReveal"||!slot.contains(image)||!nightReading())return;
-    image.src="sil-stage4.gif?v=plumB";
+    image.src="sil-stage"+art+".gif?v=original";
   });
-  image.src="sil-stage4.png?v=plumB";
+  image.src="sil-stage"+art+".png?v=original";
 }
 function showNightPeek(){
   clearNightTransition();
@@ -9568,7 +9572,7 @@ function showNightPeek(){
   clearNightPair();
   // Pre-feature saves may still have the event from this exact date.
   const storyStep=fragment?.storyStep??(sameDayStory?S.livingRoomEvent?.step:0);
-  if(reading&&!$("nightOther").hidden&&storyStep===4&&!endingMode())showNightPair();
+  if(reading&&!$("nightOther").hidden&&[1,2,3,4,5].includes(storyStep)&&!endingMode())showNightPair(storyStep);
   if(!el.open)el.showModal();
   syncSceneAudio();
   if(reading){
