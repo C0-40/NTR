@@ -6588,10 +6588,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
     </div>
     <div id="nightDetails" hidden>
-      <!-- B2: map plum GIF palette endpoints (60 and 71 red) to #21191d and #843548. -->
+      <!-- B: map plum GIF palette endpoints (60 and 71 red) to #19171a and #4e2935. -->
       <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
-        <filter id="plumB2" color-interpolation-filters="sRGB">
-          <feColorMatrix values="9 0 0 0 -1.9882353   2.545455 0 0 0 -.5008913   3.909091 0 0 0 -.80606   0 0 0 .95 0"/>
+        <filter id="plumB" color-interpolation-filters="sRGB">
+          <feColorMatrix values="4.8181818 0 0 0 -1.0356506   1.6363636 0 0 0 -0.2948307   2.4545455 0 0 0 -0.4755793   0 0 0 .9 0"/>
         </filter>
       </defs></svg>
       <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png?v=c04dcade"><div id="nightPair" hidden></div></div>
@@ -7180,14 +7180,14 @@ body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#q
 #nightWindow.paired{background:radial-gradient(ellipse at 50% 40%,#deb7ac,#ac7c7f 40%,#55383e 72%,#281f24)}
 #nightWindow #nightPair img{
   width:min(115cqw,184cqh);height:auto;left:50%;top:54%;transform:translate(-55.3%,-73%);
-  opacity:1;filter:url(#plumB2) blur(.3px);mix-blend-mode:normal;animation:none
+  opacity:1;filter:url(#plumB) blur(1.2px);mix-blend-mode:normal;animation:none
 }
 @media(prefers-reduced-motion:no-preference){
  #nightWindow.paired #nightPair img{animation:pairReveal .8s .4s backwards}
  #nightPeek .paired + #nightHeart :is(#nightPortrait,#nightVoice),
  #nightDetails:has(.paired) :is(#nightDesire,#privateThoughts){animation-delay:1.8s}
 }
-@keyframes pairReveal{from{filter:url(#plumB2) blur(10px);opacity:0}}
+@keyframes pairReveal{from{filter:url(#plumB) blur(10px);opacity:0}}
 </style><script>
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
@@ -9546,9 +9546,9 @@ function showNightPair(){
   };
   image.addEventListener("animationend",event=>{
     if(event.animationName!=="pairReveal"||!slot.contains(image)||!nightReading())return;
-    image.src="sil-stage4.gif?v=plumB2";
+    image.src="sil-stage4.gif?v=plumB";
   });
-  image.src="sil-stage4.png?v=plumB2";
+  image.src="sil-stage4.png?v=plumB";
 }
 function showNightPeek(){
   clearNightTransition();
