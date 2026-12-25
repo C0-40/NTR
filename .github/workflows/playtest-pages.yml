@@ -32,7 +32,7 @@ jobs:
           cp -R fonts _site/fonts
           cp -R audio _site/audio
           cp xiaoying-tongju-riji.html _site/index.html
-          cp '小櫻的同居日記.html' xiaoying-tongju-riji.html sakura-portrait.png xiaohong-normal.png sil-*.png home-interaction-props.webp _site/
+          cp '小櫻的同居日記.html' xiaoying-tongju-riji.html sakura-portrait.png xiaohong-normal.png sil-*.png sil-stage4.gif home-interaction-props.webp _site/
 
       - uses: actions/configure-pages@v5
 

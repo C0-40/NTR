@@ -6598,7 +6598,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
     </div>
     <div id="nightDetails" hidden>
-      <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png?v=c04dcade"></div>
+      <div id="nightWindow" role="img" aria-label="霧中剪影"><img alt="" src="sil-hero.png?v=d3f54f2d"><img alt="" id="nightOther" src="sil-uncle.png?v=c04dcade"><div id="nightPair" hidden></div></div>
       <section class="nightHeart" id="nightHeart" aria-labelledby="nightVoiceTitle">
         <div id="nightPortrait" aria-hidden="true"></div>
         <div class="nightVoice" id="nightVoice" role="button" tabindex="-1" aria-describedby="nightLine">
@@ -7184,6 +7184,21 @@ body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#q
   #gameUI[data-finale-complete] #note.on{animation:folioEnter .38s ease-out}
  }
 }
+/* The stage-four GIF has a square transparent canvas. Centre the visible
+   bounds (x 239–1530, y 773–1564) above the speech bubble without stretching. */
+#nightPair{position:absolute;inset:0 0 min(38%,112px);container-type:size}
+#nightWindow.paired>img{display:none}
+#nightWindow.paired{background:radial-gradient(ellipse at 50% 40%,#deb7ac,#ac7c7f 40%,#55383e 72%,#281f24)}
+#nightWindow #nightPair img{
+  width:min(115cqw,184cqh);height:auto;left:50%;top:54%;transform:translate(-55.3%,-73%);
+  opacity:1;filter:none;mix-blend-mode:normal;animation:none
+}
+@media(prefers-reduced-motion:no-preference){
+ #nightWindow.paired #nightPair img{animation:pairReveal .8s .4s backwards}
+ #nightPeek .paired + #nightHeart :is(#nightPortrait,#nightVoice),
+ #nightDetails:has(.paired) :is(#nightDesire,#privateThoughts){animation-delay:1.8s}
+}
+@keyframes pairReveal{from{filter:blur(10px);opacity:0}to{filter:blur(0);opacity:1}}
 </style><script>
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
@@ -9506,7 +9521,7 @@ function prepareNightSettlement(){
 function makeNightFragment(trip,locationText,arc){
   var confession=endingDays("confess");
   var lines=confession?ENDING_SCRIPT.confessThoughts:arc?arc.th:null;
-  return {day:S.day|0,aff:S.aff,uncleEvent:!!arc,approach:arc?Math.max(0,silApproach()):-1,
+  return {day:S.day|0,aff:S.aff,uncleEvent:!!arc,storyStep:arc?.step??0,approach:arc?Math.max(0,silApproach()):-1,
     lines:lines?lines.slice():[locationText?locationText.thought:pick(outingThoughtPool(trip))],
     beliefs:confession?Object.assign({},ENDING_SCRIPT.confessBeliefs):{}};
 }
@@ -9533,6 +9548,28 @@ function nightReading(){
   return !!(hasNightPeek()&&S.pendingDayEnd&&S.pendingDayEnd.phase==="night-peek"&&
     S.sleepRun.nightReading&&$("nightPeek").open&&!$("nightDetails").hidden);
 }
+function clearNightPair(){
+  $("nightWindow").classList.remove("paired");
+  $("nightPair").hidden=true;
+  $("nightPair").replaceChildren();
+}
+function showNightPair(){
+  const slot=$("nightPair"),image=new Image();
+  image.alt="";
+  slot.append(image);
+  image.onerror=()=>{if(slot.contains(image))clearNightPair()};
+  image.onload=()=>{
+    if(!slot.contains(image))return;
+    image.onload=null;
+    slot.hidden=false;
+    $("nightWindow").classList.add("paired");
+  };
+  image.addEventListener("animationend",event=>{
+    if(event.animationName!=="pairReveal"||!slot.contains(image)||!nightReading())return;
+    image.src="sil-stage4.gif";
+  });
+  image.src="sil-stage4.png";
+}
 function showNightPeek(){
   clearNightTransition();
   var fragment=nightFragment(),run=S.sleepRun,el=$("nightPeek");
@@ -9554,6 +9591,10 @@ function showNightPeek(){
   var sameDayStory=S.livingRoomEvent?.day===fragment?.day&&S.livingRoomEvent?.step!==10;
   var uncleEvent=fragment&&(fragment.uncleEvent??(sameDayStory||S.stormStay?.day===fragment.day));
   $("nightOther").hidden=sealed||!uncleEvent||!(fragment?.approach>=0);
+  clearNightPair();
+  // Pre-feature saves may still have the event from this exact date.
+  const storyStep=fragment?.storyStep??(sameDayStory?S.livingRoomEvent?.step:0);
+  if(reading&&!$("nightOther").hidden&&storyStep===4&&!endingMode())showNightPair();
   if(!el.open)el.showModal();
   syncSceneAudio();
   if(reading){
@@ -9595,7 +9636,10 @@ function enterNightPeek(){
     if(dialog.open&&S.sleepRun===run){
       showNightPeek();
       nightHandleTimer=setTimeout(()=>{
-        if(nightReading()&&S.sleepRun===run&&!run.nightTopic)sceneCue("thought");
+        if(nightReading()&&S.sleepRun===run&&!run.nightTopic){
+          sceneCue("thought");
+          if(!$("nightPair").hidden)quietHeart();
+        }
       },1000);
     }
     else clearNightTransition();
@@ -9665,6 +9709,7 @@ function finishNightPeek(){
 }
 $("nightPeek").addEventListener("close",function(){
   if(this.open)return;
+  clearNightPair();
   stopGameAudio("nightOffer");
   clearNightTransition();syncSceneAudio();
 });
