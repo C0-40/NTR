@@ -1,3 +1,7 @@
+## 橫向劇情播放 P4
+
+執行 `node tests/landscape.cjs` 檢查橫向同居日記、回憶及 NSTORY 的閱讀區、跳過鍵、人物轉向、雨夜訊息與切換畫面時的閱讀位置。以 `cohab-water-scene.cjs`、`prologue-memories.cjs` 及 `nstory-integration.cjs` 核對手機、跳過、重看與讀檔銜接。
+
 ## 橫向畫面 P3
 
 執行 `node tests/landscape.cjs`，檢查標題及客廳共用設定、全螢幕、重新載入、自動及手動切換、日曆置中、外出行動與窺探閱讀位置。另以 `title-screen.cjs`、`outing-pause-return.cjs`、`stage-four.cjs` 及 `private-thoughts.cjs` 核對既有流程。

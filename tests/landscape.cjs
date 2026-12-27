@@ -85,6 +85,79 @@ const server=http.createServer((request,response)=>{
     await p.locator('.dock button').first().click();
     assert(await p.locator('#pane').isVisible());
     await p.evaluate(()=>closePane());
+    // Scene controls remain on the same reading baseline across the three players.
+    async function checkStage(skip,dialogue){
+      await visibleControls(skip+','+dialogue);
+      const next=await p.locator(dialogue).boundingBox(),button=await p.locator(skip).boundingBox();
+      const {width,height}=p.viewportSize();
+      assert(button.x>width*.75&&button.height>=44&&button.y+button.height<next.y);
+      assert(Math.abs(next.x+next.width/2-width/2)<1&&next.width>width*.65);
+      assert(next.y>height*.57&&next.height>height*.17);
+    }
+    await p.evaluate(()=>startCohabEvent(30));
+    await p.locator('#cohabOfferPlay').click();
+    await checkStage('#cohabSkip','#cohabDialogue');
+    await p.locator('#cohabDialogue').click();
+    assert.equal(await p.evaluate(()=>S.cohabScene.index),1);
+    await resize(390,844,false);
+    assert.equal((await p.locator('#cohabDialogue').boundingBox()).height,104);
+    await resize(960,540,true);
+    await checkStage('#cohabSkip','#cohabDialogue');
+    assert.equal(await p.evaluate(()=>S.cohabScene.index),1);
+    await p.locator('#cohabSkip').click();
+    await p.clock.runFor(1200);
+    await fixture();
+    await p.evaluate(()=>showMemoryReading(20,'replay'));
+    await checkStage('#memoryStageSkip','#memoryStageNext');
+    await p.locator('#memoryStageNext').click();
+    assert.equal(await p.evaluate(()=>S.memoryReading.index),1);
+    for(const [width,height] of [[1280,800],[1920,1080]]){
+      await resize(width,height,true);
+      await checkStage('#memoryStageSkip','#memoryStageNext');
+      const poses=await p.evaluate(()=>[0,8,15].map(index=>{
+        S.memoryReading.index=index;paintMemoryStage();
+        const stage=$('memoryStage'),edge=$('memoryStageNext').getBoundingClientRect().top;
+        const actors=[...stage.querySelectorAll('.memoryChild')].filter(img=>{
+          const style=getComputedStyle(img);
+          return style.display!=='none'&&Number(style.opacity)>0;
+        });
+        return [stage.dataset.group,actors.length,
+          getComputedStyle(stage.querySelector('.memoryChildAlu')).transform.startsWith('matrix(-1'),
+          actors.every(img=>{
+            const r=img.getBoundingClientRect(),fraction=(edge-r.top)/r.height;
+            return fraction>.36&&fraction<.48;
+          })];
+      }));
+      assert.deepEqual(poses,[['class',3,false,true],['class',4,true,true],['',2,false,true]]);
+    }
+    await resize(390,844,false);
+    await resize(1280,720,true);
+    assert.equal(await p.evaluate(()=>S.memoryReading.index),15);
+    await p.locator('#memoryStageSkip').click();
+    await p.clock.runFor(1200);
+    await fixture();
+    await p.evaluate(()=>showNstoryScene(nstoryById(1),S.nstory.active={id:1,kind:'home',index:0}));
+    await checkStage('#nstorySkip','#cohabDialogue');
+    await p.locator('#cohabDialogue').click();
+    await resize(390,844,false);
+    await resize(1280,720,true);
+    assert.equal(await p.evaluate(()=>S.nstory.active.index),1);
+    await p.locator('#nstorySkip').click();
+    await p.clock.runFor(1200);
+    await fixture();
+    await p.evaluate(()=>{
+      S.uncleStep=10;S.stormStay={phase:'night',nightShown:false};render();
+      const rain=nstoryById(100),index=nstoryTurns(rain).findIndex(t=>t.message);
+      showNstoryScene(rain,S.nstory.active={id:100,kind:'night',index});
+    });
+    await checkStage('#nstorySkip','#cohabDialogue');
+    assert.equal(await p.locator('#cohabSpeaker').innerText(),'小紅的訊息');
+    assert(await p.locator('#cohabText').evaluate(e=>e.scrollHeight<=e.clientHeight+1));
+    await p.locator('#nstorySkip').click();
+    await p.clock.runFor(1200);
+    assert(await p.evaluate(()=>S.stormStay.nightShown&&!S.nstory.active));
+    console.log('PASS landscape diary, childhood groups and staging, chapter and storm controls, reading continuity');
+    await fixture();
     await p.evaluate(()=>{goNow(3);S.trip.clock={now:1050,arrival:1160};paintRoomTrip()});
     await p.clock.runFor(1600);
     await visibleControls('#roomContact,#roomClean,#roomBathroom,#navChat,#roomSurprise,#roomNap');

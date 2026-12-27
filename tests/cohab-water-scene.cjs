@@ -35,7 +35,8 @@ for(const [width,height] of [[320,568],[390,844],[740,320],[1280,860]]){
   await p.locator('#cohabOfferPlay').click();
   assert(await p.evaluate(()=>{
     const rect=id=>$(id).getBoundingClientRect(),title=rect('cohabTitle'),skip=rect('cohabSkip'),box=rect('cohabDialogue');
-    return $('cohabKicker').textContent==='同居日記'&&title.right<skip.left&&skip.height>=44&&box.bottom<=innerHeight&&box.top>skip.bottom&&box.height===104;
+    return $('cohabKicker').textContent==='同居日記'&&title.right<skip.left&&skip.height>=44&&box.bottom<=innerHeight&&box.top>skip.bottom&&
+      Math.abs(box.height-(document.documentElement.hasAttribute("data-wide")?241*Math.min(innerWidth/1920,innerHeight/1080):104))<1;
   }), 'diary controls fit '+width);
   await p.locator('#cohabSkip').click();
 }

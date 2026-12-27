@@ -6473,7 +6473,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 html[data-wide] {
   --desk-paper:repeating-linear-gradient(3deg,#8d716008 0 1px,transparent 2px 6px),linear-gradient(142deg,#fffbf3,#ebdfd5);
   --desk-edge:0 4px 0 #52363695,0 12px 28px #37202546,inset 0 0 0 6px #e3d3c6,inset 0 0 0 8px #b7958277;
-  & #gameUI:is(.b1-home,.outing-room,.room-trip,.departure-scene):not(.cohab-playing,.ending-scene,.opening-active) {
+  & #gameUI:is(.b1-home,.outing-room,.room-trip,.departure-scene,.cohab-playing):not(.ending-scene,.opening-active) {
     position:relative!important;max-width:none!important;width:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;background:#24181c!important;overflow:clip!important;
     & .gameFrame {
       position:absolute!important;inset:50% auto auto 50%!important;translate:-50% -50%!important;scale:var(--landscape-scale)!important;transform-origin:center!important;
@@ -6485,6 +6485,8 @@ html[data-wide] {
     & #scene::before{content:""!important;display:block!important;position:absolute!important;inset:-6px!important;background:linear-gradient(#41212955,transparent 25%,#ffddd011 60%,#371b21b5),radial-gradient(ellipse at 43% 32%,#ffe2c01a,#4823274d),var(--room) center/cover!important;filter:blur(2.8px) saturate(.85)!important;pointer-events:none!important;opacity:1!important}
     &.room-trip #scene::before{background:radial-gradient(ellipse at 23% 35%,#ffcd8840,transparent 57%),linear-gradient(110deg,#602b363b,#57273755 50%,#251822a8 80%),linear-gradient(transparent 50%,#1a111a7d),var(--room) center/cover!important}
     & #av:not(.away){width:1000px!important;height:2000px!important;max-width:none!important;max-height:none!important;inset:125px auto auto 50%!important;background-size:contain!important;background-position:top center!important;transform-origin:50% 52%!important}
+  }
+  & #gameUI:is(.b1-home,.outing-room,.room-trip,.departure-scene):not(.cohab-playing,.ending-scene,.opening-active) {
     & .topHud{position:absolute!important;inset:0 0 auto!important;width:100%!important;height:170px!important;padding:0!important;background:none!important}
     & :is(.meterStack,.collectionNav button,#dlg,#tripInspect){background:var(--desk-paper)!important;border:3px solid #734c43!important;box-shadow:var(--desk-edge)!important;border-radius:25px!important}
     & .meterStack{position:absolute!important;top:44px!important;left:55px!important;right:auto!important;width:444px!important;height:auto!important;gap:7px!important;padding:17px 28px!important;margin:0!important;transform:none!important;max-width:none!important}
@@ -6565,6 +6567,46 @@ html[data-wide] #gameUI:is(.room-trip,.hanging-plaque,.outing-room):not(.ending-
   &.reading-room-action #roomActionDialogue:not(.is-phone-call){height:182px!important;padding:16px 28px!important;grid-template-rows:auto 1fr 28px!important}
   &.reading-room-action #roomActionDialogue:not(.is-phone-call) #roomActionText{font-size:25px!important}
 }
+/* Landscape story scenes share the reading baseline and retain their own palettes. */
+html[data-wide] :is(#gameUI.cohab-playing:not(.ending-scene),#memoryStage) {
+  & .cohabHeading{inset:54px auto auto 61px!important;width:max-content!important;max-width:1350px!important;min-width:416px!important;height:130px!important;padding:14px 48px 16px 21px!important;border-width:3px!important;border-left-width:10px!important;border-radius:34px 17px 34px 17px!important}
+  & .cohabHeadingDaisy{left:26px!important;width:80px!important;height:80px!important;border-width:2px!important}
+  & .cohabHeadingDaisy svg{width:62px!important;height:62px!important}
+  & .cohabHeadingText{padding-left:118px!important;gap:5px!important}
+  & .cohabHeadingText small{font:600 24px/1.2 var(--game-font)!important;letter-spacing:5px!important}
+  & :is(#cohabTitle,#memoryStageTitle){font:600 42px/1.22 var(--game-font)!important;letter-spacing:3px!important}
+  & .cohabHeading button:not([hidden]){position:absolute!important;inset:0 auto 0 1691px!important;margin:auto 0!important;display:grid!important;place-items:center!important;min-width:0!important;width:100px!important;height:90px!important;border:3px solid currentColor!important;border-radius:25px!important;padding:0!important;box-shadow:0 5px 13px #311e2354!important}
+  & .cohabHeading button svg{width:49px!important;height:49px!important}
+  & .cohabHeading button::after{content:none!important}
+  & :is(.dialogueZone,#memoryStageNext){position:absolute!important;inset:auto auto 60px 214px!important;width:1492px!important;max-width:none!important;height:241px!important;max-height:none!important;margin:0!important;transform:none!important}
+  & .dialogueZone{padding:0!important}
+  & :is(#cohabDialogue,#memoryStageNext){box-sizing:border-box!important;height:241px!important;min-height:0!important;max-height:none!important;padding:50px 72px 21px!important;grid-template-rows:minmax(0,1fr) 33px!important;gap:8px!important;overflow:visible!important;border-radius:26px!important;border-width:3px!important;text-align:left!important}
+  & #cohabDialogue{position:relative!important;inset:auto!important;width:100%!important;margin:0!important}
+  & #cohabDialogue.is-narration{border-radius:10px!important;border-left-width:8px!important;padding-top:36px!important}
+  & :is(#cohabSpeaker,#memoryStageSpeaker){inset:-39px auto auto 60px!important;padding:0 36px!important;border-radius:19px 19px 8px 8px!important;min-width:218px!important;height:72px!important;line-height:68px!important;font-size:35px!important;text-align:center!important;letter-spacing:2px!important;border-width:2px!important}
+  & :is(#cohabText,#memoryStageText){max-width:none!important;min-width:0!important;height:100%!important;width:100%!important;font:34px/1.5 var(--game-font)!important;letter-spacing:1px!important;padding:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+  & :is(#cohabNext,#memoryStageHint){font:24px/32px var(--game-font)!important;letter-spacing:2px!important;justify-self:end!important}
+  & .dialogueArrow{font-size:29px!important}
+  & :is(#cohabSceneCurtain,.memoryLight) svg{width:132px!important;height:132px!important}
+}
+html[data-wide] #memoryStage {
+  position:fixed!important;inset:50% auto auto 50%!important;translate:-50% -50%!important;scale:var(--landscape-scale)!important;transform-origin:center!important;
+  width:1920px!important;height:1080px!important;max-width:none!important;max-height:none!important;margin:0!important;
+  box-shadow:inset 0 0 0 8px #39201e,inset 0 0 0 10px #bb9880!important;
+  & .memoryStageFigures{inset:110px 75px 239px!important;mask-image:linear-gradient(#000 90%,transparent)!important}
+  & .memoryChildAlu{left:31%!important}
+  & .memoryChildRed{left:69%!important}
+  &[data-group="class"] .memoryNpcFirst{left:19%!important;width:94cqh!important}
+  &[data-group="class"] .memoryNpcSecond{left:42%!important;width:88cqh!important}
+  &[data-group="class"] .memoryChildRed{left:76%!important}
+  &[data-group="class"][data-alu-present] .memoryNpcFirst{left:12%!important}
+  &[data-group="class"][data-alu-present] .memoryNpcSecond{left:32%!important}
+  &[data-group="class"][data-alu-present] .memoryChildAlu{left:56%!important}
+  &[data-group="class"][data-alu-present] .memoryChildRed{left:82%!important}
+  &[data-group="teacher"] .memoryChildAlu{left:21%!important}
+  &[data-group="teacher"] .memoryChildRed{left:79%!important}
+}
+
 html[data-wide] #nightPeek.viewing-fragment {
   & #nightSheet{position:absolute!important;inset:50% auto auto 50%!important;translate:-50% -50%!important;scale:var(--landscape-scale)!important;transform-origin:center!important;width:1920px!important;height:1080px!important;max-height:none!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:radial-gradient(ellipse at 75% 45%,#5c3642,#39232d 75%,#2e1a25)!important}
   & #nightSheet::after{content:""!important;position:absolute!important;inset:0!important;pointer-events:none!important;box-shadow:inset 0 0 0 8px #311e20,inset 0 0 0 10px #cea482ab!important;z-index:8!important}
