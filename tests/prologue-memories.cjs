@@ -139,7 +139,12 @@ const server = http.createServer((request, response) => {
         const box = bounds('#memoryStageNext'), skip = bounds('#memoryStageSkip');
         return header.bottom <= figures.top && figures.height > 0 && figures.bottom <= box.top &&
           box.bottom <= innerHeight && box.height === 104 && skip.height >= 44 &&
-          Array.from(dialog.querySelectorAll('.memoryChild')).every(img => img.naturalWidth === 2077);
+          Array.from(dialog.querySelectorAll('.memoryChild')).every(img => {
+            const r=img.getBoundingClientRect();
+            if (!r.height) return true;
+            const shown=(figures.bottom-r.top)/r.height;
+            return img.naturalWidth===2077 && r.top>=figures.top && shown>.43 && shown<.47;
+          });
       }), 'Memory layout at ' + width);
     }
     assert.equal(await stage.getAttribute('data-era'), 'then');

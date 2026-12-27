@@ -5025,23 +5025,34 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 #memoryStageFlower svg{width:29px;height:29px}
 #memoryStageSkip{font-family:inherit;color:#654741;background:#f9f5f1;border-color:#ae9183}
 #memoryStageSkip::after{content:" »";font-size:16px}
-.memoryStageFigures{position:absolute;container-type:size;--floor:max(0px,42cqh - 45cqw);inset:calc(var(--head) + 90px) 6% calc(var(--foot) + 126px);pointer-events:none;transition:opacity .4s}
-.memoryChild{position:absolute;bottom:var(--floor);left:var(--x);transform:translateX(-50%);width:55%;height:94%;object-fit:contain;object-position:center bottom;opacity:.58;transition:opacity .3s,filter .3s,left .35s,width .35s}
-.memoryChildAlu{--x:29%;height:100%}
-.memoryChildRed{--x:71%}
-.memoryNpc{display:none;bottom:calc(var(--floor) - 2%);height:94%;width:33%;opacity:.55}
+.memoryStageFigures{
+  position:absolute;container-type:size;inset:calc(var(--head) + 90px) 0 calc(var(--foot) + 104px);
+  overflow:hidden;pointer-events:none;transition:opacity .4s;
+  mask-image:linear-gradient(#000 91%,transparent);
+}
+/* Anchor the waist at the dialogue edge. Limit the scale by headroom on short screens. */
+.memoryChild{
+  position:absolute;bottom:0;left:var(--x);transform:translateX(-50%);translate:0 55%;
+  width:min(var(--size),106cqh);height:auto;opacity:.58;
+  transition:opacity .3s,filter .3s,left .35s,width .35s
+}
+.memoryChildAlu{--x:24%;--size:98%}
+.memoryChildRed{--x:76%;--size:94%}
+.memoryNpc{display:none;opacity:.55}
 #memoryStage[data-group="class"] .memoryNpc{display:block}
-.memoryNpcFirst{--x:11%}
-.memoryNpcSecond{--x:34%;height:87%;width:30%}
-#memoryStage[data-group="class"][data-alu-present] :is(.memoryChildAlu,.memoryChildRed){width:35%}
-#memoryStage[data-group="class"][data-alu-present] .memoryChildAlu{--x:59%;transform:translateX(-50%) scaleX(-1)}
-#memoryStage[data-group="class"][data-alu-present] .memoryChildRed{--x:85%}
-#memoryStage[data-group="teacher"] .memoryNpcFirst{display:block;--x:50%;width:49%;height:105%}
-#memoryStage[data-group="teacher"] .memoryChildAlu{--x:18%;width:42%}
-#memoryStage[data-group="teacher"] .memoryChildRed{--x:82%;width:42%}
+.memoryNpcFirst{--x:12%;--size:54%}
+.memoryNpcSecond{--x:39%;--size:49%}
+#memoryStage[data-group="class"] .memoryChildRed{--x:78%;--size:79%}
+#memoryStage[data-group="class"][data-alu-present] .memoryNpcFirst{--x:10%;--size:43%}
+#memoryStage[data-group="class"][data-alu-present] .memoryNpcSecond{--x:30%;--size:37%}
+#memoryStage[data-group="class"][data-alu-present] .memoryChildAlu{--x:55%;--size:61%;transform:translateX(-50%) scaleX(-1)}
+#memoryStage[data-group="class"][data-alu-present] .memoryChildRed{--x:85%;--size:60%}
+#memoryStage[data-group="teacher"] .memoryNpcFirst{display:block;--x:50%;--size:80%}
+#memoryStage[data-group="teacher"] .memoryChildAlu{--x:15%;--size:64%}
+#memoryStage[data-group="teacher"] .memoryChildRed{--x:85%;--size:63%}
 #memoryStage[data-npc="first"] .memoryNpcFirst,#memoryStage[data-npc="second"] .memoryNpcSecond,
 #memoryStage[data-speaker="alu"] .memoryChildAlu,#memoryStage[data-speaker="red"] .memoryChildRed{
-  opacity:1;filter:drop-shadow(0 0 7px #fffaf7);
+  opacity:1;z-index:1;filter:drop-shadow(0 0 7px #fffaf7);
 }
 #memoryStage:not([data-alu-present]) .memoryChildAlu,#memoryStage[data-era="now"] .memoryStageFigures{opacity:0}
 #memoryStageNext{
