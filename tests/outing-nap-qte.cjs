@@ -45,7 +45,8 @@ async function startOuting(page,{storm=false}={}){
     await page.locator("#outingCards .stage").press("Enter");await page.clock.runFor(2100);
   }
   await page.locator('#dlg').click();
-  await page.clock.runFor(900);
+  // A second outing can run with full motion (1690 ms departure).
+  await page.clock.runFor(1900);
   if(storm)assert.equal(await page.evaluate(()=>S.trip.clock.arrival),1320);
   assert(await page.locator('#roomNap').isVisible());
 }
@@ -56,13 +57,18 @@ async function positionAt(page,position){
   },position);
 }
 
-async function verifyClockAboveNap(page){
+async function verifyClockClearOfNap(page){
   const {nap,clock,progress,viewportHeight}=await page.evaluate(()=>({
     nap:$('outingNapQte').getBoundingClientRect().toJSON(),
     clock:$('roomTripClock').getBoundingClientRect().toJSON(),
     progress:$('roomTripProgress').getBoundingClientRect().toJSON(),
     viewportHeight:innerHeight
   }));
+  if(await page.evaluate(()=>document.documentElement.hasAttribute("data-wide"))){
+    assert(clock.height>0&&clock.top>=0&&clock.right<nap.left&&progress.right<nap.left);
+    assert(nap.top>=0&&nap.bottom<=viewportHeight);
+    return;
+  }
   assert(clock.height>0&&clock.top>=0&&clock.bottom<nap.top&&progress.bottom<nap.top,JSON.stringify({clock,progress,nap,viewportHeight}));
   assert(nap.bottom<=viewportHeight&&nap.bottom>=viewportHeight-25);
 }
@@ -114,6 +120,10 @@ async function measureRail(page){
       const children=[...button.children].filter(el=>el.getClientRects().length);
       const icon=children[0].getBoundingClientRect(),label=children.at(-1).getBoundingClientRect();
       const bounds=button.getBoundingClientRect();
+      if(document.documentElement.hasAttribute("data-wide")){
+        const name=button.querySelector(".roomDockLabel").getBoundingClientRect();
+        return icon.right<=name.left&&[icon,name].every(r=>Math.abs(r.top+r.height/2-bounds.top-bounds.height/2)<2);
+      }
       return Math.abs((icon.top+label.bottom)/2-bounds.top-bounds.height/2)<2;
     })));
     await page.locator('#roomNap').click();
@@ -121,7 +131,7 @@ async function measureRail(page){
     assert.equal(await page.locator('#roomNap small').textContent(),'30～90 分鐘');
     assert(await page.locator('#outingNapSkip').isVisible());
     assert.equal(await page.locator('#outingNapClock').count(),0);
-    await verifyClockAboveNap(page);
+    await verifyClockClearOfNap(page);
     await measureRail(page);
     for(const [leg,expected] of [[0,0],[.5,.5],[1,1],[1.5,.5],[2,0]]){
       await positionAt(page,leg);
@@ -171,6 +181,8 @@ async function measureRail(page){
     assert.deepEqual(await page.evaluate(()=>[S.trip,S.trips,S.dEv.length]),[null,1,1]);
     await page.clock.runFor(2000);
     assert.equal(await page.evaluate(()=>S.trips),1);
+    await page.locator("#mb").click();
+    await page.clock.runFor(1200);
     assert.deepEqual(errors,[]);
 
     const mobile=await setup(browser,url,{viewport:{width:320,height:640},isMobile:true,hasTouch:true});
@@ -178,7 +190,7 @@ async function measureRail(page){
     await mobile.locator('#roomNap').tap();
     for(const [width,height] of [[320,640],[320,480],[844,390]]){
       await mobile.setViewportSize({width,height});
-      await verifyClockAboveNap(mobile);
+      await verifyClockClearOfNap(mobile);
     }
     await mobile.setViewportSize({width:320,height:640});
     await measureRail(mobile);

@@ -1,3 +1,7 @@
+## 橫向操作視窗 P5
+
+執行 `node tests/landscape.cjs` 檢查設定與七個存檔位置、六項互動、八個指令、四張地點卡、骰面位置、投骰及外出操作。切換直橫向後應保留已輸入的方向和已選地點。執行 `node tests/outing-nap-qte.cjs` 檢查打瞌睡時橫向時鐘在左、直向時鐘在上，並核對時間結算及雨夜銜接。
+
 ## 橫向劇情播放 P4
 
 執行 `node tests/landscape.cjs` 檢查橫向同居日記、回憶及 NSTORY 的閱讀區、跳過鍵、人物轉向、雨夜訊息與切換畫面時的閱讀位置。以 `cohab-water-scene.cjs`、`prologue-memories.cjs` 及 `nstory-integration.cjs` 核對手機、跳過、重看與讀檔銜接。
