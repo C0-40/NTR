@@ -1,3 +1,7 @@
+## 橫向標題、手機、討論區與結局 P6
+
+執行 `node tests/landscape.cjs` 檢查標題按鈕、開場訊息、討論串與通話在直橫向切換時的接續，以及兩組結局選項、〈禮物〉手機訊息及四個結局的重看入口。搭配 `title-screen.cjs`、`opening-sequence.cjs`、`forum-ui.cjs`、`status-entry-call-wait.cjs` 和 `endings.cjs` 驗證手機版與原有流程。
+
 ## 橫向操作視窗 P5
 
 執行 `node tests/landscape.cjs` 檢查設定與七個存檔位置、六項互動、八個指令、四張地點卡、骰面位置、投骰及外出操作。切換直橫向後應保留已輸入的方向和已選地點。執行 `node tests/outing-nap-qte.cjs` 檢查打瞌睡時橫向時鐘在左、直向時鐘在上，並核對時間結算及雨夜銜接。

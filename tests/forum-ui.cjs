@@ -172,7 +172,7 @@ async function fixture(page, options = {}) {
   await page.evaluate(()=>{S.trip.uneaseSources={};S.unease=48;paintRoomTrip();});
   const dockOrder=await page.locator('.dock button').evaluateAll(buttons=>buttons.map(button=>button.id));
   check('Outing actions follow the requested reading and tap order',JSON.stringify(dockOrder)===
-    JSON.stringify(['roomContact','roomClean','roomBathroom','navChat','roomNap']));
+    JSON.stringify(['roomContact','roomClean','roomBathroom','navChat','roomSurprise','roomNap']));
   await page.locator('#navChat').click();
   check('Price of reading is applied once and the timer stays paused', await page.evaluate(()=>S.unease===50&&S.trip.uneaseSources.forum));
   check('Unease feedback waits until the forum closes', await page.locator('#roomUneaseGain').isHidden());
@@ -184,7 +184,7 @@ async function fixture(page, options = {}) {
   await page.locator('#chatClose').click();
   check('Same outing forum reopens without extra unease or feedback', await page.locator('#roomUneaseGain').isHidden() &&
     await page.evaluate(()=>S.unease===50));
-  for (const viewport of [{ width:320,height:568 },{ width:360,height:640 },{ width:390,height:844 },{ width:915,height:412 }]) {
+  for (const viewport of [{ width:320,height:568 },{ width:360,height:640 },{ width:390,height:844 },{ width:915,height:412 },{ width:960,height:540 },{ width:1366,height:768 }]) {
     await page.setViewportSize(viewport);
     await fixture(page);
     const listFits = await page.evaluate(() => {

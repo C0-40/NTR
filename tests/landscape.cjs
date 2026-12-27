@@ -262,6 +262,110 @@ const server=http.createServer((request,response)=>{
     await p.locator('#privateThoughtBack').click();
     await open(0);
     assert(await p.locator('#nightOther').isHidden());
+    // Start on the title with an existing save. Exercise both the smallest desktop and a wider laptop.
+    await resize(960,540,true);
+    await p.goto(url+'&menu=1');
+    await visibleControls('#titleScreen nav button:not([hidden]),.title-credits');
+    const box=selector=>p.locator(selector).boundingBox();
+    const menu=await box('#titleScreen nav'),portrait=await box('.title-hero');
+    assert(menu.x+menu.width<portrait.x+portrait.width*.2);
+    await p.locator('#titleStart').click();
+    await p.locator('#titleConfirmStart').click();
+    await visibleControls('#playerName,#nameStart,#nameBack');
+    await p.locator('#nameStart').click();
+    await p.evaluate(()=>setOpeningPhase('notice'));
+    assert(await p.locator('#titleScreen').isHidden());
+    await visibleControls('#momOpen');
+    await p.locator('#momOpen').click();
+    await p.evaluate(()=>{S.opening.messageIndex=2;resumeOpening()});
+    assert.equal(await p.locator('#momBubbles .msgBubble:not([hidden])').count(),3);
+    assert(await p.locator('#momBubbles').evaluate(e=>e.scrollHeight<=e.clientHeight+1));
+    const sender=await box('#momPhone .chromeTitle');
+    assert(sender.x+sender.width<=(await box('#momBubbles')).x);
+    await resize(390,844,false);
+    await resize(1366,768,true);
+    assert.equal(await p.evaluate(()=>S.opening.messageIndex),2);
+    await p.evaluate(()=>{presentationPrefs.textSpeed=0;setOpeningPhase('narration')});
+    assert(await p.locator('#nm').isHidden());
+    await visibleControls('#dlg');
+    await p.evaluate(()=>setOpeningPhase('first-line'));
+    await visibleControls('#dlg');
+    assert(await p.locator('#nm').isVisible());
+    await p.evaluate(()=>skipOpening());
+    await fixture(100);
+    await p.clock.runFor(1200);
+    await p.evaluate(()=>{goNow(3);S.trip.clock={now:900,arrival:1220};paintRoomTrip()});
+    await p.clock.runFor(1500);
+    await p.locator('#navChat').click();
+    const feed=p.locator('#chatFeed');
+    assert((await box('#chatRoom .chatPanel')).width>760);
+    assert(await feed.evaluate(e=>e.scrollWidth<=e.clientWidth));
+    await p.locator('[data-thread-index]').first().click();
+    await p.clock.runFor(300);
+    const thread=await p.evaluate(()=>S.chatOpenStep);
+    assert.notEqual(thread,null);
+    await resize(390,844,false);
+    await resize(960,540,true);
+    assert.equal(await p.evaluate(()=>S.chatOpenStep),thread);
+    await visibleControls('#forumBack,#chatClose');
+    assert(await feed.evaluate(e=>e.scrollWidth<=e.clientWidth));
+    await p.locator('#chatClose').click();
+    await p.clock.runFor(1500);
+    await p.locator('#roomContact').click();
+    const avatar=await box('.callPortrait'),reply=await box('#roomActionBody');
+    assert(avatar.width>=150&&avatar.x+avatar.width<reply.x);
+    await resize(390,844,false);
+    await resize(1280,720,true);
+    await p.clock.runFor(9000);
+    assert.equal(await p.evaluate(()=>S.trip.acts.filter(id=>id==='call').length),1);
+    const paragraphs=await p.evaluate(()=>roomActionReading.paragraphs.length);
+    for(let i=1;i<paragraphs;i++)await p.locator('#roomActionDialogue').click();
+    // The close glyph is decorative. Its full panel handles the tap.
+    const hangup=await box("#roomActionNext");
+    assert(hangup.height>=44 && hangup.y+hangup.height<=720);
+    await p.mouse.click(hangup.x+hangup.width/2,hangup.y+hangup.height/2);
+    await p.clock.runFor(900);
+    assert(await p.locator('#roomActionDialogue').isHidden());
+    console.log('PASS landscape menu, three opening messages, room arrival, thread selection and single call across resize');
+
+    async function finale(stage,route,index=0){
+      await fixture(100);
+      await p.evaluate(({stage,index,route})=>{
+        clearEndingScene();
+        S.endingFlow={version:1,stage,index,route};
+        render();showEndingScene();
+      },{stage,index,route});
+    }
+    await resize(960,540,true);
+    await finale('prelude',null);
+    await checkStage('#endingSkip','#cohabDialogue');
+    for(const stage of ['prelude','confession-choice']){
+      await finale(stage,null,999);
+      const choices=await box('#endingActions'),line=await box('#cohabDialogue');
+      assert.equal(await p.locator('#endingActions button').count(),2);
+      assert(choices.y+choices.height<line.y);
+      await visibleControls('#endingActions button');
+      await resize(390,844,false);
+      await resize(960,540,true);
+      assert.equal(await p.evaluate(()=>S.endingFlow.stage),stage);
+    }
+    await finale('gift-invite','gift');
+    await p.evaluate(()=>{S.endingFlow.index=endingTurns().findIndex(t=>t.message);showEndingScene()});
+    await visibleControls('#endingPhoneSkip,#endingPhoneNext');
+    await finale('gift-invite','gift',999);
+    const giftLine=await box('#cohabDialogue');
+    assert((await box('#endingActions')).y>giftLine.y+giftLine.height);
+    await visibleControls('#endingActions button');
+    for(const [index,route] of ['confess','gift','truth','early'].entries()){
+      await finale('prelude',route);
+      await p.evaluate(n=>finishEnding(n),index+1);
+      await visibleControls('#reviewEndingFour,#restartEndingFour,#navChat');
+      await p.locator('#reviewEndingFour').click();
+      await visibleControls('#mb');
+      assert((await box('#mask .box')).width>500);
+      await p.locator('#mb').click();
+    }
+    console.log('PASS both final decisions, gift phone and action, review controls for all four endings');
     assert.deepEqual(errors,[]);
     console.log('PASS title and room preferences, fullscreen, auto layout, outing actions and fragment continuity');
   }finally{await b.close();server.close()}
