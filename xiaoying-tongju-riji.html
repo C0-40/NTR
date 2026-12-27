@@ -7173,8 +7173,8 @@ body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#q
 #nightWindow.paired>img{display:none}
 #nightWindow.paired{background:radial-gradient(ellipse at 50% 40%,#deb7ac,#ac7c7f 40%,#55383e 72%,#281f24)}
 #nightWindow #nightPair img{
-  width:min(115cqw,184cqh);height:auto;left:50%;top:54%;transform:translate(-55.3%,-73%);
-  opacity:.8;filter:blur(1.2px);mix-blend-mode:normal;animation:none
+  width:min(115cqw,184cqh);height:auto;left:50%;top:54%;transform:translate(-55.3%,-53.1%);
+  opacity:1;filter:blur(1.2px);mix-blend-mode:normal;animation:none
 }
 @media(prefers-reduced-motion:no-preference){
  #nightWindow.paired #nightPair img{animation:pairReveal .8s .4s backwards}
@@ -7183,13 +7183,9 @@ body:has(#outingCards.throwing[open]) #gameUI :is(.topHud,.dock,#dlg,.sideNav,#q
 }
 @keyframes pairReveal{from{filter:blur(10px);opacity:0}}
 /* Align the visible figures, accounting for transparent margins across all frames. */
-#nightWindow #nightPair[data-art="12"] img{width:min(158cqw,90cqh);top:56%;transform:translate(-51.8%,-49.5%)}
-#nightWindow #nightPair[data-art="3"] img{width:min(102cqw,155cqh);top:52%;transform:translate(-50.5%,-69%)}
+#nightWindow #nightPair[data-art="12"] img{width:min(158cqw,90cqh);top:56%;transform:translate(-51.8%,-49.4%)}
+#nightWindow #nightPair[data-art="3"] img{width:min(102cqw,155cqh);top:52%;transform:translate(-50.5%,-54.3%)}
 #nightWindow #nightPair[data-art="5"] img{width:min(156cqw,99cqh);top:56%;transform:translate(-49%,-54.3%)}
-@media(prefers-reduced-motion:no-preference){
- #nightWindow.paired #nightPair[data-art="12"]{transform-origin:50% 96%;animation:pairBreath 4.8s ease-in-out 1.2s infinite}
-}
-@keyframes pairBreath{50%{transform:scale(1.002,1.007)}}
 </style><script>
 
 var presentationPrefs={textSpeed:30,letterSound:false,music:.35,sfx:.35,ambient:.08};
@@ -9548,11 +9544,11 @@ function showNightPair(step){
     slot.hidden=false;
     $("nightWindow").classList.add("paired");
   };
-  if(art!==12)image.addEventListener("animationend",event=>{
+  image.addEventListener("animationend",event=>{
     if(event.animationName!=="pairReveal"||!slot.contains(image)||!nightReading())return;
-    image.src="sil-stage"+art+".gif?v=original";
+    image.src="sil-stage"+art+".webp?v=wp1";
   });
-  image.src="sil-stage"+art+".png?v=original";
+  image.src="sil-stage"+art+".png?v=wp1";
 }
 function showNightPeek(){
   clearNightTransition();

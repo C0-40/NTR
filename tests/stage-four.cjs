@@ -30,7 +30,7 @@ const server=http.createServer((req,res)=>{
     const pair=page.locator('#nightPair img');
     await open(4);
     await pair.waitFor({timeout:3000});
-    assert.equal(await pair.getAttribute('src'),'sil-stage4.png?v=original');
+    assert.equal(await pair.getAttribute('src'),'sil-stage4.png?v=wp1');
     assert.match(await pair.evaluate(el=>getComputedStyle(el).filter),/^blur\(1\.2px\)/);
     assert(await page.locator('#nightOther').isHidden());
     assert(await page.evaluate(()=>S.sleepRun.sawUncle&&nightFragment().storyStep===4));
@@ -44,25 +44,25 @@ const server=http.createServer((req,res)=>{
     for(const stage of [1,2,3,4,5]){
       await open(stage);
       await pair.waitFor({timeout:3000});
-      assert.equal(await pair.getAttribute('src'),'sil-stage'+(stage<3?12:stage)+'.png?v=original');
+      assert.equal(await pair.getAttribute('src'),'sil-stage'+(stage<3?12:stage)+'.png?v=wp1');
       assert.equal(await page.locator('#nightPair').evaluate(e=>getComputedStyle(e).animationName),'none');
-      assert.equal(await pair.evaluate(e=>getComputedStyle(e).opacity),'0.8');
+      assert.equal(await pair.evaluate(e=>getComputedStyle(e).opacity),'1');
     }
     await page.emulateMedia({reducedMotion:'no-preference'});
     for(const stage of [1,2,3,4,5]){
       await open(stage,stage===4);
       await pair.waitFor({timeout:3000});
-      if(stage<3){
-        assert.equal(await page.locator('#nightPair').evaluate(e=>getComputedStyle(e).animationName),'pairBreath');
-      }else{
-        await page.waitForFunction(n=>{
-          const img=document.querySelector('#nightPair img');
-          return img?.currentSrc.endsWith('sil-stage'+n+'.gif?v=original')&&img.naturalWidth===1600;
-        },stage,{timeout:6000});
-      }
-      const bounds=stage<3?[.238,.799,.043,.948]:({
-        3:[.054,.957,.406,.978],4:[.149,.957,.48,.978],5:[.2,.78,.133,.954]
-      })[stage];
+      const art=stage<=2?12:stage;
+      await page.waitForFunction(n=>{
+        const img=document.querySelector('#nightPair img');
+        return img?.currentSrc.endsWith('sil-stage'+n+'.webp?v=wp1')&&img.naturalWidth===1600;
+      },art,{timeout:6000});
+      assert.equal(await pair.evaluate(el=>el.naturalHeight),({3:1080,4:920})[art]||1600);
+      assert.equal(await page.locator('#nightPair').evaluate(e=>getComputedStyle(e).animationName),'none');
+      const bounds=({
+        12:[.238,.799,.043,.945],3:[.053,.957,.119,.966],
+        4:[.148,.957,.101,.963],5:[.198,.78,.136,.949]
+      })[art];
       for(const [width,height] of [[390,844],[320,568],[844,390]]){
         await page.setViewportSize({width,height});
         for(const index of [0,1,2]){
@@ -75,6 +75,6 @@ const server=http.createServer((req,res)=>{
       }
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS stage 1–5, reduced motion, reload, legacy, animated GIF, mobile bounds');
+    console.log('PASS stage 1–5, reduced motion, reload, legacy, animated WebP, mobile bounds');
   }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
