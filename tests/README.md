@@ -1,3 +1,7 @@
+## 橫向畫面 P3
+
+執行 `node tests/landscape.cjs`，檢查標題及客廳共用設定、全螢幕、重新載入、自動及手動切換、日曆置中、外出行動與窺探閱讀位置。另以 `title-screen.cjs`、`outing-pause-return.cjs`、`stage-four.cjs` 及 `private-thoughts.cjs` 核對既有流程。
+
 ## 過場與音訊 P1～P5
 
 - `node tests/five-transitions.cjs`、`node tests/nstory-integration.cjs` 驗證出門、返家、短劇收尾、落瓣、讀檔與結算。

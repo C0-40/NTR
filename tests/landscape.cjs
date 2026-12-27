@@ -1,0 +1,136 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const root=path.resolve(__dirname,"..");
+const server=http.createServer((request,response)=>{
+  try{
+    const filename=decodeURIComponent(new URL(request.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';
+    if(!path.resolve(root,filename).startsWith(root+path.sep))return response.writeHead(404).end();
+    response.setHeader('Content-Type',filename.endsWith('.png')?'image/png':'text/html; charset=utf-8');
+    response.end(fs.readFileSync(path.join(root,filename)));
+  }catch{response.writeHead(404);response.end()}
+});
+(async()=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+  try {
+    const p=await b.newPage({viewport:{width:1280,height:720},reducedMotion:'reduce'});p.setDefaultTimeout(10000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+    const url='http://127.0.0.1:'+server.address().port+'/xiaoying-tongju-riji.html?test=1';
+    const wide=()=>p.evaluate(()=>document.documentElement.hasAttribute('data-wide'));
+    const mode=choice=>p.locator('#displayMode').selectOption(choice);
+    const closeSettings=()=>p.locator('#gameSettings .settingsClose').click();
+    async function visibleControls(css){
+      const problems=await p.evaluate(css=>{
+        const nodes=[...document.querySelectorAll(css)];
+        if(!nodes.length)return [css];
+        return nodes.filter(e=>{
+          const r=e.getBoundingClientRect();
+          return r.width<=0||r.height<=0||r.left<0||r.top<0||r.right>innerWidth+.1||r.bottom>innerHeight+.1||
+            !e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }).map(e=>e.id||e.className||e.textContent);
+      },css);
+      assert.deepEqual(problems,[],css+' should be on screen and clickable');
+    }
+    async function resize(width,height,expected){
+      await p.setViewportSize({width,height});
+      await p.evaluate(()=>window.dispatchEvent(new Event('resize')));
+      assert.equal(await wide(),expected);
+    }
+    await p.goto(url);
+    assert(await wide());
+    await p.locator('#titleSettings').click();
+    await mode('portrait');
+    await closeSettings();
+    await p.reload();
+    assert.equal(await wide(),false);
+    await p.locator('#titleSettings').click();
+    if(await p.evaluate(()=>document.fullscreenEnabled)){
+      await p.locator('#displayFull').click();
+      await p.waitForFunction(()=>!!document.fullscreenElement);
+      await p.locator('#displayFull').click();
+      await p.waitForFunction(()=>!document.fullscreenElement);
+    }
+    await mode('auto');
+    await closeSettings();
+    await p.clock.install();
+    await p.clock.pauseAt(new Date(Date.now()+1000));
+    await require("./open-with-greetings.cjs")(p,url);
+    async function fixture(aff=78){await p.evaluate(aff=>{
+    cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
+    document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(e=>e.classList.remove('on'));
+    $('gameUI').inert=false;S=def();Object.assign(S,{day:24,uncleStep:6,uncleStarted:true,m:30,unease:35,aff,momIntroSeen:true,cohabToday:true,heroIntroPending:false});
+    S.seen=STORY.map(x=>x[0]).concat(NSTORY.map(x=>'n'+x[0]));S.memSeen=MEMORIES.map(x=>x[0]);S.memPending=[];tab='';mq=[];busy=backLock=mbLock=dayLock=0;
+      S.nstory.read=Object.fromEntries(NSTORY.map(event=>[event[0],true]));
+    Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDailyBase();render();
+    },aff)}
+    await fixture();
+    await p.clock.runFor(1200);
+    for(const [w,h] of [[960,540],[1366,768],[1280,800]]){
+      await resize(w,h,true);
+      const date=await p.locator('#dayClock').boundingBox();
+      assert(Math.abs(date.x+date.width/2-w/2)<1);
+      await visibleControls('#settingsBtn,#dlg,.dock button:nth-child(-n+3)');
+    }
+    await p.locator('#settingsBtn').click();
+    await mode('portrait');
+    assert.equal(await wide(),false);
+    await mode('wide');
+    await closeSettings();
+    await resize(900,600,true);
+    await p.locator('#settingsBtn').click();
+    await mode('auto');
+    await closeSettings();
+    await resize(390,844,false);
+    await resize(1280,720,true);
+    assert.deepEqual(await p.evaluate(()=>[S.day,S.aff,S.m]),[24,78,30]);
+    await p.locator('.dock button').first().click();
+    assert(await p.locator('#pane').isVisible());
+    await p.evaluate(()=>closePane());
+    await p.evaluate(()=>{goNow(3);S.trip.clock={now:1050,arrival:1160};paintRoomTrip()});
+    await p.clock.runFor(1600);
+    await visibleControls('#roomContact,#roomClean,#roomBathroom,#navChat,#roomSurprise,#roomNap');
+    const card=p.locator('#tripInspect');
+    const initial=await card.boundingBox();
+    await p.locator('#roomClean').click();
+    await visibleControls('#cleaningChoices button');
+    assert.deepEqual(await card.boundingBox(),initial);
+    await p.evaluate(()=>closeOutingCleaningWindow());
+    await resize(390,844,false);
+    await resize(1280,720,true);
+    assert.equal(await p.locator('#roomTripClock').textContent(),'17:30');
+    await p.locator('#roomNap').click();
+    assert((await p.locator('#outingNapQte').boundingBox()).x>=initial.x+initial.width);
+    await p.evaluate(()=>$('outingNapQte').close());
+    async function open(step){
+      await p.evaluate((step)=>{
+        cancelScenePresentation();resetMomReading();mq=[];busy=backLock=mbLock=dayLock=0;
+        S=def();Object.assign(S,{day:14,momIntroSeen:true,uncleStep:step||4,unease:50});
+        S.nstory.read[1]=true;
+        const night=makeNightFragment({id:0},{thought:"test"},step?uncleArcByStep(step):null);
+        S.dEv=[{id:0,night}];
+        S.sleepRun={day:S.day,phase:"ready",nightReading:true,queued:[]};
+        S.pendingDayEnd={day:S.day,phase:"night-peek",queued:[]};
+        save();showNightPeek();
+      },step);
+    }
+    await open(4);
+    await p.clock.runFor(1600);
+    await visibleControls('#nightContinue,#nightVoice,.privateThoughtChoices button');
+    const windowBox=await p.locator('#nightWindow').boundingBox();
+    assert(windowBox.width>900 && windowBox.height===720);
+    const line=p.locator('#nightLine'),first=await line.innerText();
+    await p.locator('#nightVoice').click();
+    const second=await line.innerText();
+    assert.notEqual(first,second);
+    await p.locator('[data-thought-topic=alu]').click();
+    await resize(390,844,false);
+    assert(await p.locator('#privateThoughtView').isVisible());
+    await resize(1600,900,true);
+    assert.equal(await line.innerText(),second);
+    await visibleControls('#privateThoughtBack,#nightContinue');
+    await p.locator('#privateThoughtBack').click();
+    await open(0);
+    assert(await p.locator('#nightOther').isHidden());
+    assert.deepEqual(errors,[]);
+    console.log('PASS title and room preferences, fullscreen, auto layout, outing actions and fragment continuity');
+  }finally{await b.close();server.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});
