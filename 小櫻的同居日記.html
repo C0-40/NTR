@@ -4974,7 +4974,7 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 #mask.memory-window #mp .memory-reflection{color:#713e4c}
 #mask.memory-window #mp .memory-reflection-start{display:inline-block;border-top:1px solid #c8968c;padding-top:.85em}
 #mask.memory-window #mb:disabled{opacity:.62;cursor:default}
-/* Shared memory stage with temporary childhood silhouettes. */
+/* Shared memory stage with childhood silhouettes. */
 #memoryStage{
   width:min(100%,480px);height:100dvh;max-width:100%;max-height:100dvh;
   margin:auto;padding:0;overflow:hidden;border:0;isolation:isolate;
@@ -5025,9 +5025,21 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 #memoryStageFlower svg{width:29px;height:29px}
 #memoryStageSkip{font-family:inherit;color:#654741;background:#f9f5f1;border-color:#ae9183}
 #memoryStageSkip::after{content:" »";font-size:16px}
-.memoryStageFigures{position:absolute;inset:calc(var(--head) + 90px) 6% calc(var(--foot) + 126px);display:flex;align-items:end;justify-content:center;gap:6%;pointer-events:none;transition:opacity .4s}
-.memoryChild{width:42%;height:92%;color:#453431;opacity:.58;transition:opacity .3s,filter .3s}
-.memoryChildAlu{height:100%;color:#453431}
+.memoryStageFigures{position:absolute;container-type:size;--floor:max(0px,42cqh - 45cqw);inset:calc(var(--head) + 90px) 6% calc(var(--foot) + 126px);pointer-events:none;transition:opacity .4s}
+.memoryChild{position:absolute;bottom:var(--floor);left:var(--x);transform:translateX(-50%);width:55%;height:94%;object-fit:contain;object-position:center bottom;opacity:.58;transition:opacity .3s,filter .3s,left .35s,width .35s}
+.memoryChildAlu{--x:29%;height:100%}
+.memoryChildRed{--x:71%}
+.memoryNpc{display:none;bottom:calc(var(--floor) - 2%);height:94%;width:33%;opacity:.55}
+#memoryStage[data-group="class"] .memoryNpc{display:block}
+.memoryNpcFirst{--x:11%}
+.memoryNpcSecond{--x:34%;height:87%;width:30%}
+#memoryStage[data-group="class"][data-alu-present] :is(.memoryChildAlu,.memoryChildRed){width:35%}
+#memoryStage[data-group="class"][data-alu-present] .memoryChildAlu{--x:59%;transform:translateX(-50%) scaleX(-1)}
+#memoryStage[data-group="class"][data-alu-present] .memoryChildRed{--x:85%}
+#memoryStage[data-group="teacher"] .memoryNpcFirst{display:block;--x:50%;width:49%;height:105%}
+#memoryStage[data-group="teacher"] .memoryChildAlu{--x:18%;width:42%}
+#memoryStage[data-group="teacher"] .memoryChildRed{--x:82%;width:42%}
+#memoryStage[data-npc="first"] .memoryNpcFirst,#memoryStage[data-npc="second"] .memoryNpcSecond,
 #memoryStage[data-speaker="alu"] .memoryChildAlu,#memoryStage[data-speaker="red"] .memoryChildRed{
   opacity:1;filter:drop-shadow(0 0 7px #fffaf7);
 }
@@ -6904,12 +6916,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="memoryDust" aria-hidden="true"></div>
   <div class="memoryLight" id="memoryLight" aria-hidden="true"></div>
   <div class="memoryStageFigures" aria-hidden="true">
-    <svg class="memoryChild memoryChildAlu" viewBox="0 0 120 300" preserveAspectRatio="xMidYMax meet" fill="currentColor">
-      <path d="M44 72Q23 64 22 42L14 45 23 25 16 23 38 14 34 6 54 10Q78 -2 94 23L104 38 93 36 92 49 97 54 91 56Q89 72 72 73L72 82Q94 86 97 97L107 131 100 134 109 180Q110 196 98 191L82 139 79 137 87 185 83 186 87 226 79 227 80 282Q101 288 96 298H63L62 226 56 193 50 227 43 227 39 282Q54 288 51 298H19L21 227 15 226 26 184 21 183 31 133 27 132 15 184Q6 197 3 181L11 131 6 129 18 95Q22 86 44 81Z"/>
-    </svg>
-    <svg class="memoryChild memoryChildRed" viewBox="0 0 120 300" preserveAspectRatio="xMidYMax meet" fill="currentColor">
-      <path d="M19 40Q21 2 62 4Q100 4 101 50Q102 80 112 86L88 90Q98 102 100 120L94 123 112 177Q115 191 103 188L79 130 76 139 103 216 83 220 80 282Q85 292 81 298H48Q43 290 64 282L60 222H53L41 282Q47 292 43 298H9Q5 289 26 282L30 219 9 215 40 139 38 126 14 184Q4 192 4 176L22 121 16 118 29 88 9 83Q18 73 19 40Z"/>
-    </svg>
+    <img class="memoryChild memoryNpc memoryNpcFirst" src="sil-memory-npc.png" alt="">
+    <img class="memoryChild memoryNpc memoryNpcSecond" src="sil-memory-npc.png" alt="">
+    <img class="memoryChild memoryChildAlu" src="sil-memory-boy.png" alt="">
+    <img class="memoryChild memoryChildRed" src="sil-memory-girl.png" alt="">
   </div>
   <header class="cohabHeading">
     <span class="cohabHeadingDaisy" id="memoryStageFlower" aria-hidden="true"></span>
@@ -10306,6 +10316,14 @@ function paintMemoryStage(enter=false){
   dialog.dataset.era=turn.reflection?"now":"then";
   dialog.dataset.speaker=turn.speaker==="阿祿"?"alu":turn.speaker==="小紅"?"red":"offstage";
   dialog.toggleAttribute("data-alu-present",turns.slice(0,reading.index+1).some(line=>line.speaker==="阿祿"));
+  // Derive entrances and exits from the current line so replays and loads match.
+  const classmates=turns.findLastIndex(line=>line.speaker.startsWith("同學"));
+  const teacher=turns.findIndex(line=>line.speaker==="老師");
+  const farewell=turns.findLastIndex(line=>line.speaker==="老師")+1;
+  dialog.dataset.group=reading.index<=classmates?"class":
+    teacher>=0&&reading.index>=teacher&&reading.index<=farewell?"teacher":"";
+  dialog.dataset.npc=["老師","同學甲","同學X"].includes(turn.speaker)?"first":
+    ["同學乙","同學Y"].includes(turn.speaker)?"second":"";
   $("memoryStageTitle").textContent=memByAff(reading.id)[1];
   $("memoryStageSpeaker").textContent=playerText(turn.speaker);
   $("memoryNextLabel").textContent=reading.index===turns.length-1?"繼續":"輕觸繼續";

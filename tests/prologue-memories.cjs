@@ -95,6 +95,14 @@ const server = http.createServer((request, response) => {
       assert(await page.locator('#memoryStage').isVisible());
       assert.equal(await page.locator('#memoryStageTitle').textContent(), title);
       assert.equal(await page.locator('#memoryStageFlower .memoryDaisy ellipse').count(), 12);
+      if(index===0){
+        const poses=await page.evaluate(()=>[8,15,0].map(i=>{
+          S.memoryReading.index=i; paintMemoryStage();
+          const dialog=$('memoryStage');
+          return [dialog.dataset.group,getComputedStyle(dialog.querySelector('.memoryChildAlu')).transform.startsWith('matrix(-1')];
+        }));
+        assert.deepEqual(poses,[['class',true],['',false],['class',false]]);
+      }
       const turns = await page.evaluate(id => memoryStageTurns(memByAff(id)), ids[index]);
       assert.equal(turns.map(t => t.reflection || !t.speaker ? t.text : t.speaker+'：'+t.text).join('\n\n'), childhood+'\n\n'+reflection);
       if (index === 5) {
@@ -131,7 +139,7 @@ const server = http.createServer((request, response) => {
         const box = bounds('#memoryStageNext'), skip = bounds('#memoryStageSkip');
         return header.bottom <= figures.top && figures.height > 0 && figures.bottom <= box.top &&
           box.bottom <= innerHeight && box.height === 104 && skip.height >= 44 &&
-          dialog.querySelectorAll('.memoryStageFigures svg').length === 2;
+          Array.from(dialog.querySelectorAll('.memoryChild')).every(img => img.naturalWidth === 2077);
       }), 'Memory layout at ' + width);
     }
     assert.equal(await stage.getAttribute('data-era'), 'then');
@@ -152,6 +160,9 @@ const server = http.createServer((request, response) => {
       const marker = line.indexOf('：');
       const speaker = marker < 0 ? '' : line.slice(0, marker);
       if (line === '……') pauses++;
+      if(speaker.startsWith('同學'))assert.equal(await stage.getAttribute('data-group'),'class');
+      if(speaker==='老師')assert.equal(await stage.getAttribute('data-group'),'teacher');
+      if(speaker==='阿祿' && line.includes('得意'))assert.equal(await stage.getAttribute('data-group'),'');
       assert.equal(await page.locator('#memoryStageSpeaker').textContent(), speaker);
       assert.equal(await page.locator('#memoryStageText').textContent(), marker < 0 ? line : line.slice(marker + 1));
       assert.equal(await stage.getAttribute('data-speaker'), speaker === '小紅' ? 'red' : speaker === '阿祿' ? 'alu' : 'offstage');
