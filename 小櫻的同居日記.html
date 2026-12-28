@@ -6511,12 +6511,12 @@ html[data-wide] {
     & .hudToolFace span,& #settingsBtn .hudToolFace::after{display:block!important;position:static!important;clip:auto!important;clip-path:none!important;width:auto!important;height:auto!important;font:600 24px var(--game-font)!important;color:#513435!important;opacity:1!important}
     & #settingsBtn .hudToolFace::after{content:"設定"!important}
     & .dialogueZone{position:absolute!important;inset:auto auto 166px 275px!important;width:1370px!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important}
-    & #dlg{position:relative!important;width:100%!important;height:189px!important;min-height:189px!important;max-height:none!important;padding:53px 80px 25px!important;margin:0!important;align-items:start!important;overflow:visible!important}
-    & #dlg::after{width:152px!important;height:152px!important;bottom:11px!important;right:24px!important}
+    & #dlg{position:relative!important;width:100%!important;height:189px!important;min-height:189px!important;max-height:none!important;padding:53px 80px 22px!important;margin:0!important;align-items:start!important;overflow:visible!important}
+    & #dlg::after{width:140px!important;height:140px!important;bottom:22px!important;right:24px!important}
     & .dlgBody{position:static!important;height:auto!important;max-height:none!important;width:100%!important;padding:0!important}
     & #dlg:not(.is-narration) #nm:not([hidden]){position:absolute!important;inset:-40px auto auto 55px!important;transform:none!important;width:auto!important;min-width:240px!important;height:76px!important;padding:0 36px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:14px!important;font:600 35px var(--game-font)!important;border-radius:19px 19px 8px 8px!important}
     & #nm::before{width:46px!important;height:46px!important}
-    & #say{font:36px/1.5 var(--game-font)!important;height:108px!important;max-height:none!important;padding:0!important;width:100%!important;overflow:auto!important}
+    & #say{font:36px/1.5 var(--game-font)!important;min-height:0!important;height:108px!important;max-height:none!important;padding:0!important;width:100%!important;overflow:auto!important}
     & #dlgNext{right:42px!important;bottom:28px!important;font-size:31px!important}
     & .dock.tabs{position:absolute!important;inset:auto 0 40px!important;width:100%!important;height:100px!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;gap:30px!important;background:none!important;box-shadow:none!important;justify-content:center!important;z-index:10!important}
     & .dock.tabs::before,& .dock.tabs::after{content:none!important}
@@ -6563,9 +6563,19 @@ html[data-wide] #gameUI:is(.room-trip,.hanging-plaque,.outing-room):not(.ending-
   & #roomSurprise small{white-space:normal!important;max-width:133px!important;text-align:right!important}
   & .dock.tabs:has(#roomNap) #roomNap small{color:#ffeada!important;font-size:20px!important}
   & .dock.tabs:has(#roomNap) button:is(:disabled,.used){filter:saturate(.4)!important;opacity:.74!important}
-  &.reading-room-action .dialogueZone{width:850px!important;inset:auto auto 55px 390px!important}
-  &.reading-room-action #roomActionDialogue:not(.is-phone-call){height:182px!important;padding:16px 28px!important;grid-template-rows:auto 1fr 28px!important}
-  &.reading-room-action #roomActionDialogue:not(.is-phone-call) #roomActionText{font-size:25px!important}
+  /* Keep the two-line action panel below the plaque and clear of the right dock. */
+  &.reading-room-action .dialogueZone{width:1152px!important;inset:auto auto 36px 257px!important}
+  &.reading-room-action #roomActionDialogue.is-bathroom{
+    height:175px!important;padding:19px 28px!important;border-radius:21px!important;border-width:2px!important;
+    grid-template-columns:188px minmax(0,1fr) 70px!important;grid-template-rows:minmax(0,1fr)!important;gap:26px!important;align-items:center!important;
+    & .room-action-heading{flex-direction:column!important;justify-content:center!important;gap:9px!important;height:100%!important;padding:0 18px 0 0!important;border:0!important;border-right:1px solid #cc9c7b66!important}
+    & b{font-size:27px!important;max-width:100%!important;overflow-wrap:anywhere!important;text-align:center!important}
+    & #roomActionIcon{width:52px!important;height:52px!important}
+    & #roomActionIcon .uiIcon{width:32px!important;height:32px!important}
+    & #roomActionText{font-size:32px!important;line-height:1.5!important;max-height:100%!important}
+    & #roomActionNext{font-size:32px!important}
+    & #roomActionNext.is-close{font-size:28px!important}
+  }
 }
 /* Landscape story scenes share the reading baseline and retain their own palettes. */
 html[data-wide] :is(#gameUI.cohab-playing,#memoryStage) {

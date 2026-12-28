@@ -86,12 +86,14 @@ const server=http.createServer((request,response)=>{
     await fixture(2,60,16);
     await page.evaluate(()=>{
       S.nstory.read[1]=S.nstory.read[20]=true;
-      S.outingNotes={day:S.day,slots:[0,1],risk:[0,0],chosen:null};
+      S.cards={version:2,flowers:0,black:6,bonus:0};
       S.outingTextCycles={'0:early':1};
       Math.random=()=>.1;
       setTab('go');
     });
     await page.getByRole('button',{name:/^超市/}).click();
+    await page.locator('#outingCards [data-action="offer"]').click();
+    await page.locator('#outingCards .stage').press('Enter');
     const departure=await page.evaluate(()=>OUTING_LOCATION_TEXT[0].early[0].departure);
     assert.equal(await page.locator('#say').innerText(),departure);
     assert(await page.evaluate(()=>S.roomTransit.trip.metUncle&&!S.roomTransit.trip.outingText&&livingRoomNTStep()===0));
@@ -156,7 +158,7 @@ const server=http.createServer((request,response)=>{
     await page.evaluate(()=>setTab('go'));
     await page.clock.runFor(6000);
     assert.equal(await page.locator('#say').innerText(),nt[6][2]);
-    await page.evaluate(()=>closePane());
+    await page.locator('#outingCards [data-action="close"]').click();
     await page.clock.runFor(5500);
     assert.equal(await page.locator('#say').innerText(),nt[6][0]);
     await fixture(0,20);

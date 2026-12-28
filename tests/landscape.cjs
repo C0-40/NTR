@@ -64,11 +64,19 @@ const server=http.createServer((request,response)=>{
     },aff)}
     await fixture();
     await p.clock.runFor(1200);
-    for(const [w,h] of [[960,540],[1366,768],[1280,800]]){
+    // P8. Check the smallest desktop, 4:3, 16:10, 16:9, ultrawide and a short window.
+    const desktops=[[960,540],[1024,768],[1280,800],[1920,1080],[2560,1440],[2560,1080],[1536,560],[1366,768]];
+    for(const [width,height] of [[959,540],[960,539],[1024,800]])await resize(width,height,false);
+    for(const [w,h] of desktops){
       await resize(w,h,true);
+      const frame=await p.locator('#gameUI .gameFrame').boundingBox();
+      const scale=Math.min(w/1920,h/1080);
+      assert(Math.abs(frame.width-1920*scale)<1&&Math.abs(frame.height-1080*scale)<1);
+      assert(Math.abs(frame.x*2+frame.width-w)<1&&Math.abs(frame.y*2+frame.height-h)<1);
       const date=await p.locator('#dayClock').boundingBox();
       assert(Math.abs(date.x+date.width/2-w/2)<1);
       await visibleControls('#settingsBtn,#dlg,.dock button:nth-child(-n+3)');
+      assert(await p.locator('#dlg').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
     }
     await p.locator('#settingsBtn').click();
     await mode('portrait');
@@ -232,6 +240,36 @@ const server=http.createServer((request,response)=>{
     await p.locator('#roomNap').click();
     assert((await p.locator('#outingNapQte').boundingBox()).x>=initial.x+initial.width);
     await p.evaluate(()=>$('outingNapQte').close());
+    await p.locator('#roomBathroom').click();
+    await p.clock.runFor(500);
+    const actionPanel=p.locator('#roomActionDialogue');
+    const readingState=()=>p.evaluate(()=>[S.trip.clock.now,roomActionReading.index,$('roomActionText').textContent]);
+    const firstAction=await readingState();
+    assert.equal(firstAction[0],1065);
+    assert.equal(firstAction[1],0);
+    for(const [w,h] of desktops){
+      await resize(w,h,true);
+      await visibleControls('#roomActionDialogue');
+      const plaque=await card.boundingBox(),panel=await actionPanel.boundingBox();
+      const dock=await p.locator('#roomBathroom').boundingBox();
+      assert(plaque.y+plaque.height<panel.y&&panel.x+panel.width<dock.x&&panel.y+panel.height<=h);
+      assert(await p.locator('#roomActionText').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
+      assert((await p.locator('#roomActionNext').boundingBox()).height>=18);
+    }
+    assert.deepEqual(await readingState(),firstAction);
+    await actionPanel.press('Enter');
+    const secondAction=await readingState();
+    assert.equal(secondAction[1],1);
+    await resize(390,844,false);
+    assert.deepEqual(await readingState(),secondAction);
+    await resize(1280,720,true);
+    for(let i=0;i<8&&await actionPanel.isVisible();i++){
+      await actionPanel.click();
+      await p.clock.runFor(250);
+    }
+    assert(await actionPanel.isHidden());
+    assert.equal(await p.evaluate(()=>S.trip.clock.now),1065);
+    console.log('PASS desktop aspect ratios, letterboxing, layout thresholds and one action charge across reading and resize');
     // P7. The index stays fixed while the selected notebook page scrolls.
     await fixture(48);
     await resize(960,540,true);

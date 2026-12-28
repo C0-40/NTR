@@ -245,7 +245,9 @@ assert.equal(await bathroomText.textContent(),'舊存檔已選定的原文');
 assert.equal(await p.evaluate(()=>S.bathroomTextCycles),undefined);
 console.log('PASS exact copy and paragraph playback, outing-stage boundaries, independent rotation, reread, manual/autosave and old cached text');
 await fixture();
-await p.evaluate(()=>{goNow(0);S.trip.clock={now:1075,arrival:1170};S.unease=0;render(false)});
+// Isolate the ordinary call from the fixed first encounter on day 4.
+await p.evaluate(()=>{
+  goNow(0,makeOutingTrip(0,false,{met:false}));S.trip.clock={now:1075,arrival:1170};S.unease=0;render(false)});
 await p.locator('#roomContact').tap();await p.clock.runFor(4100);
 assert(await p.evaluate(()=>S.trip.overduePending&&S.trip.blankOnce.call&&!S.trip.blankOnce.inquiry));
 await finishReading();await p.clock.runFor(900);

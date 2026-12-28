@@ -1,3 +1,9 @@
+## 橫向模式驗收 P8
+
+執行 `node tests/landscape.cjs`，以 Chromium 檢查 960 × 540、1024 × 768、1280 × 800、1920 × 1080、2560 × 1440、2560 × 1080、1536 × 560、1366 × 768。客廳應等比置中，對話框不可溢出，外出行動回覆不能遮住時鐘或右側按鈕。閱讀中切換至 390 × 844 後再切回，核對段落及行動時間只結算一次。另測自動適應的寬、高和比例下限。
+
+搭配 `living-room-dialogue.cjs`、`room-actions-feedback.cjs`、`outing-pause-return.cjs`、`outing-nap-qte.cjs`、`daily-lines.cjs` 和 `five-transitions.cjs` 檢查對白、行動和過場。
+
 ## 橫向手帳與換日過場 P7
 
 執行 `node tests/landscape.cjs` 檢查四個手帳分頁、發現詳情、清晨空客廳、日結無獎勵及不安度不足時的排版。從日結進入窺探確認頁，在 960 × 540、390 × 844 和 1280 × 800 間切換，確認窺探與換日按鈕可用、開門後畫幅一致且只前進一天。搭配 `notebook.cjs`、`five-transitions.cjs`、`automatic-outing-scene.cjs`、`daily-lines.cjs` 及 `private-thoughts.cjs` 核對直向與既有劇情流程。
