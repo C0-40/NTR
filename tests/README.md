@@ -1,3 +1,7 @@
+## 橫向手帳與換日過場 P7
+
+執行 `node tests/landscape.cjs` 檢查四個手帳分頁、發現詳情、清晨空客廳、日結無獎勵及不安度不足時的排版。從日結進入窺探確認頁，在 960 × 540、390 × 844 和 1280 × 800 間切換，確認窺探與換日按鈕可用、開門後畫幅一致且只前進一天。搭配 `notebook.cjs`、`five-transitions.cjs`、`automatic-outing-scene.cjs`、`daily-lines.cjs` 及 `private-thoughts.cjs` 核對直向與既有劇情流程。
+
 ## 橫向標題、手機、討論區與結局 P6
 
 執行 `node tests/landscape.cjs` 檢查標題按鈕、開場訊息、討論串與通話在直橫向切換時的接續，以及兩組結局選項、〈禮物〉手機訊息及四個結局的重看入口。搭配 `title-screen.cjs`、`opening-sequence.cjs`、`forum-ui.cjs`、`status-entry-call-wait.cjs` 和 `endings.cjs` 驗證手機版與原有流程。

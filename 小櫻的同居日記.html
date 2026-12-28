@@ -6607,9 +6607,11 @@ html[data-wide] #memoryStage {
   &[data-group="teacher"] .memoryChildRed{left:79%!important}
 }
 
-html[data-wide] #nightPeek.viewing-fragment {
+html[data-wide] #nightPeek {
   & #nightSheet{position:absolute!important;inset:50% auto auto 50%!important;translate:-50% -50%!important;scale:var(--landscape-scale)!important;transform-origin:center!important;width:1920px!important;height:1080px!important;max-height:none!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:radial-gradient(ellipse at 75% 45%,#5c3642,#39232d 75%,#2e1a25)!important}
   & #nightSheet::after{content:""!important;position:absolute!important;inset:0!important;pointer-events:none!important;box-shadow:inset 0 0 0 8px #311e20,inset 0 0 0 10px #cea482ab!important;z-index:8!important}
+}
+html[data-wide] #nightPeek.viewing-fragment {
   & .outingSceneBody,& #nightDetails:not([hidden]){display:block!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;background:none!important;max-width:none!important}
   & #nightDetails::before{content:""!important;position:absolute!important;inset:24px 24px 24px 1418px!important;border:2px solid #c18f7f33!important;border-radius:22px!important;background:var(--home-daisy) 5% 104% / 260px no-repeat!important;opacity:.12!important}
   & .nightLead{position:absolute!important;inset:51px auto auto 73px!important;padding:0!important;width:1100px!important}
@@ -6737,6 +6739,100 @@ html[data-wide] {
 }
 @media (pointer:coarse){
   html[data-wide] .qte-keyboard{display:none!important}
+}
+
+/* P7. Keep the doorway and the fragment on the same scaled stage. */
+html[data-wide] #nightPeek:not(.viewing-fragment){
+  & #nightSheet{background:radial-gradient(ellipse at 29% 46%,#71474a,#402c33 38%,#241b22 88%)!important}
+  & #nightSheet::before{inset:29px!important;border-radius:13px!important;outline-offset:-7px!important}
+  & .outingSceneBody{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;padding:0!important;margin:0!important}
+  & .nightLead{inset:0!important;padding:219px 95px 0 925px!important}
+  & .peekDoor{left:50px!important;top:148px!important;width:930px!important;height:876px!important;perspective:1860px!important}
+  & .homeDoor::after{width:23px!important;height:23px!important}
+  & .peekDoor i{width:5px!important;box-shadow:0 0 18px #ffcfab,0 0 62px 14px #ffc3a070!important}
+  & #nightDate{font-size:36px!important;letter-spacing:4px!important}
+  & #nightTitle{font-size:68px!important;margin:38px auto 33px!important;gap:26px!important}
+  & #nightTitle::before,& #nightTitle::after{display:block!important;width:42px!important;height:42px!important}
+  & #nightQuestion{font-size:36px!important;letter-spacing:2px!important}
+  & #nightEnter,& #nightContinue{left:1375px!important;height:104px!important;border-radius:19px!important;outline-offset:-8px!important}
+  & #nightEnter{bottom:343px!important;width:492px!important;font-size:44px!important}
+  & #nightContinue{bottom:115px!important;width:390px!important;font-size:34px!important;background:transparent!important;border:2px solid #c5979077!important;outline:none!important;box-shadow:none!important}
+  & #nightContinue:focus-visible{outline:3px solid #fff1db!important}
+}
+@media (min-width:840px) and (min-height:520px){
+html[data-wide] {
+  & #notebook{
+    width:min(93vw,1120px)!important;height:min(92dvh,800px)!important;border-radius:19px!important;
+    & main{display:grid!important;grid-template-columns:19% minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+    & header{grid-column:1/-1!important;padding:9px 21px!important}
+    & header small{font-size:17px!important}
+    & nav{flex-direction:column!important;justify-content:center!important;gap:13px!important;padding:20px 0 20px 14px!important;border:0!important;border-right:1px solid #af9282!important;background:linear-gradient(90deg,#e8d9cf 85%,#d3beb1)!important}
+    & nav button{display:flex!important;flex:0 1 15%!important;min-height:52px!important;align-items:center!important;justify-content:center!important;gap:12px!important;border-radius:12px 0 0 12px!important;font-size:clamp(17px,1.5vw,21px)!important;letter-spacing:2px!important}
+    & nav button.on{box-shadow:inset 4px 0 #d39984,0 3px 8px #72454133!important}
+    & article{padding:0 clamp(16px,2vw,30px) 15px!important;scrollbar-width:thin!important;min-width:0!important}
+    & h2{font-size:21px!important;margin:15px 0 12px!important}
+    & .in:has(>section.card){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:14px!important}
+    & .in> :is(h2,details,footer,.card:only-of-type,.collected){grid-column:1/-1!important}
+    & .stamps{max-width:395px!important}
+    & .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+    & .items,& .album .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+    & .tile{min-height:clamp(113px,18dvh,150px)!important}
+    & .items .tile{min-height:clamp(85px,16dvh,132px)!important;flex-direction:row!important;gap:7px!important;font-size:16px!important}
+    & .items .pic{width:48px!important;height:48px!important}
+    & .album .tile{min-height:clamp(106px,21dvh,192px)!important}
+    & .crown{padding:10px 0!important}
+    & .bloom{height:clamp(86px,15dvh,136px)!important;width:auto!important}
+    & .object{display:grid!important;grid-template-columns:30% 1fr!important;column-gap:20px!important;align-items:center!important;padding:18px 26px!important;margin:4vh auto!important;max-width:790px!important}
+    & .object h2{grid-column:1/-1!important;margin:0 0 12px!important}
+    & .object .pic{grid-row:2/4!important}
+    & .object p{grid-column:2!important;margin:10px 0!important;font-size:17px!important}
+    & .object button{grid-column:2!important;min-height:48px!important;margin-top:14px!important}
+  }
+  & #daySummary{
+    & .daySummary-card{width:min(88vw,950px)!important;min-height:clamp(322px,54dvh,540px)!important;display:flex!important;flex-direction:column!important;justify-content:safe center!important;padding:clamp(24px,4dvh,45px) 5vw!important;align-items:center!important}
+    & .daySummaryDaisy{width:clamp(48px,7dvh,80px)!important;height:auto!important;margin-bottom:16px!important}
+    & .daySummary-kicker{font-size:17px!important;margin:0!important}
+    & h2{font-size:clamp(25px,2.55vw,36px)!important;margin:8px 0!important}
+    & .daySummary-card:not(:has(>:is(p,div):not([hidden],.daySummary-kicker))){width:min(65vw,640px)!important}
+    & #daySummaryUnease{font-size:17px!important}
+    & .daySummary-card:has(>:is(p,div):not([hidden],.daySummary-kicker)){
+      padding-inline:min(36vw,390px) min(5vw,54px)!important;
+      &::before{content:""!important;position:absolute!important;left:37%!important;top:10%!important;height:80%!important;width:1px!important;background:linear-gradient(transparent,#c89383,transparent)!important}
+      & :is(.daySummaryDaisy,.daySummary-kicker,h2){position:absolute!important;left:0!important;width:37%!important;margin:0!important}
+      & .daySummaryDaisy{top:calc(50% - 91px)!important;height:61px!important}
+      & .daySummary-kicker{top:calc(50% - 8px)!important}
+      & h2{top:calc(50% + 24px)!important}
+      & .daySummary-kicker[hidden]+h2{top:50%!important}
+    }
+    & #flowerReport{font-size:clamp(16px,1.44vw,20px)!important;margin-bottom:10px!important}
+    & #flowerReport svg{width:32px!important;height:32px!important}
+    & :is(.daySummary-aff,.daySummary-uncle){width:100%!important;font-size:clamp(17px,1.45vw,21px)!important;margin-top:8px!important;padding:10px 5px!important;line-height:1.45!important}
+    & .daySummary-uncle strong{font-size:25px!important;margin-left:8px!important}
+    & .daySummaryContinue{margin-top:20px!important;min-height:50px!important;min-width:212px!important;font-size:18px!important}
+  }
+  & #automaticReview .automaticReviewContent{width:min(80%,720px)!important}
+  & #automaticReviewDay,& #automaticReviewHint{font-size:clamp(17px,1.6vw,24px)!important}
+  & #reviewTime{font-size:clamp(64px,9dvh,100px)!important}
+  & #automaticReviewReturn{font-size:clamp(22px,2.1vw,32px)!important}
+  & #dayFade .dayCalendar{scale:clamp(1,calc(100dvh / 580px),1.8)!important}
+}
+}
+/* Cover the change of scene immediately. The calendar leaf and exit still animate. */
+html[data-wide] {
+  & #daySummary.is-leaving{animation:none!important}
+  & #gameUI #dayFade.on:not(.out){transition:none!important}
+  & #gameUI #dayFade.out{background:radial-gradient(ellipse at center,#694b46,#251a1b)!important;transition:opacity .42s ease!important}
+  & #gameUI[data-morning-outing] #morningCue{
+    inset:auto 275px 166px!important;height:189px!important;padding:53px 80px 25px!important;font-size:36px!important;line-height:1.5!important;border-radius:25px!important;border-width:3px!important;
+    & b:not([hidden]){inset:-40px auto auto 55px!important;min-width:240px!important;height:76px!important;padding:0 36px!important;border-radius:9px 23px 9px 9px!important;font-size:35px!important;gap:13px!important}
+    & b::before{width:46px!important;height:46px!important}
+    &::after{width:152px!important;height:152px!important;bottom:11px!important;right:24px!important}
+  }
+  & #gameUI[data-morning-outing=notice] #morningCue{padding-block:25px!important;text-align:center!important;border-inline-width:7px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-wide] #gameUI #dayFade.out{transition:none!important}
+  html[data-wide] #daySummary :is(.daySummary-aff,.daySummary-uncle){animation:none!important}
 }
 
 /* P6. The title and message panels use viewport units outside the room stage. */

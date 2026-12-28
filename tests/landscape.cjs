@@ -232,6 +232,100 @@ const server=http.createServer((request,response)=>{
     await p.locator('#roomNap').click();
     assert((await p.locator('#outingNapQte').boundingBox()).x>=initial.x+initial.width);
     await p.evaluate(()=>$('outingNapQte').close());
+    // P7. The index stays fixed while the selected notebook page scrolls.
+    await fixture(48);
+    await resize(960,540,true);
+    await p.evaluate(()=>{
+      Object.assign(S,{day:10,seen:[30,40],memSeen:[20,35],cleaningFound:['hair-tie','lip-balm']});
+      render();
+    });
+    await p.locator('#navStory').click();
+    const book=p.locator('#notebook'),tabs=book.locator('nav button');
+    for(let i=0;i<4;i++){
+      await tabs.nth(i).click();
+      await visibleControls('#notebook nav button,#notebook [data-close]');
+      assert(await book.evaluate(el=>{
+        const page=el.querySelector('article'),index=el.querySelector('nav');
+        return index.getBoundingClientRect().right<=page.getBoundingClientRect().left+1&&page.scrollWidth===page.clientWidth;
+      }));
+      if(i>0)assert(await book.locator('article').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
+    }
+    await book.locator('[data-object="hair-tie"]').click();
+    await visibleControls('#notebook .object button');
+    await resize(390,844,false);
+    assert.match(await book.innerText(),/沙發旁/);
+    await resize(1366,768,true);
+    await book.locator('.object button').click();
+    assert.equal(await book.locator('.seal').count(),7);
+    await book.locator('[data-close]').click();
+
+    // No rewards, a locked fragment with a full recap, and an early departure.
+    await resize(960,540,true);
+    const summaryFits=()=>p.locator('.daySummary-card').evaluate(el=>el.scrollHeight===el.clientHeight&&el.scrollWidth===el.clientWidth);
+    await fixture();
+    await p.evaluate(()=>showDaySummary(false,{aff:0,uncle:0}));
+    await visibleControls('#daySummaryContinue');
+    assert(await summaryFits());
+    assert(await p.locator('#daySummaryKicker').isHidden());
+    await p.evaluate(()=>hideDaySummary());
+    await fixture(60);
+    await p.evaluate(()=>{
+      Object.assign(S,{day:14,uncleStep:4,unease:1,uneaseIntroduced:true});
+      const night=makeNightFragment({id:0},{thought:"test"},uncleArcByStep(4));
+      S.dEv=[{id:0,night,bloom:{met:false,payout:{count:5,aff:8,extra:true}}}];
+      S.sleepRun={day:S.day,phase:'ready',queued:[]};
+      showDaySummary(false,{aff:6,uncle:5});
+    });
+    assert(await p.locator('#daySummaryUnease').isVisible());
+    assert(await summaryFits());
+    await visibleControls('#daySummaryContinue');
+    await p.evaluate(()=>hideDaySummary());
+    await fixture();
+    await p.evaluate(()=>{
+      S.day=38;S.uncleStep=10;S.trip=makeOutingTrip(0,false);S.trip.leftEarly=true;S.outToday=true;
+      S.trip.morningIntro="call";render(false);resumeMorningOuting();
+    });
+    const cue=p.locator('#morningCue'),speech=await cue.boundingBox();
+    assert(speech.width>650&&speech.y+speech.height<=540);
+    assert(await cue.locator('b').isVisible());
+    await p.evaluate(()=>{S.trip.morningIntro="notice";resumeMorningOuting()});
+    assert.deepEqual(await cue.boundingBox(),speech);
+    assert(await cue.locator('b').isHidden());
+    assert(await p.locator('#tripInspect').isHidden());
+    await fixture(60);
+    await p.evaluate(()=>{
+      Object.assign(S,{day:14,uncleStep:4,unease:50,uneaseIntroduced:true});
+      const night=makeNightFragment({id:0},{thought:"test"},uncleArcByStep(4));
+      S.dEv=[{id:0,night,bloom:{met:true,lost:4}}];
+      S.sleepRun={day:S.day,phase:'ready',queued:[]};
+      showDaySummary(false,{aff:6,uncle:5});
+    });
+    await visibleControls('#daySummaryContinue');
+    assert(await summaryFits());
+    await p.locator('#daySummaryContinue').click();
+    await p.clock.runFor(200);
+    for(const [w,h,isWide] of [[960,540,true],[390,844,false],[1280,800,true]]){
+      await resize(w,h,isWide);
+      await visibleControls('#nightEnter,#nightContinue');
+      if(isWide){
+        const door=await p.locator('.peekDoor').boundingBox(),enter=await p.locator('#nightEnter').boundingBox();
+        assert(door.x+door.width<enter.x&&enter.height>=44);
+        assert(enter.y+enter.height<(await p.locator('#nightContinue').boundingBox()).y);
+      }
+    }
+    const sheet=await p.locator('#nightSheet').boundingBox();
+    await p.locator('#nightEnter').click();
+    await p.clock.runFor(2200);
+    assert.deepEqual(await p.locator('#nightSheet').boundingBox(),sheet);
+    assert(await p.evaluate(()=>nightReading()&&S.day===14));
+    await p.locator('#nightContinue').click();
+    await p.clock.runFor(100);
+    assert(await p.locator('#dayFade.on .dayCalendar').isVisible());
+    await p.clock.runFor(1500);
+    assert.equal(await p.evaluate(()=>S.day),15);
+    await resize(1280,720,true);
+    console.log('PASS landscape notebook, discovery, summary, doorway, fragment and single calendar advance');
+    await fixture();
     async function open(step){
       await p.evaluate((step)=>{
         cancelScenePresentation();resetMomReading();mq=[];busy=backLock=mbLock=dayLock=0;
