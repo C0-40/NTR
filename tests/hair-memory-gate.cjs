@@ -60,22 +60,28 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});await require('./open-game.cjs')(p, 'http://127.0.0.1:'+server.address().port+'/');
  async function hair({aff=100,used=false}={}){await fixture(p,{day:18,aff,step:4,m:24});await p.evaluate(used=>{S.seen=STORY.slice(0,7).map(x=>x[0]);S.memSeen=MEMORIES.map(m=>m[0]);S.finalMemoryConfirmed=false;S.cohabToday=used;mq=[];save()},used)}
- await hair();await p.evaluate(()=>queueCohabUnlock());check('Opening/unlocking the last memory alone cannot unlock hair',await p.evaluate(()=>S.memSeen.includes(95)&&!S.finalMemoryConfirmed&&!S.seen.includes(100)&&mq.length===0));
- await p.evaluate(()=>replayMem(5));check('Last memory starts as a scene',await p.evaluate(()=>$('memoryStage').open&&$('memoryStageTitle').textContent==='約定'));
- await p.locator('#memoryStageNext').click();check('Tapping memory text does not count as confirmation',await p.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));
- await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);check('Skip confirms memory and unlocks hair at affinity100',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabToday&&document.querySelector('#cohabOfferTitle').textContent.includes('替她整理頭髮')));
+ await hair();await p.evaluate(()=>{S.memSeen=[];queueCohabUnlock()});check('Affinity 100 alone unlocks hair',await p.evaluate(()=>!S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabOffer===100&&!S.memSeen.includes(95)));
  check('Hair scores at the first offer, before playback or skip',await p.evaluate(()=>S.desire.value===10&&S.desire.awarded.join()==='hair'));
  await p.evaluate(()=>{S.day=36;S.uncleStep=9;S.m=69});check('Unlocked cohabitation counts as complete before its own Continue',await p.evaluate(()=>storyComplete()&&canAdvanceUncle()&&S.cohabOffer===100));await dismiss(p);
  await p.reload();check('Skipping and reloading preserve the one hair award',await p.evaluate(()=>S.desire.value===10&&!S.cohabOffer));
  await p.evaluate(()=>replay(STORY.findIndex(event=>event[0]===100)));await dismiss(p);
  check('Reviewing hair cannot pay again',await p.evaluate(()=>S.desire.value===10&&S.desire.awarded.length===1));
- await p.evaluate(()=>replayMem(5));await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);check('Reconfirmation cannot duplicate the unlocked event',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.filter(x=>x===100).length===1&&mq.length===0));
- await hair();await p.evaluate(()=>replayMem(0));await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);check('Another memory cannot satisfy the last-memory prerequisite',await p.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));
+ await p.evaluate(()=>{S.memSeen.push(95);replayMem(5)});await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);check('Reconfirmation cannot duplicate the unlocked event',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.filter(x=>x===100).length===1&&mq.length===0));
  await hair({aff:99});await p.evaluate(()=>replayMem(5));await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);check('Confirmed last memory still requires affinity100 for hair',await p.evaluate(()=>S.finalMemoryConfirmed&&!S.seen.includes(100)));await p.evaluate(()=>{S.aff=100;queueCohabUnlock()});check('Reaching affinity100 after confirmation unlocks hair',await p.evaluate(()=>S.seen.includes(100)));
- await hair({used:true});await p.evaluate(()=>replayMem(5));await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);check('Confirming memory cannot bypass one-cohab-per-day',await p.evaluate(()=>S.finalMemoryConfirmed&&!S.seen.includes(100)));await p.evaluate(()=>{S.day++;S.cohabToday=false;queueCohabUnlock()});check('The next day offers hair using the saved confirmation',await p.evaluate(()=>S.seen.includes(100)&&S.cohabToday));
+ await hair({aff:99,used:true});
+ await p.evaluate(()=>{
+   outingDeck.deck().flowers=4;
+   const trip={id:4,roll:{mode:'normal'},metUncle:false};
+   S.pendingObs={homeStep:0};
+   outingDeck.settle(trip);outingDeck.settle(trip);queueCohabUnlock();
+ });
+ check('Bouquet unlocks hair immediately but waits during return',await p.evaluate(()=>
+   S.aff===100&&S.hairOfferPending&&!S.cohabOffer&&S.seen.filter(id=>id===100).length===1));
+ await p.evaluate(()=>{S.pendingObs=null;queueCohabUnlock()});
+ check('Return completed without the memory',await p.evaluate(()=>S.cohabOffer===100&&!S.finalMemoryConfirmed));
+ await hair({used:true});await p.evaluate(()=>queueCohabUnlock());check('Same day exception',await p.evaluate(()=>S.cohabOffer===100));
  await hair({aff:99});await p.evaluate(()=>replayMem(5));await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);await p.reload();check('Confirmation persists without changing affinity',await p.evaluate(()=>S.finalMemoryConfirmed&&S.aff===99&&!S.seen.includes(100)));await p.evaluate(()=>{S.aff=100;queueCohabUnlock()});check('Reloaded confirmation can unlock hair',await p.evaluate(()=>S.seen.includes(100)));
- await hair();await p.evaluate(()=>{delete S.finalMemoryConfirmed;save()});await p.reload();check('Old seen95 flag is not silently promoted into a read confirmation',await p.evaluate(()=>S.memSeen.includes(95)&&S.finalMemoryConfirmed===false&&!S.seen.includes(100)));
- await p.evaluate(()=>replayMem(5));await p.reload();check('Refresh during reading does not fake completion',await p.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)));await p.evaluate(()=>replayMem(5));await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);check('An old save can replay and confirm the required memory',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.includes(100)));
+ await hair();await p.evaluate(()=>{delete S.finalMemoryConfirmed;save()});await p.reload();check('Old seen95 flag is not silently promoted into a read confirmation',await p.evaluate(()=>S.memSeen.includes(95)&&S.finalMemoryConfirmed===false&&S.cohabOffer===100));
  await fixture(p,{day:25,aff:100,step:10,m:76});await p.evaluate(()=>{delete S.finalMemoryConfirmed;save()});await p.reload();check('Existing unlocked hair and progressed stage are not revoked',await p.evaluate(()=>S.seen.includes(100)&&S.uncleStep===10&&S.m===76&&!S.finalMemoryConfirmed));
  await fixture(p,{day:25,aff:100,step:11,m:90});
  await p.evaluate(()=>{delete S.desire;S.morningCohab=[{id:100,day:26}];save()});
@@ -100,6 +106,8 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
  const bound=await p.evaluate(()=>{
    const original=S,random=Math.random;
    let states=[[0,0,null]],paths=0;
+   const present=showDeadlineLine;
+   showDeadlineLine=()=>{};
    try {
      for(let day=1;day<=36;day++){
        const next=new Map();
@@ -110,6 +118,13 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
          const res=outingDeck.auto();
          outingDeck.settle({...res,id:res.place,metUncle:res.met,auto:true});
          if(res.met)queueUncleStep(true);
+         // Include the existing end-of-day catch-up for a missed final encounter.
+         if(day===20||day===35){
+           S.nstory.read[45]=S.uncleStep>=5;
+           S.surpriseDays=[21,22,23,24,25];
+           S.sleepRun={phase:"ready"};
+           if(beginDeadlineScene())queueUncleStep(true);
+         }
          const key=[S.uncleStep,S.m,S.cards];
          if((day===20&&S.uncleStep!==5)||(day===35&&S.uncleStep!==9)||(day<36&&S.uncleStep>=10)||
             (day===36&&S.uncleStep!==10)||(step===9&&day<36&&S.m!==m))throw Error(JSON.stringify({day,step,m,key}));
@@ -118,7 +133,7 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
        states=[...next.values()];
      }
      return {day:36,paths,states};
-   } finally {S=original;Math.random=random}
+   } finally {S=original;Math.random=random;showDeadlineLine=present}
  });check('All reachable meeting and miss branches reach rain Day36',bound.day===36,bound);
  fs.writeFileSync(path.join(artifactDir,'ntr-rain-earliest.json'),JSON.stringify({earliestDay:bound.day,simulation:bound,day20:timeline.find(x=>x.day===20),actualTimeline:timeline},null,2));
  check('No browser errors',errors.length===0,errors);await p.close();

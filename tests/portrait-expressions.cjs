@@ -91,7 +91,7 @@ const counts=await p.evaluate(()=>{
       showLivingRoomLine(false);verify(text);room++;
     }
   }
-  // Filtering the previous line must keep the selected line's own face.
+  // Automatic dialogue shares the manual cycle.
   Math.random=()=>0;
   showLivingRoomLine(true);verify(TALK[5][0]);
   showLivingRoomLine(true);verify(TALK[5][1]);
@@ -122,7 +122,7 @@ const counts=await p.evaluate(()=>{
   }
   return [room,daily,HOME_ACTS.length,roomFaces.size];
 });
-assert.deepEqual(counts,[53,30,6,89]);
+assert.deepEqual(counts,[52,30,6,88]);
 await p.clock.fastForward(10000);
 assert.equal(await face(),'smile2');
 await fixture(68);

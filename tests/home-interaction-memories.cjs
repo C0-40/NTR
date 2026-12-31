@@ -244,11 +244,11 @@ const server=http.createServer((request,response)=>{
     }));
     await playQte(8);
     await page.setViewportSize({width:390,height:844});
-    assert(await page.evaluate(()=>S.aff===100&&S.cohabToday&&!S.seen.includes(100)&&!canAdvanceUncle()&&S.desire.value===0));
+    assert(await page.evaluate(()=>S.aff===100&&S.cohabToday&&S.seen.includes(100)&&S.hairOfferPending&&!S.cohabOffer&&S.desire.value===0));
     await completeReaction();await advanceMemory();
     await page.locator('#mask').dispatchEvent('click');
     await page.clock.runFor(350);
-    assert(await page.evaluate(()=>!S.finalMemoryConfirmed&&!S.seen.includes(100)&&!canAdvanceUncle()));
+    assert(await page.evaluate(()=>!S.finalMemoryConfirmed&&S.seen.includes(100)&&S.hairOfferPending&&!S.cohabOffer));
     assert(await page.locator('#memoryStage').isVisible());
     await page.reload();
     assert(await page.evaluate(()=>S.memoryReading?.id===95&&!S.finalMemoryConfirmed));

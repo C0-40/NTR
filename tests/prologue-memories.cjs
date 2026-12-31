@@ -81,7 +81,7 @@ const server = http.createServer((request, response) => {
     await page.evaluate(() => {
       cancelScenePresentation();
       S = def();
-      Object.assign(S, { day: 8, aff: 100, momIntroSeen: true, memPending: MEMORIES.map(memory => memory[0]) });
+      Object.assign(S, { day: 8, aff: 99, momIntroSeen: true, memPending: MEMORIES.map(memory => memory[0]) });
       S.seen = STORY.filter(event => event[0] !== 100).map(event => event[0]);
       render();
     });
@@ -117,7 +117,7 @@ const server = http.createServer((request, response) => {
       } else await page.locator('#memoryStageSkip').tap();
       await page.clock.runFor(330);
     }
-    assert(await page.evaluate(() => S.finalMemoryConfirmed && S.seen.includes(100) && S.cohabOffer === 100));
+    assert(await page.evaluate(() => {if(!S.finalMemoryConfirmed||S.seen.includes(100))return false;S.aff=100;queueCohabUnlock();return S.seen.includes(100)&&S.cohabOffer===100}));
     await page.locator('#cohabOfferSkip').click();
     await page.clock.runFor(330);
     await page.evaluate(() => replayMem(0));
