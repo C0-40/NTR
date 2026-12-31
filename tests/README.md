@@ -1,8 +1,10 @@
-## 小紅立繪表情 P1、P2
+## 小紅立繪表情 P1、P2、P3
 
 執行 `node tests/portrait-expressions.cjs`，檢查 22 款表情、慢速載入時快速切換、直橫向對位、表情逾時、重新讀檔及圖集缺失時的預設圖。
 
 P2 同時檢查客廳手動及自動換句、男主改名、晨間和晚安輪替、六項反應。另執行 `opening-sequence.cjs`、`living-room-dialogue.cjs`、`daily-lines.cjs` 和 `home-interaction-memories.cjs` 核對開場、互動完成、閱讀與存讀檔。
+
+P3 的 `portrait-expressions.cjs` 檢查 24 組出門與返家、相遇與否不影響同一句的表情、七個返家階段及讀檔。搭配 `outing-text.cjs` 和 `five-transitions.cjs` 核對原文與過場。
 
 ## 橫向模式驗收 P8
 

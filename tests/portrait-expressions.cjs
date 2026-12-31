@@ -126,8 +126,57 @@ assert.deepEqual(counts,[53,30,6,89]);
 await p.clock.fastForward(10000);
 assert.equal(await face(),'smile2');
 await fixture(68);
-await p.evaluate(()=>{setEx('guilty');save()});
 await p.unroute(atlas);
+// Outing portraits follow the spoken line, not the hidden result.
+const pairs=await p.evaluate(()=>{
+  let count=0;
+  const check=face=>{
+    if(!face||$('av').dataset.expression!==face)throw Error('Wrong face: '+ex+' / '+face);
+  };
+  S.playerName='小明';
+  for(const [place,periods] of Object.entries(OUTING_LOCATION_TEXT)){
+    for(const [period,variants] of Object.entries(periods)){
+      for(const [index,copy] of variants.entries()){
+        const [out,home]=outingFaces[place][period][index];
+        for(const metUncle of [true,false]){
+          showDepartureDialogue({trip:{depart:copy.departure,metUncle}});
+          check(out);
+        }
+        scenePresentation.phase='';
+        S.pendingObs={nightTxt:copy.home,trTxt:copy.trace};
+        showReturnWindow();check(home);
+        resetReturnReading();check('normal2');
+        $('mask').classList.remove('on','return-window');
+        count++;
+      }
+    }
+  }
+  for(const [step,expected] of [[3,'smile'],[4,'curious'],[6,'normal2'],[7,'down'],[9,'down'],[10,'guilty'],[11,'bittersmile2']]){
+    S.pendingObs={homeStep:step,nightTxt:uncleRouteReturn(step).home,trTxt:uncleRouteReturn(step).trace};
+    showReturnWindow();check(expected);
+  }
+  return count;
+});
+assert.equal(pairs,24);
+await p.clock.fastForward(10000);
+assert.equal(await face(),'bittersmile2');
+await p.evaluate(()=>$('mb').click());
+assert.equal(await face(),'normal2');
+await fixture(68);
+await p.evaluate(()=>{
+  const trip=makeOutingTrip(3,false);
+  trip.depart=OUTING_LOCATION_TEXT[3].early[1].departure;
+  S.roomTransit={kind:'departure',place:3,trip};
+  showDepartureDialogue(S.roomTransit);
+});
+await p.clock.fastForward(10000);
+assert.equal(await face(),'smile');
+await p.reload();
+await p.locator('#av[data-expression="smile"]').waitFor({state:'attached'});
+assert.equal(await p.evaluate(()=>scenePresentation.phase),'departure-dialogue');
+console.log('PASS 24 outing pairs, independent rolls, seven return stages, held expressions and reload');
+await fixture(68);
+await p.evaluate(()=>{setEx('guilty');save()});
 await require('./open-game.cjs')(p,url);
 assert.equal(await p.evaluate(()=>S.aff),68);
 assert.notEqual(await face(),'guilty');

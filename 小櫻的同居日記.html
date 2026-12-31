@@ -9311,12 +9311,13 @@ const portrait=(()=>{
 function resetPortrait(){
   clearTimeout(exT);ex="calm";portrait.show(ex);
 }
-function setEx(key){
+function setEx(key,hold=false){
   clearTimeout(exT);
   ex=key||"calm";
   if(S?.trip||S?.taken)return resetPortrait();
   portrait.show(ex);
   // Keep the legacy timeout for ambient lines. A scene owns its face until the next cue.
+  if(hold||scenePresentation.phase==="departure-dialogue")return;
   if(ex!=="calm"&&!$("gameUI").dataset.dailyLine&&!S?.homeActReaction&&!S?.cohabScene&&!S?.nstory?.active&&!openingActive()&&!endingSceneActive())
     exT=setTimeout(resetPortrait,9000);
 }
@@ -12171,13 +12172,40 @@ function startCohabExit(skip){
     resetPortrait();$("cohabPlay").hidden=true;uiTransit.phase="cohab-returning";scenePresentation.phase="cohab-returning";updatePresentationState();render(false);uiTransit.timer=setTimeout(finishUiTransition,half);
   },half);
 }
+// Each pair is [departure, return] for one approved variant. Select the
+// departure from the visible line only, never from the hidden roll.
+const outingFaces={
+  0:{early:[["smirk","smile"],["normal2","hmph2"]],middle:[["curious","hmph"],["normal2","smirk"]],late:[["normal2","normal"],["smirk","smile2"]]},
+  1:{early:[["smirk","smile"],["smile2","down"]],middle:[["smile2","normal2"],["curious","hmph2"]],late:[["smile2","normal2"],["normal2","smile2"]]},
+  3:{early:[["normal","smile2"],["smile","smile"]],middle:[["curious","smile"],["normal2","dreaming"]],late:[["smirk","down"],["normal2","normal"]]},
+  4:{early:[["smile","smile2"],["smile2","smile"]],middle:[["normal2","normal2"],["smile2","smile2"]],late:[["smile","mouthopen"],["normal2","normal2"]]}
+};
+const departureFaces=new Map(),arrivalFaces=new Map();
+for(const [place,periods] of Object.entries(OUTING_LOCATION_TEXT)){
+  for(const [period,copies] of Object.entries(periods)){
+    copies.forEach((copy,index)=>{
+      const pair=outingFaces[place]?.[period]?.[index];
+      if(!pair)return;
+      departureFaces.set(copy.departure,pair[0]);
+      arrivalFaces.set(copy.home,pair[1]);
+    });
+  }
+}
+const routeArrivalFaces={4:"curious",6:"normal2",7:"down",9:"down",10:"guilty",11:"bittersmile2"};
+function departureFace(text){
+  return departureFaces.get(text)||roomFaces.get(text)||"normal2";
+}
+function arrivalFace(observation,text){
+  // Stage 3 deliberately borrows the park return. Let the copy pick its face.
+  return arrivalFaces.get(text)||routeArrivalFaces[observation?.homeStep]||"normal2";
+}
 function showDepartureDialogue(pending){
   if(!pending.trip){
     pending.trip=makeOutingTrip(pending.place,false);
     pending.trip.depart=outingDeparture(pending.trip);
   }
   scenePresentation.phase="departure-dialogue";
-  say(pending.trip.depart,"wink");$("say").scrollTop=0;
+  say(pending.trip.depart,endingMode()?"wink":departureFace(pending.trip.depart));$("say").scrollTop=0;
   updatePresentationState();render(false);save();
   $("dlg").focus({preventScroll:true});
 }
@@ -12191,6 +12219,7 @@ function continueDepartureDialogue(){
 }
 function startDeparturePresentation(pending){
   var root=$("gameUI");
+  if(!endingMode())setEx(departureFace(pending.trip.depart),true);
   startUiTransition("departure",1690,function(){
     clearTimeout(runSceneFx._t);root.classList.remove("fx-leave");
     if(S.roomTransit!==pending)return;
@@ -12226,6 +12255,7 @@ function startReturnPresentation(){
   var root=$("gameUI"),observation=S.pendingObs;
   var regularArrival=!isStormNight()&&hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&
     !(observation.nstoryId&&nstoryCanPlay(observation.nstoryId));
+  if(regularArrival&&!endingMode())setEx(arrivalFace(observation,observation.nightTxt),true);
   const transit=S.roomTransit,arrival=transit?.arrival;
   const mood=transit?.returnMood;
   const late=!!(mood&&arrival>OUTING_TIME.expected&&!isStormNight()&&!S.sleepRun?.autoTrip&&!prefersReducedMotion());
@@ -12416,6 +12446,7 @@ function mergeQueuedEvening(){
 }
 var returnReading=null;
 function resetReturnReading(){
+  if(returnReading&&!endingMode())resetPortrait();
   if(returnReading){stopTyping(returnReading.trace,false);clearTimeout(returnReading.timer);clearMoodPeek();$("mp").removeAttribute("tabindex")}
   returnReading=null;
   var mask=$("mask");if(mask)mask.classList.remove("return-fading","return-dim","return-observing");
@@ -12481,6 +12512,7 @@ function showReturnWindow(nightTxt){
   if(typeof nightTxt!=="string")nightTxt=S.pendingObs.nightTxt;
   closePane();finishMemoryReveal();hideSqOpts();
   resetReturnReading();returnReading={nightTxt:typeof nightTxt==="string"?nightTxt:"",trTxt:S.pendingObs?S.pendingObs.trTxt:"",view:"night",switching:false,timer:0};
+  if(!endingMode())setEx(arrivalFace(S.pendingObs,nightTxt),true);
   $("mt").textContent="她回來了";
   renderReturnContent();paintMaskChrome("她回來了");
   $("mp").tabIndex=0;
