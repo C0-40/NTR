@@ -115,10 +115,13 @@ const server=http.createServer((request,response)=>{
       assert(await page.evaluate(key=>S.homeQteCounts[key]===1,key));
       assert.deepEqual(await snapshot(key),[Math.min(100,threshold+6),12,1,true]);
       assert.equal(await page.locator('#say').textContent(),text);
+      const expectedFace=['hmph2','hmph','smirk','mouthopen','shy','smile2'][index];
+      assert.equal(await page.evaluate(()=>ex),expectedFace);
       assert(await page.evaluate(memory=>!memoryUnlocked(memByAff(memory))&&!maskOpen(),memory));
       if(index===0){
         await page.reload();
         assert.equal(await page.locator('#say').textContent(),text);
+        assert.equal(await page.evaluate(()=>ex),expectedFace);
         assert.deepEqual(await snapshot(key),[6,12,1,true]);
       }
       await completeReaction();

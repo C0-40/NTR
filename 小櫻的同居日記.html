@@ -8183,7 +8183,7 @@ function homeMotion(){
 function homeSpeechMotion(expression){
   if(!homeMotion())return;
   $("say").animate([{opacity:.24},{opacity:1}],170);
-  const motion={shy:"0 3px",pout:"-3px 0",surprise:"0 -4px",joy:"0 -3px",cold:"1px 1px"};
+  const motion={shy:"0 3px",hmph:"-3px 0",hmph2:"-3px 0",shock:"0 -4px",panic:"0 -4px",smile:"0 -3px",down:"1px 1px"};
   $("av").animate([{translate:"0 0"},{translate:motion[expression]||"0 -2px"},{translate:"0 0"}],{duration:390,easing:"ease-out"});
 }
 function homeGainMotion(old,next){
@@ -8213,7 +8213,7 @@ if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="ret
   syncSceneAudio();
 }
 function cancelScenePresentation(){resetPortrait();if($("notebook").open)$("notebook").close();$("gameUI").classList.remove("waking-up");clearDailyLine();clearOverdueCue();stopGameAudio();if($("cohabOffer").open)$("cohabOffer").close();closeOutingCleaningWindow();$("surprisePanel").close();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelMemoryTransition();cancelUiTransition();clearNstoryStage();cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending","fx-leave","fx-return","fx-sleep");clearTimeout(runSceneFx._t);resetReturnReading();clearRoomUneaseGain();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
-function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
+function beginReactionReading(text,face="calm"){scenePresentation.phase="reaction-reading";say(text,face);$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiCue("uiClick");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
 function guardPresentationInput(e){if(!presentationHeld())return;if(openingActive()&&e.type==="keydown"&&e.key==="Tab"){trapOpeningFocus(e);return;}if(openingActive()&&e.target.closest&&e.target.closest("#prologueContinue,#momPhone,#openingSkip,#openingChapter,#dlg,#av"))return;var target=e.target,reading=scenePresentation.phase==="daily-line"||scenePresentation.phase==="reaction-reading"||scenePresentation.phase==="departure-dialogue",allowed=reading&&target&&target.closest&&target.closest("#dlg,#av");if(allowed||(scenePresentation.phase==="cohab-reading"&&target.closest&&target.closest("#cohabPlay,#cohabDialogue,#endingPhone")))return;if(e.type==="keydown"&&["Tab","Enter"," "].indexOf(e.key)<0)return;e.preventDefault();e.stopImmediatePropagation()}
@@ -9317,7 +9317,7 @@ function setEx(key){
   if(S?.trip||S?.taken)return resetPortrait();
   portrait.show(ex);
   // Keep the legacy timeout for ambient lines. A scene owns its face until the next cue.
-  if(ex!=="calm"&&!S?.cohabScene&&!S?.nstory?.active&&!openingActive()&&!endingSceneActive())
+  if(ex!=="calm"&&!$("gameUI").dataset.dailyLine&&!S?.homeActReaction&&!S?.cohabScene&&!S?.nstory?.active&&!openingActive()&&!endingSceneActive())
     exT=setTimeout(resetPortrait,9000);
 }
 function uncleishLine(tt){tt=String(tt||"");return /強叔|大叔|陳叔|他的手|他靠|一個人住|更懂我|夜景|晚點回家|門外的他|那個男人/.test(tt)}
@@ -10423,12 +10423,14 @@ function presentDailyLine(run,kind){
   root.inert=false;
   root.dataset.dailyLine=kind;
   $("nm").textContent=kind==="dream"?currentPlayerName():"小紅";
+  const face=kind==="dream"||kind==="deadline"?"calm":roomFace(line.text);
   if(kind==="dream"&&!line.ready)quietHeart();
   $("say").scrollTop=0;
   if(line.ready){
     stopTyping($("say"),false);
     $("say").textContent=playerText(line.text);
-  }else say(line.text,kind==="dream"?"sad":"calm",()=>{
+    setEx(face);
+  }else say(line.text,face,()=>{
     if(run.line===line){line.ready=true;save()}
   });
   updatePresentationState();
@@ -10436,7 +10438,10 @@ function presentDailyLine(run,kind){
 }
 function clearDailyLine(){
   $("gameUI").style.removeProperty("--rest-ms");
+  const kind=$("gameUI").dataset.dailyLine;
   delete $("gameUI").dataset.dailyLine;
+  if(kind==="morning")setEx(ex); // Same line stays on screen when controls return.
+  else if(kind==="night")resetPortrait();
   $("nm").textContent="小紅";
 }
 function settleGoodnight(run){
@@ -11515,24 +11520,56 @@ try{save()}catch(e){}}
 function ansNow(qi,oi){startSqReplies(qi,oi)}
 function talk(){if(scenePresentation.phase==="daily-line"){continueDailyLine();return;}if(openingActive()){continueOpening();return;}if(continueDepartureDialogue())return;if(endingMode()){if(endingSceneActive()||presentationHeld())return;if(endingDays()||(S.endingDone&&S.ending===1))endingHomeLine();else if(S.endingDone)openEndingReview();return;}if(isEndingFour()){openEndingFour();return}if(isStormNight())return;if(continueReactionReading())return;if(presentationHeld())return;if(stopTyping($("say"),true))return;if(busy)return;if(S.endingDone||S.taken){openEndingReview();return}if(S.trip){say("（她還在外面。等她回來再聊吧。）","pout");return}if(maskOpen()||dayLock)return;
 playUiCue("uiClick");showLivingRoomLine(false);}
-function showLivingRoomLine(automatic){
-var step=livingRoomNTStep();
-if(dissonanceOn()&&Math.random()<.72){
-  say("「"+rotateLivingRoomLine(0,FLAT_TALK)+"」",pick(["calm","pout","cold"]));
-}else if(step){
-  say("「"+rotateLivingRoomLine(step,NT[step])+"」",step>=9?"cold":step>=5?"pout":step>=3?"shy":"calm");
-}else{
-  var talkTier=livingRoomTalkTier();
-  var lines=TALK[talkTier];
-  if(automatic&&lines.length>1){
-    var current=$("say").textContent;
-    lines=lines.filter(function(line){return line!==current});
-  }
-  var line=pick(lines),expression=detect(line);
-  if(!expression&&effM()<45&&talkTier>=4)expression="wink";
-  say("「"+line+"」",expression);
+// Pair source lines before player-name substitution and random/automatic filtering.
+// Saved greetings retain their original text, so restoring one never advances the cycle.
+const roomFaces=new Map();
+function bindRoomFaces(lines,faces){
+  lines.forEach((text,i)=>roomFaces.set(text,faces[i]));
 }
-homeSpeechMotion(ex);save();}
+bindRoomFaces(TALK[0],["hmph2","upset","mouthopen","shy"]);
+bindRoomFaces(TALK[1],["curious","hmph","hmph2"]);
+bindRoomFaces(TALK[2],["smirk","shy","smile2"]);
+bindRoomFaces(TALK[3],["shy","curious","smile2"]);
+bindRoomFaces(TALK[4],["panic","shy","shock"]);
+bindRoomFaces(TALK[5],["smile2","smile","smile2"]);
+bindRoomFaces(FLAT_TALK,["dreaming","guilty","normal2","down"]);
+bindRoomFaces(NT[1],["normal","down","hmph"]);
+bindRoomFaces(NT[2],["normal2","dreaming","smirk"]);
+// NT-3 borrows ordinary room dialogue.
+bindRoomFaces(NT[4],["curious","shy","hmph2"]);
+bindRoomFaces(NT[5],["upset","bittersmile2","guilty"]);
+bindRoomFaces(NT[6],["dreaming","shock","guilty"]);
+bindRoomFaces(NT[7],["bittersmile2","down","mouthopen"]);
+bindRoomFaces(NT[8],["normal2","smirk","guilty"]);
+bindRoomFaces(NT[9],["down","bittersmile2","upset"]);
+bindRoomFaces(NT[10],["dreaming","down","bittersmile2"]);
+bindRoomFaces(NT[11],["shy","curious","bittersmile2"]);
+bindRoomFaces(DAILY_LINES["morning-early"],["hmph","normal2","smile2","curious","shy"]);
+bindRoomFaces(DAILY_LINES["morning-middle"],["smirk","bittersmile","smile2","smile","panic"]);
+bindRoomFaces(DAILY_LINES["morning-late"],["dreaming","hmph2","smile2","curious","bittersmile2"]);
+bindRoomFaces(DAILY_LINES["night-early"],["normal2","hmph","smile2","shock","hmph2"]);
+bindRoomFaces(DAILY_LINES["night-middle"],["smile2","panic","shy","shy","normal"]);
+bindRoomFaces(DAILY_LINES["night-late"],["down","dreaming","bittersmile2","normal","guilty"]);
+bindRoomFaces(HOME_ACTS.map(act=>act[6]),["hmph2","hmph","smirk","mouthopen","shy","smile2"]);
+function roomFace(text){return roomFaces.get(text)||"normal2"}
+function showLivingRoomLine(automatic){
+  const step=livingRoomNTStep();
+  let line;
+  if(dissonanceOn()&&Math.random()<.72){
+    line=rotateLivingRoomLine(0,FLAT_TALK);
+  }else if(step){
+    line=rotateLivingRoomLine(step,NT[step]);
+  }else{
+    let lines=TALK[livingRoomTalkTier()];
+    if(automatic&&lines.length>1){
+      const current=$("say").textContent;
+      lines=lines.filter(text=>playerText(text)!==current);
+    }
+    line=pick(lines);
+  }
+  say("「"+line+"」",roomFace(line));
+  homeSpeechMotion(ex);save();
+}
 function livingRoomTalkTier(){return Math.min(TALK.length-1,Math.max(0,Math.floor(S.aff/20)))}
 function livingRoomNTStep(){
   var event=S.livingRoomEvent;
@@ -11913,11 +11950,11 @@ function resumeHomeQte(){
 function resumeHomeActReaction(){
   var act=HOME_ACTS.find(function(entry){return entry[0]===S.homeActReaction});
   if(!act)return false;
-  beginReactionReading(act[6]);return true;
+  beginReactionReading(act[6],roomFace(act[6]));return true;
 }
 function finishHomeActReaction(){
   var act=HOME_ACTS.find(function(entry){return entry[0]===S.homeActReaction});
-  S.homeActReaction=null;scenePresentation.phase="";updatePresentationState();
+  S.homeActReaction=null;resetPortrait();scenePresentation.phase="";updatePresentationState();
   var id=act[5],seen=S.memSeen.includes(id);
   if(!seen)recordBookDay("m"+id);
   if(!seen||(id===95&&!S.finalMemoryConfirmed)){
@@ -14797,9 +14834,9 @@ function settleOutingNap(trip){
 
 var HERO_ARRIVAL_TEXT="玄關傳來拖行李箱的輪聲。多年沒見的青梅竹馬站在門口，給人一種不好相處的感覺。";
 var HERO_OPENING_LINES=[
-  {text:"很久不見了，阿祿，最近過得怎麼樣？",expression:"joy"},
-  {text:"啊……腿傷一定很辛苦吧。",expression:"calm"},
-  {text:"還有，才不要誤會！我剛好在找地方住，照顧你只是順便而已。",expression:"pout"}
+  {text:"很久不見了，阿祿，最近過得怎麼樣？",expression:"smile2"},
+  {text:"啊……腿傷一定很辛苦吧。",expression:"down"},
+  {text:"還有，才不要誤會！我剛好在找地方住，照顧你只是順便而已。",expression:"hmph2"}
 ];
 const PROLOGUE_LINES=[
   "我是一個普通人。",
@@ -15004,7 +15041,9 @@ function resumeOpening(){
     var line=HERO_OPENING_LINES[openingLineIndex()];
     $("nm").textContent="小紅";say(line.text,line.expression);$("dlg").focus({preventScroll:true});
   }else if(phase==="handoff"){
-    $("nm").textContent="小紅";stopTyping($("say"),false);$("say").textContent=playerText(HERO_OPENING_LINES[HERO_OPENING_LINES.length-1].text);openingDelay(completeOpening,prefersReducedMotion()?1:650);
+    const last=HERO_OPENING_LINES[HERO_OPENING_LINES.length-1];
+    $("nm").textContent="小紅";stopTyping($("say"),false);$("say").textContent=playerText(last.text);
+    setEx(last.expression);openingDelay(completeOpening,prefersReducedMotion()?1:650);
   }
   save();return true;
 }

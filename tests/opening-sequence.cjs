@@ -101,6 +101,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   assert(await page.locator('#dlg').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgb(226, 214, 204)')));
   assert.equal(await page.locator('#nm').innerText(),'小紅');
   assert.equal(await page.evaluate(()=>openingLineIndex()),i);
+  assert.equal(await page.evaluate(()=>ex),['smile2','down','hmph2'][i]);
   await page.evaluate(()=>{if($('say')._typeRun)$('dlg').click()});
   assert.equal(await page.evaluate(()=>openingLineIndex()),i);
   assert.equal(await page.locator('#say').textContent(),openingLines[i]);

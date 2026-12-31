@@ -70,10 +70,62 @@ const results=await p.evaluate(()=>{
 });
 assert.deepEqual(results,[22,1,true,'normal2']);
 assert.equal(requests,1);
-await p.evaluate(()=>{setEx('joy');setEx('shy');setEx('pout')});
+// The room normally advances to a different line after 5 s. Isolate the 9 s fallback.
+await p.evaluate(()=>{livingRoomDialogueDue=Infinity;setEx('joy');setEx('shy');setEx('pout')});
 assert.equal(await face(),'hmph');
 await p.clock.fastForward(9100);
 assert.equal(await face(),'normal2');
+const counts=await p.evaluate(()=>{
+  const random=Math.random;
+  S.playerName='小明';
+  const verify=text=>{
+    const face=$('av').dataset.expression;
+    if(!roomFaces.has(text)||roomFaces.get(text)!==face||$('say').textContent!==playerText(text))
+      throw Error('Wrong expression '+face+' for '+text);
+  };
+  let room=0,daily=0;
+  for(const [tier,lines] of TALK.entries()){
+    S.aff=tier*20;
+    for(const [i,text] of lines.entries()){
+      Math.random=()=>(i+.5)/lines.length;
+      showLivingRoomLine(false);verify(text);room++;
+    }
+  }
+  // Filtering the previous line must keep the selected line's own face.
+  Math.random=()=>0;
+  showLivingRoomLine(true);verify(TALK[5][0]);
+  showLivingRoomLine(true);verify(TALK[5][1]);
+  S.livingRoomCycle={};
+  for(const [step,lines] of NT.entries()){
+    S.uncleStep=step;S.livingRoomEvent={day:S.day,step};
+    for(const text of lines){showLivingRoomLine(false);verify(text);room++}
+  }
+  S.m=49;
+  for(const text of FLAT_TALK){showLivingRoomLine(false);verify(text);room++}
+  Math.random=random;
+  for(const [group,lines] of Object.entries(DAILY_LINES)){
+    const [kind,period]=group.split('-');
+    if(!period)continue;
+    S.uncleStep={early:1,middle:6,late:11}[period];
+    for(const text of lines){
+      const run={};
+      showDailyLine(run,kind);verify(text);
+      const n=S.dailyLineCounts[group];
+      resetPortrait();showDailyLine(run,kind);verify(text);
+      if(S.dailyLineCounts[group]!==n)throw Error('Restored line advanced twice');
+      clearDailyLine();daily++;
+    }
+  }
+  for(const act of HOME_ACTS){
+    S.homeActReaction=act[0];
+    resumeHomeActReaction();verify(act[6]);
+  }
+  return [room,daily,HOME_ACTS.length,roomFaces.size];
+});
+assert.deepEqual(counts,[53,30,6,89]);
+await p.clock.fastForward(10000);
+assert.equal(await face(),'smile2');
+await fixture(68);
 await p.evaluate(()=>{setEx('guilty');save()});
 await p.unroute(atlas);
 await require('./open-game.cjs')(p,url);
