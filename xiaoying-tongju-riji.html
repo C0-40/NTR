@@ -2325,10 +2325,18 @@ body:has(#gameUI.outing-shell) .settingsAction,body:has(#gameUI.outing-shell) .s
 
 
 #gameUI.homeui:not(.outing-shell) .girl:not(.away){
- /* Full-length art keeps the old head scale and top inset (3920 / 2649). */
+ --portrait-height:139.1%;--portrait-anchor:-.1535;
  width:min(202vw,calc(100svh - 70px),880px)!important;height:auto!important;aspect-ratio:1/1!important;max-width:none!important;
  bottom:-12px!important;transform:translateX(-50%)!important;transform-origin:50% 100%!important;
- background-image:url("xiaohong-normal.png?v=24106b42")!important;background-size:auto 139.1%!important;background-position:center -15.35%!important;
+ background-image:url("xiaohong-normal.png?v=958cb412")!important;background-size:auto var(--portrait-height)!important;background-position:center calc(var(--portrait-anchor) * 100%)!important;
+}
+#gameUI.homeui:not(.outing-shell) #av[data-expression]:not(.away){
+ background-image:none!important;overflow:clip;
+}
+#av>canvas{display:none}
+#gameUI.homeui:not(.outing-shell) #av[data-expression]:not(.away)>canvas{
+ display:block;position:absolute;pointer-events:none;left:50%;transform:translateX(-50%);
+ top:calc((100% - var(--portrait-height)) * var(--portrait-anchor));height:var(--portrait-height);width:auto;max-width:none;
 }
 #gameUI.homeui.outing-shell .stick.outing .outingTop{
  background:linear-gradient(150deg,#71503ced,#432d20f0)!important;border-color:#ad896c88!important;
@@ -3034,7 +3042,7 @@ body:has(#gameUI.outing-shell) .settingsAction,body:has(#gameUI.outing-shell) .s
 
 /* Approved red-haired heroine avatar; male silhouettes and anonymous forum icons keep their identity. */
 #mask .face:not(.is-sil-uncle),.dlgAv:not(.is-sil-uncle),.tf:not(.is-sil-uncle),#heartFace,.j-sil-ico,.pane .row .i.j-sil-dot{
- background-image:url("xiaohong-normal.png?v=24106b42")!important;background-repeat:no-repeat!important;background-size:245% auto!important;background-position:50% 3.6%!important;background-color:#f3dfd0!important;
+ background-image:url("xiaohong-normal.png?v=958cb412")!important;background-repeat:no-repeat!important;background-size:245% auto!important;background-position:50% 3.6%!important;background-color:#f3dfd0!important;
 }
 /* Completed actions are quiet solid rows; locked actions keep a dashed edge and lock cue. */
 #gameUI.homeui #pane .row[data-action-state="used"]{border-style:solid!important;border-color:#bdac94!important;background:#eee5d6!important;opacity:1!important}
@@ -4451,7 +4459,7 @@ body:has(#gameUI[data-transition='memory-exit']) #mask .box{animation:memoryPape
 #nightWindow #nightOther{left:var(--other-position);top:16%;transform:translate(-50%,-2%);filter:brightness(.24) blur(1.4px);opacity:.7;z-index:0}
 #nightHeart{align-self:end;display:flex;align-items:center;text-align:left;gap:4%;height:clamp(132px,21dvh,216px);padding:1dvh 4.7%;background:linear-gradient(transparent,#281f24de 28%,#281f24);overflow:visible}
 
-#nightPortrait{flex:none;width:22%;aspect-ratio:1;border:1.5px solid #d19b96;border-radius:50%;background:linear-gradient(#281f2414,#281f2444),url("xiaohong-normal.png") center 4.8% /248% auto no-repeat,#35262a;box-shadow:inset 0 -5px 13px #170d1acc,0 3px 12px #12091166}
+#nightPortrait{flex:none;width:22%;aspect-ratio:1;border:1.5px solid #d19b96;border-radius:50%;background:linear-gradient(#281f2414,#281f2444),url("xiaohong-normal.png?v=958cb412") center 4.8% /248% auto no-repeat,#35262a;box-shadow:inset 0 -5px 13px #170d1acc,0 3px 12px #12091166}
 #nightVoice{position:relative;flex:1;min-width:0;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:1.2dvh 0 12px}
 #nightVoice[data-advance]{cursor:pointer}
 #nightVoiceTitle{display:flex;align-items:center;gap:7px;margin:0 0 .8dvh;font-size:clamp(14px,4cqw,19px);font-weight:400;color:#ebbeb5}
@@ -5202,7 +5210,7 @@ html:has(#titleScreen:not([hidden])),body:has(#titleScreen:not([hidden])){backgr
 :is(.b1-home,.opening-active,.outing-room) .scene{border-radius:12px!important;background:#eac79e!important;isolation:isolate!important}
 :is(.b1-home,.opening-active,.outing-room) .scene::before{content:""!important;position:absolute!important;inset:-1%!important;pointer-events:none!important;display:block!important;z-index:-2!important;background:var(--room) 56% center/cover!important;filter:contrast(.9) saturate(.68) brightness(1.01) blur(.85px)!important}
 :is(.b1-home,.opening-active,.outing-room) .scene::after{content:""!important;position:absolute!important;inset:-1%!important;pointer-events:none!important;display:block!important;z-index:-1!important;background:linear-gradient(135deg,#f4e7dd55,transparent 68%),linear-gradient(transparent 44%,#553a3590)!important;box-shadow:inset 0 0 66px #553a3590!important}
-:is(.b1-home,.opening-active:not([data-opening-phase="narration"])) #av:not(.away){width:min(202vw,calc(100svh - 14px),880px)!important;background-size:auto 134.66%!important;background-position:center -26%!important;bottom:0!important}
+:is(.b1-home,.opening-active:not([data-opening-phase="narration"])) #av:not(.away){width:min(202vw,calc(100svh - 14px),880px)!important;--portrait-height:134.66%!important;--portrait-anchor:-.26!important;bottom:0!important}
 :is(.b1-home,.outing-room,[data-finale]) .topHud{grid-template-columns:minmax(0,1fr) calc(17 * var(--u)) minmax(0,1fr)!important;gap:calc(2 * var(--u))!important;padding:calc(4 * var(--u)) calc(2.3 * var(--u)) 0!important;align-items:center!important}
 :is(.b1-home,.outing-room,[data-finale]) .topHud .meterStack{padding:calc(1.95 * var(--u)) 5px!important;gap:calc(1.5 * var(--u))!important;border-radius:var(--radius)!important;align-self:center!important;background:var(--surface)!important;border:1px solid var(--edge)!important;color:var(--ink)!important;box-shadow:var(--rim)!important}
 :is(.b1-home,.outing-room,[data-finale]) .meterStack::before{display:none!important}
@@ -6224,7 +6232,7 @@ body:has(#outingCleaning[open][data-phase=pick]) #gameUI .dock{opacity:.54}
 #automaticReviewReturn{opacity:1;translate:none;white-space:pre-line;color:#fff2e5;text-shadow:0 2px 5px #251620;animation:none}
 @media(prefers-reduced-motion:no-preference){
  #automaticReview:not(.is-revealed):before{animation:afternoonPass 2.4s both}
- #automaticReview:not(.is-revealed):after{content:"";position:absolute;bottom:-12px;left:50%;width:min(202vw,calc(100svh - 70px),880px);aspect-ratio:1;pointer-events:none;z-index:-1;background:url("xiaohong-normal.png?v=24106b42") center -15.35% / auto 139.1% no-repeat;animation:afternoonLeave .5s ease-in both}
+ #automaticReview:not(.is-revealed):after{content:"";position:absolute;bottom:-12px;left:50%;width:min(202vw,calc(100svh - 70px),880px);aspect-ratio:1;pointer-events:none;z-index:-1;background:url("xiaohong-normal.png?v=958cb412") center -15.35% / auto 139.1% no-repeat;animation:afternoonLeave .5s ease-in both}
  #automaticReview:not(.is-revealed) .automaticReviewContent{animation:fragmentIn .35s .36s both}
  #automaticReview:not(.is-revealed) #automaticReviewReturn{animation:fragmentIn .64s 2.35s backwards}
  #automaticReview:not(.is-revealed) #reviewTime{animation:fragmentIn .36s both}
@@ -6485,7 +6493,7 @@ html[data-wide] {
     & #scene{background:#442937!important}
     & #scene::before{content:""!important;display:block!important;position:absolute!important;inset:-6px!important;background:linear-gradient(#41212955,transparent 25%,#ffddd011 60%,#371b21b5),radial-gradient(ellipse at 43% 32%,#ffe2c01a,#4823274d),var(--room) center/cover!important;filter:blur(2.8px) saturate(.85)!important;pointer-events:none!important;opacity:1!important}
     &.room-trip #scene::before{background:radial-gradient(ellipse at 23% 35%,#ffcd8840,transparent 57%),linear-gradient(110deg,#602b363b,#57273755 50%,#251822a8 80%),linear-gradient(transparent 50%,#1a111a7d),var(--room) center/cover!important}
-    & #av:not(.away){width:1000px!important;height:2000px!important;max-width:none!important;max-height:none!important;inset:125px auto auto 50%!important;background-size:contain!important;background-position:top center!important;transform-origin:50% 52%!important}
+    & #av:not(.away){--portrait-height:100%!important;--portrait-anchor:0!important;width:1000px!important;height:2000px!important;max-width:none!important;max-height:none!important;inset:125px auto auto 50%!important;background-size:contain!important;background-position:top center!important;transform-origin:50% 52%!important}
   }
   & #gameUI:is(.b1-home,.outing-room,.room-trip,.departure-scene,.opening-active,[data-finale]):not(.cohab-playing,.ending-scene) {
     & .topHud{position:absolute!important;inset:0 0 auto!important;width:100%!important;height:170px!important;padding:0!important;background:none!important}
@@ -6971,7 +6979,7 @@ html[data-wide] {
 <main id="titleScreen" class="title-screen" aria-labelledby="titleName">
   <div class="title-art" aria-hidden="true">
     <span class="title-light"></span>
-    <img class="title-hero" src="xiaohong-normal.png?v=24106b42" alt="" width="1911" height="3920" fetchpriority="high">
+    <img class="title-hero" src="xiaohong-normal.png?v=958cb412" alt="" width="1911" height="3920" fetchpriority="high">
   </div>
   <span class="title-frame" aria-hidden="true"></span>
   <header class="title-heading">
@@ -8204,7 +8212,7 @@ syncHomeTheme();
 if(hint){hint.textContent=phase==="leaving"?"小紅準備出門…":phase==="returning"?(isStormNight()?"暴風雨之夜…":"小紅回來了…"):phase==="hero-arriving"?"小紅來了…":phase==="reaction-reading"?"輕觸對話，繼續閱讀":"";hint.hidden=!hint.textContent||phase==="cohab-reading"||openingActive();}
   syncSceneAudio();
 }
-function cancelScenePresentation(){if($("notebook").open)$("notebook").close();$("gameUI").classList.remove("waking-up");clearDailyLine();clearOverdueCue();stopGameAudio();if($("cohabOffer").open)$("cohabOffer").close();closeOutingCleaningWindow();$("surprisePanel").close();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelMemoryTransition();cancelUiTransition();clearNstoryStage();cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending","fx-leave","fx-return","fx-sleep");clearTimeout(runSceneFx._t);resetReturnReading();clearRoomUneaseGain();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
+function cancelScenePresentation(){resetPortrait();if($("notebook").open)$("notebook").close();$("gameUI").classList.remove("waking-up");clearDailyLine();clearOverdueCue();stopGameAudio();if($("cohabOffer").open)$("cohabOffer").close();closeOutingCleaningWindow();$("surprisePanel").close();if($("outingUnlockNotice").open)$("outingUnlockNotice").close();homeDirectionQte.close(false,false);outingNapQte.close();if($("nightPeek").open)$("nightPeek").close();cancelCallWaitPresentation();cancelMemoryTransition();cancelUiTransition();clearNstoryStage();cancelOpeningPresentation();if($("endingActions"))$("endingActions").hidden=true;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;if($("endingPhone"))$("endingPhone").classList.remove("on");stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;closeRoomActionDialogue();hideAutomaticReview();hideDaySummary();var root=$("gameUI");if(root)root.classList.remove("hero-arriving","intro-pending","fx-leave","fx-return","fx-sleep");clearTimeout(runSceneFx._t);resetReturnReading();clearRoomUneaseGain();clearTimeout(scenePresentation.timer);sqReply=null;scenePresentation.phase="";scenePresentation.departurePending=false;var root=$("gameUI"),mask=$("mask");if(root)root.inert=false;if(mask)mask.classList.remove("return-window");updatePresentationState()}
 function beginReactionReading(text){scenePresentation.phase="reaction-reading";say(text,"calm");$("say").scrollTop=0;updatePresentationState();render(false);$("dlg").focus({preventScroll:true})}
 function continueReactionReading(){if(scenePresentation.phase!=="reaction-reading")return false;playUiCue("uiClick");if(stopTyping($("say"),true))return true;if(S.homeActReaction){finishHomeActReaction();return true}if(sqReply&&sqReply.i+1<sqReply.lines.length){sqReply.i++;beginReactionReading(sqReply.lines[sqReply.i]);return true}sqReply=null;scenePresentation.phase="";updatePresentationState();nextPop();render(false);return true}
 function finishReturnPresentation(){scenePresentation.phase="";updatePresentationState();if(isStormNight()){if(!resumeStormStay())nextPop();render(false);return}if(hasReturnObservation()&&!(S.sleepRun&&S.sleepRun.autoTrip)&&!mq.some(function(m){return m&&m.returnHome}))mq.unshift({returnHome:true});nextPop();render(false)}
@@ -9260,17 +9268,64 @@ var FLAT_TALK=[
 var FLAT_NIGHT=["晚上同坐沙發，她偶爾應一聲，像任何一個普通同居夜晚。電視亮著，誰也沒把今天攤開。","她洗完澡，問熱不熱牛奶。語氣平，平得像請假。","關燈後各自道晚安。她的呼吸不穩，你假裝沒聽見。","明天的計畫她沒說。空白本身就是計畫。","你伸手，她讓你握一下，又輕輕抽走。"];
 
 var NIGHT=[["晚上同坐沙發，電視播著無關緊要的節目。她偶爾笑一下，很平常。","她洗完澡出來，問要不要熱牛奶。你點頭，氣氛鬆快。","關燈後各自道晚安。她的呼吸很快平穩。","她把明天的計畫隨口說了兩句，像任何一個普通夜晚。"],["晚上同坐沙發，距離近到能聽見彼此呼吸。電視亮著，誰也沒怎麼看進去。","她洗完澡出來，髮尾滴水。你想多問一句今天，最後只問了要不要熱牛奶。","關燈後房間很安靜。她的手機在枕頭邊亮了一下，又暗掉。","她說晚安的方式和平常一樣，卻像故意把話題截斷。"],["晚上同坐沙發，她靠得近，心卻像在別處。","她洗得很久。出來後頭髮還在滴水，不讓你靠太近。","關燈後手機又亮了一次。她翻過身，假裝睡著。","你躺著數她的呼吸。懷疑像潮水，卻被「別想太多」擋回去。"],["同屋卻像隔了一層膜。她的晚安短得像逃。","手機在暗裡亮了又暗。你沒問是誰。","她背對你睡，肩膀緊繃到半夜。","你數著呼吸，越數越清醒——空白比黑暗更響。"]];
-var EXI={calm:[0,0],joy:[1,0],sad:[2,0],surprise:[3,0],shy:[0,1],pout:[1,1],cold:[2,1],wink:[3,1]},AR=442/299,ex="calm",exT;
-function base(){return S.taken?"sad":effM()>=70?"cold":effM()>=45?"pout":"calm"}
-/* 主立繪：單一 xiaohong-normal.png，不隨心情換格／上色；表情邏輯仍走 setEx／ex（心聲等） */
-function applyEx(){var av=$("av");if(!av)return;av.style.backgroundImage="";av.style.backgroundSize="";av.style.backgroundPosition="";av.style.filter=""}
-function setEx(k){ex=k||base();applyEx();clearTimeout(exT);exT=setTimeout(function(){ex=base();applyEx()},9000)}
+// P1: normal2 is both the shared body and the no-script / failed-atlas fallback.
+const FACE_TILES=["normal","smile","smile2","bittersmile","bittersmile2","smirk","hmph","hmph2","shy","shock","panic","curious","mouthopen","down","upset","stand","guilty","dreaming","horny","horny2","come"];
+const faceAliases={calm:"normal2",joy:"smile",sad:"down",surprise:"shock",pout:"hmph",cold:"normal",wink:"smile2"};
+var ex="calm",exT;
+const portrait=(()=>{
+  const host=$("av"),body=document.querySelector(".title-hero"),atlas=new Image();
+  // Same registration in every tile. Draw at source resolution before layout and breathing.
+  const x=736,y=313,w=496,h=384,columns=7;
+  let ready=false,ctx=null,wanted="normal2";
+  function paint(){
+    if(!ready||host.dataset.expression===wanted)return;
+    if(!ctx){
+      if(wanted==="normal2")return;
+      const canvas=document.createElement("canvas");
+      canvas.width=body.naturalWidth;canvas.height=body.naturalHeight;
+      canvas.setAttribute("aria-hidden","true");
+      ctx=canvas.getContext("2d");
+      if(!ctx)return;
+      ctx.drawImage(body,0,0);
+      host.append(canvas);
+    }
+    const index=FACE_TILES.indexOf(wanted);
+    ctx.clearRect(x,y,w,h);
+    if(index<0)ctx.drawImage(body,x,y,w,h,x,y,w,h);
+    else ctx.drawImage(atlas,index%columns*w,Math.floor(index/columns)*h,w,h,x,y,w,h);
+    host.dataset.expression=wanted;
+  }
+  atlas.src="xiaohong-faces.webp?v=6e2e49f5";
+  if(body.decode&&atlas.decode)Promise.all([body.decode(),atlas.decode()]).then(()=>{
+    ready=body.naturalWidth===1911&&body.naturalHeight===3920&&
+      atlas.naturalWidth===columns*w&&atlas.naturalHeight===3*h;
+    paint(); // Only the latest request may appear after a slow download.
+  }).catch(()=>{ready=false});
+  return {
+    show(key){
+      wanted=Object.prototype.hasOwnProperty.call(faceAliases,key)?faceAliases[key]:FACE_TILES.includes(key)?key:"normal2";
+      paint();
+    }
+  };
+})();
+function resetPortrait(){
+  clearTimeout(exT);ex="calm";portrait.show(ex);
+}
+function setEx(key){
+  clearTimeout(exT);
+  ex=key||"calm";
+  if(S?.trip||S?.taken)return resetPortrait();
+  portrait.show(ex);
+  // Keep the legacy timeout for ambient lines. A scene owns its face until the next cue.
+  if(ex!=="calm"&&!S?.cohabScene&&!S?.nstory?.active&&!openingActive()&&!endingSceneActive())
+    exT=setTimeout(resetPortrait,9000);
+}
 function uncleishLine(tt){tt=String(tt||"");return /強叔|大叔|陳叔|他的手|他靠|一個人住|更懂我|夜景|晚點回家|門外的他|那個男人/.test(tt)}
 function setSilFace(el,who){if(!el)return;el.classList.remove("is-sil","is-sil-hero","is-sil-uncle");if(!who){el.style.backgroundImage="";el.style.backgroundSize="";el.style.backgroundPosition="";el.style.backgroundColor="";return}el.classList.add("is-sil",who==="uncle"?"is-sil-uncle":"is-sil-hero")}
 function pickSilWho(line){if(effM()>0&&uncleishLine(line)&&Math.random()<.3)return "uncle";return "hero"}
 /* All heroine avatar views use the approved red-haired portrait in a fixed tone. */
-var HEART_FACE_SRC={calm:"xiaohong-normal.png?v=24106b42"};
-function heartFacePos(k,box){return {k:"calm",x:0,y:0,size:0,src:"xiaohong-normal.png?v=24106b42"}}
+var HEART_FACE_SRC={calm:"xiaohong-normal.png?v=958cb412"};
+function heartFacePos(k,box){return {k:"calm",x:0,y:0,size:0,src:"xiaohong-normal.png?v=958cb412"}}
 
 function paintHeartFace(k){
   var el=$("heartFace");if(!el)return;
@@ -9284,7 +9339,7 @@ function paintHeartFace(k){
   else{el.style.backgroundImage="";el.style.backgroundSize=p.size+"px auto";el.style.backgroundPosition=p.x+"px "+p.y+"px"}
 }
 function faceTf(k){paintHeartFace(k)}
-function syncDlgAv(line){var av=$("dlgAv");if(!av)return;var outing=!!(S.trip&&!S.taken);var secret=!outing&&(isSecretCopy(line)||moodPeekOn||(stage()>=2&&uncleishLine(line)));if(outing||secret){setSilFace(av,pickSilWho(line));return}setSilFace(av,null);var c=EXI.calm||[0,0],H=88*AR;av.style.backgroundImage="";av.style.backgroundSize="352px auto";av.style.backgroundPosition=(-(c[0]*88+24))+"px "+(-(c[1]*H+25))+"px"}
+function syncDlgAv(line){var av=$("dlgAv");if(!av)return;var outing=!!(S.trip&&!S.taken);var secret=!outing&&(isSecretCopy(line)||moodPeekOn||(stage()>=2&&uncleishLine(line)));if(outing||secret){setSilFace(av,pickSilWho(line));return}setSilFace(av,null)}
 function syncMaskFace(tt){var face=document.querySelector("#mask .face");if(!face)return;if(isMoodChromeTitle(tt)){setSilFace(face,pickSilWho(tt));return}setSilFace(face,null)}
 function detect(t){var R=[["surprise",/呀|咦|嚇|驚|突然/],["sad",/哭|難過|委屈|嗚|被丟下|對不起|愧疚|心虛/],["shy",/心跳|臉紅|害羞|牽|喜歡的人|好看|摸摸頭|陪我看|先別碰|突然碰|手還/],["pout",/煩|別一直|不要問|別亂碰|哼|不想再跟你說|才不是/],["cold",/受夠|無聊|不是你|無所謂|放那邊|不想跟你說話|不用等我|跟你有關係/],["joy",/最喜歡|太棒|哇|開心|幸福|太好|布丁/],["wink",/謝謝|安心|一直在|生活下去|送給你|守護/]];for(var i=0;i<R.length;i++)if(R[i][1].test(t))return R[i][0];return null}
 var DL=180,DAY_RATE=2;
@@ -12076,7 +12131,7 @@ function startCohabExit(skip){
   if(!skip)uiTransit.cueTimer=setTimeout(()=>sceneCue("diary"),360);
   uiTransit.midTimer=setTimeout(function(){
     if(uiTransit.name!=="cohab-exit")return;
-    $("cohabPlay").hidden=true;uiTransit.phase="cohab-returning";scenePresentation.phase="cohab-returning";updatePresentationState();render(false);uiTransit.timer=setTimeout(finishUiTransition,half);
+    resetPortrait();$("cohabPlay").hidden=true;uiTransit.phase="cohab-returning";scenePresentation.phase="cohab-returning";updatePresentationState();render(false);uiTransit.timer=setTimeout(finishUiTransition,half);
   },half);
 }
 function showDepartureDialogue(pending){
@@ -12804,6 +12859,7 @@ function showNstoryScene(event,active){
 function clearNstoryStage(){
   var root=$("gameUI");
   if(!root.classList.contains("nstory-playing"))return;
+  resetPortrait();
   stopTyping($("cohabText"),false);
   root.classList.remove("nstory-playing");delete root.dataset.chapter;
   root.style.removeProperty("--chapter-progress");
@@ -12872,7 +12928,7 @@ function finishCohabScene(skip=false){
   if(!S.cohabScene)return;
   stopTyping($("cohabText"),false);
   var id=S.cohabScene.id;
-  S.cohabScene=null;if(prefersReducedMotion())$("cohabPlay").hidden=true;
+  S.cohabScene=null;if(prefersReducedMotion()){resetPortrait();$("cohabPlay").hidden=true}
   scenePresentation.phase="";updatePresentationState();
   settleCohabQueue(id);
   if(prefersReducedMotion()){render(false);nextPop();showOpeningGuide()}else startCohabExit(skip);
@@ -13303,6 +13359,7 @@ function endingChoices(){
   return [];
 }
 function clearEndingScene(){
+  resetPortrait();
   stopTyping($("cohabText"),false);$("cohabPlay").hidden=true;$("endingActions").hidden=true;
   $("endingPhone").classList.remove("on");$("endingPhone").setAttribute("aria-hidden","true");
   $("cohabKicker").textContent="同居事件";$("cohabSkip").hidden=false;$("endingSkip").hidden=true;$("endingPhoneSkip").hidden=true;
@@ -14293,7 +14350,10 @@ var sb=$("sleepBtn");if(sb){var canSleep=!S.taken&&!S.endingDone&&!S.trip&&!dayL
 /* nav locks via paintSideStoryMem */
 setObsBtn(!!(S.pendingObs&&!S.taken&&!S.trip));
 /* clock face removed — day label only; sleep still ends the day */
-var av=$("av");if(av.classList.contains("away")!==away)av.classList.toggle("away",away);
+var av=$("av");if(av.classList.contains("away")!==away){
+  if(away)resetPortrait();
+  av.classList.toggle("away",away);
+}
 var note=$("note"),ot=$("outingTop");
 if(ot)ot.classList.add("off");if(note){var showNote=!!(S.taken||(S.endingDone&&(S.ending|0)===2));if(note.classList.contains("on")!==showNote)note.classList.toggle("on",showNote)}
 if(away){var ne=$("ne"),nh=$("nh"),nt=$("nt");if(S.taken||(S.endingDone&&(S.ending|0)===2)){if(ne)ne.textContent="空屋";if(nh)nh.textContent="女主已搬走";if(nt)nt.textContent="小紅搬去強叔那裡了。互動／外出／提問／睡覺都已關閉。"}}
@@ -15040,6 +15100,7 @@ var windowSkinObserver=new MutationObserver(skinWindowUi);["mt","thbox","outingA
 
 function syncUpdatedEarlyThoughts(){var a=uncleArcByStep(S.uncleStep|0);if(a&&a.step>=1&&a.step<=11)S.uncleTh=(a.th||[]).slice()}
 function initializeGame(newPlayerName){
+  resetPortrait();
   load();
   if(newPlayerName)S.playerName=newPlayerName;
   paintPlayerName();
@@ -15068,7 +15129,6 @@ function initializeGame(newPlayerName){
 
   if(S.trip&&!S.trip.auto&&!S.trip.clock){tripClock(S.trip);save()}
   render();
-  ex=base();applyEx();
   syncDlgAv(($("say")&&$("say").textContent)||"");faceTf(ex);
   maybeMomIntro();
   if(!resumeOutingPresentation()&&!resumeRoomPresentation()&&!resumeHomeQte()&&!resumeHomeActReaction()&&!resumeEndingFlow()&&!resumeDayEnd()&&!resumeMorningOuting()&&!resumeSleepRun()){if(isEndingFour()&&!S.ending4Read)openEndingFour();else resumeStormStay();if(!S._dayAdvancing)nextPop()}

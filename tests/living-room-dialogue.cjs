@@ -114,10 +114,13 @@ const server=http.createServer((request,response)=>{
     await page.evaluate(()=>{S.livingRoomEvent={day:S.day,step:4};S.livingRoomCycle={4:2};});
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.evaluate(()=>{Math.random=()=>.99;presentationPrefs.textSpeed=1;});
+    // Keep the second click inside the 1 ms typewriter run even on a slow renderer.
+    await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+500)));
     await page.locator('#dlg').click();
     assert(await page.evaluate(()=>$('say')._typeRun&&S.livingRoomCycle['nt-2026-12-08-4']===1));
     await page.locator('#dlg').click();
     assert.equal(await page.locator('#say').innerText(),nt[4][0]);
+    await page.clock.resume();
     assert.equal(await page.evaluate(()=>S.livingRoomCycle['nt-2026-12-08-4']),1);
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.evaluate(()=>{presentationPrefs.textSpeed=0;storeManualSave(1)});

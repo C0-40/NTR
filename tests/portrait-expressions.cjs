@@ -1,0 +1,90 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const root=path.resolve(__dirname,"..");
+const server=http.createServer((request,response)=>{
+  try{
+    const filename=decodeURIComponent(new URL(request.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';
+    if(!path.resolve(root,filename).startsWith(root+path.sep))throw Error("Invalid path");
+    response.setHeader('Content-Type',filename.endsWith(".webp")?"image/webp":filename.endsWith(".png")?'image/png':'text/html; charset=utf-8');
+    response.end(fs.readFileSync(path.join(root,filename)));
+  }catch{response.writeHead(404);response.end()}
+});
+(async()=>{
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+try {
+const p=await b.newPage({viewport:{width:390,height:776},reducedMotion:'reduce'});p.setDefaultTimeout(15000);p.setDefaultNavigationTimeout(45000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.clock.install();
+await p.clock.pauseAt(new Date(Date.now()+1000));
+const url='http://127.0.0.1:'+server.address().port+'/';
+const atlas='**/xiaohong-faces.webp*';
+let release,requests=0;
+const gate=new Promise(resolve=>{release=resolve});
+await p.route(atlas,async route=>{requests++;await gate;await route.continue()});
+await p.goto(url,{waitUntil:'domcontentloaded'});
+await p.evaluate(()=>enterTitleGame(false,DEFAULT_PLAYER_NAME));
+async function fixture(aff=60){await p.evaluate(aff=>{
+cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
+document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(e=>e.classList.remove('on'));
+$('gameUI').inert=false;S=def();Object.assign(S,{day:12,aff,uncleStarted:true,pendingSq:0,momIntroSeen:true,cohabToday:true,heroIntroPending:false});
+S.seen=STORY.map(x=>x[0]).concat(NSTORY.map(x=>'n'+x[0]));S.memSeen=MEMORIES.map(x=>x[0]);S.memPending=[];tab='';mq=[];busy=backLock=mbLock=dayLock=0;
+  S.nstory.read=Object.fromEntries(NSTORY.map(event=>[event[0],true]));
+Object.assign(presentationPrefs,{textSpeed:0,music:0,ambient:0,sfx:0});ensureDailyBase();render();
+},aff)}
+await fixture(68);
+const face=()=>p.locator('#av').getAttribute('data-expression');
+await p.evaluate(()=>{setEx('joy');setEx('bittersmile2')});
+assert.equal(await face(),null);
+release();
+await p.locator('#av[data-expression="bittersmile2"] canvas').waitFor({state:'attached'});
+for(const [width,height] of [[390,844],[960,540],[1920,1080]]){
+  await p.setViewportSize({width,height});
+  const info=await p.evaluate(()=>{
+    window.dispatchEvent(new Event('resize'));
+    const host=$('av'),canvas=host.querySelector('canvas'),style=getComputedStyle(host);
+    const a=host.getBoundingClientRect(),b=canvas.getBoundingClientRect();
+    return {width:b.width,scale:b.height/a.height,offset:(b.top-a.top)/a.height,
+      center:b.x+b.width/2-a.x-a.width/2,bg:style.backgroundImage.slice(0,10),
+      input:getComputedStyle(canvas).pointerEvents,wide:document.documentElement.hasAttribute('data-wide')};
+  });
+  assert.equal(info.wide,width>height);
+  assert.equal(info.bg,'none');
+  assert.equal(info.input,'none');
+  assert(info.width>0&&Math.abs(info.center)<1,JSON.stringify(info));
+  assert(Math.abs(info.scale-(info.wide?1:1.3466))<0.001,JSON.stringify(info));
+  assert(Math.abs(info.offset-(info.wide?0:0.3466*.26))<0.001,JSON.stringify(info));
+}
+const results=await p.evaluate(()=>{
+  const before=JSON.stringify(S),canvas=$('av').querySelector('canvas'),ctx=canvas.getContext('2d');
+  const hashes=new Set();
+  for(const key of ['normal2',...FACE_TILES]){
+    setEx(key);
+    if($('av').dataset.expression!==key)throw Error(key);
+    const data=ctx.getImageData(736,313,496,384).data;
+    let hash=0;
+    for(const n of data)hash=(Math.imul(hash,31)+n)|0;
+    hashes.add(hash);
+  }
+  setEx('missing');
+  return [hashes.size,document.querySelectorAll('#av canvas').length,before===JSON.stringify(S),$('av').dataset.expression];
+});
+assert.deepEqual(results,[22,1,true,'normal2']);
+assert.equal(requests,1);
+await p.evaluate(()=>{setEx('joy');setEx('shy');setEx('pout')});
+assert.equal(await face(),'hmph');
+await p.clock.fastForward(9100);
+assert.equal(await face(),'normal2');
+await p.evaluate(()=>{setEx('guilty');save()});
+await p.unroute(atlas);
+await require('./open-game.cjs')(p,url);
+assert.equal(await p.evaluate(()=>S.aff),68);
+assert.notEqual(await face(),'guilty');
+await p.route(atlas,r=>r.abort());
+await require('./open-game.cjs')(p,url);
+await p.evaluate(()=>setEx('smile'));
+assert.equal(await face(),null);
+assert.match(await p.locator('#av').evaluate(e=>getComputedStyle(e).backgroundImage),/xiaohong-normal\.png/);
+assert.deepEqual(errors,[]);
+console.log('Portrait expressions: 22 faces, latest cue, layout, fallback and reload passed');
+}finally{await b.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
