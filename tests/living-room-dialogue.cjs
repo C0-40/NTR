@@ -16,7 +16,7 @@ const nt=[[],...sections.slice(4,15).map((chapter,i)=>{
 })];
 const flat=dialogue(handoff.split('## 7．')[1].split('## 8．')[0]);
 const talk=Array.from({length:6},(_,i)=>script.split('## 在家對話 / TALK-'+i+'\n')[1].split('## ')[0].trim().split('\n\n')[1].split('\n'));
-assert(talk.every(group=>group.length===3));
+assert(talk.every(group=>group.length===5));
 assert.equal(nt.length,12);
 assert.equal(nt.flat().length,30);
 assert(nt.slice(1).every((lines,i)=>lines.length===(i===2?0:3)));
@@ -74,6 +74,10 @@ const server=http.createServer((request,response)=>{
       await speak(talk[tier][aff%20===0?0:1]);
     }
 
+    for(const [tier,lines] of talk.entries()){
+      await fixture(0,tier*20);
+      assert.deepEqual(await page.evaluate(()=>Array.from({length:6},()=>nextTalkLine())),[...lines,lines[0]]);
+    }
     await fixture(0,96);
     assert.deepEqual(await page.evaluate(()=>{
       S.seen=S.seen.filter(id=>id!==100);S.finalMemoryConfirmed=false;
@@ -82,14 +86,14 @@ const server=http.createServer((request,response)=>{
       homeActNow(4,true,false);
       return [S.aff,homeActCount(HOME_ACTS[5]),S.seen.includes(100),S.cohabOffer];
     }),[100,0,true,100]);
-    assert.deepEqual(await page.evaluate(()=>[nextTalkLine(),nextTalkLine()]),talk[5].slice(1));
+    assert.deepEqual(await page.evaluate(()=>Array.from({length:4},()=>nextTalkLine())),talk[5].slice(1));
     await page.reload();
     assert.equal(await page.evaluate(()=>S.cohabOffer),100);
     await page.evaluate(()=>{chooseCohabOffer(false);presentationPrefs.textSpeed=0;S.uncleStep=11;S.m=0});
     for(const face of ['bittersmile2','smile']){
       await speak(talk[5][0]);await speak(talk[5][1]);
       assert.equal(await page.evaluate(()=>ex),face);
-      await speak(talk[5][2]);
+      for(const line of talk[5].slice(2))await speak(line);
     }
     await fixture(4,60,29);
     const middleDeparture=await page.evaluate(()=>{
@@ -184,6 +188,10 @@ const server=http.createServer((request,response)=>{
     await page.clock.runFor(5500);
     assert.equal(await page.locator('#say').innerText(),talk[1][1]);
 
+    await speak(talk[1][2]);await speak(talk[1][3]);
+    await page.evaluate(()=>save());await page.reload();
+    await page.evaluate(()=>{presentationPrefs.textSpeed=0});
+    await speak(talk[1][4]);await speak(talk[1][0]);
     assert.deepEqual(errors,[]);
     console.log('PASS 30 exact NT lines and unchanged FLAT, ordered TALK and six bands, special departure and reload, independent rotation, typewriter, save-slot restore, rollover and historical replay');
   }finally{await browser.close();server.close()}

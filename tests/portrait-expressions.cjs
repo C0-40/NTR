@@ -122,7 +122,7 @@ const counts=await p.evaluate(()=>{
   }
   return [room,daily,HOME_ACTS.length,roomFaces.size];
 });
-assert.deepEqual(counts,[52,30,6,88]);
+assert.deepEqual(counts,[64,30,6,100]);
 await p.clock.fastForward(10000);
 assert.equal(await face(),'smile2');
 await fixture(68);
