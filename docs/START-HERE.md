@@ -1,4 +1,6 @@
-你正在維護《小櫻的同居日記》。程式庫是 https://github.com/C0-40/NTR 。先讀 `docs/HANDOFF.md` 和 `docs/game-brief.md`，再改遊戲。系統以 HANDOFF 和根目錄 HTML 為準；`game-brief.md` 負責敘事。不要照 `docs/handoff-commands.md`，那份已過時。
+> 最新修改依據：先讀 [setting-authority.md](./setting-authority.md) 及 [game-script.md](./game-script.md)。使用者最新確認設定優先；`protagonist-profile.md` 僅供參考。以下舊交接內容的姓名、體力、互動加值及回憶條件等有過時資料，不可直接套用或覆蓋現況。
+
+你正在維護《褪色的雛菊》。程式庫是 https://github.com/C0-40/NTR 。先讀 `docs/HANDOFF.md` 和 `docs/game-brief.md`，再改遊戲。系統以 HANDOFF 和根目錄 HTML 為準；`game-brief.md` 負責敘事。不要照 `docs/handoff-commands.md`，那份已過時。
 
 正本是根目錄的 `小櫻的同居日記.html`。改完把整檔覆寫成 `xiaoying-tongju-riji.html`，兩份要一致。剪影圖 `sil-hero.png`、`sil-uncle.png`、`sil-hero-av.png`、`sil-uncle-av.png`、`sil-hero-ico.png` 跟 HTML 同一層，相對路徑不要改。
 
@@ -11,5 +13,5 @@
 - 四則回憶（好感 10／30／100／250：送你回家、分給我的炸雞、雨裡等我、老冰店的約定）全部看完，大叔路線才出現。在那之前不遇到他、不加他的好感、日記不開。
 - 外出氣泡是小櫻當下的情緒詞，點開是一句心情。不要改回已讀或背景聲。
 - 音樂、事件、紀錄只顯示圖示，不加文字。
-- 女主立繪固定同一色調，不隨說話或心情切換色格。
+- 女主主立繪按現有表情指令切換，頭像固定使用平靜圖。素材及對位方式見 [首頁設計](home-design.md#立繪及劇情演出)。
 - 外出剪影只呈現、不可點，沒有看／移開。好感升階用墨暈和暖光，不用文字印章「好」。
