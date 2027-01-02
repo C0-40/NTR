@@ -9,7 +9,7 @@ check('Production HTML files are identical',Buffer.from(source).equals(fs.readFi
 for(const m of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 for(const name of ['UNCLE_ARC','CHAT_THREADS','STORY','NSTORY','HOME_TH','PLACE_TH','NIGHT','FLAT_NIGHT']){
  if(name==='CHAT_THREADS')continue; // Full final-post/afterword and earlier-post preservation checks live in endings.cjs.
- if(name==='STORY')continue; // All eight entries and the approved daisy replacements are checked in nstory-integration.cjs.
+ if(name==='STORY')continue; // New and legacy chapters are checked in story-handoff.cjs.
  if(name==='NSTORY')continue; // Approved replacement is verified in nstory-integration.cjs.
  const actual=literal(source,name),expected=literal(before,name);
  if(name==='UNCLE_ARC'){
@@ -59,12 +59,12 @@ async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
 }
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});await require('./open-game.cjs')(p, 'http://127.0.0.1:'+server.address().port+'/');
- async function hair({aff=100,used=false}={}){await fixture(p,{day:18,aff,step:4,m:24});await p.evaluate(used=>{S.seen=STORY.slice(0,7).map(x=>x[0]);S.memSeen=MEMORIES.map(m=>m[0]);S.finalMemoryConfirmed=false;S.cohabToday=used;mq=[];save()},used)}
+ async function hair({aff=100,used=false}={}){await fixture(p,{day:18,aff,step:4,m:24});await p.evaluate(used=>{S.storyEdition=1;S.seen=storyList().slice(0,7).map(x=>x[0]);S.memSeen=MEMORIES.map(m=>m[0]);S.finalMemoryConfirmed=false;S.cohabToday=used;mq=[];save()},used)}
  await hair();await p.evaluate(()=>{S.memSeen=[];queueCohabUnlock()});check('Affinity 100 alone unlocks hair',await p.evaluate(()=>!S.finalMemoryConfirmed&&S.seen.includes(100)&&S.cohabOffer===100&&!S.memSeen.includes(95)));
  check('Hair scores at the first offer, before playback or skip',await p.evaluate(()=>S.desire.value===10&&S.desire.awarded.join()==='hair'));
  await p.evaluate(()=>{S.day=36;S.uncleStep=9;S.m=69});check('Unlocked cohabitation counts as complete before its own Continue',await p.evaluate(()=>storyComplete()&&canAdvanceUncle()&&S.cohabOffer===100));await dismiss(p);
  await p.reload();check('Skipping and reloading preserve the one hair award',await p.evaluate(()=>S.desire.value===10&&!S.cohabOffer));
- await p.evaluate(()=>replay(STORY.findIndex(event=>event[0]===100)));await dismiss(p);
+ await p.evaluate(()=>replay(storyList().findIndex(event=>event[0]===100)));await dismiss(p);
  check('Reviewing hair cannot pay again',await p.evaluate(()=>S.desire.value===10&&S.desire.awarded.length===1));
  await p.evaluate(()=>{S.memSeen.push(95);replayMem(5)});await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);check('Reconfirmation cannot duplicate the unlocked event',await p.evaluate(()=>S.finalMemoryConfirmed&&S.seen.filter(x=>x===100).length===1&&mq.length===0));
  await hair({aff:99});await p.evaluate(()=>replayMem(5));await p.locator('#memoryStageSkip').click();await p.clock.runFor(100);check('Confirmed last memory still requires affinity100 for hair',await p.evaluate(()=>S.finalMemoryConfirmed&&!S.seen.includes(100)));await p.evaluate(()=>{S.aff=100;queueCohabUnlock()});check('Reaching affinity100 after confirmation unlocks hair',await p.evaluate(()=>S.seen.includes(100)));

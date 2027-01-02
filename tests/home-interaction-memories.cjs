@@ -33,7 +33,8 @@ const server=http.createServer((request,response)=>{
         document.querySelectorAll('#mask,#momPhone,#chatRoom').forEach(el=>el.classList.remove('on'));
         $('gameUI').inert=false;S=def();
         Object.assign(S,{day:1,momIntroSeen:true,heroIntroPending:false,cohabToday:true,...extra});
-        S.seen=STORY.filter(event=>!hair||event[0]!==100).map(event=>event[0]);
+        if(hair)S.storyEdition=1;
+        S.seen=storyList().filter(event=>!hair||event[0]!==100).map(event=>event[0]);
         mq=[];tab='';busy=backLock=mbLock=dayLock=0;
         render();save();
       },{extra,hair});
@@ -255,13 +256,13 @@ const server=http.createServer((request,response)=>{
     assert(await page.locator('#memoryStage').isVisible());
     await advanceMemory();
     assert(await page.evaluate(()=>S.finalMemoryConfirmed&&S.cohabToday&&S.cohabOffer===100&&storyComplete()&&canAdvanceUncle()));
-    assert.equal(await page.locator('#cohabOfferTitle').innerText(),'替她整理頭髮');
+    assert.equal(await page.locator('#cohabOfferTitle').innerText(),'以後也麻煩你了');
     assert.deepEqual(await page.evaluate(()=>S.desire),{value:10,awarded:['hair']});
     await page.reload();
     assert(await page.evaluate(()=>S.cohabOffer===100&&S.desire.value===10));
     await page.locator('#cohabOfferSkip').click();
     await page.clock.runFor(400);
-    const hairIndex=await page.evaluate(()=>STORY.findIndex(event=>event[0]===100));
+    const hairIndex=await page.evaluate(()=>storyList().findIndex(event=>event[0]===100));
     await page.evaluate(index=>replay(index),hairIndex);
     await advanceMemory();
     await page.reload();

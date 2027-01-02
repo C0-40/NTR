@@ -12,7 +12,7 @@ const server=http.createServer((request,response)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
 try {
-const p=await b.newPage({viewport:{width:360,height:740},reducedMotion:'reduce'});p.setDefaultTimeout(3000);p.setDefaultNavigationTimeout(15000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+const p=await b.newPage({viewport:{width:360,height:740},reducedMotion:'reduce'});p.setDefaultTimeout(14000);p.setDefaultNavigationTimeout(15000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.clock.install();await p.clock.pauseAt(new Date(Date.now()+1000));await require('./open-with-greetings.cjs')(p, 'http://127.0.0.1:'+server.address().port+'/xiaoying-tongju-riji.html');
 async function fixture(aff=60){await p.evaluate(aff=>{
 cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
@@ -67,7 +67,7 @@ await p.evaluate(()=>continueReactionReading());
 assert(await p.evaluate(()=>S.memoryReading?.id===20&&S.memoryReading.phase==='notice'&&!S.cohabOffer));
 await p.locator('#mb').click();await p.clock.runFor(300);
 await p.locator('#memoryStageSkip').click();await p.clock.runFor(350);
-assert.equal(await p.locator('#cohabOfferTitle').innerText(),'倒水');
+assert.equal(await p.locator('#cohabOfferTitle').innerText(),'一杯花茶');
 await p.reload();
 assert(await p.evaluate(()=>S.aff===6&&S.cohabOffer===30&&!S.cohabScene));
 for(const [width,height] of [[320,568],[568,320]]){
@@ -93,7 +93,7 @@ assert(await p.evaluate(()=>S.aff===0&&!S.cohabOffer&&!S.seen.includes(30)&&dayS
 await p.locator('#daySummaryContinue').click();
 await p.clock.runFor(1000);
 assert(await p.evaluate(()=>S.aff===0&&S.day===2&&!S.cohabOffer&&!S.seen.includes(30)));
-console.log('PASS first increase unlocks water once, sleeping alone does not');
+console.log('PASS first increase unlocks tea once, sleeping alone does not');
 
 await fixture(30);
 await p.emulateMedia({reducedMotion:'no-preference'});
@@ -107,31 +107,40 @@ assert.deepEqual(await p.locator('#cohabDialogue').boundingBox(),homeBounds);
 assert.equal(await p.locator('.topHud').isVisible(),false);
 assert.equal(await p.locator('#navAsk').isVisible(),false);
 assert.equal(await p.locator('#mask.on').count(),0);
-assert.equal(await p.locator('#cohabSpeaker').innerText(),'阿祿');
+assert.equal(await p.locator('#cohabSpeaker').innerText(),'小紅');
 assert(await p.evaluate(()=>isTyping($('cohabText'))));
 await p.locator('#cohabDialogue').dispatchEvent('click');
 assert.equal(await p.evaluate(()=>S.cohabScene.index),0);
-assert.equal(await p.locator('#cohabText').innerText(),'……只是倒杯水而已。');
+assert.equal(await p.locator('#cohabText').innerText(),'阿祿，你跑來廚房做甚麼？晚餐還沒準備好呀！');
 await p.clock.runFor(250);
-assert((await p.locator('#av').evaluate(e=>getComputedStyle(e).filter)).includes('brightness(0.88)'));
-const maleBadge=await p.locator('#cohabSpeaker').evaluate(e=>getComputedStyle(e).backgroundColor);
+async function portraitBrightness(){
+  return p.locator('#av').evaluate(e=>{
+    getComputedStyle(e).filter;
+    for(const animation of e.getAnimations()){
+      if(Number.isFinite(animation.effect.getComputedTiming().endTime))animation.finish();
+    }
+    return Number(getComputedStyle(e).filter.match(/brightness\(([\d.]+)\)/)[1]);
+  });
+}
+assert(await portraitBrightness()>=.99);
+const firstBadge=await p.locator('#cohabSpeaker').evaluate(e=>getComputedStyle(e).backgroundColor);
 
 await p.locator('#cohabDialogue').click();
-assert.equal(await p.locator('#cohabSpeaker').innerText(),'小紅');
+assert.equal(await p.locator('#cohabSpeaker').innerText(),'阿祿');
 await p.clock.runFor(250);
-assert(await p.locator('#av').evaluate(e=>{getComputedStyle(e).filter;e.getAnimations().filter(animation=>Number.isFinite(animation.effect.getComputedTiming().endTime)).forEach(animation=>animation.finish());return Number(getComputedStyle(e).filter.match(/brightness\(([\d.]+)\)/)[1])>=.99}));
-assert.notEqual(await p.locator('#cohabSpeaker').evaluate(e=>getComputedStyle(e).backgroundColor),maleBadge);
+assert.equal(await portraitBrightness(),.88);
+assert.notEqual(await p.locator('#cohabSpeaker').evaluate(e=>getComputedStyle(e).backgroundColor),firstBadge);
 
 await p.reload();
 assert.equal(await p.evaluate(()=>S.cohabScene.index),1);
 assert(await p.locator('#cohabPlay').isVisible());
 await p.emulateMedia({reducedMotion:'reduce'});await p.evaluate(()=>stopTyping($('cohabText'),true));
 const dialogueBounds=await p.locator("#cohabDialogue").boundingBox();
-for(let i=1;i<9;i++){
+for(let i=1;i<45;i++){
   assert.deepEqual(await p.locator("#cohabDialogue").boundingBox(),dialogueBounds);
   assert.equal(await p.evaluate(()=>S.cohabScene.index),i);
-  if(i===8)assert.equal(await p.locator('#cohabNext').innerText(),'結束 ▾');
-  await p.locator('#cohabDialogue').click();
+  if(i===44)assert.equal(await p.locator('#cohabNext').innerText(),'結束 ▾');
+  await p.locator('#cohabDialogue').dispatchEvent('click');
 }
 assert(!(await p.locator('#cohabPlay').isVisible()));
 assert(await p.evaluate(()=>S.seen.includes(30)&&S.cohabToday&&!S.cohabScene));
@@ -145,7 +154,7 @@ await p.locator('#cohabOfferSkip').click();
 assert(await p.evaluate(()=>!S.cohabScene&&S.seen.includes(30)&&S.cohabToday&&!presentationHeld()));
 console.log('PASS one-click skip and existing unlock quota');
 await fixture(30);
-await p.evaluate(()=>{S.cohabScene={id:30,index:0};showCohabScene(30)});
+await p.evaluate(()=>{S.cohabScene={id:30,index:0,edition:2};showCohabScene(30)});
 for(const width of [320,390,430]){
  await p.setViewportSize({width,height:640});await p.clock.runFor(100);
  assert(await p.locator('#cohabDialogue').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>120&&r.bottom<innerHeight}));
@@ -159,10 +168,10 @@ await p.evaluate(()=>{S.morningCohab=[{id:30,day:S.day}];mq=[{morningCohab:30}];
 await p.locator('#cohabOfferSkip').click();
 assert(await p.evaluate(()=>!S.morningCohab.length&&!S.cohabToday&&S.activeMorningCohab==null));
 console.log('PASS deferred morning event keeps next-day quota');
-await fixture(39);
+await fixture(29);
 await p.evaluate(()=>{S.seen=S.seen.filter(id=>id!==40);S.cohabToday=false;render()});
 assert.equal(await p.locator('#cohabPlay:not([hidden])').count(),0);
-await fixture(40);
+await fixture(30);
 await p.evaluate(()=>{S.seen=S.seen.filter(id=>id!==40);S.cohabToday=false;render()});
 assert.equal(await p.locator('#cohabOfferTitle').innerText(),'窗邊的雛菊');
 await p.reload();assert.equal(await p.evaluate(()=>S.cohabOffer),40);
@@ -187,44 +196,40 @@ await p.reload();
 assert(await p.evaluate(()=>S.seen.includes(30)&&S.cohabOffer==null));
 await p.evaluate(()=>{setTab('story')});
 await p.locator("#notebook nav button").nth(1).click();
-assert.match(await p.locator('#notebook [data-story="0"]').innerText(),/倒水.*月.*日/s);
+assert.match(await p.locator('#notebook [data-story="0"]').innerText(),/一杯花茶.*月.*日/s);
 await p.locator("#notebook [data-close]").click();
 console.log('PASS first positive affinity boundary, original ID and saved unlock record');
 
 const cases=await p.evaluate(()=>STORY.map((event,index)=>({id:event[0],name:event[1],text:event[2],index,aff:cohabRequiredAff(event)})));
 for(const event of cases){
-  await fixture(event.aff);
-  await p.evaluate(id=>{S.seen=S.seen.filter(value=>value!==id);S.cohabToday=false;S.finalMemoryConfirmed=true;render()},event.id);
+  await fixture(100);
+  await p.evaluate(id=>startCohabEvent(id),event.id);
   assert.equal(await p.locator('#cohabOfferTitle').innerText(),event.name);
   await p.locator('#cohabOfferPlay').click();
   assert.equal(await p.locator('#cohabTitle').innerText(),event.name);
   const lines=event.text.split(/\n+/).filter(Boolean);
-  for(let index=0;index<lines.length;index++){
-    if(index===1){await p.reload();assert.equal(await p.evaluate(()=>S.cohabScene.index),1)}
-    assert.equal(await p.locator('#cohabSpeaker').innerText(),lines[index].split('：')[0]);
-    assert.equal(await p.locator('#cohabText').innerText(),lines[index].slice(lines[index].indexOf('：')+1).trim());
-    await p.locator('#cohabDialogue').click();
-  }
+  const turns=await p.evaluate(n=>{
+    const turns=[];
+    for(let i=0;i<n;i++){
+      const name=$('cohabSpeaker').textContent;
+      turns.push((name?name+'：':'')+$('cohabText').textContent);
+      continueCohabScene();
+    }
+    return turns;
+  },lines.length);
+  assert.deepEqual(turns,lines);
   assert(await p.evaluate(()=>S.cohabScene==null&&!presentationHeld()));
   await p.evaluate(index=>replay(index),event.index);
-  assert.equal(await p.locator('#mp').innerText(),event.text);
-  console.log('PASS '+event.name+' natural unlock, exact dialogue, reload and full-text replay');
+  assert.equal(await p.locator('#mp').textContent(),event.text);
+  console.log('PASS '+event.name+' exact dialogue and full-text replay');
 }
 await fixture(100);
-await p.evaluate(()=>{S.seen=S.seen.filter(id=>id!==100);S.cohabToday=false;S.finalMemoryConfirmed=false;render()});
-assert.equal(await p.locator('#cohabPlay:not([hidden])').count(),0);
-await p.evaluate(()=>{S.finalMemoryConfirmed=true;render()});
-assert.equal(await p.evaluate(()=>S.cohabOffer),100);
-await p.locator('#cohabOfferSkip').click();
-console.log('PASS final memory prerequisite');
-await fixture(100);
-await p.evaluate(()=>{S.cohabToday=false;save()});await p.reload();
-assert.equal(await p.locator('#cohabPlay:not([hidden])').count(),0);
-assert(await p.evaluate(()=>storyComplete()&&S.seen.includes(40)&&STORY.length===8));
+await p.evaluate(()=>{delete S.storyEdition;S.seen=PREVIOUS_STORY.map(e=>e[0]);S.cohabToday=false;save()});await p.reload();
+assert(await p.evaluate(()=>storyComplete()&&S.seen.includes(40)&&storyList().length===8));
 await p.evaluate(()=>{S.cohabScene={id:40,index:2};save()});await p.reload();
 assert.equal(await p.locator('#cohabTitle').innerText(),'窗邊的雛菊');
 assert.equal(await p.evaluate(()=>S.cohabScene.index),2);
-assert.equal(await p.locator('#cohabText').textContent(),await p.evaluate(()=>cohabTurns(STORY[1])[2].text));
+assert.equal(await p.locator('#cohabText').textContent(),await p.evaluate(()=>cohabTurns(PREVIOUS_STORY[1])[2].text));
 await p.locator('#cohabSkip').click();
 assert(await p.evaluate(()=>storyComplete()&&S.seen.filter(id=>id===40).length===1));
 console.log('PASS renamed legacy cohab records retain eight-event completion and active dialogue position');

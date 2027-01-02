@@ -10,20 +10,10 @@ function arrayData(text,name){
  for(let i=start;i<text.length;i++){const c=text[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote=null;continue;}if(c==='"'||c==="'"){quote=c;continue;}if(c==='[')depth++;if(c===']'&&--depth===0)return JSON.parse(JSON.stringify(vm.runInNewContext(text.slice(start,i+1),{OUTING_SECONDS:120})));}throw Error(name);
 }
 const previous=cp.execFileSync('git',['show','f14e2b4:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
-for(const name of ['STORY','NSTORY','UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA']){
- const expected=arrayData(previous,name);
- if(name==='UNCLE_ARC')require('./approved-uncle-gates.cjs')(expected);
- if(name==='NSTORY'){
-  const rain=expected.find(event=>event[0]===100);
-  rain[2]=applyApprovedRainMessage(rain[2]);
- }
- if(name==='STORY'){
-  const florist=fs.readFileSync(path.join(root,'docs/uncle-route-text-handoff-2026-12-08.md'),'utf8').match(/^小紅：花店的老闆娘說.+$/m)[0];
-  const scene=expected.find(event=>event[0]===40),anchor='小紅：當然，既然帶來了，就要好好照顧啊。';
-  assert(scene[2].includes(anchor));
-  scene[2]=scene[2].replace(anchor,anchor+'\n\n'+florist);
- }
- if(name==='PLACES')for(const id of [3,4])expected[id][3]=0;
+const base=cp.execFileSync('git',['show','e4af690:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});
+for(const name of ['UNCLE_ARC','PLACES','PLACE_TH','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','QA']){
+ const expected=arrayData(base,name);
+ if(name==='UNCLE_ARC')expected[9].home=require('../docs/story-2027-01-02.json').events.find(e=>e.key==='MORNING').blocks[0].paragraphs.join('\n\n');
  assert.deepEqual(arrayData(source,name),expected,'Unrelated data '+name);
 }
 const oldThreads=arrayData(previous,'CHAT_THREADS'),threads=arrayData(source,'CHAT_THREADS');
@@ -57,7 +47,7 @@ try{
  for(const [key,[section,index]] of Object.entries(exact))assert.equal(data[key],sections[section][index],key);
  for(const [key,section,index] of [['truthBefore','4.3',1],['truthAfter','4.3',2],['confessHome','4.9',0],['confessThoughts','4.9',3]])assert.deepEqual(data[key],sections[section][index].split('\n\n'),key);
  assert.deepEqual(data.confessBeliefs,Object.fromEntries(['alu','uncle','intimacy'].map((key,i)=>[key,sections['4.9'][i+4]])));
- console.log('PASS every approved ending paragraph, unchanged mainline and return prose and final post/afterword');
+ console.log('PASS every approved ending paragraph, other mainline and return prose preserved and final post/afterword');
  async function fixture(extra={}){await page.evaluate(extra=>{
   cancelScenePresentation();resetMomReading();closePane();hideSqOpts();document.querySelectorAll('#mask,#momPhone,#chatRoom,#endingPhone').forEach(e=>e.classList.remove('on'));$('gameUI').inert=false;
   S=def();Object.assign(S,{day:30,aff:100,m:100,uncleStep:11,uncleStarted:true,momIntroSeen:true,heroIntroPending:false,finalMemoryConfirmed:true,lateOutingCompleted:true,...extra});
@@ -154,7 +144,7 @@ try{
  await scene('gift-invite');await choose('外出前往她家');await scene('gift-arrive');await choose('上樓');assert.equal(await page.evaluate(()=>endingStageText()),data.giftDoor);assert.equal(await page.locator('#av').isVisible(),false);await scene('gift-door');await choose('結束');assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day]),[2,true,60]);assert.equal(await page.evaluate(()=>chatThreadUnlocked(CHAT_THREADS[14])||chatThreadUnlocked(CHAT_THREADS[15])),false);
  console.log('PASS gift month skip, phone sender boundary/reload, three action buttons, door viewpoint and retired pregnancy posts');
  await fixture({day:35,uncleStep:9,m:69,lateOutingCompleted:false,surpriseDays:[21,22,23,24,25]});
- await page.evaluate(()=>{S.seen=S.seen.filter(id=>id!==100);S.finalMemoryConfirmed=false;S.nstory.legacyBefore=9;sleepDay()});
+ await page.evaluate(()=>{S.bookDays={s85:S.day};S.seen=S.seen.filter(id=>id!==100);S.finalMemoryConfirmed=false;S.nstory.legacyBefore=9;sleepDay()});
  await drainDay(35);
  assert.equal((await state()).stage,'leave');
  assert.equal(await page.evaluate(()=>endingStageText()),data.leave);
@@ -168,7 +158,7 @@ try{
  await fixture({day:35,uncleStep:9,m:69,lateOutingCompleted:false,surpriseDays:[21,22,23,24,25]});
  await page.evaluate(()=>sleepDay());await drainDay(35);
  assert.deepEqual(await page.evaluate(()=>[S.day,!!S.endingFlow,makeOutingTrip(0,false).metUncle]),[36,false,true]);
- console.log('PASS June 23 requires eight unlocks alongside the surprise, full departure after reload, existing gift to ending 2 and successful June 24 entry');
+ console.log('PASS June 23 requires seven new-game unlocks alongside the surprise, full departure after reload, existing gift to ending 2 and successful June 24 entry');
  await fixture({day:20,aff:95});await page.evaluate(()=>{homeActNow(0);continueReactionReading();sleepDay()});await drainDay(20);assert.equal((await state()).day,21);assert.equal((await state()).aff,100);assert.equal((await state()).ending,0);
  await fixture({day:20,aff:59});await page.evaluate(()=>sleepDay());await drainDay();assert.equal((await state()).stage,'early-proposal');assert.equal((await state()).day,20);assert.equal((await state()).done,false);await page.reload();await scene('early-proposal');assert.equal((await state()).day,21);await scene('early-farewell');assert.deepEqual(await page.evaluate(()=>[S.ending,S.endingDone,S.day]),[4,true,21]);assert.equal(await page.evaluate(()=>canOfferFinalEnding()),false);
  console.log('PASS Day20 after interaction +6, 60 or more passes, failed day proposes leaving and next day farewells without later branches');

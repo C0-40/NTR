@@ -7,24 +7,12 @@ const vm = require('node:vm');
 const {applyApprovedRainMessage}=require('./approved-rain-message.cjs');
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'xiaoying-tongju-riji.html'), 'utf8');
-const approved = fs.readFileSync(path.join(root, 'docs/nstory-approved-2026-11-21.md'), 'utf8');
-const expected = [...approved.matchAll(/^### NSTORY \d+：([^\n]+)\n([\s\S]*?)(?=^### NSTORY |^## 五、)/gm)]
-  .map(match => [match[1].trim(), match[2].trim()]);
-const daisyApproved=fs.readFileSync(path.join(root,'docs/daisy-approved-2026-11-21.md'),'utf8');
-function daisyBody(title){
-  const heading='### '+title+'\n';
-  const start=daisyApproved.indexOf(heading)+heading.length;
-  assert(start>=heading.length,'Missing approved heading '+title);
-  return daisyApproved.slice(start).split(/^### |^## /m)[0].trim();
-}
-const revisedStory={40:['窗邊的雛菊',daisyBody('窗邊的雛菊')],90:['停電',daisyBody('停電')],100:['替她整理頭髮',daisyBody('替她整理頭髮')]};
+const handoff=require('../docs/story-2027-01-02.json').events;
+const scriptFor=key=>handoff.find(e=>e.key===key);
+const expected=[1,2,3,4,5].map(i=>{const e=scriptFor('N'+i);return [e.title,e.blocks[0].paragraphs.join('\n\n')]});
+const morning=scriptFor('MORNING').blocks[0].paragraphs;
 const routeApproved=fs.readFileSync(path.join(root,'docs/uncle-route-text-handoff-2026-12-08.md'),'utf8');
-const florist=routeApproved.match(/^小紅：花店的老闆娘說.+$/m)[0];
-const daisyAnchor='小紅：當然，既然帶來了，就要好好照顧啊。';
-revisedStory[40][1]=revisedStory[40][1].replace(daisyAnchor,daisyAnchor+'\n\n'+florist);
-const overnightHome=routeApproved.match(/^### 她回來了｜翌日\n\n([^\n]+)/m)[1];
 const overnightTrace=routeApproved.match(/^### 起疑觀察｜翌日返家後\n\n([^\n]+)/m)[1];
-expected[4]=['沒有回音的雨夜',applyApprovedRainMessage(daisyBody('NSTORY 5：沒有回音的雨夜'))];
 function arrayData(text,name){
   text=text.replaceAll('龜頭孛力介','龜頭孛力丸');
   const match=new RegExp('\\b'+name+'\\s*=\\s*\\[').exec(text);
@@ -52,13 +40,9 @@ const rainScript=script.split('## 日常 / NSTORY-4\n')[1].split(/^## /m)[0].spl
 assert.equal(rainScript,expected[4][1]);
 
 const previous=require('node:child_process').execFileSync('git',['show','5a06d6b:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
-for(const name of ['CHAT_THREADS','STORY','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','PLACES','PLACE_TH']){
+for(const name of ['CHAT_THREADS','NEAR_SAY','SOFT','HOME','FLAT_NIGHT','NIGHT','SQ','PLACES','PLACE_TH']){
  if(name==='CHAT_THREADS')continue; // Full final-post/afterword and earlier-post preservation checks live in endings.cjs.
   const expectedData=arrayData(previous,name);
-  if(name==='STORY'){
-    assert.equal(expectedData.length,8);
-    for(const event of expectedData)if(revisedStory[event[0]])event.splice(1,2,...revisedStory[event[0]]);
-  }
   if(name==='PLACES'){
     for(const place of expectedData)place[2]=120;
     for(const id of [3,4])expectedData[id][3]=0;
@@ -66,7 +50,7 @@ for(const name of ['CHAT_THREADS','STORY','NEAR_SAY','SOFT','HOME','FLAT_NIGHT',
   assert.deepEqual(arrayData(source,name),expectedData,'Unrelated data changed: '+name);
 }
 const currentArc=arrayData(source,'UNCLE_ARC'),previousArc=arrayData(previous,'UNCLE_ARC');
-const newHome="翌日，小紅終於回到家中，看起來有些疲倦。\n\n阿祿：回來了？昨晚在朋友家還好嗎？\n\n小紅：嗯……雨聲太大，沒怎麼睡。\n\n阿祿：那先休息一下吧。\n\n小紅：……嗯。讓你擔心了。";
+const newHome=morning.join('\n\n');
 assert.equal(currentArc.find(event=>event.step===10).home,newHome);
 currentArc.find(event=>event.step===10).home=previousArc.find(event=>event.step===10).home;
 assert.deepEqual(currentArc.find(event=>event.step===5).th,['……為甚麼突然這樣！','對方的體溫傳過來了，吐息好重……','一切也太突然了，一時候拒絕不了……']);
@@ -312,16 +296,23 @@ const server = http.createServer((request, response) => {
       await page.clock.runFor(1800);
     }
     await page.clock.runFor(1800);
-    assert.equal(await page.locator('#mt').innerText(), '她回來了');
-    assert.equal(await page.locator('#mp').innerText(),overnightHome);
+    assert.equal(await page.locator('#mt').innerText(),scriptFor('MORNING').title);
     assert.equal(await page.evaluate(()=>S.day),37);
-    assert(await page.evaluate(()=>!S.trip&&S.nstory.returnPending));
+    for(const [i,turn] of morning.entries()){
+      if(i===7)await page.reload();
+      assert(await page.evaluate(()=>!S.trip&&S.nstory.returnPending&&!S.nstory.milestones['10-return']));
+      assert.equal(await page.locator('#mp').textContent(),turn.replace('：',''));
+      if(i<16){
+        assert(!await page.locator('#obsBtn').isVisible());
+        await dismiss();
+      }
+    }
     assert(await page.evaluate(()=>livingRoomNTStep()===0));
     await page.evaluate(() => observeTraces()); await page.clock.runFor(400);
     assert.equal(await page.locator('#mp').innerText(),overnightTrace);
     await page.reload();
-    assert.equal(await page.locator('#mt').innerText(), '她回來了');
-    assert.equal(await page.locator('#mp').innerText(),overnightHome);
+    assert.equal(await page.locator('#mt').innerText(),scriptFor('MORNING').title);
+    assert.equal(await page.locator('#mp').textContent(),morning[16].replace('：',''));
     assert(await page.evaluate(()=>$('obsBtn').disabled&&S.uncleStep===10));
     await dismiss();
     assert(await page.evaluate(() => !isStormNight() && S.nstory.milestones['10-return'] && canAdvanceUncle() && livingRoomNTStep()===10));
@@ -358,7 +349,8 @@ const server = http.createServer((request, response) => {
       delete S.nstory;S.uncleStep=10;S.pendingObs={homeStep:10,nightTxt:uncleArcByStep(10).home,trTxt:'既有觀察',met:true};save();
     });
     await page.reload();
-    assert.equal(await page.locator('#mt').innerText(),'她回來了');
+    assert.equal(await page.locator('#mt').innerText(),scriptFor('MORNING').title);
+    for(let i=1;i<morning.length;i++)await dismiss();
     assert(await page.evaluate(()=>S.nstory.legacyBefore===10&&Object.keys(S.nstory.read).length===0));
     await dismiss();
     assert(await page.evaluate(()=>canAdvanceUncle()));

@@ -80,7 +80,7 @@ const server=http.createServer((request,response)=>{
     }
     await fixture(0,96);
     assert.deepEqual(await page.evaluate(()=>{
-      S.seen=S.seen.filter(id=>id!==100);S.finalMemoryConfirmed=false;
+      S.storyEdition=1;S.seen=storyList().map(e=>e[0]).filter(id=>id!==100);S.finalMemoryConfirmed=false;
       S.memSeen=S.memSeen.filter(id=>id!==95);
       S.homeActCounts={video:1};S.homeQteCounts={video:1};
       homeActNow(4,true,false);

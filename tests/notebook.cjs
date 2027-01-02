@@ -28,8 +28,8 @@ await p.evaluate(()=>{Object.assign(S,{day:1,aff:0,seen:[],memSeen:[],cleaningFo
 await p.locator('#navStory').click();
 assert.match(await book.innerText(),/首次增加親密度/);
 assert.equal(await book.locator('.card').count(),3);
-await view(1);assert.equal(await book.locator('.tile').count(),8);
-assert.doesNotMatch(await book.innerText(),/倒水/);
+await view(1);assert.equal(await book.locator('.tile').count(),7);
+assert.doesNotMatch(await book.innerText(),/一杯花茶/);
 await view(3);assert.equal(await book.locator('.locked').count(),9);
 await close();
 await p.evaluate(()=>{Object.assign(S,{day:10,aff:48,seen:[30,40],memSeen:[20,35],cleaningFound:['hair-tie','lip-balm']});render()});
@@ -40,7 +40,7 @@ for(const width of [320,390]){
   await view(i);
   if(width===390&&process.env.BOOK_CHECK)await p.screenshot({path:'/tmp/book'+i+'.png'});
   assert(await book.locator('article').evaluate(el=>el.scrollWidth===el.clientWidth));
-  assert.doesNotMatch(await book.innerText(),/燒焦|不經意的發現|心願|胸罩|藥油|塗藥/);
+  assert.doesNotMatch(await book.innerText(),/明天吃甚麼|不經意的發現|心願|胸罩|藥油|塗藥/);
   if(!i)assert.match(await book.innerText(),/還有 11 天/);
  }
  await close();
@@ -62,7 +62,7 @@ await view(1);await book.locator('[data-story="0"]').click();assert(await p.loca
 await fixture(100);await p.locator('#navStory').click();
 assert.match(await book.innerText(),/全部同居事件及童年回憶已收集/);
 await view(2);assert.equal(await book.locator('button.memento').count(),6);
-await view(1);assert.equal(await book.locator('[data-story]').count(),8);
+await view(1);assert.equal(await book.locator('[data-story]').count(),7);
 assert(await book.locator('[data-chapter]').count()>0);
 await close();
 await p.evaluate(()=>{

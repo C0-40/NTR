@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const script = fs.readFileSync(path.join(root, 'docs/game-script.md'), 'utf8');
-const prologue = script.match(/^## 開場 \/ OPEN-PROLOGUE\n\n[^\n]+\n\n(.*?)\n\n## /ms)[1];
+const prologue = script.match(/^## 開場 \/ OPEN-PROLOGUE\n\n標題：開場白\n\n[^\n]+\n\n(.*?)\n\n## /ms)[1];
 const chapters = script.split(/^## /m).filter(section => section.startsWith('回憶 / MEM-'));
 const prose = chapters.map(section => section.match(/標題：([^\n]+)\n\n[^\n]+\n\n### 童年對話\n\n(.*?)\n\n### 現在的阿祿｜回望\n\n(.*)/s).slice(1).map(part => part.trimEnd()));
 assert.equal(chapters.length, 6);
@@ -37,7 +37,7 @@ const server = http.createServer((request, response) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.stack));
     await page.clock.install();
-    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10000));
     await page.goto('http://127.0.0.1:' + server.address().port);
     await page.evaluate(() => setPresentationPref('textSpeed', 30));
     await page.locator('#titleStart').tap();
@@ -82,7 +82,8 @@ const server = http.createServer((request, response) => {
       cancelScenePresentation();
       S = def();
       Object.assign(S, { day: 8, aff: 99, momIntroSeen: true, memPending: MEMORIES.map(memory => memory[0]) });
-      S.seen = STORY.filter(event => event[0] !== 100).map(event => event[0]);
+      S.storyEdition = 1;
+      S.seen = storyList().filter(event => event[0] !== 100).map(event => event[0]);
       render();
     });
     for (let index = 0; index < ids.length; index++) {

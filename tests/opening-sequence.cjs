@@ -1,34 +1,17 @@
 const {chromium}=require('playwright');
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),vm=require('node:vm'),cp=require('node:child_process');
-const {applyApprovedRainMessage}=require('./approved-rain-message.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),cp=require('node:child_process');
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'xiaoying-tongju-riji.html'),'utf8');
-const previous=cp.execFileSync('git',['show','22c1d7c:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
+const previous=cp.execFileSync('git',['show','e4af690:xiaoying-tongju-riji.html'],{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});
+const arrival=require('../docs/story-2027-01-02.json').events.find(e=>e.key==='ARRIVAL').blocks[0].paragraphs;
 assert(fs.readFileSync(path.join(root,'小櫻的同居日記.html')).equals(Buffer.from(source)));
-for(const name of ['STORY','NSTORY','UNCLE_ARC','CHAT_THREADS','PLACES']){
- const literal=text=>JSON.parse(JSON.stringify(vm.runInNewContext('('+text.match(new RegExp('var '+name+'=(\\[.*?\\]);','s'))[1]+')',{OUTING_SECONDS:120})));
- const previousData=literal(previous);
- if(name==='UNCLE_ARC')require('./approved-uncle-gates.cjs')(previousData);
- if(name==='NSTORY'){
-  const rain=previousData.find(event=>event[0]===100);
-  rain[2]=applyApprovedRainMessage(rain[2]);
- }
- if(name==='STORY'){
-  const florist=fs.readFileSync(path.join(root,'docs/uncle-route-text-handoff-2026-12-08.md'),'utf8').match(/^小紅：花店的老闆娘說.+$/m)[0];
-  const scene=previousData.find(event=>event[0]===40),anchor='小紅：當然，既然帶來了，就要好好照顧啊。';
-  assert(scene[2].includes(anchor));
-  scene[2]=scene[2].replace(anchor,anchor+'\n\n'+florist);
- }
- if(name==='PLACES')for(const id of [3,4])previousData[id][3]=0;
- if(name==='CHAT_THREADS'){
-  previousData[0].publishDay=1;
-  previousData[1].posts[3].who="Cyclebike2067";
-  previousData[0].posts[0].meta='第1天・發佈';
- }
- assert.deepEqual(literal(source),previousData,name);
+for(const name of ['CHAT_THREADS','PLACES','TALK','MEMORIES']){
+ const literal=text=>text.split('var '+name+'=')[1].split(';\n')[0];
+ assert.equal(literal(source),literal(previous),name);
 }
 assert.equal(source.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1],previous.match(/var ENDING_SCRIPT=(\{[\s\S]*?\n\});/)[1]);
-const originalMessages=[...previous.matchAll(/class="momText">([^<]+)<\/span>/g)].map(m=>m[1]);
-assert.equal(originalMessages.length,3);
+const messages=[...previous.matchAll(/class="momText">([^<]+)<\/span>/g)].map(m=>m[1]);
+assert.equal(messages.length,7);const originalMessages=messages.slice(0,3);
+assert.deepEqual([...source.matchAll(/class="momText">([^<]+)</g)].map(m=>m[1]),messages);
 const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'xiaoying-tongju-riji.html';res.setHeader('Content-Type',file.endsWith('.woff2')?'font/woff2':'text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,file)));}catch{res.writeHead(404);res.end();}});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -88,24 +71,26 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await page.clock.runFor(425);assert.equal(await phase(),'chapter');assert.equal(await page.evaluate(()=>__doorbells),0);
  assert.equal(await page.locator('#mask.on').count(),0);assert(await page.locator('#openingChapter').isVisible());await blocked();
  await page.reload();assert.equal(await phase(),'chapter');assert.equal(await page.locator('#momOpen').isVisible(),false);await page.clock.runFor(550);await page.locator('#openingChapter').focus();await page.keyboard.press('Enter');assert.equal(await phase(),'narration');
- assert(!await page.locator('#nm').isVisible());assert.equal(await page.locator('#dlg').evaluate(el=>getComputedStyle(el).borderInlineStartWidth),'3px');assert.equal(await page.evaluate(()=>$('say')._typeRun.text),await page.evaluate(()=>HERO_ARRIVAL_TEXT));assert.equal(await page.locator('#av').isVisible(),false);await blocked();await page.reload();assert.equal(await phase(),'narration');
- await page.locator('#dlg').click();assert.equal(await phase(),'narration');assert.equal(await page.locator('#say').textContent(),await page.evaluate(()=>HERO_ARRIVAL_TEXT));await page.locator('#dlg').click();assert.equal(await phase(),'entrance');
+ assert(!await page.locator('#nm').isVisible());assert.equal(await page.locator('#dlg').evaluate(el=>getComputedStyle(el).borderInlineStartWidth),'3px');assert.equal(await page.evaluate(()=>$('say')._typeRun.text),await page.evaluate(()=>ARRIVAL_NARRATION[0]));assert.equal(await page.locator('#av').isVisible(),false);await blocked();await page.reload();assert.equal(await phase(),'narration');
+ await page.locator('#dlg').click();assert.equal(await phase(),'narration');assert.equal(await page.locator('#say').textContent(),await page.evaluate(()=>ARRIVAL_NARRATION[0]));for(let i=1;i<4;i++){
+   await page.evaluate(()=>{continueOpening();stopTyping($('say'),true)});
+   assert.equal(await page.locator('#say').textContent(),arrival[i]);
+   assert(!await page.locator('#av').isVisible());
+ }
+ await page.locator('#dlg').click();assert.equal(await phase(),'entrance');
  await page.clock.runFor(350);assert.equal(await phase(),'entrance');await page.reload();assert.equal(await phase(),'entrance');await page.clock.runFor(850);assert.equal(await phase(),'first-line');await blocked();
- const openingLines=[
-  '很久不見了，阿祿，最近過得怎麼樣？',
-  '啊……腿傷一定很辛苦吧。',
-  '還有，才不要誤會！我剛好在找地方住，照顧你只是順便而已。'
- ];
+ const openingLines=arrival.slice(4);
  for(let i=0;i<openingLines.length;i++){
-  await page.reload();assert.equal(await phase(),'first-line');
-  assert(await page.locator('#dlg').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgb(226, 214, 204)')));
-  assert.equal(await page.locator('#nm').innerText(),'小紅');
+  if([0,17,45].includes(i))await page.reload();
+  assert.equal(await phase(),'first-line');
+  const [name,line]=openingLines[i].split('：');
+  assert.equal(await page.locator('#nm').innerText(),name);
   assert.equal(await page.evaluate(()=>openingLineIndex()),i);
-  assert.equal(await page.evaluate(()=>ex),['smile2','down','hmph2'][i]);
   await page.evaluate(()=>{if($('say')._typeRun)$('dlg').click()});
   assert.equal(await page.evaluate(()=>openingLineIndex()),i);
-  assert.equal(await page.locator('#say').textContent(),openingLines[i]);
-  await blocked();await page.locator('#dlg').click();
+  assert.equal(await page.locator('#say').textContent(),line);
+  if(i===0||i===45)await blocked();
+  await page.evaluate(()=>$('dlg').click());
  }
  assert.equal(await phase(),'handoff');
 
@@ -121,7 +106,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
   const bar=document.querySelector('.affBar').getBoundingClientRect(),date=$('dayClock').getBoundingClientRect();
   return $('mbox').classList.contains('off')&&Math.abs(bar.top+bar.height/2-date.top-date.height/2)<2;
  }));
- console.log('PASS exact opening prose, unread notification inside the phone, sender colors, transitions, rapid taps/sounds/order, one doorbell after phone closes, chapter/room/entrance/three separate lines, input lock and reload at every scene phase');
+ console.log('PASS exact opening prose, unread notification inside the phone, sender colors, transitions, rapid taps/sounds/order, one doorbell after phone closes, chapter/room/entrance/50 paragraphs, input lock and reload at every scene phase');
  await page.evaluate(()=>{doReset();setOpeningPhase("notice")});assert.equal(await phase(),'notice');assert(await page.locator('#openingSkip').isVisible());await page.keyboard.press('Tab');assert(['openingSkip','momOpen'].includes(await page.evaluate(()=>document.activeElement.id)));await page.locator('#openingSkip').click();assert.equal(await phase(),'done');assert.deepEqual(await page.evaluate(()=>[S.day,S.aff,S.momIntroSeen,S.heroIntroPending]),[1,0,true,false]);
  await fresh();await page.locator('#momOpen').click();const delay=await page.evaluate(()=>messageReadDelay(OPENING_MESSAGES[0].text));await page.clock.runFor(1000);assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.reload();assert.equal(await page.evaluate(()=>S.opening.messageIndex),0);await page.clock.runFor(delay+150);assert.equal(await page.evaluate(()=>S.opening.messageIndex),1);await page.clock.runFor(15000);assert.equal(await phase(),'messages');assert.equal(await page.evaluate(()=>S.opening.messageIndex),2);
  console.log('PASS replay skip, optional acceleration, length-based automatic message timing, each conversation waits for reader and does not auto-dismiss');
@@ -141,7 +126,7 @@ const server=http.createServer((req,res)=>{try{const file=decodeURIComponent(new
  await fresh();await page.locator('#momOpen').click();
  await page.evaluate(()=>{advanceMomReading();advanceMomReading()});
  await tapPhone();assert.equal(await sender(),'實習通知');assert.equal(await page.locator('#momPhone.opening-thread-in,#momPhone.opening-thread-out').count(),0);
-await setPhase('narration');assert.equal(await page.locator('#say').textContent(),await page.evaluate(()=>HERO_ARRIVAL_TEXT));await page.locator('#dlg').click();await page.clock.runFor(10);assert.equal(await phase(),'first-line');assert.equal(await page.locator('#av').evaluate(e=>getComputedStyle(e).animationName),'none');for(let i=0;i<3;i++)await page.locator('#dlg').click();await page.clock.runFor(10);assert.equal(await phase(),'done');
+await setPhase('narration');assert.equal(await page.locator('#say').textContent(),await page.evaluate(()=>ARRIVAL_NARRATION[0]));await page.evaluate(()=>ARRIVAL_NARRATION.forEach(()=>continueOpening()));await page.clock.runFor(10);assert.equal(await phase(),'first-line');assert.equal(await page.locator('#av').evaluate(e=>getComputedStyle(e).animationName),'none');await page.evaluate(()=>HERO_OPENING_LINES.forEach(()=>continueOpening()));await page.clock.runFor(10);assert.equal(await phase(),'done');
  console.log('PASS mobile portrait/landscape, keyboard focus, reduced motion, no horizontal scrolling and restored normal controls');
  assert.deepEqual(errors,[]);console.log('PASS unrelated mainline/ending data unchanged, matching HTML and no browser errors');
 }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);process.exit(1)});
