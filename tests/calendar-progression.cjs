@@ -171,7 +171,7 @@ const server=http.createServer((req,res)=>{
   await page.clock.runFor(500);
   await page.evaluate(()=>{
     cancelScenePresentation();resetMomReading();closePane();hideSqOpts();clearMoodPeek();
-    S=def();Object.assign(S,{day:20,aff:100,uncleStep:4,momIntroSeen:true,heroIntroPending:false,homeActToday:true,outToday:true,cohabToday:true});
+    S=def();Object.assign(S,{storyEdition:1,day:20,aff:100,uncleStep:4,momIntroSeen:true,heroIntroPending:false,homeActToday:true,outToday:true,cohabToday:true});
     mq=[];busy=dayLock=backLock=mbLock=0;tab='';$('gameUI').inert=false;
     // Existing save with a bonus QTE in progress must still load.
     S.homeQte={id:"hair",sequence:homeDirectionQte.createSequence(8),index:0};save();

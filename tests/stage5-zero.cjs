@@ -9,7 +9,7 @@ check('Production HTML files are identical',Buffer.from(source).equals(fs.readFi
 for(const m of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 for(const name of ['UNCLE_ARC','CHAT_THREADS','STORY','NSTORY','HOME_TH','PLACE_TH','NIGHT','FLAT_NIGHT']){
  if(name==='CHAT_THREADS')continue; // Full final-post/afterword and earlier-post preservation checks live in endings.cjs.
- if(name==='STORY')continue; // All eight entries and the approved daisy replacements are checked in nstory-integration.cjs.
+ if(name==='STORY')continue; // Both editions are checked in story-handoff.cjs.
  if(name==='NSTORY')continue; // Approved replacement is verified in nstory-integration.cjs.
  const actual=literal(source,name),expected=literal(before,name);
  if(name==='UNCLE_ARC'){
@@ -38,43 +38,71 @@ async function fixture(p,{day=20,aff=50,m=24,step=4}={}){
   Object.assign(presentationPrefs,{textSpeed:0,letterSound:false,music:0,ambient:0,sfx:0});Math.random=()=>.1;ensureDailyBase();render();
  },{day,aff,m,step});
 }
-async function dismiss(p){await p.evaluate(()=>{busy=mbLock=0;if(automaticReviewOpen())continueAutomaticReview();else if(S.cohabScene)finishCohabScene();else dismissMask()});await p.clock.runFor(100);}
-async function back(p){await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);}
-async function sleep(p){await p.evaluate(()=>{busy=mbLock=0;sleepDay()});}
-async function continueSummary(p){await p.locator('#daySummaryContinue').click();await p.clock.runFor(1600);}
-async function snap(p){return p.evaluate(()=>({day:S.day,aff:S.aff,m:S.m,step:S.uncleStep,trips:S.trips,summary:daySummaryOpen(),totals:daySummaryTotals(),pending:S.pendingDayEnd,notice:S.chatNotice,thread:chatThreadUnlocked(CHAT_THREADS.find(t=>t.step===5)),title:document.querySelector('#mt').textContent}));}
-async function drainNight(p,fromDay,{stopSummary=false,stopReview=false}={}){
- for(let i=0;i<70;i++){
-  const s=await p.evaluate(()=>({day:S.day,ended:S.endingDone,ending:S.ending,summary:daySummaryOpen(),mask:maskOpen()||!!S.cohabScene,phase:scenePresentation.phase,flow:S.sleepRun&&S.sleepRun.phase,review:automaticReviewOpen(),title:document.querySelector('#mt').textContent,options:sqOptsOn()}));
-  if(s.day>fromDay||s.ended)return s;
-  if(stopSummary&&s.summary)return s;
-  if(stopReview&&s.flow==='outing-review'&&s.review)return s;
-  if(s.summary)await p.evaluate(()=>continueDaySummary());
-  else if(s.review)await p.evaluate(()=>{finishAutomaticReviewReveal();continueAutomaticReview()});
-  else if(s.mask&&!s.options)await p.evaluate(()=>{busy=mbLock=0;if(S.cohabScene)finishCohabScene();else dismissMask()});
-  else if(s.options)throw new Error('Unexpected ending/options before day end: '+JSON.stringify(s));
-  await p.clock.runFor(900);
- }
- throw new Error('Night stalled '+JSON.stringify(await p.evaluate(()=>({day:S.day,flow:S.sleepRun,queue:mq,phase:scenePresentation.phase,lock:dayLock,summary:daySummaryOpen(),mask:maskOpen()}))));
-}
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({executablePath:process.env.NTR_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-11-19T12:00:00Z')});await require('./open-with-greetings.cjs')(p, 'http://127.0.0.1:'+server.address().port+'/');
  async function empty(o){await fixture(p,{aff:0,...o});await p.evaluate(()=>{S.seen=[];S.memSeen=[];S.memPending=[];S.cohabToday=true;mq=[];save();render()})}
- // The approved requirement is zero, with no extra date beyond the route's original opening.
- for(const day of [21,22,25]){await empty({day,step:4,m:24});check(`Day${day}: stage5 accepts zero cohabitation events`,await p.evaluate(()=>S.seen.length===0&&step5Open()&&canAdvanceUncle()&&!storyComplete()));}
- await empty({day:3,step:4,m:24});check('Stage 5 cannot start before the route starts',await p.evaluate(()=>!canAdvanceUncle()));
- await empty({day:12,step:3,m:24});check('Completing all eight cannot skip the fourth stage',await p.evaluate(()=>{S.seen=STORY.map(x=>x[0]);return !step5Open()}));
- await empty({day:16,step:4,m:0});check('Stage 5 opens at zero affinity inside its window',await p.evaluate(()=>canAdvanceUncle()));
- // Encounter remains mandatory at settlement; zero cohab does not imply automatic stage gain.
- await empty({day:21,step:4,m:24});await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:false};S.outToday=true;back();render()});await p.clock.runFor(900);check('A trip without an encounter does not advance stage5',await p.evaluate(()=>S.uncleStep===4&&S.m===24&&S.trips===1));
- await empty({day:21,step:4,m:24});await p.evaluate(()=>{S.trip={id:0,place:PLACES[0][1],end:Date.now()+60000,acts:[],metUncle:true};S.outToday=true;back();render()});await p.clock.runFor(900);check('Manual encounter advances stage5 with no cohab entries',await p.evaluate(()=>S.uncleStep===5&&S.seen.filter(x=>typeof x==='number').length===0&&S.trips===1&&S.m===10));
- const manual=await p.evaluate(()=>({step:S.uncleStep,m:S.m,due:S.forumPublishDays[5]}));await empty({day:21,step:4,m:24});await p.evaluate(()=>{Math.random=()=>.99});await sleep(p);await p.clock.runFor(900);check('Automatic encounter advances the same stage without cohab',await p.evaluate(x=>S.uncleStep===x.step&&S.m===x.m&&S.forumPublishDays[5]===x.due&&S.trips===1&&S.seen.filter(v=>typeof v==='number').length===0,manual));
- check('Stage5 records its required chapter and retains next-day forum timing',await p.evaluate(()=>S.nstory.milestones[5]&&S.forumPublishDays[5]===22&&!chatThreadUnlocked(CHAT_THREADS.find(t=>t.step===5))));
+ await empty({day:3,step:4});check('No early route',await p.evaluate(()=>{S.seen=[60];return !canAdvanceUncle()}));
+ await empty({day:12,step:3});check('S07 cannot skip stage 4',await p.evaluate(()=>{S.seen=STORY.map(x=>x[0]);return !step5Open()}));
+ await empty({day:20,step:4,aff:100});
+ check('Without S07, both outing types are safe even with all black faces',await p.evaluate(()=>{
+   S.seen=[30,40,70,50];S.homeActCounts.tv=1;
+   S.nstory.read={1:true,20:true};S.sleepRun={day:S.day,phase:'ready',queued:[]};
+   outingDeck.deck().black=6;
+   if(beginDeadlineScene()||queueUncleStep(true)||canAdvanceUncle()||step5Open()||encounterOpen())return false;
+   S.sleepRun=null;
+   return [0,1,3,4].every(id=>outingDeck.info(id,outingDeck.deck()).faces.every(face=>face===0))&&
+     !outingDeck.commit(3).met&&!outingDeck.auto().met&&S.cards.black===6;
+ }));
+ check('No progression from queued, offered or playing S07',await p.evaluate(()=>{
+   S.seen.push(60);
+   S.morningCohab=[{id:60,day:21}];if(step5Open())return false;
+   S.morningCohab=[];mq=[{cohabScene:60}];if(step5Open())return false;
+   mq=[];startCohabEvent(60);if(step5Open())return false;
+   chooseCohabOffer(true);return !!S.cohabScene&&!step5Open();
+ }));
+ await p.reload();
+ check('Reload stays closed until the last turn',await p.evaluate(()=>{
+   if(!S.cohabScene||step5Open())return false;
+   S.cohabScene.index=cohabTurns(currentCohabEvent(60)).length-1;
+   showCohabScene(60);continueCohabScene();
+   return step5Open()&&canAdvanceUncle()&&outingDeck.mode()==='normal'&&S.uncleStep===4;
+ }));
+ async function ready(){
+   await empty({day:21,step:4,aff:60,m:20});
+   await p.evaluate(()=>{
+     S.seen=[30,40,70,50,60];S.nstory.read={1:true,20:true};
+     startCohabEvent(60);chooseCohabOffer(false);
+   });
+ }
+ await ready();
+ check('After skip, a safe trip still cannot advance',await p.evaluate(()=>{
+   const trip=makeOutingTrip(3,false,outingDeck.commit(3));
+   S.trip=trip;S.outToday=true;back();return !trip.metUncle&&S.uncleStep===4&&S.trips===1;
+ }));
+ await p.clock.runFor(1200);
+ await ready();
+ await p.evaluate(()=>{Math.random=()=>.99;S.trip=makeOutingTrip(3,false,outingDeck.commit(3));S.outToday=true;back()});
+ await p.clock.runFor(1200);
+ check('Manual encounter after S07 plays N3',await p.evaluate(()=>S.uncleStep===5&&S.m===10&&S.trips===1&&S.nstory.active?.id===45));
+ await ready();
+ await p.evaluate(()=>{Math.random=()=>.99;sleepDay()});await p.clock.runFor(900);
+ check('Automatic encounter advances once',await p.evaluate(()=>S.uncleStep===5&&S.m===10&&S.trips===1));
+ check('N3 and forum timing preserved',await p.evaluate(()=>S.nstory.milestones[5]&&S.forumPublishDays[5]===22&&!chatThreadUnlocked(CHAT_THREADS.find(t=>t.step===5))));
  // All callers of step5Open must release the obsolete eight-record cap at the same point.
  await empty({day:23,step:5,m:40});check('Relationship cap and voice band do not keep an obsolete cohab lock',await p.evaluate(()=>stage()===2&&canAdvanceUncle()));await p.reload();check('Existing stage5 save is not clamped back to 29 on load',await p.evaluate(()=>S.uncleStep===5&&S.m===40&&S.seen.filter(v=>typeof v==='number').length===0&&canAdvanceUncle()));
  for(const [step,m] of [[5,40],[6,49],[7,58],[8,65]]){await empty({day:23,step,m});check(`After stage${step}: stages6-9 remain independent of cohab count`,await p.evaluate(()=>canAdvanceUncle()));}
  // The old stage10+ record condition is separated, rather than accidentally removed.
- await empty({day:36,step:9,m:69});check('Stage10 remains closed with zero cohab records',await p.evaluate(()=>!canAdvanceUncle()));await p.evaluate(()=>S.seen=STORY.slice(0,7).map(x=>x[0]));check('Seven records still cannot enter stage10',await p.evaluate(()=>!canAdvanceUncle()));await p.evaluate(()=>S.seen=STORY.map(x=>x[0]));check('Eight records retain the pre-existing stage10 boundary',await p.evaluate(()=>canAdvanceUncle()));
+ await empty({day:36,step:9,m:69});check('Stage10 remains closed with zero cohab records',await p.evaluate(()=>!canAdvanceUncle()));await p.evaluate(()=>{S.storyEdition=1;S.seen=storyList().slice(0,7).map(x=>x[0])});check('Seven records still cannot enter stage10',await p.evaluate(()=>!canAdvanceUncle()));await p.evaluate(()=>S.seen=storyList().map(x=>x[0]));check('Eight records retain the pre-existing stage10 boundary',await p.evaluate(()=>canAdvanceUncle()));
  await empty({day:27,step:10,m:80});check('Stage11 retains the old record prerequisite',await p.evaluate(()=>!canAdvanceUncle()));await p.evaluate(()=>S.seen=STORY.map(x=>x[0]));check('Stage11 boundary otherwise retains existing conditions',await p.evaluate(()=>canAdvanceUncle()));
+ // If S05 used the June 8 slot, the deadline cannot force N3 ahead of S07.
+ await empty({day:20,step:4,aff:60,m:20});
+ await p.evaluate(()=>{
+   S.outToday=true;S.seen=[30,40,70,50];S.nstory.read={1:true,20:true};
+   S.sleepRun={day:20,phase:'ready',queued:[]};
+   advanceAfterSleep(true,true);
+ });
+ await p.clock.runFor(1500);
+ check('Late S07 does not trap the player on June 8 or trigger N3',await p.evaluate(()=>
+   S.day===21&&S.uncleStep===4&&!S.nstory.active&&!S.nstory.read[45]&&!step5Open()&&!S.endingFlow));
  check('No browser errors',errors.length===0,errors);await p.close();
 })().then(async()=>{await browser.close();server.close();fs.writeFileSync(path.join(artifactDir,'ntr-stage5-zero-tests.json'),JSON.stringify({passed:checks.length,errors,checks},null,2));console.log(JSON.stringify({passed:checks.length,errors}));}).catch(async e=>{console.error(e.stack);console.log(JSON.stringify({last:checks.slice(-2),errors}));if(browser)await browser.close();server.close();process.exit(1)});

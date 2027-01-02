@@ -9552,6 +9552,7 @@ const regular=()=>!endingMode()&&S.uncleStep<10;
 function mode(){
   const d=calendarDay(S.day),step=S.uncleStep;
   if(!step)return d<FIRST_MEETING?'lesson':'intro';
+  if(step===4&&!step5Open())return 'quiet';
   if(step===5)return canAdvanceUncle()?'reconnect':'quiet';
   if(step===9&&d>=CALENDAR.storm)return canAdvanceUncle()?'storm':'quiet';
   return 'normal';
@@ -10670,7 +10671,7 @@ function publishDueForumThreads(){
 
 function chapterReady(){
   return !endingMode()&&calendarDay(S.day)<=CALENDAR.deadline&&S.aff>=EARLY_TARGET&&
-    S.seen.includes(60)&&!S.cohabScene&&S.cohabOffer==null&&!S.morningCohab?.some(e=>e.id===60)&&
+    battleHeroStoryDone()&&!S.cohabScene&&S.cohabOffer==null&&
     S.uncleStep===5&&nstorySatisfied(45)&&!S.nstory.active;
 }
 function playDayAdvance(newDay,onDark,done,chapterChange){
@@ -11189,7 +11190,17 @@ function resumeNstoryPresentation(){
   if(isStormNight()&&S.stormStay.nightShown&&nstoryCanPlay(100))return showNstoryText(100,"night");
   return false;
 }
-function step5Open(){return !!S&&(S.uncleStep|0)>=4}
+// Both editions use ID 60. Unlocking records it before the player plays or skips it.
+function battleHeroStoryDone(){
+  const pending=entry=>entry?.cohabScene===60||entry?.cohabOffer===60||entry?.morningCohab===60;
+  return S.seen.includes(60)&&S.cohabOffer!==60&&S.cohabScene?.id!==60&&
+    !S.morningCohab?.some(e=>e.id===60)&&!mq.some(pending)&&
+    !pending(S.sleepRun?.active)&&!S.sleepRun?.queued?.some(pending)&&!S.pendingDayEnd?.queued?.some(pending);
+}
+function step5Open(){
+  // A save already past the gate must not lose its current story or voice tier.
+  return !!S&&(S.uncleStep>=5||(S.uncleStep===4&&battleHeroStoryDone()));
+}
 function middleGoalsComplete(){return storyComplete()&&S.surpriseDays.length>=SURPRISE_GOAL}
 function storyComplete(){return storyList().every(event=>S.seen.includes(event[0]))}
 function uncleOpen(){return true}
@@ -14954,7 +14965,7 @@ function settleOutingNap(trip){
   else{paintRoomTrip();$("roomNap")?.focus({preventScroll:true})}
 }
 
-const ARRIVAL_PARAGRAPHS=["門外傳來行李箱滾輪的聲音。", "叮噹——！", "你打開門，一位女生正站在門口。", "憑著她左頰上的燒傷疤痕，你一眼便認出她是多年沒見的青梅竹馬。", "小紅：那個……阿祿？", "阿祿：嗯，我是。", "小紅：真的是很久不見了。感覺……你變了不少呢。", "阿祿：……", "阿祿：你是指我變胖了，還是變宅了？", "小紅：我、我才不是這個意思！", "小紅：況且……無論變成甚麼樣子，你還是阿祿呀……（細聲）", "阿祿：你說甚麼？", "小紅：沒甚麼！", "小紅：就是那個……你最近過得還好嗎？", "阿祿：腿骨折了，學也休了，剛剛連實習機會也沒了。除此之外，倒也過得不錯。", "小紅：這不是糟透了嗎？", "阿祿：哈哈，的確呢。", "小紅：真是的，虧你還笑得出來……", "小紅：嘛，借住的事，你應該聽阿姨說過了吧？", "小紅：既然答應了阿姨要照顧你，我姑且也會負起責任的。", "阿祿：我媽到底有多厚臉皮……", "小紅：不過我先說好啊！雖然答應了在借住期間照顧你，但我可不是你的傭人，別以為我甚麼都會替你做呀！", "阿祿：這個你放心。照顧我的事不用放在心上，別勉強自己。", "小紅：我又沒說自己很勉強……", "阿祿：就算真的覺得勉強，你也不好意思當面說出來吧。", "小紅：……為甚麼你要擅自替我決定呀？", "阿祿：你本來也只是想找個地方暫住而已，反正很快就會搬走。", "阿祿：對了，你大概甚麼時候能找到房子？要是定了搬走的日子，記得提前跟我說一聲。", "小紅：……哈？", "小紅：我連行李都還沒放下，你就已經想著我甚麼時候搬走了？", "阿祿：那個……說實話，我不太習慣跟不熟的人住在一起。", "阿祿：每天朝夕相對，大家都會覺得不自在吧？", "小紅：……", "小紅：不熟……？", "阿祿：嗯？", "小紅：你說我們不熟？明明我可是你的青梅竹馬呀！", "阿祿：是已經十年沒見的青梅竹馬吧。小時候的事情，很多我都已經記不清楚了……", "小紅：……笨蛋！", "阿祿：為甚麼忽然罵我呀？", "小紅：笨蛋！大笨蛋！", "阿祿：我又沒說要你照顧我，怎麼反而生氣了……", "小紅：你的事，我也聽阿姨說了一點。", "小紅：……", "小紅：果然，阿祿變了不少呢。", "阿祿：她又跟你說了些甚麼呀……", "小紅：哼，總之才不用你費心！既然答應了阿姨，我就會好好照顧你！", "小紅：以後我想做甚麼就做甚麼，你少管我！", "阿祿：明明是我家，怎麼反而是我說了不算呀？你這是強佔民居呀！", "小紅：對呀，有甚麼不滿就去向阿姨告狀呀！", "阿祿：哪有這樣……"];
+const ARRIVAL_PARAGRAPHS=["門外傳來行李箱滾輪的聲音。", "叮噹——！", "你打開門，一位女生正站在門口。", "憑著她左頰上的燒傷疤痕，你一眼便認出她是多年沒見的青梅竹馬。", "小紅：那個……阿祿？", "阿祿：嗯，我是。", "小紅：真的是很久不見了。感覺……你變了不少呢。", "阿祿：……", "阿祿：你是指我變胖了，還是變宅了？", "小紅：我、我才不是這個意思！", "小紅：況且……無論變成甚麼樣子，你還是阿祿呀……（細聲）", "阿祿：你說甚麼？", "小紅：沒甚麼！", "小紅：就是那個……你最近過得還好嗎？", "阿祿：腿骨折了，課也上不了，剛剛連實習機會也沒了。除此之外，倒也過得不錯。", "小紅：這不是糟透了嗎？", "阿祿：哈哈，的確呢。", "小紅：真是的，虧你還笑得出來……", "小紅：嘛，借住的事，你應該聽阿姨說過了吧？", "小紅：既然答應了阿姨要照顧你，我姑且也會負起責任的。", "阿祿：我媽到底有多厚臉皮……", "小紅：不過我先說好啊！雖然答應了在借住期間照顧你，但我可不是你的傭人，別以為我甚麼都會替你做呀！", "阿祿：這個你放心。照顧我的事不用放在心上，別勉強自己。", "小紅：我又沒說自己很勉強……", "阿祿：就算真的覺得勉強，你也不好意思當面說出來吧。", "小紅：……為甚麼你要擅自替我決定呀？", "阿祿：你本來也只是想找個地方暫住而已，反正很快就會搬走。", "阿祿：對了，你大概甚麼時候能找到房子？要是定了搬走的日子，記得提前跟我說一聲。", "小紅：……哈？", "小紅：我連行李都還沒放下，你就已經想著我甚麼時候搬走了？", "阿祿：那個……說實話，我不太習慣跟不熟的人住在一起。", "阿祿：每天朝夕相對，大家都會覺得不自在吧？", "小紅：……", "小紅：不熟……？", "阿祿：嗯？", "小紅：你說我們不熟？明明我可是你的青梅竹馬呀！", "阿祿：是已經十年沒見的青梅竹馬吧。小時候的事情，很多我都已經記不清楚了……", "小紅：……笨蛋！", "阿祿：為甚麼忽然罵我呀？", "小紅：笨蛋！大笨蛋！", "阿祿：我又沒說要你照顧我，怎麼反而生氣了……", "小紅：你的事，我也聽阿姨說了一點。", "小紅：……", "小紅：果然，阿祿變了不少呢。", "阿祿：她又跟你說了些甚麼呀……", "小紅：哼，總之才不用你費心！既然答應了阿姨，我就會好好照顧你！", "小紅：以後我想做甚麼就做甚麼，你少管我！", "阿祿：明明是我家，怎麼反而是我說了不算呀？你這是強佔民居呀！", "小紅：對呀，有甚麼不滿就去向阿姨告狀呀！", "阿祿：哪有這樣……"];
 const ARRIVAL_NARRATION=ARRIVAL_PARAGRAPHS.slice(0,4);
 const HERO_OPENING_LINES=ARRIVAL_PARAGRAPHS.slice(4).map(line=>{
   const [speaker,text]=line.split(/：(.*)/s);
